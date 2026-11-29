@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - diagram direction and complete inventory routes
+
+Diagrams can be laid out left to right or top to bottom with `--direction`, inventory routes carry their full class and blueprint paths and skip commented-out code, and long URI passwords are masked.
 
 ### Added
 
@@ -10,6 +12,8 @@
 
 - **Mermaid and PlantUML follow the drawn layout:** with direction `auto`, `.mmd` and `.puml` files said left to right even when the SVG, PNG, Draw.io and Visio layout ran top to bottom. They now use the direction the layout picked.
 - **Inventory routes have full paths:** class and controller prefixes (Spring `@RequestMapping`, C# `[Route]`, NestJS `@Controller`) and Flask blueprint `url_prefix` are joined onto method routes, so `@RequestMapping("/api/users")` with `@GetMapping("/{id}")` is one `GET /api/users/{id}` route, not two. Bare C# `[HttpGet]` and Spring `@GetMapping` are recorded, and NestJS `@Get`, `@Post`, `@Put`, `@Delete` and `@Patch` are now found. A `register_blueprint(..., url_prefix=...)` in another file is applied when its argument names exactly one blueprint; those routes have confidence 0.6 and a `prefix_reference`.
+- **Inventory skips commented-out routes:** route annotations and calls inside comments (`// @Get('old')`, `/* @PostMapping("/gone") */`, `# @app.route("/old")`) are no longer listed, and a comment can no longer hide a live route that follows it on the same line. A Python file with bare carriage-return line endings no longer stops the inventory.
+- **Long URI passwords are masked:** a connection URI password that contains `/` and is longer than 256 characters was left in clear text; it is now masked at any length, and `plan-lint` and model validation report it as a credential.
 
 ## 1.4.0 - safer redaction, infrastructure import fixes and clearer diagrams
 
