@@ -1555,6 +1555,37 @@ def test_inventory_nestjs_controller_forms():
     ]
 
 
+def test_inventory_skips_routes_in_comments():
+    assert _routes(
+        {
+            "a.controller.ts": "@Controller('live')\n// @Controller('dead')\nexport class A {\n"
+            " // @Get('old')\n /* @Post('gone') */\n @Get(':id')\n a() {}\n}",
+            # Multibyte text before and inside comments keeps the spans aligned.
+            "b.controller.ts": "// café ☕ @Get('x')\n@Controller('b')\nexport class B {\n"
+            " /* naïve ☕ */ @Get('y')\n y() {}\n /* ☕ @Get('z') */\n}",
+            "Orders.cs": '[Route("api/orders")]\npublic class Orders {\n // [HttpGet("old")]\n'
+            ' /* [HttpPost("gone")] */\n [HttpGet("{id}")]\n public void Get() {}\n}',
+            # A route string that contains `//` is not a comment.
+            "Users.java": '@RequestMapping("/users")\nclass Users {\n // @GetMapping("/old")\n'
+            ' /* @DeleteMapping("/gone") */\n @GetMapping("/a//b")\n User get() {}\n}',
+            "Jobs.kt": '@RequestMapping("/jobs")\nclass Jobs {\n /* @PostMapping("/gone") */\n'
+            ' @GetMapping("/{id}")\n fun get() {}\n}',
+            "app.py": 'from flask import Flask\napp = Flask(__name__)  # é ☕\n# @app.route("/old")\n'
+            '@app.route("/live")  # app.route("/trailing")\ndef live(): pass\n',
+            "main.go": 'package main\n// mux.HandleFunc("/old", h)\n'
+            'func main() { mux.HandleFunc("GET /live", h) }\n',
+        }
+    ) == [
+        ("Jobs.kt", "/jobs/{id}", "GET"),
+        ("Orders.cs", "api/orders/{id}", "GET"),
+        ("Users.java", "/users/a//b", "GET"),
+        ("a.controller.ts", "live/:id", "GET"),
+        ("app.py", "/live", ""),
+        ("b.controller.ts", "b/y", "GET"),
+        ("main.go", "/live", "GET"),
+    ]
+
+
 def test_inventory_flask_registration_resolution():
     files = {
         "shop/views.py": 'from flask import Blueprint\nbp = Blueprint("s", __name__, url_prefix="/s")\n'

@@ -1,7 +1,10 @@
 """Language-aware static inventory, without compiler or repository execution."""
 
 import ast
+from bisect import bisect_right
+import io
 import re
+import tokenize
 from pathlib import PurePosixPath
 from tree_sitter_language_pack import get_parser
 from .safety import URI_SCHEMES, redact, redact_lines
@@ -63,6 +66,32 @@ _ROUTE_PATTERNS = [
 ]
 
 
+_COMMENTS = {"comment", "line_comment", "block_comment", "multiline_comment"}
+
+
+def _char_spans(encoded, spans):
+    """Byte spans (sorted, not overlapping) as character spans, decoding each byte once."""
+    out, byte, char = [], 0, 0
+    for start, end in spans:
+        char += len(encoded[byte:start].decode())
+        first = char
+        char += len(encoded[start:end].decode())
+        byte = end
+        out.append((first, char))
+    return out
+
+
+def _python_comments(text):
+    """Character spans of `#` comments; `ast` drops them."""
+    line_starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"]
+    spans = []
+    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        if tok.type == tokenize.COMMENT:
+            start = line_starts[tok.start[0] - 1] + tok.start[1]
+            spans.append((start, start + len(tok.string)))
+    return spans
+
+
 def _join(prefix, path):
     """Join a class or blueprint prefix and a method route as the frameworks do."""
     if not path:
@@ -105,8 +134,14 @@ def _combine_csharp_actions(candidates, actions):
             candidates.extend({**b, "path": r["path"]} for b in bare for r in routes)
 
 
-def _file_routes(path, suffix, text, spans, receivers, actions=()):
-    """Route registrations in one file, with class-level prefixes joined."""
+def _file_routes(path, suffix, text, spans, receivers, actions=(), comments=()):
+    """Route registrations in one file, with class-level prefixes joined. A match that
+    starts inside a comment (sorted character spans) is commented-out code."""
+    comment_starts = [start for start, _ in comments]
+
+    def in_comment(pos):
+        i = bisect_right(comment_starts, pos) - 1
+        return i >= 0 and pos < comments[i][1]
 
     def innermost(pos, header):
         found = [
@@ -130,6 +165,8 @@ def _file_routes(path, suffix, text, spans, receivers, actions=()):
         if suffixes and suffix not in suffixes:
             continue
         for match in re.finditer(pattern, text):
+            if in_comment(match.start()):
+                continue
             groups = match.groupdict()
             verb = (groups.get("verb") or "").upper()
             item = {
@@ -287,13 +324,14 @@ def dependency_inventory(files):
             continue
         # Parse the original text (redaction can break syntax); redact what is recorded.
         text = getattr(text, "source", text)
-        spans, actions = [], []
+        spans, actions, comments = [], [], []
         if suffix == ".py":
             try:
                 tree = ast.parse(text)
             except SyntaxError:
                 findings.append({"reference": path, "message": "Python syntax error"})
                 continue
+            comments = _python_comments(text)
             for node in ast.walk(tree):
                 if isinstance(
                     node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
@@ -383,6 +421,9 @@ def dependency_inventory(files):
             while stack:
                 node = stack.pop()
                 stack.extend(reversed(node.children))
+                # Pre-order, so comments (never nested) arrive in document order.
+                if node.type in _COMMENTS:
+                    comments.append((node.start_byte, node.end_byte))
                 # `class` is a TypeScript class expression or anonymous default export;
                 # the keyword token has the same type but is not named.
                 if node.is_named and node.type in {
@@ -453,8 +494,9 @@ def dependency_inventory(files):
                             "confidence": 0.4,
                         }
                     )
+            comments = _char_spans(encoded, comments)
         receivers = [re.escape(name) for name in blueprints.get(path, {})]
-        routes.extend(_file_routes(path, suffix, text, spans, receivers, actions))
+        routes.extend(_file_routes(path, suffix, text, spans, receivers, actions, comments))
     routes = _blueprint_routes(routes, blueprints, imports, modules, registrations)
     for route in routes:
         route["path"] = redact(route["path"])
