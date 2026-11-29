@@ -670,6 +670,27 @@ def test_a_slash_free_password_keeps_its_shorter_reading():
     assert redact_lines("a\nhttp://u:p@h\nb") == "a\nhttp://[REDACTED]@h\nb"
 
 
+def test_a_long_slash_password_is_masked_at_any_length():
+    """A digit-free password that contains `/` and is longer than 256 characters."""
+    from architecture_suite.safety import contains_secret
+
+    password = "secret/part" * 40
+    for text, expected in (
+        (f"password: redis://u:{password}@cache", "password: redis://[REDACTED]@cache"),
+        (f"redis://u:{password}@cache:6379/0", "redis://[REDACTED]@cache:6379/0"),
+        (f"redis://u:{password}@cache?q=1", "redis://[REDACTED]@cache?q=1"),
+        (
+            f'{{"url":"redis://u:{password}@cache","next":"x"}}',
+            '{"url":"redis://[REDACTED]@cache","next":"x"}',
+        ),
+    ):
+        assert redact(text) == expected
+        assert "part" not in redact(text) and contains_secret(text)
+    # The password ends at `?`, so an `@` in the query is not part of it.
+    query = f"redis://u:{password}?client=ops@example.com"
+    assert redact(query) == query and not contains_secret(query)
+
+
 def test_plan_credential_finding_names_the_field(plan):
     from architecture_suite.plan import lint_plan
 

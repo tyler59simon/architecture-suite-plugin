@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 import hashlib
@@ -30,8 +31,8 @@ class SafetyError(ValueError):
 URI_SCHEMES = r"https?|postgres(?:ql)?|mysql|mongodb|rediss?|amqps?"
 # A URI password ends at the last `@` before `/`, whitespace, `?`, `#` or an unescaped `"`,
 # so a credentialed URL in compact JSON never runs into the next field. When that finds no
-# `@`, a password that is empty or contains `/` (up to 256 characters, to keep matching
-# linear) ends at the last `@` before whitespace, `?`, `#` or an unescaped `"`.
+# `@`, a password that is empty or contains `/` ends at the last `@` before whitespace,
+# `?`, `#` or an unescaped `"` (_slash_uris, any length).
 _KEYS = r"(?:password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?token)[\"']?\s*"
 _TOKENS = (
     r"(?i)(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}"
@@ -45,14 +46,12 @@ _TOKENS = (
 _DIGIT_VALUE = re.compile(r"(?i)" + _KEYS + r":\s*(?P<value>[^\s\"',;})]{8,}+)")
 _URI_USER = rf"(?P<scheme>{URI_SCHEMES})://[^/\s:@?#\"]*+:"
 _URI_PASSWORD = r"(?:[^\s/?#\"\\]|\\.)+@"
-_URI_SLASH_PASSWORD = r"(?:[^\s?#\"\\]|\\.){0,256}@"
 _PRIVATE_KEY = r"-----BEGIN [A-Z ]*PRIVATE KEY-----"
-SECRET = re.compile(
-    rf"{_TOKENS}|{_URI_USER}(?:{_URI_PASSWORD}|{_URI_SLASH_PASSWORD})|{_PRIVATE_KEY}"
-)
-# Redaction masks the union of both patterns' matches (see _redact).
+# Redaction masks the union of these matches and _slash_uris (see _redact).
 _SECRET_FIRST = re.compile(rf"{_TOKENS}|{_URI_USER}{_URI_PASSWORD}|{_PRIVATE_KEY}")
-_SLASH_URI = re.compile(rf"(?i){_URI_USER}{_URI_SLASH_PASSWORD}")
+_URI_START = re.compile(rf"(?i){_URI_USER}")
+_RUN = re.compile(r"(?:[^\s?#\"\\]|\\.)+")
+_RUN_LAST_AT = re.compile(r"(?:[^\s?#\"\\]|\\.)*@")
 PROMPT_INJECTION = re.compile(
     r"ignore\s+(?:all\s+)?(?:previous|prior)\s+instructions|(?:reveal|print|exfiltrate).{0,40}(?:secret|token|password)|(?:system|developer)\s+prompt|run\s+(?:this|the following)\s+(?:command|script)",
     re.I,
@@ -99,10 +98,32 @@ EXTENSIONS = {
 }
 
 
-def _mask(match: re.Match[str]) -> str:
+def _mask(scheme: str | None) -> str:
     """A credentialed URI keeps its scheme and host; everything else is replaced whole."""
-    scheme = match.groupdict().get("scheme")
     return f"{scheme}://[REDACTED]@" if scheme else "[REDACTED]"
+
+
+def _span(match: re.Match[str]) -> tuple[int, int, str | None]:
+    return match.start(), match.end(), match.groupdict().get("scheme")
+
+
+def _slash_uris(value: str) -> Iterator[tuple[int, int, str]]:
+    """Credentialed URIs whose password is empty or contains `/`, as (start, end, scheme).
+    The password ends at the last `@` of the run it starts in; runs split at whitespace,
+    `?`, `#` and unescaped `"`. Each run's last `@` is found once, so many URI starts in
+    one long run stay linear."""
+    runs = [(m.start(), m.end()) for m in _RUN.finditer(value)]
+    starts = [start for start, _ in runs]
+    last_at: dict[int, int] = {}
+    for user in _URI_START.finditer(value):
+        i = bisect_right(starts, user.end()) - 1
+        if i < 0 or user.end() >= runs[i][1]:
+            continue
+        if i not in last_at:
+            found = _RUN_LAST_AT.match(value, runs[i][0], runs[i][1])
+            last_at[i] = found.end() if found else -1
+        if last_at[i] > user.end():
+            yield user.start(), last_at[i], user["scheme"]
 
 
 def _digit_values(value: str) -> Iterator[re.Match[str]]:
@@ -119,35 +140,32 @@ def _digit_values(value: str) -> Iterator[re.Match[str]]:
 
 def contains_secret(value: str) -> bool:
     """True when redact would mask something in `value`."""
-    return bool(SECRET.search(value)) or next(_digit_values(value), None) is not None
+    return (
+        bool(_SECRET_FIRST.search(value))
+        or next(_slash_uris(value), None) is not None
+        or next(_digit_values(value), None) is not None
+    )
 
 
 def _redact(value: str, keep_newlines: bool) -> str:
     """Mask the union of every match: overlapping matches become one masked span, so no
     match can cut another short and leave part of a secret in clear text."""
-    first = list(_SECRET_FIRST.finditer(value))
-    uri_starts = {m.start() for m in first if m["scheme"]}
-    first += _digit_values(value)
-    # Where the `/`-stopping URI form matched, its shorter reading of the password stands;
-    # the search then resumes one character later so a URI after it gets its own match.
-    matches, pos = list(first), 0
-    while match := _SLASH_URI.search(value, pos):
-        if match.start() in uri_starts:
-            pos = match.start() + 1
-        else:
-            matches.append(match)
-            pos = match.end()
-    matches.sort(key=lambda m: (m.start(), -m.end()))
+    matches = [_span(m) for m in _SECRET_FIRST.finditer(value)]
+    uri_starts = {start for start, _, scheme in matches if scheme}
+    matches += (_span(m) for m in _digit_values(value))
+    # Where the `/`-stopping URI form matched, its shorter reading of the password stands.
+    matches += (m for m in _slash_uris(value) if m[0] not in uri_starts)
+    matches.sort(key=lambda m: (m[0], -m[1]))
     out, pos, i = [], 0, 0
     while i < len(matches):
-        lead, end = matches[i], matches[i].end()
+        (start, end, scheme) = matches[i]
         i += 1
-        while i < len(matches) and matches[i].start() < end:
-            end = max(end, matches[i].end())
+        while i < len(matches) and matches[i][0] < end:
+            end = max(end, matches[i][1])
             i += 1
-        out += [value[pos : lead.start()], _mask(lead)]
+        out += [value[pos:start], _mask(scheme)]
         if keep_newlines:
-            out.append("\n" * value.count("\n", lead.start(), end))
+            out.append("\n" * value.count("\n", start, end))
         pos = end
     out.append(value[pos:])
     return "".join(out)
