@@ -41,6 +41,7 @@ for kind, fields in contracts.items():
         "required": ["schema_version", *fields],
     }
     file = root / f"architecture-{kind}.schema.json"
-    file.write_text(json.dumps(schema, indent=2), encoding="utf-8")
+    # The committed schema assets are CRLF and checksummed; pin it on every host.
+    file.write_text(json.dumps(schema, indent=2), encoding="utf-8", newline="\r\n")
     manifest[file.name] = hashlib.sha256(file.read_bytes()).hexdigest()
 (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")

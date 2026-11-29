@@ -121,7 +121,7 @@ def main():
     )
     model["$schema"] = "https://json-schema.org/draft/2020-12/schema"
     (ASSETS / "architecture-model.schema.json").write_text(
-        json.dumps(model, indent=2), encoding="utf-8"
+        json.dumps(model, indent=2), encoding="utf-8", newline="\r\n"
     )
     refs = {"oneOf": [STRING, STRINGS]}
     base = {
@@ -196,7 +196,7 @@ def main():
         }
     )
     (ASSETS / "architecture-plan.schema.json").write_text(
-        json.dumps(plan, indent=2), encoding="utf-8"
+        json.dumps(plan, indent=2), encoding="utf-8", newline="\r\n"
     )
     manifest = json.loads((ASSETS / "manifest.json").read_text())
     import hashlib
