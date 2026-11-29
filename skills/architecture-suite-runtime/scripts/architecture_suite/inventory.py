@@ -1,7 +1,6 @@
 """Language-aware static inventory, without compiler or repository execution."""
 
 import ast
-from bisect import bisect_right
 import io
 import re
 import tokenize
@@ -82,14 +81,27 @@ def _char_spans(encoded, spans):
 
 
 def _python_comments(text):
-    """Character spans of `#` comments; `ast` drops them."""
-    line_starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"]
+    """Character spans of `#` comments; `ast` drops them. Lines end at `\\r\\n`, `\\r` or
+    `\\n` as they do for `ast`, so a bare-CR file tokenizes too."""
+    line_starts = [0] + [m.end() for m in re.finditer(r"\r\n|\r|\n", text)]
     spans = []
-    for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+    for tok in tokenize.generate_tokens(io.StringIO(text, newline=None).readline):
         if tok.type == tokenize.COMMENT:
             start = line_starts[tok.start[0] - 1] + tok.start[1]
             spans.append((start, start + len(tok.string)))
     return spans
+
+
+def _blank_comments(text, comments):
+    """Comment characters (sorted spans) become spaces and line breaks stay, so the route
+    patterns cannot match in a comment or run out of one, and offsets and line numbers
+    still hold."""
+    out, pos = [], 0
+    for start, end in comments:
+        out += [text[pos:start], re.sub(r"[^\r\n]", " ", text[start:end])]
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def _join(prefix, path):
@@ -134,14 +146,8 @@ def _combine_csharp_actions(candidates, actions):
             candidates.extend({**b, "path": r["path"]} for b in bare for r in routes)
 
 
-def _file_routes(path, suffix, text, spans, receivers, actions=(), comments=()):
-    """Route registrations in one file, with class-level prefixes joined. A match that
-    starts inside a comment (sorted character spans) is commented-out code."""
-    comment_starts = [start for start, _ in comments]
-
-    def in_comment(pos):
-        i = bisect_right(comment_starts, pos) - 1
-        return i >= 0 and pos < comments[i][1]
+def _file_routes(path, suffix, text, spans, receivers, actions=()):
+    """Route registrations in one file, with class-level prefixes joined."""
 
     def innermost(pos, header):
         found = [
@@ -165,8 +171,6 @@ def _file_routes(path, suffix, text, spans, receivers, actions=(), comments=()):
         if suffixes and suffix not in suffixes:
             continue
         for match in re.finditer(pattern, text):
-            if in_comment(match.start()):
-                continue
             groups = match.groupdict()
             verb = (groups.get("verb") or "").upper()
             item = {
@@ -496,7 +500,8 @@ def dependency_inventory(files):
                     )
             comments = _char_spans(encoded, comments)
         receivers = [re.escape(name) for name in blueprints.get(path, {})]
-        routes.extend(_file_routes(path, suffix, text, spans, receivers, actions, comments))
+        code = _blank_comments(text, comments)
+        routes.extend(_file_routes(path, suffix, code, spans, receivers, actions))
     routes = _blueprint_routes(routes, blueprints, imports, modules, registrations)
     for route in routes:
         route["path"] = redact(route["path"])

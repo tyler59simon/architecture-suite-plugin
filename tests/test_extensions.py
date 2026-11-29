@@ -1574,6 +1574,10 @@ def test_inventory_skips_routes_in_comments():
             '@app.route("/live")  # app.route("/trailing")\ndef live(): pass\n',
             "main.go": 'package main\n// mux.HandleFunc("/old", h)\n'
             'func main() { mux.HandleFunc("GET /live", h) }\n',
+            # A comment that opens a route string does not swallow the live call after it.
+            "p.js": '/* app.get("/unfinished */ app.get("/live", h);\n',
+            # Bare CR line endings, with a line continuation that ast accepts.
+            "cr.py": 'x = 1 + \\\r    2\rapp.route("/live")\r# app.route("/old")\r',
         }
     ) == [
         ("Jobs.kt", "/jobs/{id}", "GET"),
@@ -1582,7 +1586,9 @@ def test_inventory_skips_routes_in_comments():
         ("a.controller.ts", "live/:id", "GET"),
         ("app.py", "/live", ""),
         ("b.controller.ts", "b/y", "GET"),
+        ("cr.py", "/live", ""),
         ("main.go", "/live", "GET"),
+        ("p.js", "/live", "GET"),
     ]
 
 
