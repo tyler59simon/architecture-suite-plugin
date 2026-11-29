@@ -95,16 +95,20 @@ def overview_data(model: dict, style: str):
 
 
 def build_overview_scene(
-    model: dict, style: str = "progressive", view_scenes: dict | None = None
+    model: dict,
+    style: str = "progressive",
+    view_scenes: dict | None = None,
+    direction: str = "auto",
 ) -> Scene:
     """`view_scenes` maps view IDs to scenes already built for this model; panels use
-    copies of them, since building a panel moves and renames its boxes."""
+    copies of them, since building a panel moves and renames its boxes. `direction`
+    lays out the other styles; panels keep their own views' directions."""
     title = (
         model["system"]["name"] + " — " + style.replace("-", " ").title() + " overview"
     )
     if style != "small-multiples":
         elements, relationships, parents, frames = overview_data(model, style)
-        return choose_scene(title, elements, relationships, parents, frames)
+        return choose_scene(title, elements, relationships, parents, frames, direction)
     view_scenes = view_scenes or {}
     scenes = [
         deepcopy(view_scenes[v["id"]])
@@ -132,7 +136,16 @@ def build_overview_scene(
         default=660,
     )
     heights = [max(scenes[i].height for i in row) for row in rows]
-    result = Scene(title, width, sum(heights) + 260, title_lines=[title], content_top=100)
+    # Text formats read like the panels when they all run the same way.
+    panel_directions = {s.direction for s in scenes}
+    result = Scene(
+        title,
+        width,
+        sum(heights) + 260,
+        title_lines=[title],
+        content_top=100,
+        direction=panel_directions.pop() if len(panel_directions) == 1 else "",
+    )
     y = 100
     offsets = {}
     for row in rows:
@@ -211,7 +224,7 @@ def panel_groups(scene: Scene) -> list[tuple[Box, list[Box]]]:
 DEPLOYMENT_TITLES = {"aws": "AWS deployment", "gcp": "Google Cloud deployment"}
 
 
-def build_cloud_scene(model: dict) -> Scene:
+def build_cloud_scene(model: dict, direction: str = "auto") -> Scene:
     deployment = model["deployment"]
     by_id = {e["id"]: e for e in model["elements"]}
     frames = {n["id"]: n for n in deployment["nodes"]}
@@ -239,6 +252,7 @@ def build_cloud_scene(model: dict) -> Scene:
         relationships,
         parents,
         frames,
+        direction,
     )
 
 
