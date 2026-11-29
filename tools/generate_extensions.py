@@ -68,7 +68,7 @@ for name, value in {
         }
     },
 }.items():
-    (out / name).write_text(json.dumps(value, indent=2), encoding="utf-8")
+    (out / name).write_text(json.dumps(value, indent=2), encoding="utf-8", newline="\n")
 commands = [
     [
         "scenario-render",
