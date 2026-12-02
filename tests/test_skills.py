@@ -156,6 +156,34 @@ def test_packages_are_slim_and_release_tree_is_self_contained(tmp_path):
         write_plugin_tree(tmp_path / "nothing", tmp_path / "out")
 
 
+def test_plugin_paths_fit_the_windows_cache():
+    # Default cache prefix for a 20-character user name, 96 characters:
+    # C:\Users\<name>\.claude\plugins\cache\architecture-suite\architecture-suite\1.6.0\
+    # 96 + 104 keeps every installed path under 200 (MAX_PATH is 260).
+    from architecture_suite.distribution import _included
+
+    paths = [
+        f"skills/{folder}/{p.relative_to(SKILLS / folder).as_posix()}"
+        for folder in [*skill_names(SKILLS), RUNTIME_NAME]
+        for p in (SKILLS / folder).rglob("*")
+        if p.is_file() and _included(p.relative_to(SKILLS / folder))
+    ]
+    longest = max(paths, key=len)
+    assert len(longest) <= 104, longest
+
+
+def test_icon_file_names_are_content_addressed():
+    import hashlib
+    from asset_names import icon_file_name
+
+    taken = {}
+    name = icon_file_name(b"<svg/>", taken)
+    assert name == hashlib.sha256(b"<svg/>").hexdigest()[:12] + ".svg"
+    assert icon_file_name(b"<svg/>", taken) == name
+    with pytest.raises(SystemExit, match="collision"):
+        icon_file_name(b"<svg/>", {name: "another digest"})
+
+
 def test_skills_keep_short_runtime_and_rules_blocks():
     rules = SKILLS / RUNTIME_NAME / "references/skill-rules.md"
     assert rules.is_file() and "Rules for all C4 work" in rules.read_text(encoding="utf-8")

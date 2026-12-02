@@ -4,7 +4,7 @@ Usage: python tools/setup_gcp_assets.py --modern A:/Downloads/gcp-icons
            --legacy-zip A:/Downloads/google-cloud-legacy-icons.zip
 
 Writes into the runtime assets:
-  assets/gcp/modern/, assets/gcp/legacy/  icon files (SVG only, unmodified)
+  assets/gcp/modern/, assets/gcp/legacy/  icon files (SVG only, unmodified), named <12 hex of SHA-256>.svg
   assets/gcp-catalog.json                 service names, styles, sources and file names
   assets/manifest-gcp.json                SHA-256 per icon file
 and refreshes provenance.json and manifest.json. Review assets/licenses/GCP-USAGE.md by hand
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "skills/architecture-suite-runtime/scripts"
 sys.path.insert(0, str(RUNTIME))
 from architecture_suite.aws import gcp_key, validate_svg  # noqa: E402
+from asset_names import icon_file_name  # noqa: E402
 from build_manifest import main as build_manifest  # noqa: E402
 
 ASSETS = RUNTIME / "architecture_suite/assets"
@@ -82,10 +83,12 @@ def stem_of(path: Path) -> str:
     return re.sub(r"-512-color(?:-rgb)?$", "", path.stem)
 
 
-def put(directory: Path, name: str, data: bytes) -> str:
+def put(directory: Path, data: bytes, taken: dict) -> tuple[str, str]:
+    """Write one icon under its content-addressed name; return (name, SHA-256)."""
     validate_svg(data)
+    name = icon_file_name(data, taken)
     (directory / name).write_bytes(data)
-    return hashlib.sha256(data).hexdigest()
+    return name, hashlib.sha256(data).hexdigest()
 
 
 def main():
@@ -95,7 +98,7 @@ def main():
     parser.add_argument("--icons-out", type=Path, default=None)
     args = parser.parse_args()
     icons = args.icons_out or ASSETS / "gcp"
-    catalog, hashes = {}, {}
+    catalog, hashes, modern_names, legacy_names = {}, {}, {}, {}
     modern_dir, legacy_dir = icons / "modern", icons / "legacy"
     for directory in (modern_dir, legacy_dir):
         directory.mkdir(parents=True, exist_ok=True)
@@ -112,9 +115,10 @@ def main():
         ).strip("-")
         data = source.read_bytes()
         modern_hash.update(data)
-        hashes[f"modern/{key}.svg"] = put(modern_dir, f"{key}.svg", data)
+        name, digest = put(modern_dir, data, modern_names)
+        hashes[f"modern/{name}"] = digest
         catalog[key] = {
-            "file": f"modern/{key}.svg",
+            "file": f"modern/{name}",
             "style": "modern",
             "label": display,
             "kind": "category" if category else "product",
@@ -135,9 +139,10 @@ def main():
                 continue
             stem = Path(name).stem
             key = "GCP-Legacy-" + stem
-            hashes[f"legacy/{key}.svg"] = put(legacy_dir, f"{key}.svg", bundle.read(name))
+            icon, digest = put(legacy_dir, bundle.read(name), legacy_names)
+            hashes[f"legacy/{icon}"] = digest
             catalog[key] = {
-                "file": f"legacy/{key}.svg",
+                "file": f"legacy/{icon}",
                 "style": "legacy",
                 "label": stem.replace("_", " ").replace("-", " ").title(),
                 "kind": "product",

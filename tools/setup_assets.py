@@ -9,6 +9,7 @@ import sys
 import urllib.request
 import zipfile
 
+from asset_names import icon_file_name
 from build_manifest import main as build_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,7 +74,7 @@ def main():
     catalog = {}
     for stale in aws_dir.glob("*.svg"):
         stale.unlink()
-    seen = set()
+    seen, names = set(), {}
     with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
         for name in sorted(bundle.namelist()):
             # Keep all unique official SVGs, excluding macOS resource forks.
@@ -90,7 +91,7 @@ def main():
                 key = Path(name).stem.removesuffix("_64").removeprefix("Arch_")
                 if key in catalog:
                     key += "-" + digest[:8]
-                target = aws_dir / f"{key}.svg"
+                target = aws_dir / icon_file_name(data, names)
                 target.write_bytes(data)
                 catalog[key] = {"file": target.name, "archive_path": name}
     (ASSETS / "aws-catalog.json").write_text(

@@ -99,7 +99,7 @@ python tools/setup_gcp_assets.py --modern <gcp-icons folder> --legacy-zip <googl
 python tools/generate_gcp_samples.py
 ```
 
-It writes `assets/gcp/modern/` and `assets/gcp/legacy/` (SVG only, unmodified), `gcp-catalog.json`, `manifest-gcp.json`, `provenance.json` and `manifest.json`. No license file ships with the downloads; see `assets/licenses/GCP-USAGE.md` and re-check the terms before updating.
+It writes `assets/gcp/modern/` and `assets/gcp/legacy/` (SVG only, unmodified, each named by the first 12 hex characters of its SHA-256, from `tools/asset_names.py`; `setup_assets.py` names AWS icons the same way), `gcp-catalog.json`, `manifest-gcp.json`, `provenance.json` and `manifest.json`. No license file ships with the downloads; see `assets/licenses/GCP-USAGE.md` and re-check the terms before updating.
 
 ## Distribution and release
 

@@ -27,8 +27,6 @@ Setup needs network access and Python 3.11-3.14 (if your default `python` is out
 
 Other agent hosts (Codex, GitHub Copilot, Factory): download the host archive from the [latest release](https://github.com/tyler59simon/architecture-suite-plugin/releases), or install from a checkout with `python tools/install_skill.py --host codex|claude|copilot|factory|all --scope user|project`.
 
-Windows: paths inside the plugin reach about 240 characters at the default cache location. If installation or `doctor` reports missing files and your profile folder name is unusually long, enable long paths (`git config --global core.longpaths true`, and the `LongPathsEnabled` policy) or set `CLAUDE_CODE_PLUGIN_CACHE_DIR` to a short folder.
-
 ## Skills
 
 One plugin, ten skills, one shared offline runtime.

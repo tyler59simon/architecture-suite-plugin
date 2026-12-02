@@ -15,7 +15,7 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "9c7566d7adf17eccf87b4502b5eb1fab71c5c09d57a62e710b7b7931049ab028"
+    "sha256": "5a5b4a1686faba6d96d5f1709eded49911978418bbaf85798e876e8a2999bfe8"
   },
   "claude.zip": {
     "files": 2203,
@@ -33,7 +33,7 @@
     ],
     "plugin_manifest": ".claude-plugin/plugin.json",
     "status": "package-validated; agent behaviour evaluated with claude plugin eval (evals/)",
-    "sha256": "b84cf716d570c0b1471d2af22266b3855d0b38a57d1aa4b19d83e8bc697bdf47"
+    "sha256": "f47beaf35d7e7d1f23bac550733ad1e8f38e8af890efb160a8084da63cabb50e"
   },
   "copilot.zip": {
     "files": 2200,
@@ -51,7 +51,7 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "2aad6bb056741124a124ba4fcec1df9dce449149415590d074eca133cb84b5c6"
+    "sha256": "f3353200f57b98e327f7ffcd6a09fcbf1940fab28fb9b4d3bfc259b4f24cfdd5"
   },
   "factory.zip": {
     "files": 2203,
@@ -69,6 +69,6 @@
     ],
     "plugin_manifest": ".factory-plugin/plugin.json",
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "d5139f931ab12df0a36cec9519e7735a74e969cb5c6ec785439bba80a2f67b31"
+    "sha256": "14fc71a7a013a7b9809e7b31df8dd77add7ddc0046216be1a470b9b54f549437"
   }
 }
