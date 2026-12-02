@@ -408,24 +408,39 @@ def _cells(parent, values) -> None:
         _cell(parent, name, value)
 
 
-def _text(shape, lines, width: float, height: float, *, top: float, align: int = 1) -> None:
-    """One editable text block; each pre-wrapped (text, font, height) line is a paragraph."""
+def _text(
+    shape,
+    lines,
+    width: float,
+    height: float,
+    *,
+    top: float,
+    align: int = 1,
+    pin: tuple[float, float] | None = None,
+    angle: float = 0,
+) -> None:
+    """One editable text block; each pre-wrapped (text, font, height) line is a paragraph.
+
+    The block is centred in the shape unless `pin` gives its centre in the shape's local
+    inches, and `angle` turns it against the shape's own rotation.
+    """
     if not lines:
         return
     # Lines are already wrapped to the scene's font metrics. A wider text block keeps a
     # substituted font (Roboto not installed) from wrapping them again.
     w, h = width / 96, height / 96
     block = w * 1.25 + 0.5
+    px, py = pin or (w / 2, h / 2)
     _cells(
         shape,
         (
-            ("TxtPinX", w / 2),
-            ("TxtPinY", h / 2),
+            ("TxtPinX", px),
+            ("TxtPinY", py),
             ("TxtWidth", block),
             ("TxtHeight", h),
             ("TxtLocPinX", w / 2 if align == 0 else block / 2),
             ("TxtLocPinY", h / 2),
-            ("TxtAngle", 0),
+            ("TxtAngle", angle),
             ("TopMargin", top / 96),
             ("BottomMargin", 0),
             ("LeftMargin", 0),
@@ -748,19 +763,21 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
                 )
         if edge.label:
             b = edge.label
-            _, label = shape2d(b.x, b.y, b.width, b.height)
-            stroke(label, "#ffffff", NO_LINE, "#ffffff")
-            _cell(label, "Rounding", 3 / 96)
-            backing = ET.SubElement(label, "Section", N="Geometry", IX="0")
-            _cells(backing, (("NoFill", 0), ("NoLine", 1)))
-            _rectangle(backing)
+            # The label is the connector's own text, pinned at the label centre in the
+            # connector's local frame and turned back to horizontal, so it moves with
+            # the connector. A white text background covers the line underneath.
+            cx, cy = (b.x + b.width / 2) / 96, (page_height - b.y - b.height / 2) / 96
+            dx, dy = cx - bx, cy - by
+            _cells(shape, (("TextBkgnd", "#ffffff"), ("TextBkgndTrans", 0)))
             # Edge labels use the same top inset as the SVG exporter.
             _text(
-                label,
+                shape,
                 [(ln.text, ln.font, ln.height) for ln in b.label.lines],
                 b.width,
                 b.height,
                 top=5,
+                pin=(dx * cos + dy * sin, dy * cos - dx * sin),
+                angle=-angle,
             )
 
     key_lines = _key(scene)

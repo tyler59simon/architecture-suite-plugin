@@ -1,5 +1,6 @@
 import io
 import json
+import math
 import zipfile
 import xml.etree.ElementTree as ET
 from copy import deepcopy
@@ -113,6 +114,38 @@ def test_vsdx_package_shapes_geometry_and_glue(model):
     assert len(page.findall(".//v:ForeignData", NS)) == sum(
         1 for b in scene.boxes if b.label.icon
     )
+
+
+def test_vsdx_arrow_labels_are_connector_text(model):
+    """Moving a box in Visio moves the labels of its connectors with them."""
+    scene = _container_scene(model)
+    labelled = [e for e in scene.edges if e.points and e.label]
+    assert labelled
+    page = _page(render_scene_vsdx(scene))
+    edges = _shapes(page, "edge-")
+    for edge in labelled:
+        shape = edges[edge.id]
+        assert "".join(shape.find("v:Text", NS).itertext()) == edge.label.label.plain()
+        cells = _cells(shape)
+        assert cells["TextBkgnd"] == "#ffffff" and cells["TextBkgndTrans"] == "0"
+        # Map the local text pin back to the page: rotate by the connector angle
+        # and add its begin point.
+        angle = float(cells["Angle"])
+        u, v = float(cells["TxtPinX"]), float(cells["TxtPinY"])
+        x = float(cells["BeginX"]) + u * math.cos(angle) - v * math.sin(angle)
+        y = float(cells["BeginY"]) + u * math.sin(angle) + v * math.cos(angle)
+        b = edge.label
+        assert x == pytest.approx((b.x + b.width / 2) / 96, abs=1e-5)
+        assert y == pytest.approx((scene.height - b.y - b.height / 2) / 96, abs=1e-5)
+        assert float(cells["TxtAngle"]) == pytest.approx(-angle, abs=1e-5)
+    # No other shape carries an arrow label.
+    others = [
+        "".join(t.itertext())
+        for s in page.findall("v:Shapes/v:Shape", NS)
+        if not (s.get("NameU") or "").startswith("edge-")
+        for t in s.findall("v:Text", NS)
+    ]
+    assert not {e.label.label.plain() for e in labelled} & set(others)
 
 
 @pytest.mark.browser
