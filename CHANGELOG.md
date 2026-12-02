@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Layout warnings for long detours and far-away labels:** `verify`, `plan-fidelity.json` and `architecture-report.md` now list `warnings` for each diagram beside its `findings`. `readability-long-detour` names an arrow whose route is more than 1,500 px longer than the straight orthogonal distance between its ends. `readability-label-reach` names an arrow whose label sits more than 800 px from both boxes it joins. Warnings do not block publishing. Each diagram also reports `detour_excess_max` and `label_reach_max`. In the examples, only the payments webhook arrow (Merchant Webhook Endpoint to Payments API) is flagged.
+- **Layout warnings for long detours and far-away labels:** `verify`, `plan-fidelity.json` and `architecture-report.md` now list `warnings` for each diagram beside its `findings`. `readability-long-detour` names an arrow whose route is more than 1,500 px longer than the straight orthogonal distance between its ends. `readability-label-reach` names an arrow whose label sits more than 800 px from both boxes it joins. Warnings do not block publishing. Each diagram also reports `detour_excess_max` and `label_reach_max`. In the examples, warnings name the payments webhook arrow (Merchant Webhook Endpoint to Payments API) in the containers, executive and small-multiples views, and two component arrows in the progressive and complete overviews.
 
 ### Fixed
 

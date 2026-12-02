@@ -675,6 +675,80 @@
       "warnings": 0
     }
   },
+  "ride-dispatch-from-source-code": {
+    "01-system-context/system-context": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "03-components/component-ridepulse-repo-go-notifier": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "03-components/component-ridepulse-repo-node-ingest": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "03-components/component-ridepulse-repo-python-dispatch": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 34,
+      "warnings": 0
+    },
+    "04-code/code-ridepulse-repo-go-notifier-notifier-main-go": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 162,
+      "warnings": 0
+    }
+  },
   "ride-dispatch-large-overviews": {
     "05-overview/overview-complete": {
       "bends": 36,
@@ -690,6 +764,170 @@
       "detour_excess_max": 99,
       "findings": 0,
       "label_reach_max": 644,
+      "warnings": 0
+    }
+  },
+  "ride-dispatch-legacy-icons": {
+    "01-system-context/system-context": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 124,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 28,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 644,
+      "warnings": 0
+    },
+    "03-components/component-dispatch-service": {
+      "bends": 14,
+      "crossings": 1,
+      "detour_excess_max": 99,
+      "findings": 0,
+      "label_reach_max": 280,
+      "warnings": 0
+    },
+    "03-components/component-rider-gateway": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "04-code/code-auth-middleware": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fare-pricer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "04-code/code-matching-engine": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 115,
+      "warnings": 0
+    },
+    "04-code/code-trip-controller": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 28,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 283,
+      "warnings": 0
+    },
+    "06-gcp-deployment/gcp-deployment": {
+      "bends": 40,
+      "crossings": 3,
+      "detour_excess_max": 935,
+      "findings": 0,
+      "label_reach_max": 343,
+      "warnings": 0
+    }
+  },
+  "ride-dispatch-modern-icons": {
+    "01-system-context/system-context": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 124,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 30,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 644,
+      "warnings": 0
+    },
+    "03-components/component-dispatch-service": {
+      "bends": 14,
+      "crossings": 1,
+      "detour_excess_max": 99,
+      "findings": 0,
+      "label_reach_max": 272,
+      "warnings": 0
+    },
+    "03-components/component-rider-gateway": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "04-code/code-auth-middleware": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fare-pricer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "04-code/code-matching-engine": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 115,
+      "warnings": 0
+    },
+    "04-code/code-trip-controller": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 28,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 235,
+      "warnings": 0
+    },
+    "06-gcp-deployment/gcp-deployment": {
+      "bends": 40,
+      "crossings": 3,
+      "detour_excess_max": 935,
+      "findings": 0,
+      "label_reach_max": 343,
       "warnings": 0
     }
   },

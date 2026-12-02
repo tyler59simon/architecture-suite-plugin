@@ -5,7 +5,37 @@ Accepting a worse layout on purpose: python tools/layout_metrics.py --update, an
 
 import pytest
 
-from layout_metrics import CASES, compare, load_snapshot, metrics
+import os
+
+from architecture_suite.aws import GCP_ICON_ENV, gcp_icon_root
+from layout_metrics import (
+    CASES,
+    _bundled_icons,
+    compare,
+    coverage_problems,
+    load_snapshot,
+    metrics,
+)
+
+
+def test_metrics_use_the_bundled_icons_even_with_an_override(monkeypatch, tmp_path):
+    """An icon override folder changes icon sizes, so it must not reach the snapshot."""
+    monkeypatch.setenv(GCP_ICON_ENV, str(tmp_path))
+    assert gcp_icon_root() == tmp_path
+    with _bundled_icons():
+        assert gcp_icon_root() != tmp_path
+    assert os.environ[GCP_ICON_ENV] == str(tmp_path)  # restored afterwards
+
+
+def test_snapshot_covers_every_case_and_metric():
+    """A case or metric missing from the snapshot would silently stop being checked."""
+    assert not coverage_problems(load_snapshot())
+    first, *rest = CASES
+    broken = {case: {"v": {"bends": 1}} for case in rest} | {"retired": {}}
+    problems = coverage_problems(broken)
+    assert f"{first}: not in the snapshot" in problems
+    assert "retired: in the snapshot but not a case" in problems
+    assert any("snapshot lacks crossings" in p for p in problems)
 
 
 @pytest.mark.slow

@@ -257,11 +257,26 @@ def test_layout_warnings_for_long_detours_and_far_labels():
     assert _warning_codes(scene) == {("readability-label-reach", "far")}
     scene.edges = [labelled("near", 100 + LABEL_REACH_PX - 200)]
     assert not layout_warnings(scene)
-    # Warnings are reported but never make the layout report fail.
-    scene.edges = [labelled("far", 100 + LABEL_REACH_PX + 100)]
-    report = renderers._layout_report([("view", {}, scene)])
+    # Warnings never make the layout report fail: a scene with no findings, whose one arrow
+    # dips 900 px below its boxes with the label on the bottom segment, warns and stays ok.
+    a = Box("a", "card", 100, 200, 100, 100, label)
+    # 1,050 px apart, so the 2,850 px route stays under the blocking 6x readability-detour.
+    b = Box("b", "card", 1200, 200, 100, 100, label)
+    dip = Edge(
+        "dip",
+        "a",
+        "b",
+        [(150, 300), (150, 1200), (1250, 1200), (1250, 300)],
+        Box("dip-label", "edge-label", 680, 1190, 40, 20, label),
+    )
+    clean = Scene("warn", 1400, 1400, [a, b], [dip], ["warn"], 100, 1350)
+    report = renderers._layout_report([("view", {}, clean)])
     diagram = report["diagrams"]["view"]
-    assert diagram["warnings"] and report["ok"] == (not diagram["findings"])
+    assert diagram["findings"] == [] and report["ok"]
+    assert {w["code"] for w in diagram["warnings"]} == {
+        "readability-long-detour",
+        "readability-label-reach",
+    }
 
 
 def test_payments_containers_view_warns_only_about_the_webhook_detour():
