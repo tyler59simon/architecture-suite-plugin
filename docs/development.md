@@ -80,6 +80,8 @@ claude plugin eval . --tag e2e --allow-tools Bash Write Edit --no-publish
 
 `--ablation none` scores the skill-fired graders (with the default baseline arm they are indicators only). Results go to the ignored `evals/results/`.
 
+Before a release, run the `Agent evals` workflow (`gh workflow run evals.yml`). It runs every case three times on Linux with a $30 cost ceiling and fails unless all three runs of every case pass; the job summary lists runs passed per case and the cost.
+
 ## Samples and assets
 
 ```text

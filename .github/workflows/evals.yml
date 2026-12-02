@@ -9,10 +9,10 @@ on:
         default: trigger negative safety e2e
       runs:
         description: Runs per case
-        default: '1'
+        default: '3'
       max_cost_usd:
         description: Hard cost ceiling for the whole run
-        default: '10'
+        default: '30'
 permissions:
   contents: read
 
@@ -46,6 +46,26 @@ jobs:
           claude plugin eval . --tag $TAGS --runs "$RUNS" --allow-tools Bash Write Edit \
             --ablation none --no-publish --trust-plugin --threshold 0.8 \
             --max-cost-usd "$MAX_COST" --json evals-result.json
+      - name: Every run of every case must pass
+        if: always() && hashFiles('evals-result.json') != ''
+        shell: python
+        run: |
+          import json, os, sys
+          result = json.load(open("evals-result.json", encoding="utf-8"))
+          lines = ["| Case | Runs passed | Pass rate |", "| --- | --- | --- |"]
+          failed = []
+          for case in result["cases"]:
+              runs = case["arms"]["with"]
+              passed = sum(1 for run in runs if run["passed"])
+              lines.append(f"| {case['name']} | {passed}/{len(runs)} | {passed / len(runs):.0%} |")
+              if passed < len(runs):
+                  failed.append(case["name"])
+          lines.append(f"\nCost: ${result['costUsd']:.2f}" + (" (partial: cost ceiling hit)" if result["partial"] else ""))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          if failed or result["partial"]:
+              sys.exit(f"Not every run passed: {', '.join(failed) or 'run stopped at the cost ceiling'}")
       - uses: actions/upload-artifact@v4
         if: always()
         with:
