@@ -187,6 +187,39 @@ def test_plan_merging_and_limits():
 
 
 @pytest.mark.parametrize(
+    "source",
+    [
+        "```YAML\na: [1]\n```",
+        "~~~yaml\na: [1]\n~~~",
+        "```yaml title=plan.yaml\na: [1]\n```",
+        "```Yml\na: [1]\n```",
+        "````yaml\na: [1]\n````",
+        "```text\n```yaml\nb: 2\n```\n```yaml\na: [1]\n```",
+        "~~~yaml\na: [1]\nb: |\n  ```\n~~~",
+    ],
+)
+def test_plan_fence_spellings(source):
+    assert parse_plan_document(source)["a"][0] == 1
+
+
+def test_plan_fences_mixed_case_merge():
+    assert parse_plan_document("```yaml\na: [1]\n```\n\n```YAML\na: [2]\n```") == {
+        "a": [1, 2]
+    }
+    assert parse_plan_document("````yaml\nt: |\n  ```\n  x\n````")["t"] == "```\nx"
+
+
+def test_plan_fence_advisories():
+    from architecture_suite.plan import fence_advisories
+
+    source = "```yaml\nsystem: {}\n```\n\n```\ncontainers: []\nflows: []\n```\n```json\n[1]\n```"
+    (finding,) = fence_advisories(source)
+    assert finding.code == "non-yaml-fence" and not finding.blocking
+    assert finding.where == "line 5" and "containers, flows" in finding.message
+    assert fence_advisories("```yaml\ncontainers: []\n```\n```python\nx = [\n```") == []
+
+
+@pytest.mark.parametrize(
     "mutate",
     [
         lambda p: p.update(unknown=[]),

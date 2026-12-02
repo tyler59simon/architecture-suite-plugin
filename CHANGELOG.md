@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Plan fences follow CommonMark:** `plan-render`, `plan-lint` and `plan-review` read ```` ```YAML ````, `~~~yaml`, longer fences (```` ````yaml ````) and info strings with attributes (```` ```yaml title=plan.yaml ````). Before, a block spelled any way other than ```` ```yaml ```` or ```` ```yml ```` was skipped without a warning. A `yaml` line inside another fence is now treated as text. `plan-lint` reports a `non-yaml-fence` advisory when a fence that is not marked yaml holds plan sections such as `containers:` or `flows:`.
+
 ## 1.5.0 - diagram direction and complete inventory routes
 
 Diagrams can be laid out left to right or top to bottom with `--direction`, inventory routes carry their full class and blueprint paths and skip commented-out code, and long URI passwords are masked.

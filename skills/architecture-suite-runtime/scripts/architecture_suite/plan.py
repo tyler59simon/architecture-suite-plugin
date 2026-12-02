@@ -76,25 +76,49 @@ def parse_yaml(source: str, line_offset: int = 0) -> Any:
         raise PlanError(f"Malformed YAML: {str(exc)[:200]}") from exc
 
 
-def parse_plan_document(source: str) -> dict:
+FENCE_OPEN = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+
+
+def _fenced_blocks(source: str):
+    """Yield (language, body, start, closed) for each CommonMark fenced block.
+
+    `language` is the first info-string word in lower case; `start` is the
+    number of file lines before the body. Lines inside any fence are content,
+    and a fence closes only on the same character at least as long as it opened.
+    """
+    fence = None
+    for number, line in enumerate(source.splitlines(), 1):
+        if fence is None:
+            match = FENCE_OPEN.fullmatch(line)
+            if match and not (match[1][0] == "`" and "`" in match[2]):
+                words = match[2].split()
+                fence = (match[1], words[0].lower() if words else "", number, [])
+        elif re.fullmatch(r"\s*(`{3,}|~{3,})\s*", line) and (
+            line.strip()[0] == fence[0][0] and len(line.strip()) >= len(fence[0])
+        ):
+            yield fence[1], "\n".join(fence[3]), fence[2], True
+            fence = None
+        else:
+            fence[3].append(line)
+    if fence is not None:
+        yield fence[1], "\n".join(fence[3]), fence[2], False
+
+
+def _plan_source(source: str) -> str:
     source = source.removeprefix("\ufeff")  # editors on Windows may add a BOM
     if len(source) > 2_000_000:
         raise PlanError("Plan exceeds 2 MB")
+    return source
+
+
+def parse_plan_document(source: str) -> dict:
     blocks = []
-    current = None
-    start = 0
-    for number, line in enumerate(source.splitlines(), 1):
-        if re.fullmatch(r"\s*```ya?ml\s*", line):
-            if current is not None:
-                raise PlanError("Unclosed YAML fence")
-            current = []
-            start = number  # the block's first line is the next file line
-        elif current is not None and line.strip() == "```":
-            blocks.append(("\n".join(current), start))
-            current = None
-        elif current is not None:
-            current.append(line)
-    if current is not None or not blocks:
+    for language, body, start, closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            if not closed:
+                raise PlanError("Expected closed fenced YAML blocks")
+            blocks.append((body, start))
+    if not blocks:
         raise PlanError("Expected closed fenced YAML blocks")
     result = {}
     for block, offset in blocks:
@@ -136,6 +160,30 @@ def errors(findings: list[Finding]) -> list[Finding]:
 
 def advisories(findings: list[Finding]) -> list[Finding]:
     return [f for f in findings if not f.blocking]
+
+
+def fence_advisories(source: str) -> list[Finding]:
+    """Advise on non-YAML fences that look like plan blocks, which compile skips."""
+    findings = []
+    for language, body, start, _closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            continue
+        try:
+            value = parse_yaml(body, start)
+        except PlanError:
+            continue
+        keys = sorted(set(value) & set(SECTION_KEYS)) if isinstance(value, dict) else []
+        if keys:
+            findings.append(
+                Finding(
+                    "non-yaml-fence",
+                    f"Fence is not marked yaml, so its {', '.join(keys)} are ignored; "
+                    "open it with ```yaml",
+                    f"line {start}",
+                    ADVISORY,
+                )
+            )
+    return findings
 
 
 def _entries(plan):

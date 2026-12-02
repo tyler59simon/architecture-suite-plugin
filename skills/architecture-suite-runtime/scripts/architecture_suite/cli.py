@@ -26,6 +26,7 @@ from .overview_layout import normalize_overview_styles
 from .plan import (
     compile_plan,
     errors,
+    fence_advisories,
     lint_plan,
     parse_plan_document,
     render_plan,
@@ -218,10 +219,9 @@ def cmd_doctor(args) -> int:
 
 
 def cmd_plan_lint(args) -> int:
-    plan = parse_plan_document(
-        canonical_existing_file(Path(args.plan), "--plan").read_text(encoding="utf-8")
-    )
-    findings = lint_plan(plan, args.gcp_icon_style)
+    source = canonical_existing_file(Path(args.plan), "--plan").read_text(encoding="utf-8")
+    plan = parse_plan_document(source)
+    findings = lint_plan(plan, args.gcp_icon_style) + fence_advisories(source)
     _json_print(
         {
             "operation": "plan-lint",
