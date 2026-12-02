@@ -80,7 +80,14 @@ claude plugin eval . --tag e2e --allow-tools Bash Write Edit --no-publish
 
 `--ablation none` scores the skill-fired graders (with the default baseline arm they are indicators only). Results go to the ignored `evals/results/`.
 
-Before a release, run the `Agent evals` workflow (`gh workflow run evals.yml`). It runs every case three times on Linux with a $30 cost ceiling and fails unless all three runs of every case pass; the job summary lists runs passed per case and the cost. It needs the `ANTHROPIC_API_KEY` repository secret.
+Evals run only on a maintainer's machine under their Claude Code login, never in CI. Before a release, run every case three times and check that all runs passed:
+
+```text
+claude plugin eval . --tag trigger negative safety --runs 3 --ablation none --no-publish --max-cost-usd 30
+python tools/eval_gate.py
+```
+
+`tools/eval_gate.py` reads the newest `evals/results/*/aggregate-result.json`, prints runs passed per case and the cost, and exits 1 unless every run of every case passed. The `e2e` case needs a shell sandbox, which `claude plugin eval` has only on Linux and macOS; on Windows it refuses the case.
 
 ## Samples and assets
 
