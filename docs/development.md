@@ -63,6 +63,7 @@ npm audit --audit-level=moderate
 | `tools/generate_gcp_samples.py` | Regenerates `examples/ride-dispatch`. |
 | `tools/examples_gcp.py` | The RidePulse plan that `generate_gcp_samples.py` and the Google Cloud tests share. |
 | `tools/generate_extensions.py` | Regenerates `examples/cli-features` and the fixtures the plugin ships. |
+| `tools/layout_metrics.py` | Compares every example view's layout metrics with `examples/layout-metrics.json`; `--update` rewrites the snapshot. |
 
 ## Dependencies
 
@@ -87,6 +88,8 @@ python tools/generate_gcp_samples.py       # examples/ride-dispatch (RidePulse o
 python tools/generate_samples.py           # examples/starter-systems (three small AWS systems)
 python tools/generate_extensions.py        # examples/cli-features, and the small fixtures the plugin ships
 ```
+
+`examples/layout-metrics.json` records the crossings, bends, longest detour, farthest label and finding and warning counts of every example view. The slow test `tests/test_layout_golden.py` fails when a number grows by more than max(1, 5%), or when a view appears or disappears; `python tools/layout_metrics.py` prints the same comparison. When a layout change is intended, run `python tools/layout_metrics.py --update` and review the diff with the change. The generators never update this file.
 
 Samples live in `examples/`, outside the shipped plugin, and are explicitly fictional. The generators write a variant only where it differs from its reference (`tools/sample_dedupe.py`), and a test rejects byte-identical files. To refresh bundled dependencies, run `npm ci --ignore-scripts`, `python tools/setup_assets.py`, `python tools/build_schemas.py` and `python tools/build_extension_schemas.py`. After editing any bundled asset by hand, run `python tools/build_manifest.py`. Review asset sources, licenses and checksums before distributing. The setup utilities access the network; normal generation does not.
 

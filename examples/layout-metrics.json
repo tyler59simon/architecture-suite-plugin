@@ -1,0 +1,1014 @@
+{
+  "payments-aws": {
+    "01-system-context/system-context": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 123,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 52,
+      "crossings": 6,
+      "detour_excess_max": 2378,
+      "findings": 0,
+      "label_reach_max": 913,
+      "warnings": 2
+    },
+    "03-components/component-card-vault": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 118,
+      "warnings": 0
+    },
+    "03-components/component-fraud-scoring": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 78,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "03-components/component-ledger-service": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "03-components/component-payment-orchestrator": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 592,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "03-components/component-payments-api": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 236,
+      "warnings": 0
+    },
+    "04-code/code-3ds-handler": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-acquirer-router": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-balance-calculator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-card-tokenizer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-envelope-encryptor": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-idempotency-guard": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-journal-writer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-merchant-authenticator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-intents-controller": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-state-machine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 50,
+      "warnings": 0
+    },
+    "04-code/code-risk-scorer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-rules-engine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 50,
+      "crossings": 3,
+      "detour_excess_max": 939,
+      "findings": 0,
+      "label_reach_max": 1008,
+      "warnings": 1
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "06-aws-deployment/aws-deployment": {
+      "bends": 32,
+      "crossings": 1,
+      "detour_excess_max": 762,
+      "findings": 0,
+      "label_reach_max": 438,
+      "warnings": 0
+    }
+  },
+  "payments-aws-large-overviews": {
+    "05-overview/overview-complete": {
+      "bends": 52,
+      "crossings": 3,
+      "detour_excess_max": 1981,
+      "findings": 0,
+      "label_reach_max": 2020,
+      "warnings": 3
+    },
+    "05-overview/overview-progressive": {
+      "bends": 54,
+      "crossings": 2,
+      "detour_excess_max": 1983,
+      "findings": 0,
+      "label_reach_max": 1624,
+      "warnings": 3
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 104,
+      "crossings": 8,
+      "detour_excess_max": 2378,
+      "findings": 0,
+      "label_reach_max": 913,
+      "warnings": 2
+    }
+  },
+  "payments-aws-left-to-right": {
+    "01-system-context/system-context": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 249,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 54,
+      "crossings": 6,
+      "detour_excess_max": 2652,
+      "findings": 0,
+      "label_reach_max": 962,
+      "warnings": 2
+    },
+    "03-components/component-card-vault": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 240,
+      "warnings": 0
+    },
+    "03-components/component-fraud-scoring": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 75,
+      "findings": 0,
+      "label_reach_max": 238,
+      "warnings": 0
+    },
+    "03-components/component-ledger-service": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 236,
+      "warnings": 0
+    },
+    "03-components/component-payment-orchestrator": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 344,
+      "findings": 0,
+      "label_reach_max": 241,
+      "warnings": 0
+    },
+    "03-components/component-payments-api": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 236,
+      "warnings": 0
+    },
+    "04-code/code-3ds-handler": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-acquirer-router": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-balance-calculator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-card-tokenizer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-envelope-encryptor": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-idempotency-guard": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-journal-writer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-merchant-authenticator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-intents-controller": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-state-machine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 173,
+      "warnings": 0
+    },
+    "04-code/code-risk-scorer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-rules-engine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 48,
+      "crossings": 6,
+      "detour_excess_max": 1404,
+      "findings": 0,
+      "label_reach_max": 892,
+      "warnings": 1
+    },
+    "06-aws-deployment/aws-deployment": {
+      "bends": 32,
+      "crossings": 2,
+      "detour_excess_max": 909,
+      "findings": 0,
+      "label_reach_max": 561,
+      "warnings": 0
+    }
+  },
+  "payments-gcp": {
+    "01-system-context/system-context": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 123,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 52,
+      "crossings": 6,
+      "detour_excess_max": 2378,
+      "findings": 0,
+      "label_reach_max": 913,
+      "warnings": 2
+    },
+    "03-components/component-card-vault": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 118,
+      "warnings": 0
+    },
+    "03-components/component-fraud-scoring": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 78,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "03-components/component-ledger-service": {
+      "bends": 4,
+      "crossings": 1,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "03-components/component-payment-orchestrator": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 592,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "03-components/component-payments-api": {
+      "bends": 14,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 236,
+      "warnings": 0
+    },
+    "04-code/code-3ds-handler": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-acquirer-router": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-balance-calculator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-card-tokenizer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-envelope-encryptor": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-idempotency-guard": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-journal-writer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-merchant-authenticator": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-intents-controller": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-payment-state-machine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 50,
+      "warnings": 0
+    },
+    "04-code/code-risk-scorer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "04-code/code-rules-engine": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 50,
+      "crossings": 3,
+      "detour_excess_max": 939,
+      "findings": 0,
+      "label_reach_max": 1008,
+      "warnings": 1
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "06-gcp-deployment/gcp-deployment": {
+      "bends": 34,
+      "crossings": 4,
+      "detour_excess_max": 976,
+      "findings": 0,
+      "label_reach_max": 400,
+      "warnings": 0
+    }
+  },
+  "payments-gcp-large-overviews": {
+    "05-overview/overview-complete": {
+      "bends": 52,
+      "crossings": 3,
+      "detour_excess_max": 1981,
+      "findings": 0,
+      "label_reach_max": 2020,
+      "warnings": 3
+    },
+    "05-overview/overview-progressive": {
+      "bends": 54,
+      "crossings": 2,
+      "detour_excess_max": 1983,
+      "findings": 0,
+      "label_reach_max": 1624,
+      "warnings": 3
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 104,
+      "crossings": 8,
+      "detour_excess_max": 2378,
+      "findings": 0,
+      "label_reach_max": 913,
+      "warnings": 2
+    }
+  },
+  "ride-dispatch": {
+    "01-system-context/system-context": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 124,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 28,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 644,
+      "warnings": 0
+    },
+    "03-components/component-dispatch-service": {
+      "bends": 14,
+      "crossings": 1,
+      "detour_excess_max": 99,
+      "findings": 0,
+      "label_reach_max": 280,
+      "warnings": 0
+    },
+    "03-components/component-rider-gateway": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 116,
+      "warnings": 0
+    },
+    "04-code/code-auth-middleware": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fare-pricer": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "04-code/code-matching-engine": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 115,
+      "warnings": 0
+    },
+    "04-code/code-trip-controller": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 28,
+      "crossings": 3,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 283,
+      "warnings": 0
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 38,
+      "crossings": 9,
+      "detour_excess_max": 99,
+      "findings": 0,
+      "label_reach_max": 398,
+      "warnings": 0
+    },
+    "06-gcp-deployment/gcp-deployment": {
+      "bends": 40,
+      "crossings": 3,
+      "detour_excess_max": 935,
+      "findings": 0,
+      "label_reach_max": 343,
+      "warnings": 0
+    }
+  },
+  "ride-dispatch-large-overviews": {
+    "05-overview/overview-complete": {
+      "bends": 36,
+      "crossings": 10,
+      "detour_excess_max": 152,
+      "findings": 0,
+      "label_reach_max": 478,
+      "warnings": 0
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 62,
+      "crossings": 4,
+      "detour_excess_max": 99,
+      "findings": 0,
+      "label_reach_max": 644,
+      "warnings": 0
+    }
+  },
+  "starter-order-platform": {
+    "01-system-context/system-context": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-api": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-worker": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fulfillment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-payment-adapter": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-request-controller": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-complete": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 56,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "06-aws-deployment/aws-deployment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 101,
+      "warnings": 0
+    }
+  },
+  "starter-research-portal": {
+    "01-system-context/system-context": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-api": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-worker": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fulfillment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-payment-adapter": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-request-controller": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-complete": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 56,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "06-aws-deployment/aws-deployment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 101,
+      "warnings": 0
+    }
+  },
+  "starter-telemetry-platform": {
+    "01-system-context/system-context": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-api": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "03-components/component-worker": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-fulfillment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-payment-adapter": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "04-code/code-request-controller": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "05-overview/overview-complete": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 56,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-hierarchy": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 4,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "05-overview/overview-small-multiples": {
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 114,
+      "findings": 0,
+      "label_reach_max": 114,
+      "warnings": 0
+    },
+    "06-aws-deployment/aws-deployment": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 101,
+      "warnings": 0
+    }
+  }
+}
