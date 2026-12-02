@@ -35,10 +35,14 @@ def _key(scene) -> tuple:
     return key + ((CLAIM_KEY,) if claims else ())
 
 
+def _text_top(box) -> int:
+    """Distance from a box's top edge to its first text line."""
+    top = (10 if box.role == "frame" else 16) + box.label.top_pad
+    return top + (box.label.icon_size + 8 if box.label.icon else 0)
+
+
 def _placements(box):
-    y = box.y + (10 if box.role == "frame" else 16) + box.label.top_pad
-    if box.label.icon:
-        y += box.label.icon_size + 8
+    y = box.y + _text_top(box)
     for line in box.label.lines:
         y += line.height
         yield box.x + box.width / 2, y - 4, line
@@ -147,6 +151,27 @@ def render_scene_svg(scene: Scene) -> str:
     return "\n".join(parts)
 
 
+def _html_lines(lines) -> str:
+    """Pre-wrapped label lines as one draw.io HTML label, each at its own size."""
+    return "".join(
+        f'<div style="font-size:{ln.font}px;line-height:{ln.height}px">{html.escape(ln.text)}</div>'
+        for ln in lines
+    )
+
+
+def _midpoint(points) -> tuple[float, float]:
+    """The point halfway along a polyline by length, where draw.io anchors an edge label."""
+    segments = list(zip(points, points[1:]))
+    lengths = [math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in segments]
+    remaining = sum(lengths) / 2
+    for ((ax, ay), (bx, by)), length in zip(segments, lengths):
+        if length and remaining <= length:
+            t = remaining / length
+            return ax + (bx - ax) * t, ay + (by - ay) * t
+        remaining -= length
+    return points[0]
+
+
 def render_scene_drawio(scene: Scene) -> str:
     mxfile = ET.Element("mxfile", host="Architecture Suite", version="2.0")
     diagram = ET.SubElement(mxfile, "diagram", id="architecture", name=scene.title)
@@ -202,9 +227,10 @@ def render_scene_drawio(scene: Scene) -> str:
             "cylinder": f"shape=cylinder3;boundedLbl=1;backgroundOutline=1;size={CYLINDER_CAP};",
             "pill": "rounded=1;arcSize=25;",
         }.get(shape, "rounded=1;")
+        frame = box.role == "frame"
         vertex(
             cell_ids[box.id],
-            "",
+            "" if frame else _html_lines(box.label.lines),
             x,
             y,
             box.width,
@@ -212,38 +238,35 @@ def render_scene_drawio(scene: Scene) -> str:
             f"{geometry_style}fillColor={fill};strokeColor={stroke};"
             + (
                 "dashed=1;dashPattern=2 3;"
-                if box.role != "frame" and _claimed(box)
-                else f"dashed={int(box.role == 'frame')};"
+                if not frame and _claimed(box)
+                else f"dashed={int(frame)};"
+            )
+            + (
+                ""
+                if frame
+                # The label is the box's own text, laid out from the same top inset
+                # as the SVG, so it moves and edits with the box. The lines are
+                # already wrapped, so draw.io must not wrap them again.
+                else "html=1;align=center;verticalAlign=top;spacing=0;"
+                f"spacingTop={_text_top(box)};fontFamily=Roboto;"
             ),
             cell_ids.get(box.parent_id, "1"),
         )
-        for index, (tx, ty, line) in enumerate(_placements(box)):
-            ident = cell_ids[box.id] + f"-text-{index}"
-            style = f"text;html=1;align=center;fontSize={line.font};fontFamily=Roboto;spacing=0;"
-            if box.role == "frame":
+        if frame:
+            for index, (tx, ty, line) in enumerate(_placements(box)):
                 # Edges enter frames across their titles: add titles after the edges, at
                 # page coordinates and with a background, so they draw on top.
                 titles.append(
                     (
-                        ident,
+                        cell_ids[box.id] + f"-text-{index}",
                         html.escape(line.text),
                         tx - box.width / 2,
                         ty - line.font,
                         box.width,
                         line.height,
-                        style + "labelBackgroundColor=#ffffff;",
+                        f"text;html=1;align=center;fontSize={line.font};fontFamily=Roboto;"
+                        "spacing=0;labelBackgroundColor=#ffffff;",
                     )
-                )
-            else:
-                vertex(
-                    ident,
-                    html.escape(line.text),
-                    tx - box.x - box.width / 2,
-                    ty - box.y - line.font,
-                    box.width,
-                    line.height,
-                    style,
-                    cell_ids[box.id],
                 )
         if box.label.icon:
             uri = "data:image/svg+xml," + quote(
@@ -270,10 +293,12 @@ def render_scene_drawio(scene: Scene) -> str:
                 f"exitX={(sx - source.x) / source.width};exitY={(sy - source.y) / source.height};exitPerimeter=0;"
                 f"entryX={(dx - destination.x) / destination.width};entryY={(dy - destination.y) / destination.height};entryPerimeter=0;noEdgeStyle=1;"
             )
+        label = edge.label
         cell = ET.SubElement(
             root,
             "mxCell",
             id=f"e{edge_index}",
+            value=_html_lines(label.label.lines) if label else "",
             edge="1",
             parent="1",
             source=cell_ids[edge.source_id],
@@ -285,11 +310,27 @@ def render_scene_drawio(scene: Scene) -> str:
                 else f"dashed={int(edge.kind in {'lifeline', 'response'})};"
             )
             + "rounded=0;strokeColor=#526580;"
+            + (
+                "html=1;labelBackgroundColor=#ffffff;fontFamily=Roboto;spacing=0;"
+                if label
+                else ""
+            )
             + connection_style,
         )
         geometry = ET.SubElement(
             cell, "mxGeometry", relative="1", attrib={"as": "geometry"}
         )
+        if label and edge.points:
+            # The label is the edge's own text: draw.io places it at the path midpoint
+            # plus this offset, so it follows the arrow when either end moves.
+            mx, my = _midpoint(edge.points)
+            ET.SubElement(
+                geometry,
+                "mxPoint",
+                x=str(label.x + label.width / 2 - mx),
+                y=str(label.y + label.height / 2 - my),
+                attrib={"as": "offset"},
+            )
         if edge.points:
             for (x, y), name in (
                 (edge.points[0], "sourcePoint"),
@@ -301,17 +342,6 @@ def render_scene_drawio(scene: Scene) -> str:
             array = ET.SubElement(geometry, "Array", attrib={"as": "points"})
             for x, y in edge.points[1:-1]:
                 ET.SubElement(array, "mxPoint", x=str(x), y=str(y))
-        if edge.label:
-            b = edge.label
-            vertex(
-                f"e{edge_index}-label",
-                "<br>".join(html.escape(ln.text) for ln in b.label.lines),
-                b.x,
-                b.y,
-                b.width,
-                b.height,
-                "text;html=1;fillColor=#ffffff;fontSize=11;fontFamily=Roboto;spacing=0;",
-            )
     for title in titles:
         vertex(*title)
     vertex(
@@ -631,15 +661,12 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
                 _cell(shape, "Rounding", (28 if shape_kind == "pill" else 6) / 96)
                 _rectangle(geometry)
         # Same top inset as _placements(), so text lands where the SVG puts it.
-        top = (10 if box.role == "frame" else 16) + box.label.top_pad
-        if box.label.icon:
-            top += box.label.icon_size + 8
         _text(
             shape,
             [(ln.text, ln.font, ln.height) for ln in box.label.lines],
             box.width,
             box.height,
-            top=top,
+            top=_text_top(box),
         )
         if box.label.icon in media:
             size = box.label.icon_size

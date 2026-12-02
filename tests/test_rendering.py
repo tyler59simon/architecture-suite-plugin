@@ -7,6 +7,7 @@ import pytest
 from PIL import Image
 from architecture_suite import renderers
 from architecture_suite.scene import build_view_scene_elk
+from architecture_suite import emit
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
 from architecture_suite.layout_host import layout_graph
 from architecture_suite.overview_layout import (
@@ -292,6 +293,54 @@ def test_export_xml_and_shared_geometry(model):
         assert cell.get("target") == cell_ids[edge.destination_id]
     source = renderers.render_mermaid(model, view)
     assert source.startswith("%% Architecture Suite") and "«container»" in source
+
+
+def _drawio_label_text(value: str) -> list[str]:
+    return [
+        "".join(div.itertext())
+        for div in ET.fromstring(f"<label>{value}</label>").findall("div")
+    ]
+
+
+def test_drawio_labels_belong_to_their_boxes_and_edges(model):
+    """Moving a box in draw.io moves its text and the labels of its arrows."""
+    view = next(v for v in model["views"] if v["type"] == "container")
+    scene = build_view_scene_elk(model, view)
+    assert any(edge.label for edge in scene.edges)
+    cells = {
+        c.get("id"): c for c in ET.fromstring(render_scene_drawio(scene)).iter("mxCell")
+    }
+    for index, box in enumerate(scene.boxes):
+        if box.role == "frame":
+            continue
+        cell = cells[f"n{index}"]
+        assert _drawio_label_text(cell.get("value")) == [ln.text for ln in box.label.lines]
+        assert "html=1;" in cell.get("style")
+        # No loose per-line text cells remain inside the box.
+        assert not any(i.startswith(f"n{index}-text-") for i in cells)
+    # Only page-level text is the title, the key and frame titles.
+    loose = {
+        i for i, c in cells.items() if c.get("parent") == "1" and c.get("vertex") == "1"
+    } - {f"n{i}" for i in range(len(scene.boxes))}
+    assert all(i in {"title", "key"} or "-text-" in i for i in loose), loose
+    for index, edge in enumerate(scene.edges):
+        cell = cells[f"e{index}"]
+        if not edge.label:
+            assert cell.get("value") == ""
+            continue
+        assert _drawio_label_text(cell.get("value")) == [ln.text for ln in edge.label.label.lines]
+        assert "labelBackgroundColor=#ffffff" in cell.get("style")
+        offset = cell.find("mxGeometry/mxPoint[@as='offset']")
+        mx, my = emit._midpoint(edge.points)
+        b = edge.label
+        cx, cy = mx + float(offset.get("x")), my + float(offset.get("y"))
+        assert cx == pytest.approx(b.x + b.width / 2) and cy == pytest.approx(b.y + b.height / 2)
+
+
+def test_drawio_midpoint_is_halfway_along_the_path():
+    assert emit._midpoint([(0, 0), (10, 0), (10, 30)]) == (10, 10)
+    assert emit._midpoint([(0, 0), (0, 0), (8, 0)]) == (4, 0)
+    assert emit._midpoint([(5, 5)]) == (5, 5)
 
 
 @pytest.mark.browser
