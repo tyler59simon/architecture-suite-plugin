@@ -5,6 +5,7 @@
 ### Fixed
 
 - **Plan fences follow CommonMark:** `plan-render`, `plan-lint` and `plan-review` read ```` ```YAML ````, `~~~yaml`, longer fences (```` ````yaml ````) and info strings with attributes (```` ```yaml title=plan.yaml ````). Before, a block spelled any way other than ```` ```yaml ```` or ```` ```yml ```` was skipped without a warning. A `yaml` line inside another fence is now treated as text. `plan-lint` reports a `non-yaml-fence` advisory when a fence that is not marked yaml holds plan sections such as `containers:` or `flows:`.
+- **Plan fidelity counts what was drawn:** `compiled` in `plan-fidelity.json` used to repeat the declared element and view counts, and its `flows` was really the number of arrows. It now counts the elements (in total and per type) and flows that at least one rendered view draws, with arrows as a separate `arrows` count. New fields: `declared.element_types`, `unviewed` (elements that a `--level` choice left out), and `per_view` (elements, arrows and `hidden_flows` for each view). `views` lists only the rendered views. `lossless` and `dropped` are unchanged. Every field is described in `references/runtime.md`.
 
 ## 1.5.0 - diagram direction and complete inventory routes
 

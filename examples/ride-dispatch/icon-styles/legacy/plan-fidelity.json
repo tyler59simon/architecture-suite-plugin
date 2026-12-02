@@ -1,28 +1,86 @@
 {
   "declared": {
     "elements": 26,
+    "element_types": {
+      "code": 4,
+      "component": 4,
+      "container": 11,
+      "person": 3,
+      "software_system": 4
+    },
     "flows": 20,
     "views": 8
   },
   "compiled": {
     "elements": 26,
-    "flows": 45,
+    "element_types": {
+      "code": 4,
+      "component": 4,
+      "container": 11,
+      "person": 3,
+      "software_system": 4
+    },
+    "flows": 20,
+    "arrows": 45,
     "views": 8
   },
   "merged": [
     "system-context-r2: flow-2, flow-3"
   ],
   "dropped": [],
+  "unviewed": [],
   "views": [
     "system-context",
     "containers",
-    "component-rider-gateway",
     "component-dispatch-service",
+    "component-rider-gateway",
     "code-auth-middleware",
-    "code-trip-controller",
+    "code-fare-pricer",
     "code-matching-engine",
-    "code-fare-pricer"
+    "code-trip-controller"
   ],
+  "per_view": {
+    "system-context": {
+      "elements": 7,
+      "arrows": 6,
+      "hidden_flows": 13
+    },
+    "containers": {
+      "elements": 17,
+      "arrows": 20,
+      "hidden_flows": 0
+    },
+    "component-dispatch-service": {
+      "elements": 7,
+      "arrows": 6,
+      "hidden_flows": 0
+    },
+    "component-rider-gateway": {
+      "elements": 7,
+      "arrows": 5,
+      "hidden_flows": 0
+    },
+    "code-auth-middleware": {
+      "elements": 2,
+      "arrows": 1,
+      "hidden_flows": 0
+    },
+    "code-fare-pricer": {
+      "elements": 2,
+      "arrows": 1,
+      "hidden_flows": 0
+    },
+    "code-matching-engine": {
+      "elements": 5,
+      "arrows": 4,
+      "hidden_flows": 0
+    },
+    "code-trip-controller": {
+      "elements": 3,
+      "arrows": 2,
+      "hidden_flows": 0
+    }
+  },
   "lossless": true,
   "augmented": false,
   "layout": {

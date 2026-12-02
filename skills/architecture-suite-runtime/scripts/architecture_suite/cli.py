@@ -374,6 +374,8 @@ def cmd_publish(args) -> int:
         raise SafetyError("Output must not contain its input")
     unplaced = deployment_placement_problem(model.get("deployment")) is not None
     model = _selected_model(_apply_direction(model, args.direction), args.level, styles)
+    if fidelity:
+        fidelity = fidelity.select(model)
     formats = args.format
     paths = expected_artifact_paths(model, formats, styles, args.level)
     paths.append("architecture-report.md")

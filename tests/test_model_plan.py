@@ -157,6 +157,35 @@ def test_plan_roundtrip_and_fidelity(plan):
     assert compile_plan(plan)[0]
 
 
+def test_plan_fidelity_counts_what_views_draw(plan):
+    model, fidelity = compile_plan(plan)
+    declared, compiled = fidelity.declared, fidelity.compiled
+    assert declared["flows"] == len(plan["flows"]) == compiled["flows"]
+    assert compiled["arrows"] == len(model["relationships"]) > compiled["flows"]
+    assert sum(declared["element_types"].values()) == declared["elements"]
+    assert compiled["element_types"] == declared["element_types"]
+    assert declared["element_types"]["component"] == 3 and not fidelity.unviewed
+    assert set(fidelity.per_view) == set(fidelity.views) == {v["id"] for v in model["views"]}
+    api = next(e["id"] for e in model["elements"] if e["name"] == "API")
+    # RequestHandler -> PaymentClient joins two API components: inside one box in
+    # the containers view, drawn in the API component view. RequestHandler ->
+    # RequestValidator stays inside Request Controller there; Order Queue ->
+    # FulfillmentJob only touches a neighbour box, so it does not count.
+    assert fidelity.per_view["containers"]["hidden_flows"] == 2
+    assert fidelity.per_view[models.view_id_for("component", api)]["hidden_flows"] == 1
+    assert "source" not in fidelity.as_dict()
+
+    selected = fidelity.select(models.project_model(model, "container"))
+    assert selected.views == ["system-context", "containers"]
+    assert {model_type(model, e) for e in selected.unviewed} == {"component", "code"}
+    assert selected.compiled["views"] == 2 and selected.declared == declared
+    assert selected.lossless and selected.dropped == fidelity.dropped
+
+
+def model_type(model, ident):
+    return next(e["type"] for e in model["elements"] if e["id"] == ident)
+
+
 @pytest.mark.parametrize(
     "source",
     [
