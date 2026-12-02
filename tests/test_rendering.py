@@ -21,6 +21,7 @@ from architecture_suite.scene import Box, Edge, Scene, build_scene, scene_collis
 from architecture_suite.style import (
     Label,
     TextLine,
+    box_style,
     element_label,
     line_height,
     text_width,
@@ -335,6 +336,24 @@ def test_drawio_labels_belong_to_their_boxes_and_edges(model):
         b = edge.label
         cx, cy = mx + float(offset.get("x")), my + float(offset.get("y"))
         assert cx == pytest.approx(b.x + b.width / 2) and cy == pytest.approx(b.y + b.height / 2)
+
+
+def test_drawio_label_insets_and_blank_lines(model):
+    """Cylinder text starts at the SVG inset, and a blank line keeps its height."""
+    view = next(v for v in model["views"] if v["type"] == "container")
+    scene = build_view_scene_elk(model, view)
+    cells = {
+        c.get("id"): c for c in ET.fromstring(render_scene_drawio(scene)).iter("mxCell")
+    }
+    cylinders = [i for i, b in enumerate(scene.boxes) if box_style(b)[0] == "cylinder"]
+    assert cylinders
+    for index in cylinders:
+        style = cells[f"n{index}"].get("style")
+        # boundedLbl would add twice the cap height on top of spacingTop.
+        assert "boundedLbl" not in style
+        assert f"spacingTop={emit._text_top(scene.boxes[index])};" in style
+    blank = TextLine("", 13)
+    assert f"min-height:{blank.height}px" in emit._html_lines([blank])
 
 
 def test_drawio_midpoint_is_halfway_along_the_path():

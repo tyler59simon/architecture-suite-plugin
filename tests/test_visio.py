@@ -138,6 +138,8 @@ def test_vsdx_arrow_labels_are_connector_text(model):
         assert x == pytest.approx((b.x + b.width / 2) / 96, abs=1e-5)
         assert y == pytest.approx((scene.height - b.y - b.height / 2) / 96, abs=1e-5)
         assert float(cells["TxtAngle"]) == pytest.approx(-angle, abs=1e-5)
+        # The formula keeps the text horizontal after a drag turns the connector.
+        assert shape.find("v:Cell[@N='TxtAngle']", NS).get("F") == "-Angle"
     # No other shape carries an arrow label.
     others = [
         "".join(t.itertext())

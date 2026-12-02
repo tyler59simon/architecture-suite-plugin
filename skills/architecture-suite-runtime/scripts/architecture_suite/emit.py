@@ -154,7 +154,7 @@ def render_scene_svg(scene: Scene) -> str:
 def _html_lines(lines) -> str:
     """Pre-wrapped label lines as one draw.io HTML label, each at its own size."""
     return "".join(
-        f'<div style="font-size:{ln.font}px;line-height:{ln.height}px">{html.escape(ln.text)}</div>'
+        f'<div style="font-size:{ln.font}px;line-height:{ln.height}px;min-height:{ln.height}px">{html.escape(ln.text)}</div>'
         for ln in lines
     )
 
@@ -224,7 +224,7 @@ def render_scene_drawio(scene: Scene) -> str:
         x, y = box.x - (parent.x if parent else 0), box.y - (parent.y if parent else 0)
         shape, stroke, fill = box_style(box)
         geometry_style = {
-            "cylinder": f"shape=cylinder3;boundedLbl=1;backgroundOutline=1;size={CYLINDER_CAP};",
+            "cylinder": f"shape=cylinder3;backgroundOutline=1;size={CYLINDER_CAP};",
             "pill": "rounded=1;arcSize=25;",
         }.get(shape, "rounded=1;")
         frame = box.role == "frame"
@@ -385,10 +385,12 @@ def _rels(*items: tuple[str, str, str]) -> bytes:
     return _xml(root)
 
 
-def _cell(parent, name: str, value, unit: str | None = None) -> None:
+def _cell(parent, name: str, value, unit: str | None = None, formula: str | None = None) -> None:
     attrs = {"N": name, "V": value if isinstance(value, str) else _n(value)}
     if unit:
         attrs["U"] = unit
+    if formula:
+        attrs["F"] = formula
     ET.SubElement(parent, "Cell", attrs)
 
 
@@ -418,11 +420,13 @@ def _text(
     align: int = 1,
     pin: tuple[float, float] | None = None,
     angle: float = 0,
+    angle_formula: str | None = None,
 ) -> None:
     """One editable text block; each pre-wrapped (text, font, height) line is a paragraph.
 
     The block is centred in the shape unless `pin` gives its centre in the shape's local
-    inches, and `angle` turns it against the shape's own rotation.
+    inches, and `angle` turns it against the shape's own rotation; `angle_formula` lets
+    Visio recompute that angle when the shape is edited.
     """
     if not lines:
         return
@@ -440,7 +444,12 @@ def _text(
             ("TxtHeight", h),
             ("TxtLocPinX", w / 2 if align == 0 else block / 2),
             ("TxtLocPinY", h / 2),
-            ("TxtAngle", angle),
+        ),
+    )
+    _cell(shape, "TxtAngle", angle, formula=angle_formula)
+    _cells(
+        shape,
+        (
             ("TopMargin", top / 96),
             ("BottomMargin", 0),
             ("LeftMargin", 0),
@@ -778,6 +787,8 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
                 top=5,
                 pin=(dx * cos + dy * sin, dy * cos - dx * sin),
                 angle=-angle,
+                # Keeps the text horizontal when a moved end turns the connector.
+                angle_formula="-Angle",
             )
 
     key_lines = _key(scene)
