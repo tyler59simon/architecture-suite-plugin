@@ -176,6 +176,12 @@ def test_icon_file_names_are_content_addressed():
     import hashlib
     from asset_names import icon_file_name
 
+    assets = SKILLS / RUNTIME_NAME / "scripts/architecture_suite/assets"
+    manifest = json.loads((assets / "manifest.json").read_text(encoding="utf-8"))
+    icons = {k: v for k, v in manifest.items() if k.startswith(("aws/", "gcp/"))}
+    assert len(icons) == 2113
+    assert all(k.rsplit("/", 1)[1] == v[:12] + ".svg" for k, v in icons.items())
+
     taken = {}
     name = icon_file_name(b"<svg/>", taken)
     assert name == hashlib.sha256(b"<svg/>").hexdigest()[:12] + ".svg"

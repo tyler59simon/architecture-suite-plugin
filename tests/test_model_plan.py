@@ -12,6 +12,7 @@ from architecture_suite.plan import (
     parse_yaml,
 )
 from architecture_suite.plan import render_plan
+from architecture_suite.examples import example_plan
 
 
 def test_model_roundtrip_profiles(model, inputs):
@@ -181,6 +182,16 @@ def test_plan_fidelity_counts_what_views_draw(plan):
     assert selected.compiled["views"] == 2 and selected.declared == declared
     assert selected.lossless and selected.dropped == fidelity.dropped
 
+    # Merges and arrows count only the views being measured (cmd_publish passes
+    # only the containers view for --level container).
+    plan["flows"].append({**plan["flows"][0], "description": "Checks status"})
+    model, fidelity = compile_plan(plan)
+    assert {m.split("-r")[0] for m in fidelity.merged} > {"containers"}
+    only = {**model, "views": [v for v in model["views"] if v["id"] == "containers"]}
+    containers = fidelity.select(only)
+    assert containers.merged and all(m.startswith("containers-r") for m in containers.merged)
+    assert containers.compiled["arrows"] == containers.per_view["containers"]["arrows"]
+
 
 def model_type(model, ident):
     return next(e["type"] for e in model["elements"] if e["id"] == ident)
@@ -224,11 +235,17 @@ def test_plan_merging_and_limits():
         "```Yml\na: [1]\n```",
         "````yaml\na: [1]\n````",
         "```text\n```yaml\nb: 2\n```\n```yaml\na: [1]\n```",
-        "~~~yaml\na: [1]\nb: |\n  ```\n~~~",
     ],
 )
 def test_plan_fence_spellings(source):
-    assert parse_plan_document(source)["a"][0] == 1
+    assert parse_plan_document(source) == {"a": [1]}
+
+
+def test_plan_fence_closes_only_on_its_own_character():
+    assert parse_plan_document("~~~yaml\na: [1]\nb: |\n  ```\n  x\n~~~") == {
+        "a": [1],
+        "b": "```\nx",
+    }
 
 
 def test_plan_fences_mixed_case_merge():
@@ -246,6 +263,15 @@ def test_plan_fence_advisories():
     assert finding.code == "non-yaml-fence" and not finding.blocking
     assert finding.where == "line 5" and "containers, flows" in finding.message
     assert fence_advisories("```yaml\ncontainers: []\n```\n```python\nx = [\n```") == []
+    # Keys are read without building values, so an invalid date cannot raise.
+    (dated,) = fence_advisories("```text\nexpires: 2026-02-30\nflows: []\n```")
+    assert "flows" in dated.message
+    with pytest.raises(PlanError, match="not marked yaml.*line 1"):
+        parse_plan_document("```text\nsystem: {}\ncontainers: []\n```")
+    from architecture_suite.review import review_plan
+
+    codes = {f["code"] for f in review_plan(example_plan(), None, [finding])["findings"]}
+    assert "non-yaml-fence" in codes
 
 
 @pytest.mark.parametrize(

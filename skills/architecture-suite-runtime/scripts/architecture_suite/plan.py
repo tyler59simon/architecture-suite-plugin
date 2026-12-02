@@ -119,7 +119,11 @@ def parse_plan_document(source: str) -> dict:
                 raise PlanError("Expected closed fenced YAML blocks")
             blocks.append((body, start))
     if not blocks:
-        raise PlanError("Expected closed fenced YAML blocks")
+        hint = fence_advisories(source)
+        raise PlanError(
+            "Expected closed fenced YAML blocks"
+            + (f"; {hint[0].message} ({hint[0].where})" if hint else "")
+        )
     result = {}
     for block, offset in blocks:
         value = parse_yaml(block, offset)
@@ -168,11 +172,16 @@ def fence_advisories(source: str) -> list[Finding]:
     for language, body, start, _closed in _fenced_blocks(_plan_source(source)):
         if language in ("yaml", "yml"):
             continue
-        try:
-            value = parse_yaml(body, start)
-        except PlanError:
+        try:  # compose builds no values, so a bad date or tag in an example cannot raise
+            node = yaml.compose(body, Loader=yaml.SafeLoader)
+        except (yaml.YAMLError, RecursionError):
             continue
-        keys = sorted(set(value) & set(SECTION_KEYS)) if isinstance(value, dict) else []
+        names = (
+            {k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)}
+            if isinstance(node, yaml.MappingNode)
+            else set()
+        )
+        keys = sorted(names & set(SECTION_KEYS))
         if keys:
             findings.append(
                 Finding(
@@ -638,6 +647,7 @@ def measure(
     parents = {e["id"]: e.get("parent_id") for e in model["elements"]}
     types = {e["id"]: e["type"] for e in model["elements"]}
     flow_ids = {r["id"]: r["flow_ids"] for r in shown["relationships"]}
+    arrows = {r for v in shown["views"] for r in v["relationship_ids"]}
     viewed, drawn, per_view = set(), set(), {}
     for view in shown["views"]:
         boundary = view.get("boundary_id")
@@ -689,10 +699,10 @@ def measure(
             "elements": len(viewed & types.keys()),
             "element_types": by_type(viewed & types.keys()),
             "flows": len(drawn),
-            "arrows": len(shown["relationships"]),
+            "arrows": len(arrows),
             "views": len(shown["views"]),
         },
-        merged=merges,
+        merged=[m for m in merges if m.split(":", 1)[0] in arrows],
         dropped=[
             f"{f['id']}: collapses within every view" for f in flows if f["id"] not in used
         ],
