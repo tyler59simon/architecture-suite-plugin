@@ -15,7 +15,13 @@ from architecture_suite.overview_layout import (
     build_overview_scene,
     normalize_overview_styles,
 )
-from architecture_suite.readability import readability_findings, score_scene
+from architecture_suite.readability import (
+    DETOUR_EXCESS_PX,
+    LABEL_REACH_PX,
+    layout_warnings,
+    readability_findings,
+    score_scene,
+)
 from architecture_suite.safety import SafetyError
 from architecture_suite.scene import Box, Edge, Scene, build_scene, scene_collisions
 from architecture_suite.style import (
@@ -218,6 +224,61 @@ def test_shared_tracks_and_readability_gates():
     assert any(
         f["code"] == "readability-crossings" for f in readability_findings(scene)
     )
+
+
+def _warning_codes(scene):
+    return {(w["code"], w["elements"][0]) for w in layout_warnings(scene)}
+
+
+def test_layout_warnings_for_long_detours_and_far_labels():
+    label = Label([TextLine("edge")])
+    a = Box("a", "card", 0, 0, 100, 100, label)
+    b = Box("b", "card", 300, 0, 100, 100, label)
+    scene = Scene("warn", 3000, 3000, [a, b], [], ["warn"], 100, 2900)
+
+    def u_turn(depth):
+        # Down from a, across, up into b: the route exceeds the direct 200 px by 2 * depth.
+        return [(50, 100), (50, 100 + depth), (350, 100 + depth), (350, 100)]
+
+    over = DETOUR_EXCESS_PX // 2 + 1
+    scene.edges = [Edge("over", "a", "b", u_turn(over))]
+    assert _warning_codes(scene) == {("readability-long-detour", "over")}
+    assert score_scene(scene)["detour_excess_max"] == 2 * over
+    scene.edges = [Edge("under", "a", "b", u_turn(DETOUR_EXCESS_PX // 2 - 1))]
+    assert not layout_warnings(scene)
+    scene.edges = [Edge("loop", "a", "a", u_turn(2000))]
+    assert not layout_warnings(scene)
+
+    def labelled(ident, y):
+        # A label centred y px straight below the gap between a and b.
+        return Edge(ident, "a", "b", u_turn(10), Box(ident, "edge-label", 190, y - 10, 20, 20, label))
+
+    scene.edges = [labelled("far", 100 + LABEL_REACH_PX + 100)]
+    assert _warning_codes(scene) == {("readability-label-reach", "far")}
+    scene.edges = [labelled("near", 100 + LABEL_REACH_PX - 200)]
+    assert not layout_warnings(scene)
+    # Warnings are reported but never make the layout report fail.
+    scene.edges = [labelled("far", 100 + LABEL_REACH_PX + 100)]
+    report = renderers._layout_report([("view", {}, scene)])
+    diagram = report["diagrams"]["view"]
+    assert diagram["warnings"] and report["ok"] == (not diagram["findings"])
+
+
+def test_payments_containers_view_warns_only_about_the_webhook_detour():
+    from architecture_suite.cli import _selected_model
+    from architecture_suite.plan import compile_plan, parse_plan_document
+
+    plan = parse_plan_document(
+        (ROOT / "examples/payments/plans/aws-architecture-plan.md").read_text(encoding="utf-8")
+    )
+    model = _selected_model(compile_plan(plan)[0], "container", ())
+    report = renderers.layout_report(model, (), "container")
+    assert report["ok"]
+    warnings = report["diagrams"]["02-containers/containers"]["warnings"]
+    assert {(w["code"], w["elements"][0]) for w in warnings} == {
+        ("readability-long-detour", "containers-r6"),
+        ("readability-label-reach", "containers-r6"),
+    }
 
 
 @pytest.mark.browser

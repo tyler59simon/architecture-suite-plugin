@@ -91,8 +91,11 @@
     "diagrams": {
       "05-overview/overview-small-multiples": {
         "findings": [],
+        "warnings": [],
         "crossings": 4,
         "bends": 62,
+        "detour_excess_max": 99,
+        "label_reach_max": 644,
         "aspect_ratio": 1.531,
         "score": 587.5312514457553,
         "advisories": [
@@ -101,8 +104,11 @@
       },
       "05-overview/overview-complete": {
         "findings": [],
+        "warnings": [],
         "crossings": 10,
         "bends": 36,
+        "detour_excess_max": 152,
+        "label_reach_max": 478,
         "aspect_ratio": 1.835,
         "score": 1109.8354236769653,
         "advisories": []

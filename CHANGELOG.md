@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Layout warnings for long detours and far-away labels:** `verify`, `plan-fidelity.json` and `architecture-report.md` now list `warnings` for each diagram beside its `findings`. `readability-long-detour` names an arrow whose route is more than 1,500 px longer than the straight orthogonal distance between its ends. `readability-label-reach` names an arrow whose label sits more than 800 px from both boxes it joins. Warnings do not block publishing. Each diagram also reports `detour_excess_max` and `label_reach_max`. In the examples, only the payments webhook arrow (Merchant Webhook Endpoint to Payments API) is flagged.
+
 ### Fixed
 
 - **Plan fences follow CommonMark:** `plan-render`, `plan-lint` and `plan-review` read ```` ```YAML ````, `~~~yaml`, longer fences (```` ````yaml ````) and info strings with attributes (```` ```yaml title=plan.yaml ````). Before, a block spelled any way other than ```` ```yaml ```` or ```` ```yml ```` was skipped without a warning. A `yaml` line inside another fence is now treated as text. `plan-lint`, `plan-review` and the fidelity report give a `non-yaml-fence` advisory when a fence that is not marked yaml holds plan sections such as `containers:` or `flows:`, and a plan with no YAML fence names that fence in its error.

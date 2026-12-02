@@ -75,6 +75,7 @@ Artifact folders: `01-system-context`, `02-containers`, `03-components`, `04-cod
 - `views`: the counted view ids.
 - `per_view`: for each counted view, the `elements` it draws (not counting the boundary frame), its `arrows`, and `hidden_flows`, the flows it does not draw although one endpoint is inside one of its boxes. A component or code view counts only its own children, not neighbours drawn to anchor arrows.
 - `augmented`, `layout` and `advisories`: the `--augmented` flag, the layout verification, and the plan-lint advisories (including `non-yaml-fence`).
+- `layout.diagrams.<diagram>`: `findings` block publishing (without `--allow-layout-findings`); `warnings` do not. A warning names the arrow and a `value` in pixels: `readability-long-detour` when its route is more than 1,500 px longer than the straight orthogonal distance between its ends, and `readability-label-reach` when its label sits more than 800 px from both boxes it joins. `crossings`, `bends`, `detour_excess_max` and `label_reach_max` measure the drawn layout. `verify` reports the same fields.
 
 ## Plan and schema
 

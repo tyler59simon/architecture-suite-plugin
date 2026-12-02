@@ -27,7 +27,7 @@ from .overview_layout import (
     normalize_overview_styles,
     panel_groups,
 )
-from .readability import readability_findings, score_scene
+from .readability import layout_warnings, readability_findings, score_scene
 from .safety import SafetyError, contained_path, run_bounded, safe_text
 from .style import box_style, claim_cue, element_visual
 
@@ -392,6 +392,8 @@ def _layout_report(built) -> dict:
     for base, view, scene in built:
         results[base] = {
             "findings": scene_collisions(scene) + readability_findings(scene),
+            # Reported to the user but not part of "ok", so they never block publishing.
+            "warnings": layout_warnings(scene),
             **score_scene(scene),
         }
     return {"ok": not any(v["findings"] for v in results.values()), "diagrams": results}

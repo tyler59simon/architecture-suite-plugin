@@ -54,72 +54,99 @@ Repository boundary; runtime ownership unconfirmed
   "diagrams": {
     "01-system-context/system-context": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.59,
       "score": 1.5903614457831325,
       "advisories": []
     },
     "02-containers/containers": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 4.318,
       "score": 4.318181818181818,
       "advisories": []
     },
     "03-components/component-ridepulse-repo-go-notifier": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.026,
       "score": 1.0257575757575759,
       "advisories": []
     },
     "03-components/component-ridepulse-repo-node-ingest": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.026,
       "score": 1.0257575757575759,
       "advisories": []
     },
     "03-components/component-ridepulse-repo-python-dispatch": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 34,
       "aspect_ratio": 1.034,
       "score": 1.0341207349081365,
       "advisories": []
     },
     "04-code/code-ridepulse-repo-go-notifier-notifier-main-go": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.026,
       "score": 1.0257575757575759,
       "advisories": []
     },
     "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.026,
       "score": 1.0257575757575759,
       "advisories": []
     },
     "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 0,
       "aspect_ratio": 1.026,
       "score": 1.0257575757575759,
       "advisories": []
     },
     "05-overview/overview-progressive": {
       "findings": [],
+      "warnings": [],
       "crossings": 0,
       "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 162,
       "aspect_ratio": 3.044,
       "score": 3.043633125556545,
       "advisories": []
