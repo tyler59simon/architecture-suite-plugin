@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 - editable Draw.io and Visio labels, layout warnings and plan fences
+
+Draw.io and Visio labels belong to their boxes and arrows, layouts report long detours and far-away labels, plan fences follow CommonMark, plan fidelity counts what the views draw, and install paths are shorter on Windows.
 
 ### Added
 
@@ -13,6 +15,11 @@
 - **Shorter install paths on Windows:** bundled AWS and Google Cloud icons are stored under short content-addressed names (`assets/aws/<12 hex>.svg`), so the longest path in the plugin is about 100 characters, and under 200 at the default Claude Code cache location. The README caveat about long paths is gone. Icon bytes are unchanged, and the catalogues keep each icon's official name. An `ARCHITECTURE_SUITE_GCP_ICONS` override folder copied from an earlier version must be replaced with a copy of this release's `assets/gcp/` folder, since icons there are checked against the bundled names and checksums.
 - **Draw.io labels move with their boxes and arrows:** each Draw.io box holds its own text (name, type, technology and description, in the same sizes as the SVG), so double-clicking a box edits its label. Before, the box was empty and every text line was a separate cell. Arrow labels are now the arrow's own label, placed where the layout put them, so they follow the arrow when you move either end. Before, they were loose text boxes that stayed behind. Frame titles are still separate cells drawn above the arrows.
 - **Visio arrow labels belong to their connectors:** each label is the connector's own text, on a white background, at the position the layout chose. Before, it was a separate shape that stayed behind when a box moved.
+
+### Changed
+
+- **README:** opens with a gallery of the PayStream example (context, containers, AWS deployment and executive overview), then walks through turning a short brief into diagrams, lists the known limitations and compares Architecture Suite with Structurizr, Mermaid C4 and hand-drawn diagrams.
+
 ## 1.5.0 - diagram direction and complete inventory routes
 
 Diagrams can be laid out left to right or top to bottom with `--direction`, inventory routes carry their full class and blueprint paths and skip commented-out code, and long URI passwords are masked.
