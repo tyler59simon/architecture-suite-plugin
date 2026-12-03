@@ -76,26 +76,54 @@ def parse_yaml(source: str, line_offset: int = 0) -> Any:
         raise PlanError(f"Malformed YAML: {str(exc)[:200]}") from exc
 
 
-def parse_plan_document(source: str) -> dict:
+FENCE_OPEN = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+
+
+def _fenced_blocks(source: str):
+    """Yield (language, body, start, closed) for each CommonMark fenced block.
+
+    `language` is the first info-string word in lower case; `start` is the
+    number of file lines before the body. Lines inside any fence are content,
+    and a fence closes only on the same character at least as long as it opened.
+    """
+    fence = None
+    for number, line in enumerate(source.splitlines(), 1):
+        if fence is None:
+            match = FENCE_OPEN.fullmatch(line)
+            if match and not (match[1][0] == "`" and "`" in match[2]):
+                words = match[2].split()
+                fence = (match[1], words[0].lower() if words else "", number, [])
+        elif re.fullmatch(r"\s*(`{3,}|~{3,})\s*", line) and (
+            line.strip()[0] == fence[0][0] and len(line.strip()) >= len(fence[0])
+        ):
+            yield fence[1], "\n".join(fence[3]), fence[2], True
+            fence = None
+        else:
+            fence[3].append(line)
+    if fence is not None:
+        yield fence[1], "\n".join(fence[3]), fence[2], False
+
+
+def _plan_source(source: str) -> str:
     source = source.removeprefix("\ufeff")  # editors on Windows may add a BOM
     if len(source) > 2_000_000:
         raise PlanError("Plan exceeds 2 MB")
+    return source
+
+
+def parse_plan_document(source: str) -> dict:
     blocks = []
-    current = None
-    start = 0
-    for number, line in enumerate(source.splitlines(), 1):
-        if re.fullmatch(r"\s*```ya?ml\s*", line):
-            if current is not None:
-                raise PlanError("Unclosed YAML fence")
-            current = []
-            start = number  # the block's first line is the next file line
-        elif current is not None and line.strip() == "```":
-            blocks.append(("\n".join(current), start))
-            current = None
-        elif current is not None:
-            current.append(line)
-    if current is not None or not blocks:
-        raise PlanError("Expected closed fenced YAML blocks")
+    for language, body, start, closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            if not closed:
+                raise PlanError("Expected closed fenced YAML blocks")
+            blocks.append((body, start))
+    if not blocks:
+        hint = fence_advisories(source)
+        raise PlanError(
+            "Expected closed fenced YAML blocks"
+            + (f"; {hint[0].message} ({hint[0].where})" if hint else "")
+        )
     result = {}
     for block, offset in blocks:
         value = parse_yaml(block, offset)
@@ -136,6 +164,35 @@ def errors(findings: list[Finding]) -> list[Finding]:
 
 def advisories(findings: list[Finding]) -> list[Finding]:
     return [f for f in findings if not f.blocking]
+
+
+def fence_advisories(source: str) -> list[Finding]:
+    """Advise on non-YAML fences that look like plan blocks, which compile skips."""
+    findings = []
+    for language, body, start, _closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            continue
+        try:  # compose builds no values, so a bad date or tag in an example cannot raise
+            node = yaml.compose(body, Loader=yaml.SafeLoader)
+        except (yaml.YAMLError, RecursionError):
+            continue
+        names = (
+            {k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)}
+            if isinstance(node, yaml.MappingNode)
+            else set()
+        )
+        keys = sorted(names & set(SECTION_KEYS))
+        if keys:
+            findings.append(
+                Finding(
+                    "non-yaml-fence",
+                    f"Fence is not marked yaml, so its {', '.join(keys)} are ignored; "
+                    "open it with ```yaml",
+                    f"line {start}",
+                    ADVISORY,
+                )
+            )
+    return findings
 
 
 def _entries(plan):
@@ -578,20 +635,108 @@ def _credential_path(value, path="") -> str:
     return ""
 
 
+def measure(
+    model: dict, flows: list[dict], merges: list[str], selected: dict | None = None
+) -> Fidelity:
+    """Compare the plan's declarations with what the views of `selected` draw.
+
+    `dropped` always describes the whole compiled model, so `lossless` is about
+    compiling, not about a --level choice; `unviewed` reports what the choice hid.
+    """
+    shown = selected or model
+    parents = {e["id"]: e.get("parent_id") for e in model["elements"]}
+    types = {e["id"]: e["type"] for e in model["elements"]}
+    flow_ids = {r["id"]: r["flow_ids"] for r in shown["relationships"]}
+    arrows = {r for v in shown["views"] for r in v["relationship_ids"]}
+    viewed, drawn, per_view = set(), set(), {}
+    for view in shown["views"]:
+        boundary = view.get("boundary_id")
+        boxes = set(view["element_ids"]) - {boundary}
+        here = {f for r in view["relationship_ids"] for f in flow_ids.get(r, [])}
+        viewed.update(view["element_ids"])
+        drawn |= here
+        # Component and code views draw neighbours only to anchor arrows; a flow
+        # is hidden there only when it touches the view's own children.
+        scope = (
+            {b for b in boxes if parents.get(b) == boundary}
+            if view["type"] in {"component", "code"}
+            else boxes
+        )
+
+        def inside(ident):
+            seen = set()
+            while ident and ident not in scope and ident not in seen:
+                seen.add(ident)
+                ident = parents.get(ident)
+            return ident in scope
+
+        per_view[view["id"]] = {
+            "elements": len(boxes),
+            "arrows": len(view["relationship_ids"]),
+            "hidden_flows": sum(
+                1
+                for f in flows
+                if f["id"] not in here
+                and (inside(f["source_id"]) or inside(f["destination_id"]))
+            ),
+        }
+
+    def by_type(ids):
+        counts = {}
+        for ident in ids:
+            counts[types[ident]] = counts.get(types[ident], 0) + 1
+        return dict(sorted(counts.items()))
+
+    used = {f for r in model["relationships"] for f in r["flow_ids"]}
+    return Fidelity(
+        declared={
+            "elements": len(types),
+            "element_types": by_type(types),
+            "flows": len(flows),
+            "views": len(model["views"]),
+        },
+        compiled={
+            "elements": len(viewed & types.keys()),
+            "element_types": by_type(viewed & types.keys()),
+            "flows": len(drawn),
+            "arrows": len(arrows),
+            "views": len(shown["views"]),
+        },
+        merged=[m for m in merges if m.split(":", 1)[0] in arrows],
+        dropped=[
+            f"{f['id']}: collapses within every view" for f in flows if f["id"] not in used
+        ],
+        unviewed=[e["id"] for e in model["elements"] if e["id"] not in viewed],
+        views=[v["id"] for v in shown["views"]],
+        per_view=per_view,
+        source=(model, flows),
+    )
+
+
 @dataclass
 class Fidelity:
     declared: dict = field(default_factory=dict)
     compiled: dict = field(default_factory=dict)
     merged: list[str] = field(default_factory=list)
     dropped: list[str] = field(default_factory=list)
+    unviewed: list[str] = field(default_factory=list)
     views: list[str] = field(default_factory=list)
+    per_view: dict = field(default_factory=dict)
+    # The compiled model and source flows, kept so a --level selection can be measured.
+    source: tuple | None = field(default=None, repr=False, compare=False)
 
     @property
     def lossless(self) -> bool:
         return not self.dropped
 
+    def select(self, selected: dict) -> Fidelity:
+        """Measure what a projected model (from --level) still draws."""
+        model, flows = self.source
+        return measure(model, flows, self.merged, selected)
+
     def as_dict(self) -> dict:
-        return {**asdict(self), "lossless": self.lossless}
+        data = {k: v for k, v in asdict(self).items() if k != "source"}
+        return {**data, "lossless": self.lossless}
 
     @property
     def is_lossless(self) -> bool:
@@ -709,23 +854,7 @@ def compile_plan(
             {e["name"]: e["id"] for e in elements},
             plan_provider(plan),
         )
-    fidelity = Fidelity(
-        declared={"elements": len(elements), "flows": len(flows), "views": len(views)},
-        compiled={
-            "elements": len(elements),
-            "flows": len(relationships),
-            "views": len(views),
-        },
-        merged=merges,
-        views=[v["id"] for v in views],
-    )
-    used_flows = {f for r in relationships for f in r["flow_ids"]}
-    fidelity.dropped = [
-        f"{f['id']}: collapses within every view"
-        for f in flows
-        if f["id"] not in used_flows
-    ]
-    return model, fidelity
+    return model, measure(model, flows, merges)
 
 
 def slug(value: str) -> str:

@@ -10,7 +10,7 @@ from .safety import (
 )
 
 RUNTIME_NAME = "architecture-suite-runtime"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 PLUGIN_NAME = "architecture-suite"
 DESCRIPTION = (
     "Offline evidence-backed C4 architecture diagrams: architecture-plan, c4-diagrams, "
@@ -67,8 +67,8 @@ def plugin_manifest(host, version=VERSION):
 
 def marketplace_manifest(version=VERSION):
     return {
-        # Short on purpose: the name is part of the Windows plugin cache path, and official
-        # AWS icon file names already come close to the 260-character MAX_PATH limit.
+        # Short on purpose: the name is part of the Windows plugin cache path, which
+        # tests/test_skills.py keeps under 200 characters (MAX_PATH is 260).
         "name": PLUGIN_NAME,
         "description": "Offline, evidence-backed C4 architecture diagram skills",
         "owner": AUTHOR,

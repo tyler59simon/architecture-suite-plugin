@@ -59,9 +59,14 @@ def _lint_question(code: str, where: str, flows: list, message: str = "") -> str
     return ""
 
 
-def review_plan(plan: dict, gcp_icon_style: str | None = None) -> dict:
-    """Return readiness per level, coverage, claim mix and review findings for a plan."""
-    lint = lint_plan(plan, gcp_icon_style)
+def review_plan(
+    plan: dict, gcp_icon_style: str | None = None, source_findings: list | None = None
+) -> dict:
+    """Return readiness per level, coverage, claim mix and review findings for a plan.
+
+    `source_findings` are lint findings about the plan's Markdown, such as fence advisories.
+    """
+    lint = lint_plan(plan, gcp_icon_style) + list(source_findings or [])
     items = (
         [(i, t) for i, t, _ in _entries(plan) if isinstance(i, dict)]
         if isinstance(plan, dict)
