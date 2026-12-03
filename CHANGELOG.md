@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 - editable Draw.io and Visio labels, layout warnings and plan fences
+
+Draw.io and Visio labels belong to their boxes and arrows, layouts report long detours and far-away labels, plan fences follow CommonMark, plan fidelity counts what the views draw, and install paths are shorter on Windows.
+
+### Added
+
+- **Layout warnings for long detours and far-away labels:** `verify`, `plan-fidelity.json` and `architecture-report.md` now list `warnings` for each diagram beside its `findings`. `readability-long-detour` names an arrow whose route is more than 1,500 px longer than the straight orthogonal distance between its ends. `readability-label-reach` names an arrow whose label sits more than 800 px from both boxes it joins. Warnings do not block publishing. Each diagram also reports `detour_excess_max` and `label_reach_max`. In the examples, warnings name the payments webhook arrow (Merchant Webhook Endpoint to Payments API) in the containers, executive and small-multiples views, and two component arrows in the progressive and complete overviews.
+
+### Fixed
+
+- **Plan fences follow CommonMark:** `plan-render`, `plan-lint` and `plan-review` read ```` ```YAML ````, `~~~yaml`, longer fences (```` ````yaml ````) and info strings with attributes (```` ```yaml title=plan.yaml ````). Before, a block spelled any way other than ```` ```yaml ```` or ```` ```yml ```` was skipped without a warning. A `yaml` line inside another fence is now treated as text. `plan-lint`, `plan-review` and the fidelity report give a `non-yaml-fence` advisory when a fence that is not marked yaml holds plan sections such as `containers:` or `flows:`, and a plan with no YAML fence names that fence in its error.
+- **Plan fidelity counts what was drawn:** `compiled` in `plan-fidelity.json` used to repeat the declared element and view counts, and its `flows` was really the number of arrows. It now counts the elements (in total and per type) and flows that at least one rendered view draws, with arrows as a separate `arrows` count. New fields: `declared.element_types`, `unviewed` (elements that a `--level` choice left out), and `per_view` (elements, arrows and `hidden_flows` for each view). With a single C4 level (`--level container`, for example), only that level's views are counted. `lossless` and `dropped` are unchanged. Every field is described in `references/runtime.md`.
+- **Shorter install paths on Windows:** bundled AWS and Google Cloud icons are stored under short content-addressed names (`assets/aws/<12 hex>.svg`), so the longest path in the plugin is about 100 characters, and under 200 at the default Claude Code cache location. The README caveat about long paths is gone. Icon bytes are unchanged, and the catalogues keep each icon's official name. An `ARCHITECTURE_SUITE_GCP_ICONS` override folder copied from an earlier version must be replaced with a copy of this release's `assets/gcp/` folder, since icons there are checked against the bundled names and checksums.
+- **Draw.io labels move with their boxes and arrows:** each Draw.io box holds its own text (name, type, technology and description, in the same sizes as the SVG), so double-clicking a box edits its label. Before, the box was empty and every text line was a separate cell. Arrow labels are now the arrow's own label, placed where the layout put them, so they follow the arrow when you move either end. Before, they were loose text boxes that stayed behind. Frame titles are still separate cells drawn above the arrows.
+- **Visio arrow labels belong to their connectors:** each label is the connector's own text, on a white background, at the position the layout chose. Before, it was a separate shape that stayed behind when a box moved.
+
+### Changed
+
+- **README:** opens with a gallery of the PayStream example (context, containers, AWS deployment and executive overview), then walks through turning a short brief into diagrams, lists the known limitations and compares Architecture Suite with Structurizr, Mermaid C4 and hand-drawn diagrams.
+
 ## 1.5.0 - diagram direction and complete inventory routes
 
 Diagrams can be laid out left to right or top to bottom with `--direction`, inventory routes carry their full class and blueprint paths and skip commented-out code, and long URI passwords are masked.

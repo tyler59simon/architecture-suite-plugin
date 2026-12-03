@@ -26,12 +26,14 @@ from .overview_layout import normalize_overview_styles
 from .plan import (
     compile_plan,
     errors,
+    fence_advisories,
     lint_plan,
     parse_plan_document,
     render_plan,
 )
 from .renderers import (
     ARTIFACT_LEVELS,
+    ARTIFACT_VIEW_TYPES,
     BROWSER_CHOICES,
     BROWSER_HELP,
     ChromeCli,
@@ -218,10 +220,9 @@ def cmd_doctor(args) -> int:
 
 
 def cmd_plan_lint(args) -> int:
-    plan = parse_plan_document(
-        canonical_existing_file(Path(args.plan), "--plan").read_text(encoding="utf-8")
-    )
-    findings = lint_plan(plan, args.gcp_icon_style)
+    source = canonical_existing_file(Path(args.plan), "--plan").read_text(encoding="utf-8")
+    plan = parse_plan_document(source)
+    findings = lint_plan(plan, args.gcp_icon_style) + fence_advisories(source)
     _json_print(
         {
             "operation": "plan-lint",
@@ -267,8 +268,8 @@ def _write_text_output(output: Path, text: str, args) -> None:
 
 def cmd_plan_review(args) -> int:
     source = canonical_existing_file(Path(args.plan), "--plan")
-    plan = parse_plan_document(source.read_text(encoding="utf-8"))
-    review = review_plan(plan, args.gcp_icon_style)
+    text = source.read_text(encoding="utf-8")
+    review = review_plan(parse_plan_document(text), args.gcp_icon_style, fence_advisories(text))
     review["strict"] = args.strict
     if args.output:
         output = _checked_text_output(args.output, "Review")
@@ -349,7 +350,8 @@ def cmd_publish(args) -> int:
     fidelity, plan = None, None
     if args.command == "plan-render":
         input_path = canonical_existing_file(Path(args.plan), "--plan")
-        plan = parse_plan_document(input_path.read_text(encoding="utf-8"))
+        source = input_path.read_text(encoding="utf-8")
+        plan = parse_plan_document(source)
         blocking = errors(lint_plan(plan, args.gcp_icon_style))
         if blocking:
             raise SafetyError("Plan has blocking findings: " + blocking[0].render())
@@ -374,6 +376,15 @@ def cmd_publish(args) -> int:
         raise SafetyError("Output must not contain its input")
     unplaced = deployment_placement_problem(model.get("deployment")) is not None
     model = _selected_model(_apply_direction(model, args.direction), args.level, styles)
+    if fidelity:
+        # A single C4 level publishes only that view type (renderers.diagram_specs);
+        # all, overview and deployment are measured on the views they draw from.
+        kind = ARTIFACT_VIEW_TYPES.get(args.level)
+        fidelity = fidelity.select(
+            {**model, "views": [v for v in model["views"] if v["type"] == kind]}
+            if kind
+            else model
+        )
     formats = args.format
     paths = expected_artifact_paths(model, formats, styles, args.level)
     paths.append("architecture-report.md")
@@ -433,7 +444,11 @@ def cmd_publish(args) -> int:
                 **fidelity.as_dict(),
                 "augmented": args.augmented,
                 "layout": verification,
-                "advisories": [asdict(f) for f in lint_plan(plan, args.gcp_icon_style) if not f.blocking],
+                "advisories": [
+                    asdict(f)
+                    for f in lint_plan(plan, args.gcp_icon_style) + fence_advisories(source)
+                    if not f.blocking
+                ],
             }
             (stage / "plan-fidelity.json").write_text(
                 json.dumps(account, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n"

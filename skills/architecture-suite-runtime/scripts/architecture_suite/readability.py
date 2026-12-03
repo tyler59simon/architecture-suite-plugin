@@ -1,6 +1,61 @@
 """Transparent layout diagnostics; density never removes content."""
 
+import math
+
 from .scene import Scene
+
+# Non-blocking warning thresholds, calibrated on 2026-12-02 against the 85 views of the
+# six example plans: the payments webhook arrow (containers-r6) detours 2,378 px and its
+# label sits 913 px from either box; no other route detours more than 1,146 px, and the
+# longest straight arrow's label sits 644 px from its boxes.
+DETOUR_EXCESS_PX = 1500
+LABEL_REACH_PX = 800
+
+
+def _route_length(points) -> float:
+    return sum(abs(b[0] - a[0]) + abs(b[1] - a[1]) for a, b in zip(points, points[1:]))
+
+
+def _detour_excess(edge) -> float:
+    """How much longer the route is than the Manhattan distance between its ends."""
+    if len(edge.points) < 2 or edge.source_id == edge.destination_id:
+        return 0
+    (ax, ay), (bx, by) = edge.points[0], edge.points[-1]
+    return _route_length(edge.points) - (abs(bx - ax) + abs(by - ay))
+
+
+def _label_reach(edge, boxes) -> float:
+    """Distance from the label centre to the nearer of the two boxes the arrow joins."""
+    ends = [boxes.get(edge.source_id), boxes.get(edge.destination_id)]
+    if not edge.label or None in ends or edge.source_id == edge.destination_id:
+        return 0
+    cx = edge.label.x + edge.label.width / 2
+    cy = edge.label.y + edge.label.height / 2
+
+    def gap(box):
+        dx = max(box.x - cx, 0, cx - box.x - box.width)
+        dy = max(box.y - cy, 0, cy - box.y - box.height)
+        return math.hypot(dx, dy)
+
+    return min(gap(box) for box in ends)
+
+
+def layout_warnings(scene: Scene) -> list[dict]:
+    """Layout defects worth reporting that do not block publishing (yet)."""
+    boxes = {b.id: b for b in scene.boxes}
+    warnings = []
+    for edge in scene.edges:
+        excess = _detour_excess(edge)
+        if excess > DETOUR_EXCESS_PX:
+            warnings.append(
+                {"code": "readability-long-detour", "elements": [edge.id], "value": round(excess)}
+            )
+        reach = _label_reach(edge, boxes)
+        if reach > LABEL_REACH_PX:
+            warnings.append(
+                {"code": "readability-label-reach", "elements": [edge.id], "value": round(reach)}
+            )
+    return warnings
 
 
 def readability_findings(scene: Scene) -> list[dict]:
@@ -56,9 +111,14 @@ def score_scene(scene: Scene) -> dict:
         advisories.append("Dense view; split by scope or use small-multiples")
     if aspect > 5:
         advisories.append("Long page; consider a different direction")
+    boxes = {b.id: b for b in scene.boxes}
     return {
         "crossings": crossings,
         "bends": bends,
+        "detour_excess_max": round(max((_detour_excess(e) for e in scene.edges), default=0)),
+        "label_reach_max": round(
+            max((_label_reach(e, boxes) for e in scene.edges), default=0)
+        ),
         "aspect_ratio": round(aspect, 3),
         "score": crossings * 100 + bends * 3 + aspect,
         "advisories": advisories,
