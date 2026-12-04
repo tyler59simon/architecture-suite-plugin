@@ -57,7 +57,7 @@ The skills share one Python runtime. The first time a skill runs, it asks before
 python <plugin>/skills/architecture-suite-runtime/scripts/bootstrap.py
 ```
 
-Setup needs network access and Python 3.11-3.14 (if your default `python` is outside that range, bootstrap finds a supported one). It installs hash-pinned dependencies into `~/.architecture-suite/runtime` and downloads Chromium for PNG export (skip it with `--no-browser`). After setup, everything runs offline.
+Setup needs network access and Python 3.11-3.14 (if your default `python` is outside that range, bootstrap finds a supported one). It installs hash-pinned dependencies into `~/.architecture-suite/runtime`. PNGs are drawn by resvg, without a browser. ELK layout runs in Node.js; when Node.js is missing, bootstrap also downloads Chromium to run it (skip that with `--no-browser`). After setup, everything runs offline.
 
 Other agent hosts (Codex, GitHub Copilot, Factory): download the host archive from the [latest release](https://github.com/tyler59simon/architecture-suite-plugin/releases), or install from a checkout with `python tools/install_skill.py --host codex|claude|copilot|factory|all --scope user|project`.
 
@@ -113,7 +113,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 - Deployment diagrams cover AWS and Google Cloud only. Each container can be placed on one deployment node, so one service cannot yet be drawn in several regions or environments.
 - Draw.io and Visio output can be edited, but edits are not read back into the plan.
 - PNGs are capped at 6,000 px wide and 24 million pixels; larger views are shrunk to half size at most, then refused. Use SVG or Draw.io for large overviews.
-- Setup needs network access and downloads Chromium for PNG export. Layout needs Node.js or that Chromium.
+- Setup needs network access. Layout needs Node.js, or Chromium, which setup downloads (about 150 MB) when Node.js is missing.
 - Labels outside Latin scripts fall back to system fonts, so they can look different between machines.
 - Agent behaviour is evaluated in Claude Code only. Codex, Copilot and Factory packages are checked for layout, not behaviour.
 

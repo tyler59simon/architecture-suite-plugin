@@ -12,6 +12,7 @@ from architecture_suite.cli import (
 )
 from architecture_suite.plan import render_plan
 from architecture_suite import __version__, cli
+from architecture_suite.safety import SafetyError
 
 
 def test_defaults_and_invalid_arguments():
@@ -323,9 +324,18 @@ def test_doctor_ready_and_missing(monkeypatch, capsys):
     def fail():
         raise ValueError("missing browser")
 
+    # PNG uses resvg, so a missing browser is reported but is not a failure.
     monkeypatch.setattr(cli, "find_browser", fail)
+    assert main(["doctor"]) == 0
+    assert json.loads(capsys.readouterr().out)["browser"] == "missing browser"
+
+    def no_resvg(self):
+        raise SafetyError("PNG export needs the resvg_py package; rerun bootstrap")
+
+    monkeypatch.setattr(cli.Resvg, "__init__", no_resvg)
+    monkeypatch.setenv("ARCHITECTURE_SUITE_BROWSER", "resvg")
     assert main(["doctor"]) == 3
-    assert "missing browser" in capsys.readouterr().out
+    assert "resvg_py" in json.loads(capsys.readouterr().out)["png"]
 
 
 @pytest.mark.browser

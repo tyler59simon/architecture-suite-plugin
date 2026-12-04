@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **PNGs without a browser:** PNGs and Visio icons are now drawn by resvg (`resvg_py` 0.5.0, a new pinned dependency) instead of Chromium. Bootstrap downloads Chromium (about 150 MB) only when Node.js is missing, because ELK layout still runs in Node.js, or in Chromium without it. Layouts are unchanged. Text and line edges in PNGs are slightly lighter than in Chromium's output; positions and content are the same, and every example PNG was regenerated. `--browser auto` (the default) and the new `--browser resvg` use resvg; `playwright`, `chrome` and `chrome-cli` still draw PNGs with a browser. resvg refuses SVG that refers to anything but an inline `data:` URI, as the browser page's CSP did.
+- **`doctor`:** the new `png` check (with `png_engine`) replaces `browser` as a required check. `browser` is now informational, since a browser is needed only for layout without Node.js, which `layout_engine` checks.
+
 ## 1.6.0 - editable Draw.io and Visio labels, layout warnings and plan fences
 
 Draw.io and Visio labels belong to their boxes and arrows, layouts report long detours and far-away labels, plan fences follow CommonMark, plan fidelity counts what the views draw, and install paths are shorter on Windows.

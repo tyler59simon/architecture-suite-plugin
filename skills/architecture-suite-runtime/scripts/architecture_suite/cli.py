@@ -37,10 +37,12 @@ from .renderers import (
     BROWSER_CHOICES,
     BROWSER_HELP,
     ChromeCli,
+    Resvg,
     browser_page,
     expected_artifact_paths,
     find_browser,
     layout_report,
+    raster_page,
     render_artifacts,
     write_rendered_artifacts,
 )
@@ -185,6 +187,18 @@ def cmd_doctor(args) -> int:
         )
         result["browser_path"] = str(path)
 
+    def check_png():
+        with raster_page() as page:
+            if isinstance(page, Resvg):
+                page.png('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>', 16, 16)
+                result["png_engine"] = "resvg"
+                return
+            if isinstance(page, ChromeCli):
+                page.screenshot("<html><body></body></html>", 16, 16)
+            result["png_engine"] = (
+                "chrome-cli" if isinstance(page, ChromeCli) else "playwright"
+            )
+
     for key, check in (
         ("assets", verify_assets),
         (
@@ -197,6 +211,9 @@ def cmd_doctor(args) -> int:
                 }
             ),
         ),
+        ("png", check_png),
+        # Informational: a browser is needed only for ELK layout without Node (which
+        # layout_engine checks) or for --browser playwright, chrome or chrome-cli.
         ("browser", check_browser),
     ):
         try:
@@ -211,7 +228,7 @@ def cmd_doctor(args) -> int:
     except (OSError, ValueError) as exc:
         result["gcp_icons"] = str(exc)
     _json_print(result)
-    gating = ("assets", "layout_engine", "browser")
+    gating = ("assets", "layout_engine", "png")
     healthy = all(result[k] == "ok" for k in gating) and result["runtime_deps"] in {
         "ok",
         "unmanaged",
@@ -573,9 +590,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--browser",
         choices=BROWSER_CHOICES,
-        help="browser for PNG and Visio icons: Playwright's Chromium (playwright), "
-        "Playwright with installed Chrome/Edge (chrome), Chrome/Edge headless without "
-        "Playwright (chrome-cli), or the first that works (auto, the default); "
+        help="engine for PNG and Visio icons: resvg, without a browser (auto, the default, "
+        "or resvg), Playwright's Chromium (playwright), Playwright with installed "
+        "Chrome/Edge (chrome) or Chrome/Edge headless without Playwright (chrome-cli); "
+        "ELK layout without Node uses the first browser that works; "
         "also ARCHITECTURE_SUITE_BROWSER",
     )
     commands = parser.add_subparsers(

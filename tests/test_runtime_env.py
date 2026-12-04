@@ -102,11 +102,21 @@ def test_bootstrap_reports_failures(tmp_path, monkeypatch, capsys):
 
 def test_bootstrap_doctor_problems():
     bootstrap = load_bootstrap()
-    healthy = {"assets": "ok", "layout_engine": "ok", "browser": "ok", "runtime_deps": "ok"}
+    healthy = {
+        "assets": "ok", "layout_engine": "ok", "png": "ok", "browser": "ok", "runtime_deps": "ok"
+    }
     assert bootstrap.doctor_problems(healthy) == []
+    # PNG uses resvg, so a missing browser alone is not a problem.
     no_browser = {**healthy, "browser": "No usable browser", "runtime_deps": "unmanaged"}
-    assert bootstrap.doctor_problems(no_browser) == ["browser"]
-    assert bootstrap.doctor_problems(no_browser, browser=False) == []
-    # --no-browser must not hide other failures.
-    broken = {**no_browser, "assets": "checksum mismatch", "runtime_deps": "stale"}
-    assert bootstrap.doctor_problems(broken, browser=False) == ["assets", "runtime_deps"]
+    assert bootstrap.doctor_problems(no_browser) == []
+    broken = {**no_browser, "assets": "checksum mismatch", "png": "no resvg_py", "runtime_deps": "stale"}
+    assert bootstrap.doctor_problems(broken) == ["assets", "png", "runtime_deps"]
+
+
+def test_bootstrap_installs_chromium_only_without_node(monkeypatch):
+    bootstrap = load_bootstrap()
+    monkeypatch.delenv("ARCHITECTURE_SUITE_NODE", raising=False)
+    monkeypatch.setattr(bootstrap.shutil, "which", lambda name: None)
+    assert not bootstrap.node_found()
+    monkeypatch.setenv("ARCHITECTURE_SUITE_NODE", "/opt/node/bin/node")
+    assert bootstrap.node_found()

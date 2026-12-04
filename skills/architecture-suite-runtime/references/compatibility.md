@@ -1,6 +1,6 @@
 # Compatibility and limitations
 
-Architecture Suite is a Python 3.11-3.14 CLI and a set of agent skills sharing one runtime. Python dependencies are pinned with hashes, and every supported Python on Windows, Linux and macOS (x64 and arm64) installs from wheels. ELK 0.9.3 runs through local Node.js or Chromium. PNGs and Visio icons are rasterized by the browser that `--browser` picks: by default Playwright with its pinned Chromium, or the installed Chrome or Edge through `chrome` or `chrome-cli` (see [runtime.md](runtime.md)). Setup is separate from offline generation.
+Architecture Suite is a Python 3.11-3.14 CLI and a set of agent skills sharing one runtime. Python dependencies are pinned with hashes, and every supported Python on Windows, Linux and macOS (x64 and arm64) installs from wheels. ELK 0.9.3 runs through local Node.js, or Chromium when Node.js is missing. PNGs and Visio icons are rasterized by resvg by default, without a browser; `--browser` can pick Playwright's pinned Chromium or the installed Chrome or Edge instead (see [runtime.md](runtime.md)). Setup is separate from offline generation.
 
 The CI matrix tests Windows and Linux on Python 3.11, 3.13 and 3.14 and macOS on Python 3.13, and smoke-tests the portable bootstrap on each OS. Claude Code agent behavior is checked with the `claude plugin eval` suite in `evals/`, which a maintainer runs locally before a release, not in CI. Codex, GitHub Copilot and Factory/Droid packages use their documented skill layouts and are package-validated; their agent behavior is not separately evaluated.
 

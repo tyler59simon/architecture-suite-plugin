@@ -278,5 +278,6 @@ def test_cli_browser_flag_reaches_doctor(monkeypatch, capsys):
     assert main(["--browser", "chrome-cli", "doctor"]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["browser"] == "ok" and result["browser_engine"] == "chrome-cli"
+    assert result["png"] == "ok" and result["png_engine"] == "chrome-cli"
     assert Path(result["browser_path"]) == SYSTEM_CHROME
     assert renderers.browser_choice() == "auto"  # the flag applies to that call only

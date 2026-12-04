@@ -8,7 +8,7 @@ Python 3.11-3.14 is required. Run the portable setup once (needs network):
 python <skill-directory>/scripts/bootstrap.py [--target DIR] [--no-browser]
 ```
 
-It creates `~/.architecture-suite/runtime`, a virtual environment holding only the hash-pinned dependencies from `scripts/requirements-runtime.lock` (`pip install --require-hashes --only-binary=:all:`), installs the pinned Chromium unless `--no-browser` is given, records which lock it was built from, and runs `doctor`. With `--no-browser`, PNG export and Visio icons use an installed Google Chrome or Microsoft Edge instead, which skips the 150 MB download. If the interpreter running bootstrap is outside 3.11-3.14, bootstrap finds a supported one (Windows `py -3.X`, otherwise `python3.X` on PATH) and uses it.
+It creates `~/.architecture-suite/runtime`, a virtual environment holding only the hash-pinned dependencies from `scripts/requirements-runtime.lock` (`pip install --require-hashes --only-binary=:all:`), installs the pinned Chromium (about 150 MB) only when Node.js is not found and `--no-browser` is not given, records which lock it was built from, and runs `doctor`. Chromium is needed only to run ELK layout without Node.js: PNGs and Visio icons use resvg either way. With `--no-browser` and no Node.js, layout uses an installed Google Chrome or Microsoft Edge. If the interpreter running bootstrap is outside 3.11-3.14, bootstrap finds a supported one (Windows `py -3.X`, otherwise `python3.X` on PATH) and uses it.
 
 Skill code is never installed into that environment. Run the CLI through the skill's own launcher, so a plugin update takes effect immediately:
 
@@ -19,18 +19,19 @@ Skill code is never installed into that environment. Run the CLI through the ski
 
 In a development checkout, `pip install -e .` provides the `architecture-suite` console command and `python -m architecture_suite`. ELK prefers a local Node.js and falls back to local Chromium. `ARCHITECTURE_SUITE_LAYOUT_HOST=node|browser` pins the host; `ARCHITECTURE_SUITE_NODE` selects a Node executable.
 
-### Browser for PNG and Visio icons
+### Engine for PNG and Visio icons
 
-`architecture-suite --browser <choice> <command>` (or `ARCHITECTURE_SUITE_BROWSER=<choice>`) picks the browser that rasterizes PNGs and Visio icons. `ARCHITECTURE_SUITE_CHROME` points at a specific Chrome or Edge executable; otherwise the usual install locations are searched.
+`architecture-suite --browser <choice> <command>` (or `ARCHITECTURE_SUITE_BROWSER=<choice>`) picks what rasterizes PNGs and Visio icons. `ARCHITECTURE_SUITE_CHROME` points at a specific Chrome or Edge executable; otherwise the usual install locations are searched.
 
-| Choice | Browser | Lost compared with `playwright` |
+| Choice | Engine | Notes |
 |---|---|---|
-| `playwright` | Playwright with its pinned Chromium (installed by bootstrap) | Nothing |
-| `chrome` | Playwright driving the installed Chrome or Edge (known limit in 1.3.0: the screenshot times out on CI runners, Linux and Windows, though it works on a desktop; if it times out, use `chrome-cli` or `playwright`) | The pinned browser version: Chrome updates itself, so output can drift slightly, and a much newer Chrome may not work with the pinned Playwright |
-| `chrome-cli` | Chrome or Edge's own headless screenshot mode, without Playwright | As `chrome`, plus: the ELK browser layout (used only without Node.js); the wait for fonts and images (a fixed time budget instead); request blocking (the page's CSP and a DNS block instead); speed (a new browser per PNG and per Visio icon); detailed errors |
-| `auto` (default) | The first that works: `playwright` if its Chromium is installed, else `chrome`, else `chrome-cli` when Playwright is missing or cannot launch the installed browser | |
+| `auto` (default) | resvg (`resvg_py`, installed with the pinned dependencies); a browser, as for `resvg` below, only if `resvg_py` is missing | |
+| `resvg` | resvg, without a browser | Text comes from the bundled Roboto. Text and line edges are slightly lighter than in Chromium's output; positions and content are the same. SVG that refers to anything but an inline `data:` URI is refused, as the browser page's CSP does |
+| `playwright` | Playwright with its pinned Chromium (installed by bootstrap only when Node.js is missing) | The reference browser output |
+| `chrome` | Playwright driving the installed Chrome or Edge (known limit in 1.3.0: the screenshot times out on CI runners, Linux and Windows, though it works on a desktop; if it times out, use `chrome-cli` or `playwright`) | Compared with `playwright`: no pinned browser version, so Chrome updates can make output drift slightly, and a much newer Chrome may not work with the pinned Playwright |
+| `chrome-cli` | Chrome or Edge's own headless screenshot mode, without Playwright | As `chrome`, plus: no ELK browser layout (used only without Node.js); a fixed time budget instead of a wait for fonts and images; the page's CSP and a DNS block instead of request blocking; a new browser per PNG and per Visio icon; less detailed errors |
 
-An explicit choice never falls back; it fails with a message naming the fix. All inputs are inline, so in testing the three choices produced identical PNGs and icons.
+When a browser is needed (one of the three browser choices, or ELK layout without Node.js), `auto` and `resvg` take the first that works: `playwright` if its Chromium is installed, else `chrome`, else `chrome-cli` when Playwright is missing or cannot launch the installed browser. An explicit browser choice never falls back; it fails with a message naming the fix. All inputs are inline, so in testing the three browser choices produced identical PNGs and icons.
 
 Only setup accesses the network. AWS and Google Cloud icon sets are bundled. Provenance, licenses and SHA-256 values are in `scripts/architecture_suite/assets/{provenance.json,manifest.json,licenses/}`. Generation never downloads dependencies, contacts AWS or Google Cloud, or executes repository code.
 
@@ -91,4 +92,4 @@ Schemas: [plan](../scripts/architecture_suite/assets/architecture-plan.schema.js
 
 ## Failures
 
-`doctor` must report `assets`, `layout_engine` and `browser` as ok, and `runtime_deps` as ok or unmanaged (no bootstrap stamp, as in a development checkout). If `runtime_deps` says dependencies changed, re-run bootstrap. `gcp_icons` reports the bundled Google Cloud icons (or the `ARCHITECTURE_SUITE_GCP_ICONS` override folder; each icon there must match this release's bundled `assets/gcp/` file by name and checksum, so the folder is a copy of that one). `browser_engine` and `browser_path` show which browser PNG export will use. Install pinned dependencies/Chromium, or Google Chrome or Microsoft Edge, if `browser` is not ok. Restore reviewed assets on checksum failure; do not change expected digests to accept unknown content. PNG limits: width 6,000, total 24,000,000 pixels. A larger diagram is shrunk to fit, down to half size; beyond that, use narrower scopes, another overview style, or SVG/Draw.io. Blank PNGs are rejected. Fix layout findings through scope, grouping or reading direction and reverify before publication.
+`doctor` must report `assets`, `layout_engine` and `png` as ok, and `runtime_deps` as ok or unmanaged (no bootstrap stamp, as in a development checkout). If `runtime_deps` says dependencies changed, re-run bootstrap. `gcp_icons` reports the bundled Google Cloud icons (or the `ARCHITECTURE_SUITE_GCP_ICONS` override folder; each icon there must match this release's bundled `assets/gcp/` file by name and checksum, so the folder is a copy of that one). `png_engine` shows what draws PNGs (`resvg` by default); rerun bootstrap if `png` is not ok. `browser` is informational: a browser is needed only for ELK layout without Node.js (which `layout_engine` checks) or for a browser `--browser` choice, and `browser_engine` and `browser_path` show which one. If `layout_engine` is not ok, install Node.js, or rerun bootstrap without `--no-browser` to get Chromium, or install Google Chrome or Microsoft Edge. Restore reviewed assets on checksum failure; do not change expected digests to accept unknown content. PNG limits: width 6,000, total 24,000,000 pixels. A larger diagram is shrunk to fit, down to half size; beyond that, use narrower scopes, another overview style, or SVG/Draw.io. Blank PNGs are rejected. Fix layout findings through scope, grouping or reading direction and reverify before publication.
