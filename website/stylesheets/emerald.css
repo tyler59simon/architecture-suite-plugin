@@ -1,0 +1,259 @@
+/* Hivemind's Emerald Enterprise theme for the documentation site.
+   Colours come from agentic-hivemind-app/src/App.css: the :root[data-theme="emerald-light"] block for the light
+   scheme (Zensical "default") and the :root[data-theme="emerald"] block for the dark one ("slate"). As in Hivemind,
+   #7ecf1c is only a fill under dark text; where green or teal is text it is darkened for WCAG AA in the light scheme.
+   tests/test_docs.py checks the contrast of the text and link colours declared in the three blocks below. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --md-text-font: "Plus Jakarta Sans Variable";
+  --md-code-font: "JetBrains Mono Variable";
+}
+
+/* Emerald Enterprise Light */
+[data-md-color-scheme="default"] {
+  --em-page: #f5f5f5;
+  --em-card: #ffffff;
+  --em-text: #002d2a;
+  --em-muted: #426461;
+  --em-border: #c8d2d2;
+  --em-code: #e9ecec;
+  --em-link: #3b6a12;
+  --em-hover: #086f7e;
+  --em-topbar: #ffffff;
+  --em-mark: #fbe7a1;
+}
+
+/* Emerald Enterprise Dark */
+[data-md-color-scheme="slate"] {
+  --em-page: #002d2a;
+  --em-card: #0c3835;
+  --em-text: #f5f5f5;
+  --em-muted: #a7b9b7;
+  --em-border: #1b4340;
+  --em-code: #001f1c;
+  --em-link: #7ecf1c;
+  --em-hover: #3accdf;
+  --em-topbar: #002926;
+  --em-mark: #5a4a14;
+}
+
+/* Hivemind's sidebar: dark in both schemes (#002d2a in the light theme, #002420 in the dark one). */
+[data-md-color-scheme="default"] .md-sidebar--primary {
+  --em-sidebar: #002d2a;
+  --em-sidebar-text: #f5f5f5;
+  --em-sidebar-muted: #c8d2d2;
+  --em-sidebar-active: #214846;
+}
+[data-md-color-scheme="slate"] .md-sidebar--primary {
+  --em-sidebar: #002420;
+  --em-sidebar-text: #f5f5f5;
+  --em-sidebar-muted: #c8d2d2;
+  --em-sidebar-active: #214846;
+}
+
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-hue: 175;
+  --md-default-bg-color: var(--em-page);
+  --md-default-bg-color--light: color-mix(in srgb, var(--em-page) 70%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--em-page) 30%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--em-page) 12%, transparent);
+  --md-default-fg-color: var(--em-text);
+  --md-default-fg-color--light: var(--em-muted);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--em-muted) 55%, transparent);
+  --md-default-fg-color--lightest: color-mix(in srgb, var(--em-muted) 12%, transparent);
+  --md-primary-fg-color: var(--em-text);
+  --md-primary-fg-color--light: var(--em-muted);
+  --md-primary-fg-color--dark: var(--em-text);
+  --md-primary-bg-color: var(--em-topbar);
+  --md-primary-bg-color--light: var(--em-muted);
+  --md-accent-fg-color: var(--em-hover);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--em-hover) 10%, transparent);
+  --md-accent-bg-color: var(--em-card);
+  --md-accent-bg-color--light: var(--em-muted);
+  --md-typeset-color: var(--em-text);
+  --md-typeset-a-color: var(--em-link);
+  --md-typeset-mark-color: var(--em-mark);
+  --md-typeset-table-color: var(--em-border);
+  --md-typeset-table-color--light: color-mix(in srgb, var(--em-border) 25%, transparent);
+  --md-code-bg-color: var(--em-code);
+  --md-code-bg-color--light: color-mix(in srgb, var(--em-code) 90%, transparent);
+  --md-code-bg-color--lighter: color-mix(in srgb, var(--em-code) 54%, transparent);
+  --md-code-fg-color: var(--em-text);
+  --md-footer-bg-color: #002420;
+  --md-footer-bg-color--dark: #001f1c;
+  --md-footer-fg-color: #f5f5f5;
+  --md-footer-fg-color--light: #c8d2d2;
+  --md-footer-fg-color--lighter: #a7b9b7;
+  --md-admonition-bg-color: var(--em-card);
+}
+
+/* Header: Hivemind's top bar */
+.md-header {
+  background-color: var(--em-topbar);
+  color: var(--em-text);
+  border-bottom: 1px solid var(--em-border);
+  box-shadow: none;
+}
+.md-header__button.md-logo {
+  display: none;
+}
+.md-header__title {
+  font-weight: 700;
+  margin-left: .8rem;
+}
+
+/* Content on a card, as Hivemind's note pane */
+.md-main__inner {
+  margin-top: 1.2rem;
+}
+.md-content__inner {
+  background: var(--em-card);
+  border: 1px solid var(--em-border);
+  border-radius: .45rem;
+  padding: 1.2rem 1.6rem 1.6rem;
+  margin: 0 .8rem 1.2rem;
+}
+.md-content__inner::before {
+  display: none;
+}
+
+/* Document typography from Hivemind's .markdown */
+.md-typeset {
+  font-size: .8rem;
+  line-height: 1.6;
+}
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--em-text);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.md-typeset a:hover,
+.md-typeset a:focus {
+  color: var(--em-hover);
+}
+.md-typeset code,
+.md-typeset pre > code {
+  border-radius: .3rem;
+}
+.md-typeset pre > code {
+  border: 1px solid var(--em-border);
+  border-radius: .45rem;
+}
+.md-typeset table:not([class]) {
+  border: 1px solid var(--em-border);
+  border-radius: .45rem;
+}
+.md-typeset img {
+  border-radius: .3rem;
+}
+
+/* Buttons: #7ecf1c is a fill under dark text, never text itself */
+.md-typeset .md-button {
+  border-radius: .45rem;
+  color: var(--em-text);
+  border-color: var(--em-border);
+}
+.md-typeset .md-button--primary {
+  background-color: #7ecf1c;
+  border-color: #7ecf1c;
+  color: #002d2a;
+}
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus,
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background-color: #b1ee2c;
+  border-color: #b1ee2c;
+  color: #002d2a;
+}
+
+/* Navigation sidebar: Hivemind's dark sidebar island with a green marker on the active page */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    background: var(--em-sidebar);
+    border-radius: .45rem;
+    margin-left: .8rem;
+    height: fit-content;
+  }
+  .md-sidebar--primary .md-nav__title {
+    background: var(--em-sidebar);
+    color: var(--em-sidebar-text);
+    box-shadow: none;
+  }
+}
+.md-sidebar--primary .md-nav__link,
+.md-sidebar--primary .md-nav__item--section > .md-nav__link {
+  color: var(--em-sidebar-muted);
+}
+.md-sidebar--primary .md-nav__item--section > .md-nav__link {
+  color: var(--em-sidebar-text);
+  font-weight: 700;
+}
+.md-sidebar--primary .md-nav__link:hover,
+.md-sidebar--primary .md-nav__link:focus {
+  color: var(--em-sidebar-text);
+}
+.md-sidebar--primary .md-nav__link--active {
+  border-radius: .3rem;
+  box-shadow: inset 3px 0 0 #7ecf1c;
+  padding-left: .4rem;
+}
+/* Zensical colours the active and hovered entries from these variables; inside the sidebar
+   they take the sidebar's own palette, as Hivemind scopes its dark tokens to .sidebar. */
+.md-sidebar--primary {
+  --md-accent-fg-color: var(--em-sidebar-text);
+  --md-accent-fg-color--transparent: var(--em-sidebar-active);
+  --md-typeset-a-color: var(--em-sidebar-text);
+  --md-default-fg-color: var(--em-sidebar-text);
+  --md-default-fg-color--light: var(--em-sidebar-muted);
+  --md-default-fg-color--lightest: rgba(245, 245, 245, .08);
+}
+
+/* Table of contents: secondary text, active entry in the link colour */
+.md-nav--secondary .md-nav__link--active {
+  color: var(--em-link);
+}
+
+/* Search results and the footer follow the same palette */
+.md-search__form {
+  border-radius: .45rem;
+}
+.md-footer-meta {
+  background-color: var(--md-footer-bg-color--dark);
+}

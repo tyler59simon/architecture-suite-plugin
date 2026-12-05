@@ -1,0 +1,79 @@
+# Site configuration. tools/build_docs.py copies this file next to the generated pages in
+# build/website/docs/ and builds the site into build/website/site/. Paths are relative to that copy.
+[project]
+site_name = "Architecture Suite"
+site_description = "Offline, evidence-backed C4 architecture diagrams for coding agents and the command line"
+site_url = "https://tyler59simon.github.io/architecture-suite-plugin/"
+repo_url = "https://github.com/tyler59simon/architecture-suite-plugin"
+repo_name = "architecture-suite-plugin"
+copyright = "Copyright 2026 Tyler Simon. Apache License 2.0."
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["stylesheets/emerald.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Install" = "install.md" },
+  { "Examples" = [
+    "examples/index.md",
+    "examples/payments/index.md",
+    "examples/ride-dispatch/index.md",
+    "examples/starter-systems/index.md",
+    "examples/cli-features/index.md",
+    { "Interactive explorers" = "explorers.md" },
+  ] },
+  { "Reference" = [
+    { "Plan format" = "reference/planning.md" },
+    { "Command line" = "cli.md" },
+    { "Runtime" = "reference/runtime.md" },
+    { "Extensions" = "reference/extensions.md" },
+    { "Compatibility" = "reference/compatibility.md" },
+    { "Skills" = "skills.md" },
+  ] },
+  { "About" = [
+    { "Limitations" = "limitations.md" },
+    { "Compared with other approaches" = "comparison.md" },
+    { "Trust and data handling" = "trust.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+# The fonts are self-hosted (website/fonts), so the site makes no font requests.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+# Hivemind's Emerald Enterprise Light first (the default), then Emerald Enterprise Dark.
+# primary and accent are "custom" so only website/stylesheets/emerald.css sets colours.
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}

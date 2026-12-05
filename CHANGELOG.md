@@ -5,6 +5,7 @@
 ### Added
 
 - **CLI on PyPI:** `pipx install architecture-suite` (or `uv tool install architecture-suite`) installs the runtime without an agent. The new `architecture-suite setup` command downloads Chromium only when Node.js is missing, then runs `doctor`; `--no-browser` skips the download. The release workflow publishes the wheel and sdist with trusted publishing after the maintainer approves the upload, and CI installs a freshly built wheel in a clean environment, runs `setup` and renders the payments example on every run.
+- **Documentation site:** https://tyler59simon.github.io/architecture-suite-plugin/ has the examples gallery with every diagram, an interactive explorer for each example, the plan format, a command reference generated from the CLI, the skills, and the runtime, extension and compatibility references. It is built from the files in this repository with Zensical, in the style of Hivemind's Emerald Enterprise theme (light and dark), and redeployed with each release.
 
 ### Changed
 

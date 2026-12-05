@@ -63,6 +63,8 @@ npm audit --audit-level=moderate
 | `tools/generate_gcp_samples.py` | Regenerates `examples/ride-dispatch`. |
 | `tools/examples_gcp.py` | The RidePulse plan that `generate_gcp_samples.py` and the Google Cloud tests share. |
 | `tools/generate_extensions.py` | Regenerates `examples/cli-features` and the fixtures the plugin ships. |
+| `tools/check_dist.py` | Checks that a built wheel and sdist (`python -m build --outdir DIR .`) hold every package file, LICENSE and NOTICE. |
+| `tools/build_docs.py` | Builds the documentation site into `build/website/site/` (see below). `--skip-explorers` skips the explorer renders. |
 | `tools/layout_metrics.py` | Compares every example view's layout metrics with `examples/layout-metrics.json`; `--update` rewrites the snapshot. |
 
 ## Dependencies
@@ -113,6 +115,12 @@ python tools/generate_gcp_samples.py
 
 It writes `assets/gcp/modern/` and `assets/gcp/legacy/` (SVG only, unmodified, each named by the first 12 hex characters of its SHA-256, from `tools/asset_names.py`; `setup_assets.py` names AWS icons the same way), `gcp-catalog.json`, `manifest-gcp.json`, `provenance.json` and `manifest.json`. No license file ships with the downloads; see `assets/licenses/GCP-USAGE.md` and re-check the terms before updating.
 
+## Documentation site
+
+The site at https://tyler59simon.github.io/architecture-suite-plugin/ is built by `python tools/build_docs.py` with Zensical (pinned in `requirements-lock.txt`; build-only, not a runtime dependency). Only `website/` is written by hand: `zensical.toml` (navigation and theme), `index.md`, the Emerald Enterprise stylesheet taken from Hivemind and the self-hosted fonts. Every other page comes from the repository: README sections (Install, Limitations, comparison, trust), the runtime references, the example READMEs, plans and reports, a page per example diagram folder, the command reference from the CLI parser, the skill list from each `SKILL.md`, and one explorer per example plan. Links to files that are not on the site become GitHub links at the release tag. The build runs in strict mode, so a broken link fails it.
+
+Preview with `python -m http.server -d build/website/site`. CI builds the site on every run (job `docs`, artifact `docs-site`); `.github/workflows/docs.yml` deploys it, called by `release.yml` after each release or run by hand. Keep a README heading the site uses (`README_PAGES` in `tools/build_docs.py`) or the build stops.
+
 ## Distribution and release
 
 ```text
@@ -123,7 +131,7 @@ python tools/install_skill.py --host claude --scope project --project <repositor
 claude plugin validate dist/plugin
 ```
 
-The version lives in `architecture_suite/__init__.py`, `distribution.VERSION`, both pyproject files, `package.json`, `package-lock.json` and the README install line (a test enforces agreement). `python tools/bump_version.py X.Y.Z` rewrites all of them and the manifests; add the CHANGELOG heading yourself. To release, update `CHANGELOG.md`, commit to `main`, then push a tag `v<version>`. `.github/workflows/release.yml` re-runs CI (Linux and Windows gate publishing; macOS runs alongside but does not gate it, because hosted macOS arm64 runners have gone unassigned for whole runs, so check its result before approving the `latest` pull request), attaches the host archives and `SHA256SUMS` to a GitHub release, and publishes `dist/plugin/` (skills, runtime, README, CHANGELOG and license files) as a new branch, `architecture-suite-<version>`, and updates `latest`. Claude Code users install from `latest` (updates) or a version branch (pinned).
+The version lives in `architecture_suite/__init__.py`, `distribution.VERSION`, both pyproject files, `package.json`, `package-lock.json` and the README install line (a test enforces agreement). `python tools/bump_version.py X.Y.Z` rewrites all of them and the manifests; add the CHANGELOG heading yourself. To release, update `CHANGELOG.md`, commit to `main`, then push a tag `v<version>`. `.github/workflows/release.yml` re-runs CI (Linux and Windows gate publishing; macOS runs alongside but does not gate it, because hosted macOS arm64 runners have gone unassigned for whole runs, so check its result before approving the `latest` pull request), attaches the host archives and `SHA256SUMS` to a GitHub release, and publishes `dist/plugin/` (skills, runtime, README, CHANGELOG and license files) as a new branch, `architecture-suite-<version>`, and updates `latest`. It then redeploys the documentation site and builds the PyPI wheel and sdist; the `pypi` job uploads them with trusted publishing after the maintainer approves the `pypi` environment. Claude Code users install from `latest` (updates) or a version branch (pinned).
 
 Both kinds of plugin branch are protected by the "Plugin release branches" repository ruleset: changes only through a pull request with one approval, no force-pushes, no deletions. Creating a branch is allowed, so a release creates `architecture-suite-<version>` (and `latest`, the first time) directly. For later releases the workflow opens a pull request from `plugin-staging/latest-v<version>` into `latest`; approve and merge it to ship the update, then delete the staging branch. Opening that pull request relies on the repository setting that allows GitHub Actions to create pull requests. Update the version in the README install line too (a test checks it).
 

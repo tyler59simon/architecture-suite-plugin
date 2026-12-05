@@ -146,6 +146,16 @@ jobs:
           gh pr create --base latest --head "$staging" \
             --title "Publish Architecture Suite $GITHUB_REF_NAME to latest" --body "$body"
 
+  # Redeploy the documentation site from this tag, so it matches the release; links to repository
+  # files point at the tag. The github-pages environment must allow v* tags to deploy.
+  docs:
+    needs: publish
+    uses: ./.github/workflows/docs.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
   # The PyPI wheel and sdist, built from the same tag that verify tested (its pypi-package job
   # installed and ran a wheel built from this commit). Not attached to the GitHub release: a
   # rebuilt sdist is not byte-identical, which would trip the rerun check on SHA256SUMS above.
