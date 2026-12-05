@@ -241,20 +241,32 @@ def cmd_doctor(args) -> int:
 def cmd_setup(args) -> int:
     """One-time setup for a pip or pipx install (the plugin uses bootstrap.py): download
     Playwright's Chromium only when ELK layout has no Node.js to run in, then run doctor."""
-    if os.environ.get("ARCHITECTURE_SUITE_NODE") or shutil.which("node"):
+    # The same host choice as layout_host.layout_graph: browser layout ignores Node.js.
+    browser_host = os.environ.get("ARCHITECTURE_SUITE_LAYOUT_HOST") == "browser"
+    node = os.environ.get("ARCHITECTURE_SUITE_NODE") or shutil.which("node")
+    installed = False
+    if node and not browser_host:
         print("architecture-suite: Node.js found; nothing to download", file=sys.stderr)
     elif args.no_browser:
         print("architecture-suite: skipping Chromium; ELK layout needs Node.js", file=sys.stderr)
     else:
-        print("architecture-suite: no Node.js found; installing Chromium for ELK layout",
-              file=sys.stderr, flush=True)
+        print("architecture-suite: installing Chromium for ELK layout", file=sys.stderr, flush=True)
         result = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"])
         if result.returncode:
             raise SafetyError(
                 f"Chromium install failed (exit {result.returncode}); check network access "
                 "and rerun, or install Node.js"
             )
-    return cmd_doctor(args)
+        installed = True
+    code = cmd_doctor(args)
+    if code and installed and sys.platform.startswith("linux"):
+        print(
+            "architecture-suite: if Chromium cannot start, install its system libraries "
+            f"with `sudo {sys.executable} -m playwright install-deps chromium`, or install "
+            "Node.js",
+            file=sys.stderr,
+        )
+    return code
 
 
 def cmd_plan_lint(args) -> int:

@@ -591,6 +591,7 @@ def _setup_calls(monkeypatch, node):
     """Run setup with doctor and the Chromium download stubbed; return the commands run."""
     calls = []
     monkeypatch.delenv("ARCHITECTURE_SUITE_NODE", raising=False)
+    monkeypatch.delenv("ARCHITECTURE_SUITE_LAYOUT_HOST", raising=False)
     monkeypatch.setattr(cli.shutil, "which", lambda name: node)
     monkeypatch.setattr(cli, "cmd_doctor", lambda args: 0)
     monkeypatch.setattr(
@@ -611,6 +612,21 @@ def test_setup_installs_chromium_without_node(monkeypatch):
     calls = _setup_calls(monkeypatch, node=None)
     assert main(["setup"]) == 0
     assert calls == [[sys.executable, "-m", "playwright", "install", "chromium"]]
+
+
+def test_setup_installs_chromium_for_browser_layout_even_with_node(monkeypatch):
+    calls = _setup_calls(monkeypatch, node="/usr/bin/node")
+    monkeypatch.setenv("ARCHITECTURE_SUITE_LAYOUT_HOST", "browser")
+    assert main(["setup"]) == 0
+    assert calls == [[sys.executable, "-m", "playwright", "install", "chromium"]]
+
+
+def test_setup_names_install_deps_when_doctor_fails_on_linux(monkeypatch, capsys):
+    _setup_calls(monkeypatch, node=None)
+    monkeypatch.setattr(cli, "cmd_doctor", lambda args: 3)
+    monkeypatch.setattr(cli.sys, "platform", "linux")
+    assert main(["setup"]) == 3
+    assert "playwright install-deps chromium" in capsys.readouterr().err
 
 
 def test_setup_no_browser_skips_chromium(monkeypatch):
