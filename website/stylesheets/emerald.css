@@ -128,7 +128,8 @@
   border-bottom: 1px solid var(--em-border);
   box-shadow: none;
 }
-.md-header__button.md-logo {
+.md-header__button.md-logo,
+.md-nav__button.md-logo {
   display: none;
 }
 .md-header__title {
@@ -204,17 +205,18 @@
 }
 
 /* Navigation sidebar: Hivemind's dark sidebar island with a green marker on the active page */
+/* Dark at every width: below 76.25em the sidebar is the slide-in drawer of the mobile menu. */
+.md-sidebar--primary,
+.md-sidebar--primary .md-nav__title {
+  background: var(--em-sidebar);
+  color: var(--em-sidebar-text);
+  box-shadow: none;
+}
 @media screen and (min-width: 76.25em) {
   .md-sidebar--primary {
-    background: var(--em-sidebar);
     border-radius: .45rem;
     margin-left: .8rem;
     height: fit-content;
-  }
-  .md-sidebar--primary .md-nav__title {
-    background: var(--em-sidebar);
-    color: var(--em-sidebar-text);
-    box-shadow: none;
   }
 }
 .md-sidebar--primary .md-nav__link,
@@ -237,6 +239,7 @@
 /* Zensical colours the active and hovered entries from these variables; inside the sidebar
    they take the sidebar's own palette, as Hivemind scopes its dark tokens to .sidebar. */
 .md-sidebar--primary {
+  --md-default-bg-color: var(--em-sidebar);
   --md-accent-fg-color: var(--em-sidebar-text);
   --md-accent-fg-color--transparent: var(--em-sidebar-active);
   --md-typeset-a-color: var(--em-sidebar-text);

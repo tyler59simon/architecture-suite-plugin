@@ -73,6 +73,53 @@ def test_example_images_are_copied_and_folders_get_pages():
     assert "blob/main/examples/payments/aws/02-containers/containers.drawio" in out
 
 
+def test_svg_only_folders_get_a_gallery_with_svg_previews():
+    site = docs.Site("main")
+    docs.folder_pages(site)
+    page = "examples/payments/aws/large-overviews/05-overview/index.md"
+    repo_path, text = site.pages[page]
+    out = site.rewrite(text, repo_path, page)
+    assert re.search(r"!\[[^\]]+\]\([^)/]+\.svg\)", out)
+    assert any(path.startswith("examples/payments/aws/large-overviews/05-overview/")
+               and path.endswith(".svg") for path in site.assets)
+    assert "examples/payments/aws/large-overviews/index.md" in site.pages
+
+
+def test_readme_lists_diagram_folders_it_does_not_link():
+    site = docs.Site("main")
+    for readme in (ROOT / "examples").rglob("README.md"):
+        repo_path = readme.relative_to(ROOT).as_posix()
+        site.page(docs.site_name(repo_path), readme.read_text(encoding="utf-8"), repo_path)
+    docs.folder_pages(site)
+    _, text = site.pages["examples/starter-systems/index.md"]
+    for name in ("order-platform", "research-portal", "telemetry-platform"):
+        assert f"- [{name}/]({name})" in text
+    _, payments = site.pages["examples/payments/index.md"]
+    assert "## Diagram folders" not in payments  # its README links its folders already
+
+
+def test_main_branch_links_open_the_site_or_the_release_tag():
+    site = docs.Site("v9.9.9")
+    site.page("reference/runtime.md", "", f"{docs.REFERENCES}/runtime.md")
+    base = "https://github.com/tyler59simon/architecture-suite-plugin"
+    text = (
+        f"[runtime]({base}/blob/main/{docs.REFERENCES}/runtime.md#setup) "
+        f"[notice]({base}/blob/main/NOTICE) [gone]({base}/blob/main/no-such-file)\n"
+    )
+    out = site.rewrite(text, "README.md", "install.md")
+    assert "[runtime](reference/runtime.md#setup)" in out
+    assert f"[notice]({base}/blob/v9.9.9/NOTICE)" in out
+    assert f"[gone]({base}/blob/main/no-such-file)" in out
+
+
+def test_sidebar_stays_dark_in_the_mobile_drawer():
+    css = (ROOT / "website/stylesheets/emerald.css").read_text(encoding="utf-8")
+    outside_media = re.sub(r"@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}", "", css)
+    assert re.search(r"\.md-sidebar--primary,\s*\.md-sidebar--primary \.md-nav__title\s*\{\s*"
+                     r"background: var\(--em-sidebar\)", outside_media)
+    assert "--md-default-bg-color: var(--em-sidebar);" in css
+
+
 def test_readme_and_index_names_on_the_site():
     assert docs.site_name("examples/payments/README.md") == "examples/payments/index.md"
     assert docs.site_name("examples/starter-systems/index.md") == "examples/starter-systems/contents.md"

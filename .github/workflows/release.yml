@@ -32,6 +32,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      newest: ${{ steps.newest.outputs.newest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +50,12 @@ jobs:
           version=$(python -c "import architecture_suite; print(architecture_suite.__version__)")
           test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
           echo "PLUGIN_BRANCH=architecture-suite-$version" >> "$GITHUB_ENV"
+      # A rerun of an older release must not redeploy the documentation site backwards.
+      - name: Is this the newest release tag
+        id: newest
+        run: |
+          newest=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          if [ "$newest" = "$GITHUB_REF_NAME" ]; then echo "newest=true"; else echo "newest=false"; fi >> "$GITHUB_OUTPUT"
       - name: Build host archives and the release plugin tree
         run: python tools/package_hosts.py
       - name: Checksums
@@ -150,6 +158,7 @@ jobs:
   # files point at the tag. The github-pages environment must allow v* tags to deploy.
   docs:
     needs: publish
+    if: needs.publish.outputs.newest == 'true'
     uses: ./.github/workflows/docs.yml
     permissions:
       contents: read

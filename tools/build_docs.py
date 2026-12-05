@@ -120,19 +120,9 @@ class Site:
         kind = "tree" if (ROOT / repo_path).is_dir() else "blob"
         return f"{REPO_URL}/{kind}/{self.ref}/{repo_path}"
 
-    def resolve(self, target: str, repo_path: str, site_path: str) -> str:
-        """The link to write for `target`, found in `repo_path`, on page `site_path`."""
-        bare = target[1:-1] if target.startswith("<") else target
-        if re.match(r"^[a-z][a-z0-9+.-]*:", bare) or bare.startswith(("#", "/")):
-            return target
-        path, _, anchor = bare.partition("#")
-        anchor = f"#{anchor}" if anchor else ""
-        if not path:
-            return target
-        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(repo_path), path))
-        if resolved.startswith("../"):
-            return target
-        here = posixpath.dirname(site_path)
+    def on_site(self, resolved: str) -> str | None:
+        """The site path of a repository file or folder, copying an example image or explorer
+        page in when a page links to it; None when it is not part of the site."""
         found = self.by_repo.get(resolved)
         if found is None and (ROOT / resolved).is_dir():
             found = self.by_repo.get(f"{resolved}/README.md")
@@ -142,8 +132,35 @@ class Site:
         ):
             found = site_name(resolved)
             self.assets[found] = ROOT / resolved
+        return found
+
+    def resolve(self, target: str, repo_path: str, site_path: str) -> str:
+        """The link to write for `target`, found in `repo_path`, on page `site_path`."""
+        bare = target[1:-1] if target.startswith("<") else target
+        here = posixpath.dirname(site_path) or "."
+        # The README links to this repository's main branch; on the site, a file that is part
+        # of the site opens there instead, so a release's site stays on its own version.
+        for prefix in (f"{REPO_URL}/blob/main/", f"{REPO_URL}/tree/main/"):
+            if bare.startswith(prefix):
+                path, _, anchor = bare[len(prefix):].partition("#")
+                path = path.rstrip("/")
+                anchor = f"#{anchor}" if anchor else ""
+                found = self.on_site(path)
+                if found is not None:
+                    return posixpath.relpath(found, here) + anchor
+                return self.github(path) + anchor if (ROOT / path).exists() else target
+        if re.match(r"^[a-z][a-z0-9+.-]*:", bare) or bare.startswith(("#", "/")):
+            return target
+        path, _, anchor = bare.partition("#")
+        anchor = f"#{anchor}" if anchor else ""
+        if not path:
+            return target
+        resolved = posixpath.normpath(posixpath.join(posixpath.dirname(repo_path), path))
+        if resolved.startswith("../"):
+            return target
+        found = self.on_site(resolved)
         if found is not None:
-            return posixpath.relpath(found, here or ".") + anchor
+            return posixpath.relpath(found, here) + anchor
         if (ROOT / resolved).exists():
             return self.github(resolved) + anchor
         return target  # broken in the repository too; strict mode reports it
@@ -290,18 +307,23 @@ def build_explorers(site: Site, skip: bool) -> None:
 
 
 def folder_pages(site: Site) -> None:
-    """A page for each example folder that holds diagrams but no README: its PNGs, its
-    subfolders and reports on the site, and its other files (Draw.io, Visio, Mermaid, SVG)
-    on GitHub. Links to the folder then open this page."""
+    """A page for each example folder that holds diagrams but no README: each diagram (the
+    PNG, or the SVG when there is no PNG), its subfolders and reports on the site, and its
+    other files (Draw.io, Visio, Mermaid, SVG) on GitHub. Links to the folder open this page,
+    and an example README lists the diagram folders below it that it does not link itself."""
     examples = ROOT / "examples"
     folders = set()
-    for png in examples.rglob("*.png"):
-        for folder in png.parents:
+    for image in [*examples.rglob("*.png"), *examples.rglob("*.svg")]:
+        for folder in image.parents:
             if folder == examples:
                 break
             folders.add(folder)
+
+    def has_readme(folder):
+        return (folder / "README.md").is_file() or (folder / "index.md").is_file()
+
     for folder in sorted(folders):
-        if (folder / "README.md").is_file() or (folder / "index.md").is_file():
+        if has_readme(folder):
             continue
         repo_dir = folder.relative_to(ROOT).as_posix()
         title = " / ".join(folder.relative_to(examples).parts)
@@ -312,17 +334,37 @@ def folder_pages(site: Site) -> None:
             lines += [f"- [{name}/]({name})" for name in subfolders]
             lines += [f"- [{name}]({name})" for name in pages]
             lines.append("")
-        for png in sorted(folder.glob("*.png")):
-            lines += [f"## {png.stem}", "", f"![{png.stem}]({png.name})", ""]
+        pngs = {p.stem: p for p in folder.glob("*.png")}
+        svgs = {p.stem: p for p in folder.glob("*.svg")}
+        previews = {**svgs, **pngs}  # a PNG wins over the SVG of the same diagram
+        for stem, image in sorted(previews.items()):
+            lines += [f"## {stem}", "", f"![{stem}]({image.name})", ""]
+        shown = {p.name for p in previews.values()}
         others = sorted(
             p.name for p in folder.iterdir()
-            if p.is_file() and p.suffix not in {".png", ".md"} and not p.name.startswith(".")
+            if p.is_file() and p.suffix != ".md" and p.name not in shown
+            and not p.name.startswith(".")
         )
         if others:
             lines += ["## Files", "", "Editable and source formats, on GitHub:", ""]
             lines += [f"- [{name}]({name})" for name in others]
         site.page(f"{repo_dir}/index.md", "\n".join(lines).rstrip() + "\n", f"{repo_dir}/index.md")
         site.by_repo[repo_dir] = f"{repo_dir}/index.md"
+
+    for readme in sorted(examples.rglob("README.md")):
+        children = sorted(
+            p.name for p in readme.parent.iterdir()
+            if p in folders and not has_readme(p)
+        )
+        index = site_name(readme.relative_to(ROOT).as_posix())
+        if index not in site.pages:
+            continue
+        source, text = site.pages[index]
+        unlinked = [name for name in children if f"]({name}" not in text]
+        if unlinked:
+            text = text.rstrip() + "\n\n## Diagram folders\n\n"
+            text += "".join(f"- [{name}/]({name})\n" for name in unlinked)
+            site.pages[index] = (source, text)
 
 
 def assemble(site: Site) -> None:
