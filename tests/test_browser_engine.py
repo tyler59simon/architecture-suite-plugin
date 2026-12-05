@@ -22,6 +22,14 @@ SYSTEM_CHROME = renderers.find_system_chrome()
 needs_chrome = pytest.mark.skipif(
     SYSTEM_CHROME is None, reason="no installed Chrome or Edge"
 )
+# Chrome's headless screenshot mode sometimes times out on GitHub-hosted runners
+# (Windows, release runs of 1.4.0 and 1.6.0) and passes on a rerun. Such failures
+# are reported on CI but do not fail the run; on a desktop they still fail.
+flaky_on_ci = pytest.mark.xfail(
+    bool(os.environ.get("CI")),
+    reason="Chrome CLI screenshots sometimes time out on hosted CI runners",
+    strict=False,
+)
 RED = (
     '<html><head><meta http-equiv="Content-Security-Policy" content="default-src '
     "'none'; style-src 'unsafe-inline'\"></head><body style=\"margin:0\">"
@@ -231,6 +239,7 @@ def test_remove_tree_waits_for_open_files(monkeypatch, tmp_path):
 
 
 @needs_chrome
+@flaky_on_ci
 @pytest.mark.parametrize("size",[(80, 80), (660, 120), (500, 500)])
 @pytest.mark.browser
 def test_chrome_cli_paints_the_whole_capture(size):
@@ -251,7 +260,7 @@ def test_chrome_cli_paints_the_whole_capture(size):
         reason="known limit in 1.3.0: Page.screenshot times out with the installed Chrome "
         "on CI runners (Linux and Windows); it works on a desktop",
     )),
-    "chrome-cli",
+    pytest.param("chrome-cli", marks=flaky_on_ci),
 ])
 @pytest.mark.browser
 @pytest.mark.slow
@@ -271,6 +280,7 @@ def test_installed_chrome_renders_png_and_icons(choice, model, monkeypatch, tmp_
 
 
 @needs_chrome
+@flaky_on_ci
 @pytest.mark.browser
 @pytest.mark.slow
 def test_cli_browser_flag_reaches_doctor(monkeypatch, capsys):
