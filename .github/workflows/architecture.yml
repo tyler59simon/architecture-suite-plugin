@@ -136,6 +136,40 @@ jobs:
       - name: Audit Node tooling
         run: npm audit --audit-level=moderate
 
+  # The PyPI wheel, installed the way a pip or pipx user would, with no checkout on the path.
+  pypi-package:
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.full && (inputs.os || '["ubuntu-24.04", "windows-latest", "macos-latest"]') || '["ubuntu-24.04"]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the locked build
+        shell: bash
+        run: python -m pip install "$(grep -i '^build==' requirements-lock.txt)" "$(grep -i '^pyproject_hooks==' requirements-lock.txt)"
+      - name: Build the wheel and sdist
+        run: python -m build --outdir dist/pypi .
+      - name: Wheel and sdist hold every package file
+        run: python tools/check_dist.py dist/pypi
+      - name: Install the wheel in a clean environment, set up and render
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/pypi"
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN="$RUNNER_TEMP/pypi/Scripts"; else BIN="$RUNNER_TEMP/pypi/bin"; fi
+          "$BIN/python" -m pip install dist/pypi/*.whl
+          cd "$RUNNER_TEMP"
+          "$BIN/architecture-suite" --version
+          "$BIN/architecture-suite" setup
+          "$BIN/architecture-suite" plan-render --plan "$GITHUB_WORKSPACE/examples/payments/plans/aws-architecture-plan.md" --output "$RUNNER_TEMP/render" --level all --format mermaid,drawio,png --confirm-write
+
   bootstrap:
     if: ${{ inputs.full }}
     timeout-minutes: 15

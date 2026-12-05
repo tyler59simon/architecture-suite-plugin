@@ -78,9 +78,20 @@ One plugin, ten skills, one shared offline runtime.
 | `c4-aws` | AWS deployment diagram and infrastructure import |
 | `c4-gcp` | Google Cloud deployment diagram and infrastructure import |
 
-Scenarios, diffs, rule checks and the explorer are CLI commands reachable from these skills (see [extensions](skills/architecture-suite-runtime/references/extensions.md)).
+Scenarios, diffs, rule checks and the explorer are CLI commands reachable from these skills (see [extensions](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/extensions.md)).
 
 ## Command line
+
+Without an agent, install the CLI from PyPI (Python 3.11-3.14):
+
+```text
+pipx install architecture-suite
+architecture-suite setup
+```
+
+`setup` downloads Chromium only when Node.js is missing (ELK layout runs in Node.js, or in Chromium without it), then runs `doctor`. `uv tool install architecture-suite` works as well.
+
+From a checkout of this repository:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -90,7 +101,7 @@ py -3.13 -m venv .venv
 ./.venv/Scripts/architecture-suite.exe doctor
 ```
 
-On macOS/Linux use `python3.13`, `.venv/bin/python` and `.venv/bin/architecture-suite`. See the [runtime reference](skills/architecture-suite-runtime/references/runtime.md) for every command.
+On macOS/Linux use `python3.13`, `.venv/bin/python` and `.venv/bin/architecture-suite`. See the [runtime reference](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/runtime.md) for every command.
 
 ## Repository layout
 
@@ -117,7 +128,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 - Labels outside Latin scripts fall back to system fonts, so they can look different between machines.
 - Agent behaviour is evaluated in Claude Code only. Codex, Copilot and Factory packages are checked for layout, not behaviour.
 
-Details are in [compatibility and limitations](skills/architecture-suite-runtime/references/compatibility.md).
+Details are in [compatibility and limitations](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/compatibility.md).
 
 ## Compared with other approaches
 
@@ -136,4 +147,4 @@ Analysis never executes repository code, never calls cloud APIs and never downlo
 
 ## License
 
-Apache License 2.0; see [LICENSE](LICENSE). Bundled third-party assets (ELK, Roboto, AWS and Google Cloud icons) keep their own terms; see [NOTICE](NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Roboto, AWS and Google Cloud icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).

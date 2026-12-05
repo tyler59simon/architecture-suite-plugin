@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **CLI on PyPI:** `pipx install architecture-suite` (or `uv tool install architecture-suite`) installs the runtime without an agent. The new `architecture-suite setup` command downloads Chromium only when Node.js is missing, then runs `doctor`; `--no-browser` skips the download. The release workflow publishes the wheel and sdist with trusted publishing after the maintainer approves the upload, and CI installs a freshly built wheel in a clean environment, runs `setup` and renders the payments example on every run.
+
 ### Changed
 
 - **PNGs without a browser:** PNGs and Visio icons are now drawn by resvg (`resvg_py` 0.5.0, a new pinned dependency) instead of Chromium. Bootstrap downloads Chromium (about 150 MB) only when Node.js is missing, because ELK layout still runs in Node.js, or in Chromium without it. Layouts are unchanged. Text and line edges in PNGs are slightly lighter than in Chromium's output; positions and content are the same, and every example PNG was regenerated. `--browser auto` (the default) and the new `--browser resvg` use resvg; `playwright`, `chrome` and `chrome-cli` still draw PNGs with a browser. resvg refuses SVG that refers to anything but an inline `data:` URI, as the browser page's CSP did.

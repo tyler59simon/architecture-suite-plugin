@@ -17,6 +17,8 @@ Skill code is never installed into that environment. Run the CLI through the ski
 ~/.architecture-suite/runtime/bin/python <skill-directory>/scripts/architecture-suite.py <command>           # macOS/Linux
 ```
 
+Without an agent, the same runtime installs from PyPI: `pipx install architecture-suite` (or `uv tool install architecture-suite`), then `architecture-suite setup [--no-browser]` once, which installs Playwright's Chromium only when Node.js is not found and `--no-browser` is not given, then runs `doctor` and exits with its code. Dependencies are the same exact versions as the lock, without hash checking. `runtime_deps` reports `unmanaged` there.
+
 In a development checkout, `pip install -e .` provides the `architecture-suite` console command and `python -m architecture_suite`. ELK prefers a local Node.js and falls back to local Chromium. `ARCHITECTURE_SUITE_LAYOUT_HOST=node|browser` pins the host; `ARCHITECTURE_SUITE_NODE` selects a Node executable.
 
 ### Engine for PNG and Visio icons
@@ -41,6 +43,7 @@ Use the path-based launcher if the console command is not on PATH.
 
 ```text
 architecture-suite doctor
+architecture-suite setup [--no-browser]
 architecture-suite plan-draft --repo <repo> --output <plan.md> --dry-run
 architecture-suite plan-draft --repo <repo> --output <plan.md> --confirm-write
 architecture-suite plan-lint --plan <plan.md> [--strict]

@@ -145,3 +145,55 @@ jobs:
           body="$body Delete the head branch after merging."
           gh pr create --base latest --head "$staging" \
             --title "Publish Architecture Suite $GITHUB_REF_NAME to latest" --body "$body"
+
+  # The PyPI wheel and sdist, built from the same tag that verify tested (its pypi-package job
+  # installed and ran a wheel built from this commit). Not attached to the GitHub release: a
+  # rebuilt sdist is not byte-identical, which would trip the rerun check on SHA256SUMS above.
+  pypi-build:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Tag matches the package version
+        env:
+          PYTHONPATH: skills/architecture-suite-runtime/scripts
+        run: |
+          version=$(python -c "import architecture_suite; print(architecture_suite.__version__)")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
+      - name: Install the locked build
+        run: python -m pip install "$(grep -i '^build==' requirements-lock.txt)" "$(grep -i '^pyproject_hooks==' requirements-lock.txt)"
+      - name: Build the wheel and sdist
+        run: python -m build --outdir dist/pypi .
+      - name: Wheel and sdist hold every package file
+        run: python tools/check_dist.py dist/pypi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/pypi
+          if-no-files-found: error
+
+  # Uploads wait for the maintainer's approval in the pypi environment, because a PyPI version
+  # can never be replaced. Trusted publishing (OIDC): there is no PyPI token anywhere.
+  # skip-existing makes a rerun after a successful upload a no-op.
+  pypi:
+    needs: [publish, pypi-build]
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/architecture-suite/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-dist
+          path: dist/pypi
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist/pypi
+          skip-existing: true

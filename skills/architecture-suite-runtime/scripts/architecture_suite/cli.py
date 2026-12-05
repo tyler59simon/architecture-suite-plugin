@@ -6,6 +6,8 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 from . import __version__
@@ -234,6 +236,25 @@ def cmd_doctor(args) -> int:
         "unmanaged",
     }
     return 0 if healthy else 3
+
+
+def cmd_setup(args) -> int:
+    """One-time setup for a pip or pipx install (the plugin uses bootstrap.py): download
+    Playwright's Chromium only when ELK layout has no Node.js to run in, then run doctor."""
+    if os.environ.get("ARCHITECTURE_SUITE_NODE") or shutil.which("node"):
+        print("architecture-suite: Node.js found; nothing to download", file=sys.stderr)
+    elif args.no_browser:
+        print("architecture-suite: skipping Chromium; ELK layout needs Node.js", file=sys.stderr)
+    else:
+        print("architecture-suite: no Node.js found; installing Chromium for ELK layout",
+              file=sys.stderr, flush=True)
+        result = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"])
+        if result.returncode:
+            raise SafetyError(
+                f"Chromium install failed (exit {result.returncode}); check network access "
+                "and rerun, or install Node.js"
+            )
+    return cmd_doctor(args)
 
 
 def cmd_plan_lint(args) -> int:
@@ -607,6 +628,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="check that the offline runtime is ready (assets, layout engine, browser)",
         formatter_class=HelpFormatter,
     ).set_defaults(func=cmd_doctor)
+    setup = commands.add_parser(
+        "setup",
+        help="after pip or pipx install: download Chromium if Node.js is missing, then "
+        "run doctor",
+        formatter_class=HelpFormatter,
+    )
+    setup.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="never download Chromium; ELK layout then needs Node.js",
+    )
+    setup.set_defaults(func=cmd_setup)
     for name in (
         "analyze",
         "render",

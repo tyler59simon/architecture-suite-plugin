@@ -585,3 +585,44 @@ def test_direction_flag_leaves_malformed_views_to_validation(tmp_path, model, ca
         bad.write_text(json.dumps({**model, "views": views}), encoding="utf-8")
         assert main(["verify", "--model", str(bad), "--direction", "right"]) == 3
         capsys.readouterr()
+
+
+def _setup_calls(monkeypatch, node):
+    """Run setup with doctor and the Chromium download stubbed; return the commands run."""
+    calls = []
+    monkeypatch.delenv("ARCHITECTURE_SUITE_NODE", raising=False)
+    monkeypatch.setattr(cli.shutil, "which", lambda name: node)
+    monkeypatch.setattr(cli, "cmd_doctor", lambda args: 0)
+    monkeypatch.setattr(
+        cli.subprocess,
+        "run",
+        lambda command: calls.append(command) or subprocess.CompletedProcess(command, 0),
+    )
+    return calls
+
+
+def test_setup_downloads_nothing_when_node_is_found(monkeypatch):
+    calls = _setup_calls(monkeypatch, node="/usr/bin/node")
+    assert main(["setup"]) == 0
+    assert calls == []
+
+
+def test_setup_installs_chromium_without_node(monkeypatch):
+    calls = _setup_calls(monkeypatch, node=None)
+    assert main(["setup"]) == 0
+    assert calls == [[sys.executable, "-m", "playwright", "install", "chromium"]]
+
+
+def test_setup_no_browser_skips_chromium(monkeypatch):
+    calls = _setup_calls(monkeypatch, node=None)
+    assert main(["setup", "--no-browser"]) == 0
+    assert calls == []
+
+
+def test_setup_reports_a_failed_chromium_install(monkeypatch, capsys):
+    _setup_calls(monkeypatch, node=None)
+    monkeypatch.setattr(
+        cli.subprocess, "run", lambda command: subprocess.CompletedProcess(command, 1)
+    )
+    assert main(["setup"]) == 3
+    assert "Chromium install failed" in capsys.readouterr().err

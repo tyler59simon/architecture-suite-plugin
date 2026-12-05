@@ -8,7 +8,29 @@ version = "1.6.0"
 description = "Offline C4 architecture analysis, plan compilation, and diagram exports"
 requires-python = ">=3.11,<3.15"
 license = {text = "Apache-2.0"}
+readme = "README.md"
+authors = [{name = "Tyler Simon"}]
+keywords = ["c4", "architecture", "diagrams", "drawio", "visio", "mermaid", "plantuml", "aws", "gcp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Documentation",
+]
 dependencies = ["PyYAML==6.0.3", "Pillow==13.0.0", "playwright==1.51.0", "resvg_py==0.5.0", "jsonschema==4.23.0", "tree-sitter-language-pack==0.10.0", "tree-sitter==0.26.0"]
+
+[project.urls]
+Homepage = "https://github.com/tyler59simon/architecture-suite-plugin"
+Source = "https://github.com/tyler59simon/architecture-suite-plugin"
+Changelog = "https://github.com/tyler59simon/architecture-suite-plugin/blob/main/CHANGELOG.md"
+Issues = "https://github.com/tyler59simon/architecture-suite-plugin/issues"
 
 [project.scripts]
 architecture-suite = "architecture_suite.cli:main"
