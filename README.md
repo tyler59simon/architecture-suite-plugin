@@ -1,5 +1,7 @@
 # Architecture Suite
 
+[Documentation](https://tyler59simon.github.io/architecture-suite-plugin/) · [Examples](https://tyler59simon.github.io/architecture-suite-plugin/examples/) · [PyPI](https://pypi.org/project/architecture-suite/)
+
 Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS and Google Cloud deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`) and C4-PlantUML (`.puml`) on request.
 
 ## Gallery
@@ -48,7 +50,7 @@ The `latest` branch always holds the newest release and only the plugin (skills,
 To stay on one version instead, add its own branch, for example:
 
 ```text
-/plugin marketplace add tyler59simon/architecture-suite-plugin#architecture-suite-1.6.0
+/plugin marketplace add tyler59simon/architecture-suite-plugin#architecture-suite-1.7.0
 ```
 
 The skills share one Python runtime. The first time a skill runs, it asks before running the one-time setup:
@@ -57,7 +59,7 @@ The skills share one Python runtime. The first time a skill runs, it asks before
 python <plugin>/skills/architecture-suite-runtime/scripts/bootstrap.py
 ```
 
-Setup needs network access and Python 3.11-3.14 (if your default `python` is outside that range, bootstrap finds a supported one). It installs hash-pinned dependencies into `~/.architecture-suite/runtime` and downloads Chromium for PNG export (skip it with `--no-browser`). After setup, everything runs offline.
+Setup needs network access and Python 3.11-3.14 (if your default `python` is outside that range, bootstrap finds a supported one). It installs hash-pinned dependencies into `~/.architecture-suite/runtime`. PNGs are drawn by resvg, without a browser. ELK layout runs in Node.js; when Node.js is missing, bootstrap also downloads Chromium to run it (skip that with `--no-browser`). After setup, everything runs offline.
 
 Other agent hosts (Codex, GitHub Copilot, Factory): download the host archive from the [latest release](https://github.com/tyler59simon/architecture-suite-plugin/releases), or install from a checkout with `python tools/install_skill.py --host codex|claude|copilot|factory|all --scope user|project`.
 
@@ -78,9 +80,20 @@ One plugin, ten skills, one shared offline runtime.
 | `c4-aws` | AWS deployment diagram and infrastructure import |
 | `c4-gcp` | Google Cloud deployment diagram and infrastructure import |
 
-Scenarios, diffs, rule checks and the explorer are CLI commands reachable from these skills (see [extensions](skills/architecture-suite-runtime/references/extensions.md)).
+Scenarios, diffs, rule checks and the explorer are CLI commands reachable from these skills (see [extensions](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/extensions.md)).
 
 ## Command line
+
+Without an agent, install the CLI from PyPI (Python 3.11-3.14):
+
+```text
+pipx install architecture-suite
+architecture-suite setup
+```
+
+`setup` downloads Chromium only when Node.js is missing (ELK layout runs in Node.js, or in Chromium without it), then runs `doctor`. `uv tool install architecture-suite` works as well.
+
+From a checkout of this repository:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -90,7 +103,7 @@ py -3.13 -m venv .venv
 ./.venv/Scripts/architecture-suite.exe doctor
 ```
 
-On macOS/Linux use `python3.13`, `.venv/bin/python` and `.venv/bin/architecture-suite`. See the [runtime reference](skills/architecture-suite-runtime/references/runtime.md) for every command.
+On macOS/Linux use `python3.13`, `.venv/bin/python` and `.venv/bin/architecture-suite`. See the [runtime reference](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/runtime.md) for every command.
 
 ## Repository layout
 
@@ -113,11 +126,11 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 - Deployment diagrams cover AWS and Google Cloud only. Each container can be placed on one deployment node, so one service cannot yet be drawn in several regions or environments.
 - Draw.io and Visio output can be edited, but edits are not read back into the plan.
 - PNGs are capped at 6,000 px wide and 24 million pixels; larger views are shrunk to half size at most, then refused. Use SVG or Draw.io for large overviews.
-- Setup needs network access and downloads Chromium for PNG export. Layout needs Node.js or that Chromium.
+- Setup needs network access. Layout needs Node.js, or Chromium, which setup downloads (about 150 MB) when Node.js is missing.
 - Labels outside Latin scripts fall back to system fonts, so they can look different between machines.
 - Agent behaviour is evaluated in Claude Code only. Codex, Copilot and Factory packages are checked for layout, not behaviour.
 
-Details are in [compatibility and limitations](skills/architecture-suite-runtime/references/compatibility.md).
+Details are in [compatibility and limitations](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/skills/architecture-suite-runtime/references/compatibility.md).
 
 ## Compared with other approaches
 
@@ -136,4 +149,4 @@ Analysis never executes repository code, never calls cloud APIs and never downlo
 
 ## License
 
-Apache License 2.0; see [LICENSE](LICENSE). Bundled third-party assets (ELK, Roboto, AWS and Google Cloud icons) keep their own terms; see [NOTICE](NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Roboto, AWS and Google Cloud icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).

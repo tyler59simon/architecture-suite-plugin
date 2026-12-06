@@ -3,8 +3,9 @@
     python bootstrap.py [--target DIR] [--no-browser]
 
 Creates a virtual environment (default ~/.architecture-suite/runtime) holding only the pinned,
-hash-verified dependencies from requirements-runtime.lock, installs the pinned Chromium for PNG
-rendering, then runs `doctor`. Skill code is never installed into the venv: the skills always
+hash-verified dependencies from requirements-runtime.lock, installs the pinned Chromium only when
+Node.js is missing (ELK layout runs in Node, or in Chromium without it; PNG uses resvg either
+way), then runs `doctor`. Skill code is never installed into the venv: the skills always
 run their own copy through scripts/architecture-suite.py, so plugin updates take effect
 immediately. Re-run this script when `doctor` reports that dependencies changed.
 
@@ -85,13 +86,18 @@ def existing_minor(target):
     return None
 
 
-def doctor_problems(report, browser=True):
-    """Doctor checks that failed. With --no-browser a missing browser is not a failure."""
-    gating = ["assets", "layout_engine"] + (["browser"] if browser else [])
-    problems = [key for key in gating if report.get(key) != "ok"]
+def doctor_problems(report):
+    """Doctor checks that failed. A browser is not gating: PNG uses resvg, and layout
+    without Node needs one, which layout_engine checks."""
+    problems = [key for key in ("assets", "layout_engine", "png") if report.get(key) != "ok"]
     if report.get("runtime_deps") not in {"ok", "unmanaged"}:
         problems.append("runtime_deps")
     return problems
+
+
+def node_found():
+    """Whether ELK can run in Node: ARCHITECTURE_SUITE_NODE or node on PATH."""
+    return bool(os.environ.get("ARCHITECTURE_SUITE_NODE") or shutil.which("node"))
 
 
 def bootstrap(target, browser=True):
@@ -109,8 +115,13 @@ def bootstrap(target, browser=True):
         [python, "-m", "pip", "install", "--disable-pip-version-check",
          "--require-hashes", "--only-binary=:all:", "-r", LOCK],
     )
-    if browser:
-        run("Installing Chromium", [python, "-m", "playwright", "install", "chromium"])
+    if not browser:
+        print("Skipping Chromium (--no-browser); ELK layout needs Node.js", flush=True)
+    elif node_found():
+        print("Node.js found; skipping Chromium (ELK runs in Node, PNG uses resvg)", flush=True)
+    else:
+        run("Installing Chromium for ELK layout (no Node.js found)",
+            [python, "-m", "playwright", "install", "chromium"])
     write_stamp(target)
     doctor = subprocess.run(
         [str(python), str(SCRIPTS / "architecture-suite.py"), "doctor"],
@@ -123,11 +134,9 @@ def bootstrap(target, browser=True):
         report = json.loads(doctor.stdout)
     except json.JSONDecodeError:
         raise BootstrapError(f"doctor failed (exit {doctor.returncode}); see the output above.")
-    problems = doctor_problems(report, browser)
+    problems = doctor_problems(report)
     if problems:
         raise BootstrapError("doctor reported a problem with " + ", ".join(problems) + "; see the JSON above.")
-    if not browser and report.get("browser") != "ok":
-        print("No usable browser yet: PNG output needs Google Chrome, Microsoft Edge or `bootstrap.py` without --no-browser.")
     print(
         "\nReady. Run the CLI with:\n  "
         f"{python} {SCRIPTS / 'architecture-suite.py'} <command>"
@@ -139,7 +148,8 @@ def main(argv=None):
     parser.add_argument("--target", type=Path, default=DEFAULT_TARGET)
     parser.add_argument(
         "--no-browser", action="store_true",
-        help="skip Chromium; PNG export then uses an installed Chrome or Edge, if any",
+        help="never download Chromium; ELK layout then needs Node.js or an installed "
+        "Chrome or Edge (PNG uses resvg either way)",
     )
     args = parser.parse_args(argv)
     if not python_supported():

@@ -6,6 +6,7 @@ from contextlib import ExitStack, contextmanager
 import io
 import math
 import os
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -18,7 +19,7 @@ try:  # optional: without Playwright, PNGs use an installed Chrome/Edge (ChromeC
 except ImportError:
     BrowserError = sync_playwright = None
 from .scene import build_view_scene_elk, scene_collisions
-from .aws import icon_bytes, verify_assets
+from .aws import ASSETS, icon_bytes, verify_assets
 from .emit import _claimed, render_scene_drawio, render_scene_svg, render_scene_vsdx
 from .model import VIEW_FOLDERS
 from .overview_layout import (
@@ -399,7 +400,7 @@ def _layout_report(built) -> dict:
     return {"ok": not any(v["findings"] for v in results.values()), "diagrams": results}
 
 
-BROWSER_CHOICES = ("auto", "playwright", "chrome", "chrome-cli")
+BROWSER_CHOICES = ("auto", "resvg", "playwright", "chrome", "chrome-cli")
 BROWSER_HELP = (
     "No usable browser for PNG export; run python -m playwright install chromium, "
     "or install Google Chrome or Microsoft Edge"
@@ -416,9 +417,15 @@ def browser_choice() -> str:
     choice = os.environ.get("ARCHITECTURE_SUITE_BROWSER", "auto")
     if choice not in BROWSER_CHOICES:
         raise SafetyError(
-            "ARCHITECTURE_SUITE_BROWSER must be auto, playwright, chrome or chrome-cli"
+            "ARCHITECTURE_SUITE_BROWSER must be auto, resvg, playwright, chrome or chrome-cli"
         )
     return choice
+
+
+def _browser_setting() -> str:
+    """The choice that picks a real browser; resvg is not one, so it means auto here."""
+    choice = browser_choice()
+    return "auto" if choice == "resvg" else choice
 
 
 def _system_chrome_candidates() -> list[Path]:
@@ -571,10 +578,104 @@ def _chrome_cli(executable: Path | None = None) -> ChromeCli:
     return ChromeCli(executable)
 
 
+class Resvg:
+    """Rasterizes SVG with resvg, without a browser (the default PNG engine).
+
+    resvg ignores the SVG's CSS @font-face, so Roboto is loaded from font.ttf and the
+    font stack (Suite, Arial, sans-serif) falls through to sans-serif, set to Roboto.
+    resvg reads local files named by an href, so anything but a data: URI or an
+    in-document #reference is refused, as the browser page's CSP does.
+    """
+
+    _NESTED = re.compile(
+        r'(<image\b[^>]*?\bwidth="([\d.]+)"[^>]*?\bhref=")data:image/svg\+xml;base64,([^"]+)"'
+    )
+    _EXTERNAL = re.compile(
+        r"""\bhref\s*=\s*["'](?!data:|#)|url\(\s*["']?(?!data:|#)""", re.IGNORECASE
+    )
+
+    def __init__(self):
+        try:
+            import resvg_py
+        except ImportError as error:
+            raise SafetyError(
+                "PNG export needs the resvg_py package; rerun bootstrap"
+            ) from error
+        self._render = resvg_py.svg_to_bytes
+        self._icons: dict[tuple[str, int], str] = {}
+
+    def _raster_icons(self, svg: str, width: int) -> str:
+        """Nested SVG icons become PNGs at twice their drawn size: resvg gives each
+        nested SVG image a layer as large as the whole canvas, which took a 9 MP
+        deployment view from 1.4 s to 10 s."""
+        root = re.search(r'<svg\b[^>]*?\bwidth="([\d.]+)"', svg)
+        scale = width / float(root.group(1)) if root else 1.0
+
+        def swap(match):
+            side = max(1, round(2 * float(match.group(2)) * scale))
+            key = (match.group(3), side)
+            if key not in self._icons:
+                icon = base64.b64decode(match.group(3)).decode("utf-8")
+                png = self.png(icon, side, side, transparent=True)
+                self._icons[key] = base64.b64encode(png).decode()
+            return f'{match.group(1)}data:image/png;base64,{self._icons[key]}"'
+
+        return self._NESTED.sub(swap, svg)
+
+    def png(self, svg: str, width: int, height: int, *, transparent=False) -> bytes:
+        if self._EXTERNAL.search(svg):
+            raise SafetyError("SVG refers to an external resource; refusing to rasterize")
+        svg = self._raster_icons(svg, width)
+        try:
+            with tempfile.TemporaryDirectory() as empty:
+                data = self._render(
+                    svg_string=svg,
+                    width=width,
+                    height=height,
+                    background=None if transparent else "#ffffff",
+                    skip_system_fonts=True,
+                    font_files=[str(ASSETS / "font.ttf")],
+                    sans_serif_family="Roboto",
+                    resources_dir=empty,
+                )
+        except ValueError as error:
+            raise SafetyError(f"resvg could not render the SVG: {error}") from error
+        with Image.open(io.BytesIO(data)) as image:
+            if image.size == (width, height):
+                return data
+            # resvg rounds a fractional drawing size down, the caller's size is rounded
+            # up (as a browser viewport is): pad the 1 px margin.
+            fill = (0, 0, 0, 0) if transparent else (255, 255, 255, 255)
+            canvas = Image.new("RGBA", (width, height), fill)
+            canvas.paste(image.convert("RGBA"), (0, 0))
+            out = io.BytesIO()
+            canvas.save(out, "PNG")
+            return out.getvalue()
+
+
+@contextmanager
+def raster_page():
+    """What PNG and Visio icon export draw with: resvg for auto and resvg, otherwise
+    the chosen browser. auto falls back to a browser when resvg_py is missing."""
+    choice = browser_choice()
+    if choice in {"auto", "resvg"}:
+        try:
+            engine = Resvg()
+        except SafetyError:
+            if choice == "resvg":
+                raise
+        else:
+            yield engine
+            return
+    with browser_page() as page:
+        yield page
+
+
 @contextmanager
 def browser_page():
-    """A page for rasterizing: a Playwright page, or a ChromeCli without Playwright."""
-    choice = browser_choice()
+    """A real browser page: Playwright, or a ChromeCli without Playwright. ELK layout
+    without Node and --browser playwright|chrome|chrome-cli PNG export use it."""
+    choice = _browser_setting()
     api = None if choice == "chrome-cli" else _playwright_api()
     if api is None:
         _resolve_browser(choice, api, None)  # explains a missing playwright package
@@ -636,8 +737,8 @@ def browser_page():
 
 
 def find_browser() -> Path | None:
-    """The browser executable PNG export will use, or None when there is none."""
-    choice = browser_choice()
+    """The browser executable browser_page() will use, or None when there is none."""
+    choice = _browser_setting()
     api = None if choice == "chrome-cli" else _playwright_api()
     if api is None:
         found = _resolve_browser(choice, api, None)
@@ -700,6 +801,9 @@ def render_svg_png(
     )
 
     def capture(active):
+        if isinstance(active, Resvg):
+            path.write_bytes(active.png(svg, width, height))
+            return
         if isinstance(active, ChromeCli):
             path.write_bytes(active.screenshot(html, width, height))
             return
@@ -715,7 +819,7 @@ def render_svg_png(
         active.screenshot(path=str(path), animations="disabled", timeout=30000)
 
     if page is None:
-        with browser_page() as active:
+        with raster_page() as active:
             capture(active)
     else:
         capture(page)
@@ -739,6 +843,9 @@ def rasterize_icons(scene, page) -> dict[str, bytes]:
             f'<img src="data:image/svg+xml;base64,{uri}" width="{side}" height="{side}" '
             'style="display:block"></body></html>'
         )
+        if isinstance(page, Resvg):
+            icons[name] = page.png(icon_bytes(name).decode("utf-8"), side, side, transparent=True)
+            continue
         if isinstance(page, ChromeCli):
             icons[name] = page.screenshot(html, side, side, transparent=True)
             continue
@@ -759,11 +866,11 @@ def rasterize_icons(scene, page) -> dict[str, bytes]:
 
 
 def scene_vsdx(scene, *, page=None) -> bytes:
-    """Visio export; icons are rasterized offline, opening a browser only if needed."""
+    """Visio export; icons are rasterized offline, only when the scene has some."""
     if not any(box.label.icon for box in scene.boxes):
         return render_scene_vsdx(scene)
     if page is None:
-        with browser_page() as active:
+        with raster_page() as active:
             return render_scene_vsdx(scene, rasterize_icons(scene, active))
     return render_scene_vsdx(scene, rasterize_icons(scene, page))
 
@@ -789,15 +896,15 @@ def render_artifacts(
             "Layout verification failed; inspect verify findings before publishing"
         )
     with ExitStack() as stack:
-        page = stack.enter_context(browser_page()) if "png" in formats else None
+        page = stack.enter_context(raster_page()) if "png" in formats else None
         for base, view, scene in built:
             for fmt in sorted(formats):
                 path = contained_path(output, base + "." + EXTENSIONS[fmt])
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if fmt == "visio":
-                    # Icon-free drawings need no rasterizing; share one browser otherwise.
+                    # Icon-free drawings need no rasterizing; share one engine otherwise.
                     if page is None and any(b.label.icon for b in scene.boxes):
-                        page = stack.enter_context(browser_page())
+                        page = stack.enter_context(raster_page())
                     path.write_bytes(scene_vsdx(scene, page=page))
                 elif fmt == "png":
                     render_svg_png(
