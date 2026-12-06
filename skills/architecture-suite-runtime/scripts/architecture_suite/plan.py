@@ -1,0 +1,869 @@
+"""Human-authored Markdown/YAML plan parser, lint, and fidelity compiler."""
+
+from __future__ import annotations
+from dataclasses import asdict, dataclass, field
+import difflib
+import json
+import re
+from typing import Any
+import yaml
+from .aws import PROVIDERS, normalize_gcp_icon_style, resolve_service
+from .model import CLAIM_STATUSES, derive_views, slugify, validate_model
+from .safety import contains_secret, safe_text
+
+# Values left over from assets/architecture-plan-template.md or common stand-ins.
+PLACEHOLDER = re.compile(r"(replace with\b|unspecified$|tbd$|todo$|\?+$)", re.IGNORECASE)
+
+PLAN_SCHEMA_VERSION = "architecture-plan/v1"
+SECTION_KEYS = (
+    "system",
+    "people",
+    "external_systems",
+    "containers",
+    "flows",
+    "deployment",
+    "layout",
+    "evidence",
+    "assumptions",
+    "gaps",
+)
+ERROR, ADVISORY = "error", "advisory"
+META_KEYS = {"schema_version", "title", "gcp_icon_style"}
+CLOUD_ROOTS = {"aws": ("aws-cloud", "AWS Cloud"), "gcp": ("gcp-cloud", "Google Cloud")}
+OFF_CLOUD_TYPES = {"device", "off-cloud"}
+
+
+class PlanError(ValueError):
+    """A plan cannot compile without silently losing or inventing facts."""
+
+
+class _Loader(yaml.SafeLoader):
+    pass
+
+
+def _mapping(loader, node):
+    result = {}
+    for k, v in node.value:
+        key = loader.construct_object(k)
+        if not isinstance(key, str) or key in result:
+            raise PlanError("Mapping keys must be unique strings")
+        result[key] = loader.construct_object(v)
+    return result
+
+
+_Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+
+
+def parse_yaml(source: str, line_offset: int = 0) -> Any:
+    """Parse YAML; `line_offset` is the number of file lines before the first line of `source`."""
+    if len(source) > 2_000_000:
+        raise PlanError("Plan exceeds 2 MB")
+    try:
+        for token in yaml.scan(source):
+            if isinstance(
+                token,
+                (yaml.tokens.AliasToken, yaml.tokens.AnchorToken, yaml.tokens.TagToken),
+            ):
+                raise PlanError("YAML anchors, aliases, and tags are unsupported")
+        return yaml.load(source, Loader=_Loader)
+    except (yaml.YAMLError, RecursionError) as exc:
+        mark = getattr(exc, "problem_mark", None)
+        if mark is not None:
+            problem = getattr(exc, "problem", None) or str(exc)
+            raise PlanError(
+                f"Malformed YAML at line {line_offset + mark.line + 1}: {problem[:200]}"
+            ) from exc
+        raise PlanError(f"Malformed YAML: {str(exc)[:200]}") from exc
+
+
+FENCE_OPEN = re.compile(r"\s*(`{3,}|~{3,})(.*)")
+
+
+def _fenced_blocks(source: str):
+    """Yield (language, body, start, closed) for each CommonMark fenced block.
+
+    `language` is the first info-string word in lower case; `start` is the
+    number of file lines before the body. Lines inside any fence are content,
+    and a fence closes only on the same character at least as long as it opened.
+    """
+    fence = None
+    for number, line in enumerate(source.splitlines(), 1):
+        if fence is None:
+            match = FENCE_OPEN.fullmatch(line)
+            if match and not (match[1][0] == "`" and "`" in match[2]):
+                words = match[2].split()
+                fence = (match[1], words[0].lower() if words else "", number, [])
+        elif re.fullmatch(r"\s*(`{3,}|~{3,})\s*", line) and (
+            line.strip()[0] == fence[0][0] and len(line.strip()) >= len(fence[0])
+        ):
+            yield fence[1], "\n".join(fence[3]), fence[2], True
+            fence = None
+        else:
+            fence[3].append(line)
+    if fence is not None:
+        yield fence[1], "\n".join(fence[3]), fence[2], False
+
+
+def _plan_source(source: str) -> str:
+    source = source.removeprefix("\ufeff")  # editors on Windows may add a BOM
+    if len(source) > 2_000_000:
+        raise PlanError("Plan exceeds 2 MB")
+    return source
+
+
+def parse_plan_document(source: str) -> dict:
+    blocks = []
+    for language, body, start, closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            if not closed:
+                raise PlanError("Expected closed fenced YAML blocks")
+            blocks.append((body, start))
+    if not blocks:
+        hint = fence_advisories(source)
+        raise PlanError(
+            "Expected closed fenced YAML blocks"
+            + (f"; {hint[0].message} ({hint[0].where})" if hint else "")
+        )
+    result = {}
+    for block, offset in blocks:
+        value = parse_yaml(block, offset)
+        if value in (None, {}, []):
+            continue
+        if not isinstance(value, dict):
+            raise PlanError("A plan block must be a mapping")
+        for key, item in value.items():
+            if key not in result or result[key] in (None, [], {}):
+                result[key] = item
+            elif isinstance(result[key], list) and isinstance(item, list):
+                result[key].extend(item)
+            else:
+                raise PlanError(f"Section {key!r} is already set by an earlier block")
+    return result
+
+
+@dataclass
+class Finding:
+    code: str
+    message: str
+    where: str = ""
+    severity: str = ERROR
+
+    @property
+    def blocking(self) -> bool:
+        return self.severity == ERROR
+
+    def render(self) -> str:
+        return f"{self.severity}: {self.code}: {self.message}" + (
+            f" [{self.where}]" if self.where else ""
+        )
+
+
+def errors(findings: list[Finding]) -> list[Finding]:
+    return [f for f in findings if f.blocking]
+
+
+def advisories(findings: list[Finding]) -> list[Finding]:
+    return [f for f in findings if not f.blocking]
+
+
+def fence_advisories(source: str) -> list[Finding]:
+    """Advise on non-YAML fences that look like plan blocks, which compile skips."""
+    findings = []
+    for language, body, start, _closed in _fenced_blocks(_plan_source(source)):
+        if language in ("yaml", "yml"):
+            continue
+        try:  # compose builds no values, so a bad date or tag in an example cannot raise
+            node = yaml.compose(body, Loader=yaml.SafeLoader)
+        except (yaml.YAMLError, RecursionError):
+            continue
+        names = (
+            {k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)}
+            if isinstance(node, yaml.MappingNode)
+            else set()
+        )
+        keys = sorted(names & set(SECTION_KEYS))
+        if keys:
+            findings.append(
+                Finding(
+                    "non-yaml-fence",
+                    f"Fence is not marked yaml, so its {', '.join(keys)} are ignored; "
+                    "open it with ```yaml",
+                    f"line {start}",
+                    ADVISORY,
+                )
+            )
+    return findings
+
+
+def _entries(plan):
+    yield plan.get("system"), "system", None
+
+    def walk(items, typ, parent):
+        if isinstance(items, list):
+            for item in items:
+                yield item, typ, parent
+                if isinstance(item, dict):
+                    if typ == "container":
+                        yield from walk(
+                            item.get("components"), "component", item.get("name")
+                        )
+                    if typ == "component":
+                        yield from walk(item.get("code"), "code", item.get("name"))
+
+    for section, typ in (
+        ("people", "person"),
+        ("external_systems", "software_system"),
+        ("containers", "container"),
+    ):
+        yield from walk(
+            plan.get(section),
+            typ,
+            plan.get("system", {}).get("name")
+            if typ == "container" and isinstance(plan.get("system"), dict)
+            else None,
+        )
+
+
+def plan_provider(plan: dict) -> str:
+    """Explicit deployment.provider wins; otherwise infer from *_service fields."""
+    deployment = plan.get("deployment")
+    explicit = deployment.get("provider") if isinstance(deployment, dict) else None
+    if explicit in PROVIDERS:
+        return explicit
+    entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
+    has_gcp = any(item.get("gcp_service") for item in entries)
+    has_aws = any(item.get("aws_service") for item in entries)
+    return "gcp" if has_gcp and not has_aws else "aws"
+
+
+def _deployment(deployment: dict, names: dict, provider: str = "aws") -> dict:
+    nodes = []
+    entries = deployment.get("nodes", [])
+    cloud = None
+    # Top-level devices and off-cloud locations (a shopper's browser, an on-premises site)
+    # sit beside the cloud root, not inside it.
+    outside = [n for n in entries if n.get("type") in OFF_CLOUD_TYPES]
+    # Supply a cloud root only when something goes in it: an on-premises-only
+    # deployment gets no invented cloud.
+    if len(outside) < len(entries) and not any(n.get("type") == "cloud" for n in entries):
+        cloud, cloud_name = CLOUD_ROOTS[provider]
+        nodes.append({"id": cloud, "name": cloud_name, "type": "cloud"})
+
+    def walk(items, parent):
+        for item in items:
+            ident = item.get("id") or slugify(item["name"])
+            node = {k: v for k, v in item.items() if k not in {"children", "nodes"}}
+            node["id"] = ident
+            if parent:
+                node["parent_id"] = parent
+            nodes.append(node)
+            walk(item.get("children", item.get("nodes", [])), ident)
+
+    walk([n for n in entries if n not in outside], cloud)
+    walk(outside, None)
+    node_names = {n["name"]: n["id"] for n in nodes}
+    placements = []
+    for p in deployment.get("placements", []):
+        element = p.get("element", p.get("element_id", p.get("container")))
+        node = p.get("node", p.get("node_id"))
+        placements.append(
+            {
+                "element_id": names.get(element, element),
+                "node_id": node_names.get(node, node),
+            }
+        )
+    return {"provider": provider, "nodes": nodes, "placements": placements}
+
+
+def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
+    findings = []
+
+    def add(code, message, where="", severity=ERROR):
+        findings.append(Finding(code, message, where, severity))
+
+    if not isinstance(plan, dict):
+        return [Finding("plan-object", "Plan must be a mapping")]
+    if set(plan) - set(SECTION_KEYS) - META_KEYS:
+        unknown = ", ".join(sorted(map(str, set(plan) - set(SECTION_KEYS) - META_KEYS)))
+        add("unknown-section", "Unknown plan section: " + unknown, unknown)
+    try:
+        style = normalize_gcp_icon_style(gcp_icon_style or plan.get("gcp_icon_style"))
+    except (ValueError, AttributeError):
+        add("gcp-icon-style", "gcp_icon_style must be auto, modern or legacy")
+        style = "auto"
+    if plan.get("schema_version", PLAN_SCHEMA_VERSION) != PLAN_SCHEMA_VERSION:
+        add("schema-version", "Unsupported plan schema")
+    system = plan.get("system")
+    if not isinstance(system, dict):
+        return findings + [Finding("system-required", "System must be a mapping")]
+    for key in ("name", "description", "classification", "scope"):
+        if not isinstance(system.get(key), str) or not system[key].strip():
+            add("system-field", f"System {key} is required", "system")
+    for section in (
+        "people",
+        "external_systems",
+        "containers",
+        "flows",
+        "assumptions",
+        "gaps",
+        "evidence",
+    ):
+        if section in plan and not isinstance(plan[section], list):
+            add("section-list", f"{section} must be a list", section)
+    if isinstance(plan.get("evidence"), list) and not all(
+        isinstance(ref, str) and ref.strip()
+        or isinstance(ref, dict)
+        and isinstance(ref.get("reference"), str)
+        and ref["reference"].strip()
+        for ref in plan["evidence"]
+    ):
+        add(
+            "evidence-type",
+            "Evidence entries must be references or mappings with a reference",
+            "evidence",
+        )
+    for section in ("containers", "flows"):
+        if section not in plan:
+            add("section-required", f"{section} is required", section)
+    names, ids, groups, decomposed = {}, set(), {}, set()
+    firsts = {}
+    entries = list(_entries(plan))
+    for item, typ, parent in entries:
+        if not isinstance(item, dict):
+            add("element-object", "Element must be a mapping", typ)
+            continue
+        allowed = {"name", "description", "technology", "group", "evidence", "tags", "status"}
+        allowed |= {"classification", "scope"} if typ == "system" else set()
+        allowed |= {"components", "aws_service", "gcp_service"} if typ == "container" else set()
+        allowed |= {"code", "aws_service", "gcp_service"} if typ == "component" else set()
+        allowed |= {"kind", "members"} if typ == "code" else set()
+        if set(item) - allowed:
+            add(
+                "unknown-field",
+                "Unknown element field: " + ", ".join(sorted(set(item) - allowed)),
+                str(item.get("name", typ)),
+            )
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip():
+            add("element-name", "Element name is required", typ)
+            continue
+        ident = slugify(name)
+        message = f"Names must slugify to unique IDs ({ident!r} is already used)"
+        if ident in ids:
+            first = firsts[ident]
+            kind = item.get("kind", "class")
+            if typ == "code" and first == (typ, parent, kind, name):
+                message += (
+                    "; these look like overloads of one declaration saved before analyze merged them."
+                    " Merge them into one code element: combine their members, list every evidence"
+                    " reference, or re-run plan-draft"
+                )
+            add("duplicate-name", message, name)
+        else:
+            firsts[ident] = (typ, parent, item.get("kind", "class"), name)
+        ids.add(ident)
+        names[name] = ident
+        # Component-level flows to components with code are normal (code views are a
+        # selection); only a container-level flow on a decomposed container is flagged.
+        if typ == "container" and isinstance(item.get("components"), list) and item["components"]:
+            decomposed.add(name)
+        if typ != "code" and (
+            not isinstance(item.get("description"), str)
+            or not item["description"].strip()
+        ):
+            add("element-description", "Description required", name)
+        if typ != "system" and not item.get("evidence"):
+            add(
+                "unevidenced-element",
+                "Cite evidence or record an assumption",
+                name,
+                ADVISORY,
+            )
+        if "evidence" in item and not isinstance(item["evidence"], (str, list)):
+            add("evidence-type", "Evidence must be a reference or list", name)
+        if isinstance(item.get("evidence"), list) and not all(
+            isinstance(ref, str) and ref.strip() for ref in item["evidence"]
+        ):
+            add("evidence-type", "Evidence references must be non-empty strings", name)
+        for text_key in ("technology", "group"):
+            if text_key in item and not isinstance(item[text_key], str):
+                add("element-field", f"{text_key} must be a string", name)
+        if "tags" in item and not (
+            isinstance(item["tags"], list)
+            and all(isinstance(tag, str) and tag.strip() for tag in item["tags"])
+        ):
+            add("element-tags", "Tags must be a list of non-empty strings", name)
+        if "status" in item and item["status"] not in CLAIM_STATUSES:
+            add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), name)
+        if item.get("aws_service") and (
+            not isinstance(item["aws_service"], str)
+            or not resolve_service(item["aws_service"])
+        ):
+            add("unknown-aws-service", "No matching official AWS service", name)
+        if item.get("gcp_service"):
+            if not isinstance(item["gcp_service"], str) or not resolve_service(
+                item["gcp_service"], "gcp"
+            ):
+                add("unknown-gcp-service", "No matching official GCP service", name)
+            elif not resolve_service(item["gcp_service"], "gcp", style):
+                add(
+                    "gcp-icon-unavailable",
+                    f"No {style} icon for this service; it renders without an icon "
+                    "(the service is kept)",
+                    name,
+                    ADVISORY,
+                )
+        for nested in ("components", "code"):
+            if nested in item and not isinstance(item[nested], list):
+                add("nested-list", f"{nested} must be a list", name)
+        if typ == "code":
+            if item.get("kind", "class") not in (
+                "class",
+                "interface",
+                "module",
+                "function",
+            ):
+                add("code-kind", "Unsupported code kind", name)
+            if (
+                not isinstance(item.get("members"), list)
+                or not item["members"]
+                or not all(isinstance(m, str) and m.strip() for m in item["members"])
+            ):
+                add("code-members", "At least one UML member required", name)
+        for key in ("description", "technology", "scope", "evidence"):
+            values = item.get(key)
+            for value in [values] if isinstance(values, str) else values if isinstance(values, list) else []:
+                if isinstance(value, str) and PLACEHOLDER.match(value.strip()):
+                    add(
+                        "placeholder",
+                        f"{key} still holds template placeholder text",
+                        name,
+                        ADVISORY,
+                    )
+        if item.get("group"):
+            groups.setdefault((parent, str(item["group"])), []).append(name)
+    for group, members in groups.items():
+        if len(members) == 1:
+            add(
+                "single-member-group",
+                "A single-member group has no frame",
+                str(group[1]),
+                ADVISORY,
+            )
+    flows = plan.get("flows", [])
+    for i, flow in enumerate(flows if isinstance(flows, list) else []):
+        if not isinstance(flow, dict):
+            add("flow-object", "Flow must be a mapping", str(i))
+            continue
+        extra = set(flow) - {"from", "to", "description", "technology", "order", "evidence", "status"}
+        if extra:
+            add("unknown-field", "Unknown flow field: " + ", ".join(sorted(map(str, extra))), str(i))
+        if "status" in flow and flow["status"] not in CLAIM_STATUSES:
+            add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), str(i))
+        for key in ("from", "to"):
+            if not isinstance(flow.get(key), str) or flow[key] not in names:
+                close = (
+                    difflib.get_close_matches(flow[key], list(names), n=1)
+                    if isinstance(flow.get(key), str)
+                    else []
+                )
+                add(
+                    "unknown-endpoint",
+                    f"Unknown flow {key}: {flow.get(key)!r}"
+                    + (f" (did you mean {close[0]!r}?)" if close else ""),
+                    str(i),
+                )
+        if flow.get("from") == flow.get("to"):
+            add("self-flow", "Flow endpoints must differ", str(i))
+        for key in ("from", "to"):
+            # The scope's own view shows its parts, not the scope, so the arrow is dropped there.
+            if isinstance(flow.get(key), str) and flow[key] in decomposed:
+                add(
+                    "hidden-flow",
+                    f"Flow {key} {flow[key]!r} names a container that has components, so "
+                    "this flow is missing from its component view; name the component instead",
+                    str(i),
+                    ADVISORY,
+                )
+        if (
+            not isinstance(flow.get("description"), str)
+            or not flow["description"].strip()
+        ):
+            add("flow-description", "Flow description required", str(i))
+        if "order" in flow and (
+            not isinstance(flow["order"], int) or flow["order"] < 1
+        ):
+            add("flow-order", "Order must be a positive integer", str(i))
+        if not flow.get("evidence"):
+            add("unevidenced-flow", "Flow has no evidence", str(i), ADVISORY)
+        if "technology" in flow and not isinstance(flow["technology"], str):
+            add("flow-technology", "Technology must be a string", str(i))
+        if "evidence" in flow and not (
+            isinstance(flow["evidence"], str)
+            or isinstance(flow["evidence"], list)
+            and all(isinstance(ref, str) and ref.strip() for ref in flow["evidence"])
+        ):
+            add("evidence-type", "Flow evidence must contain string references", str(i))
+    for section in ("assumptions", "gaps"):
+        if isinstance(plan.get(section), list) and not all(
+            isinstance(x, str) for x in plan[section]
+        ):
+            add("text-list", f"{section} must contain strings", section)
+    layout = plan.get("layout", {})
+    valid_views = (
+        {"system-context", "containers"}
+        | {
+            f"component-{slugify(e['name'])}"
+            for e, t, _ in entries
+            if isinstance(e, dict)
+            and t == "container"
+            and e.get("components")
+            and isinstance(e.get("name"), str)
+        }
+        | {
+            f"code-{slugify(e['name'])}"
+            for e, t, _ in entries
+            if isinstance(e, dict)
+            and t == "component"
+            and e.get("code")
+            and isinstance(e.get("name"), str)
+        }
+    )
+    if (
+        not isinstance(layout, dict)
+        or set(layout) - {"direction", "views"}
+        or layout.get("direction", "auto") not in ("auto", "down", "right")
+        or not isinstance(layout.get("views", {}), dict)
+    ):
+        add(
+            "layout",
+            "Invalid layout mapping: use direction (auto, down or right) and views",
+            "layout",
+        )
+    else:
+        for v, direction in layout.get("views", {}).items():
+            if v not in valid_views:
+                add("unknown-view", "Layout names an absent view", v)
+            if direction not in ("auto", "down", "right"):
+                add("layout-direction", "Unknown layout direction", v)
+    if (
+        isinstance(plan.get("deployment"), dict)
+        and "provider" in plan["deployment"]
+        and plan["deployment"]["provider"] not in PROVIDERS
+    ):
+        add(
+            "unknown-provider",
+            "deployment.provider must be " + " or ".join(PROVIDERS),
+            "deployment",
+        )
+    if isinstance(plan.get("deployment"), dict) and plan["deployment"].get("provider") in PROVIDERS:
+        other = "gcp_service" if plan["deployment"]["provider"] == "aws" else "aws_service"
+        for item, _, _ in entries:
+            if isinstance(item, dict) and item.get(other):
+                add(
+                    "provider-service",
+                    f"{other} does not apply to a {plan['deployment']['provider']} "
+                    "deployment; its icon would be drawn in the wrong cloud",
+                    str(item.get("name", "")),
+                    ADVISORY,
+                )
+    def unnamed_nodes(items):
+        for item in items if isinstance(items, list) else []:
+            if isinstance(item, dict):
+                if not isinstance(item.get("name"), str) or not item["name"].strip():
+                    yield str(item.get("id", ""))
+                yield from unnamed_nodes(item.get("children", item.get("nodes", [])))
+
+    deployment_section = plan.get("deployment")
+    unnamed = list(
+        unnamed_nodes(deployment_section.get("nodes"))
+        if isinstance(deployment_section, dict)
+        else []
+    )
+    for ident in unnamed:
+        add("deployment-node-name", "Every deployment node needs a name", ident)
+    if "deployment" in plan and not unnamed:
+        try:
+            deployment = _deployment(plan["deployment"], names, plan_provider(plan))
+            dummy = {
+                "schema_version": "2.0",
+                "system": system,
+                "elements": [
+                    {
+                        "id": names[e["name"]],
+                        "type": "container" if t == "container" else "person",
+                        "name": e["name"],
+                        "description": "lint",
+                    }
+                    for e, t, _ in entries
+                    if isinstance(e, dict) and e.get("name") in names
+                ],
+                "relationships": [],
+                "views": [],
+                "evidence": [],
+                "deployment": deployment,
+            }
+            for finding in validate_model(dummy):
+                if finding["code"].startswith("deployment"):
+                    add(finding["code"], finding["message"], finding["path"])
+        except (KeyError, TypeError, AttributeError, RecursionError):
+            add("deployment-shape", "Invalid deployment mapping")
+    if contains_secret(json.dumps(plan, default=str)):
+        add(
+            "credential",
+            "Remove credential-like values",
+            _credential_path(plan) or "plan",
+        )
+    return findings
+
+
+def _credential_path(value, path="") -> str:
+    """Dotted path (e.g. containers.0.description) of the first credential-like value."""
+    items = (
+        value.items() if isinstance(value, dict)
+        else enumerate(value) if isinstance(value, list)
+        else ()
+    )
+    for key, child in items:
+        where = f"{path}.{key}" if path else str(key)
+        if isinstance(child, (dict, list)):
+            found = _credential_path(child, where)
+            if found:
+                return found
+        elif contains_secret(json.dumps({str(key): child}, default=str)):
+            return where
+    return ""
+
+
+def measure(
+    model: dict, flows: list[dict], merges: list[str], selected: dict | None = None
+) -> Fidelity:
+    """Compare the plan's declarations with what the views of `selected` draw.
+
+    `dropped` always describes the whole compiled model, so `lossless` is about
+    compiling, not about a --level choice; `unviewed` reports what the choice hid.
+    """
+    shown = selected or model
+    parents = {e["id"]: e.get("parent_id") for e in model["elements"]}
+    types = {e["id"]: e["type"] for e in model["elements"]}
+    flow_ids = {r["id"]: r["flow_ids"] for r in shown["relationships"]}
+    arrows = {r for v in shown["views"] for r in v["relationship_ids"]}
+    viewed, drawn, per_view = set(), set(), {}
+    for view in shown["views"]:
+        boundary = view.get("boundary_id")
+        boxes = set(view["element_ids"]) - {boundary}
+        here = {f for r in view["relationship_ids"] for f in flow_ids.get(r, [])}
+        viewed.update(view["element_ids"])
+        drawn |= here
+        # Component and code views draw neighbours only to anchor arrows; a flow
+        # is hidden there only when it touches the view's own children.
+        scope = (
+            {b for b in boxes if parents.get(b) == boundary}
+            if view["type"] in {"component", "code"}
+            else boxes
+        )
+
+        def inside(ident):
+            seen = set()
+            while ident and ident not in scope and ident not in seen:
+                seen.add(ident)
+                ident = parents.get(ident)
+            return ident in scope
+
+        per_view[view["id"]] = {
+            "elements": len(boxes),
+            "arrows": len(view["relationship_ids"]),
+            "hidden_flows": sum(
+                1
+                for f in flows
+                if f["id"] not in here
+                and (inside(f["source_id"]) or inside(f["destination_id"]))
+            ),
+        }
+
+    def by_type(ids):
+        counts = {}
+        for ident in ids:
+            counts[types[ident]] = counts.get(types[ident], 0) + 1
+        return dict(sorted(counts.items()))
+
+    used = {f for r in model["relationships"] for f in r["flow_ids"]}
+    return Fidelity(
+        declared={
+            "elements": len(types),
+            "element_types": by_type(types),
+            "flows": len(flows),
+            "views": len(model["views"]),
+        },
+        compiled={
+            "elements": len(viewed & types.keys()),
+            "element_types": by_type(viewed & types.keys()),
+            "flows": len(drawn),
+            "arrows": len(arrows),
+            "views": len(shown["views"]),
+        },
+        merged=[m for m in merges if m.split(":", 1)[0] in arrows],
+        dropped=[
+            f"{f['id']}: collapses within every view" for f in flows if f["id"] not in used
+        ],
+        unviewed=[e["id"] for e in model["elements"] if e["id"] not in viewed],
+        views=[v["id"] for v in shown["views"]],
+        per_view=per_view,
+        source=(model, flows),
+    )
+
+
+@dataclass
+class Fidelity:
+    declared: dict = field(default_factory=dict)
+    compiled: dict = field(default_factory=dict)
+    merged: list[str] = field(default_factory=list)
+    dropped: list[str] = field(default_factory=list)
+    unviewed: list[str] = field(default_factory=list)
+    views: list[str] = field(default_factory=list)
+    per_view: dict = field(default_factory=dict)
+    # The compiled model and source flows, kept so a --level selection can be measured.
+    source: tuple | None = field(default=None, repr=False, compare=False)
+
+    @property
+    def lossless(self) -> bool:
+        return not self.dropped
+
+    def select(self, selected: dict) -> Fidelity:
+        """Measure what a projected model (from --level) still draws."""
+        model, flows = self.source
+        return measure(model, flows, self.merged, selected)
+
+    def as_dict(self) -> dict:
+        data = {k: v for k, v in asdict(self).items() if k != "source"}
+        return {**data, "lossless": self.lossless}
+
+    @property
+    def is_lossless(self) -> bool:
+        return self.lossless
+
+    def payload(self) -> dict:
+        return self.as_dict()
+
+    def render(self) -> list[str]:
+        return [
+            "Plan fidelity",
+            json.dumps(self.as_dict(), indent=2, ensure_ascii=False),
+        ]
+
+
+def compile_plan(
+    plan: dict, gcp_icon_style: str | None = None
+) -> tuple[dict, Fidelity]:
+    blocking = errors(lint_plan(plan, gcp_icon_style))
+    style = normalize_gcp_icon_style(gcp_icon_style or plan.get("gcp_icon_style"))
+    if blocking:
+        raise PlanError("\n".join(f.render() for f in blocking[:10]))
+    elements, evidence, flows = [], [], []
+    refs = {}
+
+    def evidence_ids(value):
+        ids = []
+        for reference in [value] if isinstance(value, str) else value or []:
+            reference = safe_text(reference)
+            if reference not in refs:
+                ident = f"evidence-{len(refs) + 1}"
+                refs[reference] = ident
+                evidence.append({"id": ident, "reference": reference, "kind": "plan"})
+            ids.append(refs[reference])
+        return ids
+
+    for item, typ, parent in _entries(plan):
+        element = {
+            k: safe_text(item[k])
+            for k in ("name", "description", "technology", "group", "kind")
+            if k in item
+        }
+        element.update(
+            id=slugify(item["name"]), type="software_system" if typ == "system" else typ
+        )
+        if typ == "code" and not element.get("description"):
+            element["description"] = f"{item.get('kind', 'class')} {item['name']}"
+        if parent:
+            element["parent_id"] = slugify(parent)
+        if typ == "software_system":
+            element["external"] = True
+        if typ == "code":
+            element["kind"] = item.get("kind", "class")
+            element["members"] = [safe_text(m) for m in item["members"]]
+        if item.get("tags"):
+            element["tags"] = [safe_text(tag) for tag in item["tags"]]
+        if "status" in item:
+            element["status"] = item["status"]
+        if item.get("aws_service"):
+            element["cloud"] = {
+                "provider": "aws",
+                "service": resolve_service(item["aws_service"]),
+            }
+        elif item.get("gcp_service"):
+            # Icon style is presentation only: a style without artwork keeps the service.
+            service = resolve_service(item["gcp_service"], "gcp", style)
+            element["cloud"] = {
+                "provider": "gcp",
+                "service": service or resolve_service(item["gcp_service"], "gcp"),
+            }
+            if not service:
+                element["cloud"]["icon"] = False
+        element["evidence_ids"] = evidence_ids(item.get("evidence"))
+        elements.append(element)
+    for i, flow in enumerate(plan["flows"]):
+        flows.append(
+            {
+                "id": f"flow-{i + 1}",
+                "source_id": slugify(flow["from"]),
+                "destination_id": slugify(flow["to"]),
+                # `order` numbers the step on the arrow, as in a C4 dynamic diagram.
+                "description": safe_text(
+                    f"{flow['order']}. {flow['description']}"
+                    if "order" in flow
+                    else flow["description"]
+                ),
+                "technology": safe_text(flow.get("technology", "")),
+                "evidence_ids": evidence_ids(flow.get("evidence")),
+                **({"status": flow["status"]} if "status" in flow else {}),
+            }
+        )
+    for reference in plan.get("evidence", []) or []:
+        evidence_ids(
+            reference.get("reference", str(reference))
+            if isinstance(reference, dict)
+            else reference
+        )
+    views, relationships, merges = derive_views(elements, flows, plan.get("layout"))
+    model = {
+        "schema_version": "2.0",
+        "system": {
+            k: safe_text(plan["system"][k])
+            for k in ("name", "description", "classification", "scope")
+        },
+        "elements": elements,
+        "relationships": relationships,
+        "views": views,
+        "evidence": evidence,
+        "assumptions": list(plan.get("assumptions", [])),
+        "gaps": list(plan.get("gaps", [])),
+    }
+    if plan.get("deployment"):
+        model["deployment"] = _deployment(
+            plan["deployment"],
+            {e["name"]: e["id"] for e in elements},
+            plan_provider(plan),
+        )
+    return model, measure(model, flows, merges)
+
+
+def slug(value: str) -> str:
+    return slugify(value)
+
+
+def render_plan(plan: dict) -> str:
+    return (
+        "# Architecture plan\n\nDrafted by bounded static analysis. Review candidate boundaries and gaps before publishing.\n\n```yaml\n"
+        + yaml.safe_dump(plan, allow_unicode=True, sort_keys=False)
+        + "```\n"
+    )
