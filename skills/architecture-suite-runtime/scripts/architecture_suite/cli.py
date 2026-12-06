@@ -6,6 +6,8 @@ from dataclasses import asdict
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 from . import __version__
@@ -37,10 +39,12 @@ from .renderers import (
     BROWSER_CHOICES,
     BROWSER_HELP,
     ChromeCli,
+    Resvg,
     browser_page,
     expected_artifact_paths,
     find_browser,
     layout_report,
+    raster_page,
     render_artifacts,
     write_rendered_artifacts,
 )
@@ -185,6 +189,18 @@ def cmd_doctor(args) -> int:
         )
         result["browser_path"] = str(path)
 
+    def check_png():
+        with raster_page() as page:
+            if isinstance(page, Resvg):
+                page.png('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>', 16, 16)
+                result["png_engine"] = "resvg"
+                return
+            if isinstance(page, ChromeCli):
+                page.screenshot("<html><body></body></html>", 16, 16)
+            result["png_engine"] = (
+                "chrome-cli" if isinstance(page, ChromeCli) else "playwright"
+            )
+
     for key, check in (
         ("assets", verify_assets),
         (
@@ -197,6 +213,9 @@ def cmd_doctor(args) -> int:
                 }
             ),
         ),
+        ("png", check_png),
+        # Informational: a browser is needed only for ELK layout without Node (which
+        # layout_engine checks) or for --browser playwright, chrome or chrome-cli.
         ("browser", check_browser),
     ):
         try:
@@ -211,12 +230,43 @@ def cmd_doctor(args) -> int:
     except (OSError, ValueError) as exc:
         result["gcp_icons"] = str(exc)
     _json_print(result)
-    gating = ("assets", "layout_engine", "browser")
+    gating = ("assets", "layout_engine", "png")
     healthy = all(result[k] == "ok" for k in gating) and result["runtime_deps"] in {
         "ok",
         "unmanaged",
     }
     return 0 if healthy else 3
+
+
+def cmd_setup(args) -> int:
+    """One-time setup for a pip or pipx install (the plugin uses bootstrap.py): download
+    Playwright's Chromium only when ELK layout has no Node.js to run in, then run doctor."""
+    # The same host choice as layout_host.layout_graph: browser layout ignores Node.js.
+    browser_host = os.environ.get("ARCHITECTURE_SUITE_LAYOUT_HOST") == "browser"
+    node = os.environ.get("ARCHITECTURE_SUITE_NODE") or shutil.which("node")
+    installed = False
+    if node and not browser_host:
+        print("architecture-suite: Node.js found; nothing to download", file=sys.stderr)
+    elif args.no_browser:
+        print("architecture-suite: skipping Chromium; ELK layout needs Node.js", file=sys.stderr)
+    else:
+        print("architecture-suite: installing Chromium for ELK layout", file=sys.stderr, flush=True)
+        result = subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"])
+        if result.returncode:
+            raise SafetyError(
+                f"Chromium install failed (exit {result.returncode}); check network access "
+                "and rerun, or install Node.js"
+            )
+        installed = True
+    code = cmd_doctor(args)
+    if code and installed and sys.platform.startswith("linux"):
+        print(
+            "architecture-suite: if Chromium cannot start, install its system libraries "
+            f"with `sudo {sys.executable} -m playwright install-deps chromium`, or install "
+            "Node.js",
+            file=sys.stderr,
+        )
+    return code
 
 
 def cmd_plan_lint(args) -> int:
@@ -573,9 +623,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--browser",
         choices=BROWSER_CHOICES,
-        help="browser for PNG and Visio icons: Playwright's Chromium (playwright), "
-        "Playwright with installed Chrome/Edge (chrome), Chrome/Edge headless without "
-        "Playwright (chrome-cli), or the first that works (auto, the default); "
+        help="engine for PNG and Visio icons: resvg, without a browser (auto, the default, "
+        "or resvg), Playwright's Chromium (playwright), Playwright with installed "
+        "Chrome/Edge (chrome) or Chrome/Edge headless without Playwright (chrome-cli); "
+        "ELK layout without Node uses the first browser that works; "
         "also ARCHITECTURE_SUITE_BROWSER",
     )
     commands = parser.add_subparsers(
@@ -589,6 +640,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="check that the offline runtime is ready (assets, layout engine, browser)",
         formatter_class=HelpFormatter,
     ).set_defaults(func=cmd_doctor)
+    setup = commands.add_parser(
+        "setup",
+        help="after pip or pipx install: download Chromium if Node.js is missing, then "
+        "run doctor",
+        formatter_class=HelpFormatter,
+    )
+    setup.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="never download Chromium; ELK layout then needs Node.js",
+    )
+    setup.set_defaults(func=cmd_setup)
     for name in (
         "analyze",
         "render",

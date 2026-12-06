@@ -4,7 +4,7 @@ The canonical C4 model remains schema 2.0. Opt-in companion documents use indepe
 
 ## Portable installation
 
-Run `python <skills-dir>/architecture-suite-runtime/scripts/bootstrap.py` once to set up the dependency environment at `~/.architecture-suite/runtime`. It installs hash-pinned dependencies and Chromium, then runs doctor. Run commands with that environment's Python and the skill's launcher, `scripts/architecture-suite.py` (see [runtime.md](runtime.md)).
+Run `python <skills-dir>/architecture-suite-runtime/scripts/bootstrap.py` once to set up the dependency environment at `~/.architecture-suite/runtime`. It installs hash-pinned dependencies, plus Chromium for layout when Node.js is missing, then runs doctor. Run commands with that environment's Python and the skill's launcher, `scripts/architecture-suite.py` (see [runtime.md](runtime.md)).
 
 The ten skills (`architecture-plan`, `c4-diagrams`, `reverse-engineer-c4`, `c4-system`, `c4-container`, `c4-component`, `c4-code`, `c4-overview`, `c4-aws`, `c4-gcp`) and the shared `architecture-suite-runtime` folder are installed as sibling folders. `python tools/package_hosts.py` produces deterministic ZIP archives in `dist/hosts`. Claude Code and Factory packages include a `plugin.json`; Codex and Copilot packages contain repository skill layouts. Extract project packages into the repository. Claude Code users normally install from the marketplace on the `latest` branch instead (see the README).
 

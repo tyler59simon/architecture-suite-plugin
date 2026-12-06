@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0 - CLI on PyPI, PNGs without a browser and a documentation site
+
+The runtime installs from PyPI without an agent, PNGs are drawn by resvg so most installs no longer download Chromium, and a documentation site with the examples gallery is published from this repository.
+
+### Added
+
+- **CLI on PyPI:** `pipx install architecture-suite` (or `uv tool install architecture-suite`) installs the runtime without an agent. The new `architecture-suite setup` command downloads Chromium only when Node.js is missing, then runs `doctor`; `--no-browser` skips the download. The release workflow publishes the wheel and sdist with trusted publishing after the maintainer approves the upload, and CI installs a freshly built wheel in a clean environment, runs `setup` and renders the payments example on every run.
+- **Documentation site:** https://tyler59simon.github.io/architecture-suite-plugin/ has the examples gallery with every diagram, an interactive explorer for each example, the plan format, a command reference generated from the CLI, the skills, and the runtime, extension and compatibility references. It is built from the files in this repository with Zensical, in the style of Hivemind's Emerald Enterprise theme (light and dark), and redeployed with each release.
+
+### Changed
+
+- **PNGs without a browser:** PNGs and Visio icons are now drawn by resvg (`resvg_py` 0.5.0, a new pinned dependency) instead of Chromium. Bootstrap downloads Chromium (about 150 MB) only when Node.js is missing, because ELK layout still runs in Node.js, or in Chromium without it. Layouts are unchanged. Text and line edges in PNGs are slightly lighter than in Chromium's output; positions and content are the same, and every example PNG was regenerated. `--browser auto` (the default) and the new `--browser resvg` use resvg; `playwright`, `chrome` and `chrome-cli` still draw PNGs with a browser. resvg refuses SVG that refers to anything but an inline `data:` URI, as the browser page's CSP did.
+- **`doctor`:** the new `png` check (with `png_engine`) replaces `browser` as a required check. `browser` is now informational, since a browser is needed only for layout without Node.js, which `layout_engine` checks.
+
 ## 1.6.0 - editable Draw.io and Visio labels, layout warnings and plan fences
 
 Draw.io and Visio labels belong to their boxes and arrows, layouts report long detours and far-away labels, plan fences follow CommonMark, plan fidelity counts what the views draw, and install paths are shorter on Windows.
