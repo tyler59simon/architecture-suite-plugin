@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.7.0 - CLI on PyPI, PNGs without a browser and a documentation site
+
+The runtime installs from PyPI without an agent, PNGs are drawn by resvg so most installs no longer download Chromium, and a documentation site with the examples gallery is published from this repository.
 
 ### Added
 
