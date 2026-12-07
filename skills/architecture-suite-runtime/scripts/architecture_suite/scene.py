@@ -7,6 +7,8 @@ from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
 FRAME_TITLE_TOP = 8
+FRAME_TEXT_TOP = 10  # a frame's top edge to its title text
+FRAME_TITLE_INSET = 16  # side gap of a title moved to a frame's left or right
 LABEL_MAX_WIDTH = 300
 
 
@@ -21,6 +23,7 @@ class Box:
     label: Label
     parent_id: str | None = None
     element: dict | None = None
+    title_dx: float = 0  # a frame title's offset from the frame's centre line
 
 
 @dataclass
@@ -60,7 +63,20 @@ def build_scene(
     frames: dict[str, dict] | None = None,
     direction: str = "auto",
 ) -> Scene:
-    parents, frames = parents or {}, frames or {}
+    args = (title, elements, relationships, parents or {}, frames or {}, direction)
+    scene = _laid_out(*args, {})
+    # ELK ignores minimum sizes of nested frames, so a narrow frame can leave its title no
+    # place beside an entering edge. Widen those frames' sides and lay out once more.
+    widen = {
+        b.id: _title_shortfall(scene, b)
+        for b in scene.boxes
+        if b.role == "frame" and frame_title_crossings(scene, b)
+    }
+    widen = {k: v for k, v in widen.items() if v > 0}
+    return _laid_out(*args, widen) if widen else scene
+
+
+def _laid_out(title, elements, relationships, parents, frames, direction, widen) -> Scene:
     elements_by_id = {e["id"]: e for e in elements}
     labels = {e["id"]: element_label(e) for e in elements}
     labels.update(
@@ -83,7 +99,8 @@ def build_scene(
                 "layoutOptions": {
                     "elk.nodeSize.constraints": "MINIMUM_SIZE",
                     "elk.nodeSize.minimum": f"({max(320, label.width + 56)},{label.height + 80})",
-                    "elk.padding": f"[top={label.height + 30},left=28,bottom=28,right=28]",
+                    "elk.padding": f"[top={label.height + 30},left={28 + widen.get(ident, 0)},"
+                    f"bottom=28,right={28 + widen.get(ident, 0)}]",
                 },
             }
         else:
@@ -221,7 +238,69 @@ def build_scene(
             )
 
     visit(graph, PAGE_MARGIN, top)
+    place_frame_titles(scene)
     return scene
+
+
+def _title_band(box: Box, x: float, width: float) -> Box:
+    """The strip from x to x + width at the height of a frame's title, with a 4 px margin."""
+    height = sum(line.height for line in box.label.lines)
+    top = box.y + FRAME_TEXT_TOP + box.label.top_pad
+    return Box("title", "", x, top - 2, width, height + 4, Label())
+
+
+def _title_obstacles(scene: Scene, band: Box):
+    """(edge id, rectangle) for each edge segment or edge label that crosses `band`."""
+    for edge in scene.edges:
+        rects = [edge.label] if edge.label else []
+        rects += [
+            Box(
+                "segment", "", min(a[0], b[0]) - 0.5, min(a[1], b[1]) - 0.5,
+                abs(a[0] - b[0]) + 1, abs(a[1] - b[1]) + 1, Label(),
+            )
+            for a, b in zip(edge.points, edge.points[1:])
+        ]
+        for rect in rects:
+            if _overlap(rect, band, 0):
+                yield edge.id, rect
+
+
+def frame_title_crossings(scene: Scene, box: Box, dx: float | None = None) -> list[str]:
+    """Edges whose route or label crosses a frame's title, with the title at `dx`
+    (default: where it is). ELK brings edges into nested children through the frame's
+    top padding, where the title is drawn."""
+    dx = box.title_dx if dx is None else dx
+    width = box.label.width
+    band = _title_band(box, box.x + (box.width - width) / 2 + dx - 4, width + 8)
+    return list(dict.fromkeys(ident for ident, _ in _title_obstacles(scene, band)))
+
+
+def _title_shortfall(scene: Scene, box: Box) -> float:
+    """How much wider each side of a frame must be for its title to sit, at the frame's
+    left or right, clear of the edges crossing its title strip."""
+    rects = [r for _, r in _title_obstacles(scene, _title_band(box, box.x, box.width))]
+    if not rects:
+        return 0
+    need = FRAME_TITLE_INSET + box.label.width + 8
+    left = box.x + need - min(r.x for r in rects)
+    right = max(r.x + r.width for r in rects) - (box.x + box.width - need)
+    return max(0, round(min(left, right))) + 2
+
+
+def place_frame_titles(scene: Scene) -> None:
+    """Keep each frame title centred unless an edge crosses it; then move it to the
+    frame's left, then its right, taking the first clear place (fewest crossings if none)."""
+    for box in scene.boxes:
+        if box.role != "frame":
+            continue
+        free = (box.width - box.label.width) / 2 - FRAME_TITLE_INSET
+        if free <= 0:
+            continue
+        places = (0, -free, free)
+        box.title_dx = min(
+            places,
+            key=lambda dx: (len(frame_title_crossings(scene, box, dx)), places.index(dx)),
+        )
 
 
 def _overlap(a: Box, b: Box, tolerance: float = 0.5) -> bool:

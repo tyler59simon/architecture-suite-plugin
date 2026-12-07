@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "system": {
     "name": "Research Portal",
     "description": "Portal and query service",
@@ -600,54 +600,108 @@
   ],
   "gaps": [],
   "deployment": {
-    "provider": "aws",
+    "environments": [
+      {
+        "id": "default",
+        "name": "Default",
+        "deployment_groups": []
+      }
+    ],
     "nodes": [
       {
         "id": "aws-cloud",
+        "environment": "default",
+        "type": "cloud",
         "name": "AWS Cloud",
-        "type": "cloud"
+        "provider": "aws"
       },
       {
+        "id": "example-account",
+        "environment": "default",
         "name": "Example Account",
         "type": "account",
-        "id": "example-account",
         "parent_id": "aws-cloud"
       },
       {
+        "id": "us-east-1",
+        "environment": "default",
         "name": "us-east-1",
         "type": "region",
-        "id": "us-east-1",
         "parent_id": "example-account"
       },
       {
+        "id": "application-vpc",
+        "environment": "default",
         "name": "Application VPC",
         "type": "vpc",
-        "id": "application-vpc",
         "parent_id": "us-east-1"
       },
       {
+        "id": "private-subnet",
+        "environment": "default",
         "name": "Private Subnet",
         "type": "subnet",
-        "id": "private-subnet",
         "parent_id": "application-vpc"
       }
     ],
-    "placements": [
+    "infrastructure_nodes": [],
+    "instances": [
       {
+        "id": "default-api-1",
+        "environment": "default",
         "element_id": "api",
-        "node_id": "private-subnet"
+        "node_id": "private-subnet",
+        "instance_id": 1
       },
       {
+        "id": "default-worker-1",
+        "environment": "default",
         "element_id": "worker",
-        "node_id": "us-east-1"
+        "node_id": "us-east-1",
+        "instance_id": 1
       },
       {
+        "id": "default-order-queue-1",
+        "environment": "default",
         "element_id": "order-queue",
-        "node_id": "us-east-1"
+        "node_id": "us-east-1",
+        "instance_id": 1
       },
       {
+        "id": "default-order-store-1",
+        "environment": "default",
         "element_id": "order-store",
-        "node_id": "us-east-1"
+        "node_id": "us-east-1",
+        "instance_id": 1
+      }
+    ],
+    "relationships": [
+      {
+        "id": "default-d1",
+        "environment": "default",
+        "source_id": "default-api-1",
+        "destination_id": "default-order-queue-1",
+        "description": "Queues accepted work",
+        "technology": "SQS",
+        "linked_relationship_id": "containers-r3"
+      },
+      {
+        "id": "default-d2",
+        "environment": "default",
+        "source_id": "default-order-queue-1",
+        "destination_id": "default-worker-1",
+        "description": "Delivers work",
+        "technology": "event",
+        "linked_relationship_id": "containers-r4"
+      },
+      {
+        "id": "default-d3",
+        "environment": "default",
+        "source_id": "default-worker-1",
+        "destination_id": "default-order-store-1",
+        "description": "Stores result",
+        "technology": "DynamoDB",
+        "linked_relationship_id": "containers-r5"
       }
     ]
   }

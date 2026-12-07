@@ -214,11 +214,13 @@ def test_declared_links_expand_an_element_to_its_instances():
 
 
 def test_shorthand_compiles_to_the_default_environment_with_todays_ids():
-    path = ROOT / "examples/payments/plans/aws-architecture-plan.md"
+    # The ride-dispatch example keeps the shorthand; PayStream uses environments.
+    path = ROOT / "examples/ride-dispatch/plans/architecture-plan.md"
     plan = parse_plan_document(path.read_text(encoding="utf-8"))
+    assert "environments" not in plan["deployment"]
     deployment = compiled(plan, "full")
     assert [e["id"] for e in deployment["environments"]] == ["default"]
-    expected = {"aws-cloud"}
+    expected = {"gcp-cloud"}
 
     def walk(nodes):
         for n in nodes:

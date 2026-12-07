@@ -185,15 +185,23 @@
         "score": 385.10890849334027,
         "advisories": []
       },
-      "06-gcp-deployment/gcp-deployment": {
+      "06-deployment/deployment": {
         "findings": [],
-        "warnings": [],
-        "crossings": 3,
-        "bends": 40,
-        "detour_excess_max": 935,
-        "label_reach_max": 343,
-        "aspect_ratio": 1.146,
-        "score": 421.1460659223817,
+        "warnings": [
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "default-d6"
+            ],
+            "value": 827
+          }
+        ],
+        "crossings": 4,
+        "bends": 32,
+        "detour_excess_max": 252,
+        "label_reach_max": 827,
+        "aspect_ratio": 1.574,
+        "score": 497.5739748496446,
         "advisories": []
       }
     }

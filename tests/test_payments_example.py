@@ -33,6 +33,15 @@ def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     assert {"context", "container", "component", "code"} <= levels
     roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
     assert {n["provider"] for n in roots} == {cloud}
+    # The full schema 3.0 shape: two environments, zonal groups and infrastructure nodes.
+    deployment = model["deployment"]
+    assert [e["id"] for e in deployment["environments"]] == ["production", "dr"]
+    production = next(e for e in deployment["environments"] if e["id"] == "production")
+    assert len(production["deployment_groups"]) == 2
+    assert {i["role"] for i in deployment["infrastructure_nodes"]} == {
+        "dns", "cdn", "waf", "load-balancer"
+    }
+    assert any(not r.get("linked_relationship_id") for r in deployment["relationships"])
     services = {e["cloud"]["provider"] for e in model["elements"] if e.get("cloud")}
     assert services == {cloud}
 
@@ -50,10 +59,10 @@ def test_both_clouds_share_one_logical_architecture():
     ]
     rendered = ROOT / "examples/payments"
     for folder in ("01-system-context", "02-containers", "03-components", "04-code",
-                   "05-overview", "06-aws-deployment"):
+                   "05-overview", "06-deployment-production", "06-deployment-dr"):
         assert any((rendered / "aws" / folder).glob("*.png")), folder
     # The Google Cloud package keeps only what differs from AWS (see tools/sample_dedupe.py).
-    for folder in ("02-containers", "05-overview", "06-gcp-deployment"):
+    for folder in ("02-containers", "05-overview", "06-deployment-production", "06-deployment-dr"):
         assert any((rendered / "gcp" / folder).glob("*.png")), folder
     for folder in ("01-system-context", "04-code"):
         assert not (rendered / "gcp" / folder).exists(), folder
@@ -80,7 +89,8 @@ def test_checked_in_payments_views_reproduce_byte_for_byte():
     for base in (
         "02-containers/containers",
         "05-overview/overview-executive",
-        "06-aws-deployment/aws-deployment",
+        "06-deployment-production/deployment-production",
+        "06-deployment-dr/deployment-dr",
     ):
         view = specs[base]
         scene = _scene(model, view)

@@ -9,13 +9,16 @@ rendered as a complete package:
   examples/payments/plans/<cloud>-architecture-plan.md   checked-in, editable input
   examples/payments/<cloud>/01-system-context ... 04-code   C4 levels 1-4
   examples/payments/<cloud>/05-overview            executive and hierarchy overviews
-  examples/payments/<cloud>/06-<cloud>-deployment  deployment diagram
+  examples/payments/<cloud>/06-deployment-production, 06-deployment-dr
+                                                   one deployment view per environment
   examples/payments/<cloud>/large-overviews/  progressive, small-multiples, complete (SVG/Draw.io)
   examples/payments/<cloud>/c4-dynamic.mmd         card payment authorization sequence
   examples/payments/left-to-right/                 the AWS plan with --direction right
                                                    (levels 1-3, executive overview, deployment)
 
-Levels 1-4 are identical in both packages apart from cloud icons; the deployment differs.
+Levels 1-4 are identical in both packages apart from cloud icons. The deployment uses
+schema 3.0 in full: a Production environment across two zones, with DNS, CDN, WAF and
+load-balancer infrastructure nodes and declared links, and a small DR environment.
 A Google Cloud file that is byte-identical to its AWS counterpart is not kept. Every fact here
 is fictional.
 """
@@ -174,61 +177,123 @@ FLOWS = [
 ]
 
 
-def placements(cloud):
-    common = {
-        "Checkout Web SDK": "browser-runtime",
-        "Payments API": "app-subnet",
-        "Payment Orchestrator": "orchestrator-cluster",
-        "Ledger Service": "app-subnet",
-        "Card Vault": "vault-cluster" if cloud == "gcp" else "cde-subnet",
-        "Payments Database": "data-subnet",
-        "Ledger Store": "data-subnet" if cloud == "aws" else "paystream-prod",
-        "Idempotency Cache": "data-subnet",
-        "Reporting Warehouse": "data-subnet" if cloud == "aws" else "paystream-prod",
-        "Fraud Scoring": "primary-region",
-        "Webhook Dispatcher": "primary-region",
-        "Settlement Worker": "primary-region",
-        "Payment Event Stream": "primary-region",
-        "Vault Key Store": "primary-region",
-        "Settlement Archive": "primary-region",
-        "Merchant Dashboard": "paystream-prod",
+# Production runs these containers once per zone (deployment groups az-a and az-b on AWS,
+# zone-b and zone-c on Google Cloud), each in the zone's subnet or cluster named here.
+ZONAL = {
+    "Payments API": "app-subnet",
+    "Payment Orchestrator": "orchestrator-cluster",
+    "Ledger Service": "app-subnet",
+    "Card Vault": "cde-subnet",
+    "Payments Database": "data-subnet",
+    "Idempotency Cache": "data-subnet",
+}
+# Regional managed services, in both groups so their links reach both zones.
+REGIONAL = ("Fraud Scoring", "Webhook Dispatcher", "Settlement Worker", "Payment Event Stream",
+            "Vault Key Store", "Settlement Archive", "Ledger Store", "Reporting Warehouse")
+# name, role, AWS service, Google Cloud service; by the node that holds them.
+EDGE = {
+    "aws": {"account": [("Route 53", "dns", "Amazon Route 53"),
+                        ("CloudFront", "cdn", "Amazon CloudFront")],
+            "region": [("Edge WAF", "waf", "AWS WAF")],
+            "vpc": [("Public ALB", "load-balancer", "Elastic Load Balancing")]},
+    "gcp": {"account": [("Cloud DNS", "dns", "Cloud DNS"), ("Cloud CDN", "cdn", "Cloud CDN")],
+            "region": [("Cloud Armor", "waf", "Cloud Armor")],
+            "vpc": [("External load balancer", "load-balancer", "Cloud Load Balancing")]},
+}
+ZONES = {"aws": (("az-a", "eu-west-1a"), ("az-b", "eu-west-1b")),
+         "gcp": (("zone-b", "europe-west1-b"), ("zone-c", "europe-west1-c"))}
+
+
+def infrastructure(cloud, level):
+    return [{"name": name, "role": role, f"{cloud}_service": service}
+            for name, role, service in EDGE[cloud][level]]
+
+
+def zone(cloud, ident, name):
+    suffix = ident.rsplit("-", 1)[1]
+    vault = [{"id": f"vault-cluster-{suffix}", "name": f"vault-cluster-{suffix}", "type": "cluster"}]
+    return {
+        "id": ident, "name": name, "type": "availability-zone" if cloud == "aws" else "zone",
+        "children": [
+            {"id": f"app-subnet-{suffix}", "name": f"app-subnet-{suffix}", "type": "subnet",
+             "children": [{"id": f"orchestrator-cluster-{suffix}",
+                           "name": f"orchestrator-cluster-{suffix}", "type": "cluster"}]},
+            {"id": f"cde-subnet-{suffix}", "name": f"cde-subnet-{suffix} (cardholder data)",
+             "type": "subnet", "children": vault if cloud == "gcp" else []},
+            {"id": f"data-subnet-{suffix}", "name": f"data-subnet-{suffix}", "type": "subnet"},
+        ],
     }
-    return [{"element": e, "node_id": n} for e, n in common.items()]
 
 
-def deployment(cloud):
+def production(cloud):
+    region = "eu-west-1" if cloud == "aws" else "europe-west1"
+    vpc = {"id": "payments-vpc", "name": "payments-vpc", "type": "vpc",
+           "infrastructure": infrastructure(cloud, "vpc"),
+           "children": [zone(cloud, *z) for z in ZONES[cloud]]}
+    owner = {"id": "paystream-prod", "name": "PayStream production account", "type": "account"}
+    if cloud == "gcp":
+        owner = {"id": "paystream-prod", "name": "paystream-prod", "type": "project"}
+    owner |= {
+        "provider": cloud,
+        "infrastructure": infrastructure(cloud, "account"),
+        "children": [{"id": "primary-region", "name": region, "type": "region",
+                      "infrastructure": infrastructure(cloud, "region"), "children": [vpc]}],
+    }
     browser = {
         "id": "shopper-browser", "name": "Shopper browser", "type": "device",
         "children": [{"id": "browser-runtime", "name": "Web browser", "type": "execution-environment"}],
     }
-    vpc = {
-        "id": "payments-vpc", "name": "payments-vpc", "type": "vpc",
-        "children": [
-            {"id": "app-subnet", "name": "app-subnet", "type": "subnet", "children": [
-                {"id": "orchestrator-cluster", "name": "orchestrator-cluster", "type": "cluster"},
-            ]},
-            {"id": "cde-subnet", "name": "cde-subnet (cardholder data)", "type": "subnet",
-             "children": [{"id": "vault-cluster", "name": "vault-cluster", "type": "cluster"}]
-             if cloud == "gcp" else []},
-            {"id": "data-subnet", "name": "data-subnet", "type": "subnet"},
-        ],
-    }
-    if cloud == "aws":
-        nodes = [{
-            "id": "paystream-prod", "name": "PayStream production account", "type": "account",
-            "children": [{"id": "primary-region", "name": "eu-west-1", "type": "region",
-                          "children": [vpc]}],
-        }, browser]
-        return {"provider": "aws", "nodes": nodes, "placements": placements(cloud)}
-    nodes = [{
-        "id": "example-org", "name": "Example Organization", "type": "organization",
-        "children": [{
-            "id": "paystream-prod", "name": "paystream-prod", "type": "project",
-            "children": [{"id": "primary-region", "name": "europe-west1", "type": "region",
-                          "children": [vpc]}],
-        }],
-    }, browser]
-    return {"provider": "gcp", "nodes": nodes, "placements": placements(cloud)}
+    placements = [{"element": "Checkout Web SDK", "node": "browser-runtime"},
+                  {"element": "Merchant Dashboard", "node": "paystream-prod"}]
+    groups = [g for g, _ in ZONES[cloud]]
+    for group in groups:
+        suffix = group.rsplit("-", 1)[1]
+        for element, node in ZONAL.items():
+            if element == "Card Vault" and cloud == "gcp":
+                node = "vault-cluster"
+            placements.append({"element": element, "node": f"{node}-{suffix}", "groups": [group]})
+    placements += [{"element": e, "node": "primary-region", "groups": list(groups)} for e in REGIONAL]
+    dns, cdn = (name for name, _, _ in EDGE[cloud]["account"])
+    (waf, _, _), = EDGE[cloud]["region"]
+    (balancer, _, _), = EDGE[cloud]["vpc"]
+    links = [
+        {"from": dns, "to": cdn, "description": "Resolves pay.paystream.example",
+         "technology": "DNS"},
+        {"from": "Checkout Web SDK", "to": cdn,
+         "description": "Sends card data and payment confirmations", "technology": "HTTPS"},
+        {"from": cdn, "to": "Merchant Dashboard", "description": "Serves the dashboard app",
+         "technology": "HTTPS"},
+        {"from": cdn, "to": waf, "description": "Forwards API traffic", "technology": "HTTPS"},
+        {"from": waf, "to": balancer, "description": "Passes allowed requests",
+         "technology": "HTTPS"},
+        {"from": balancer, "to": "Payments API", "description": "Forwards API requests",
+         "technology": "HTTPS"},
+        {"from": balancer, "to": "Card Vault", "description": "Forwards tokenization requests",
+         "technology": "HTTPS"},
+    ]
+    return {"name": "Production", "id": "production", "nodes": [owner, browser],
+            "placements": placements, "links": links}
+
+
+def disaster_recovery(cloud):
+    region = "eu-central-1" if cloud == "aws" else "europe-west4"
+    owner = ({"id": "paystream-dr", "name": "PayStream DR account", "type": "account"}
+             if cloud == "aws" else {"id": "paystream-dr", "name": "paystream-dr", "type": "project"})
+    owner |= {"provider": cloud, "children": [{
+        "id": "dr-region", "name": region, "type": "region", "children": [{
+            "id": "dr-vpc", "name": "dr-vpc", "type": "vpc", "children": [
+                {"id": "dr-app-subnet", "name": "dr-app-subnet", "type": "subnet"},
+                {"id": "dr-data-subnet", "name": "dr-data-subnet", "type": "subnet"},
+            ]}]}]}
+    return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
+        {"element": "Payments API", "node": "dr-app-subnet"},
+        {"element": "Payments Database", "node": "dr-data-subnet"},
+    ]}
+
+
+def deployment(cloud):
+    """Production in two zones behind DNS, CDN, WAF and a load balancer, and a small DR."""
+    return {"environments": [production(cloud), disaster_recovery(cloud)]}
 
 
 def payments_plan(cloud):
@@ -276,7 +341,7 @@ def payments_plan(cloud):
     return plan
 
 
-DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 2.0 C4 views.
+DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 3.0 C4 views.
 sequenceDiagram
   actor Shopper
   participant SDK as Checkout Web SDK
@@ -328,9 +393,9 @@ README = """# PayStream: online payments example (fictional)
 
 One payments architecture, rendered twice: once on AWS and once on Google Cloud. The editable
 plans are in `plans/`. `aws/` is a complete package with C4 levels 1-4, overviews, the cloud
-deployment diagram, a card-payment sequence (`c4-dynamic.mmd`) and the fidelity and architecture
+deployment diagrams, a card-payment sequence (`c4-dynamic.mmd`) and the fidelity and architecture
 reports. `gcp/` holds only the files that differ from `aws/`: the views that use cloud service
-icons and the deployment diagram. Where a `gcp/` path is missing, the AWS file at the same path is
+icons and the deployment diagrams. Where a `gcp/` path is missing, the AWS file at the same path is
 byte-identical.
 
 | | AWS | Google Cloud |
@@ -341,20 +406,21 @@ byte-identical.
 | L3 components | [aws/03-components](aws/03-components) | [gcp/03-components](gcp/03-components) |
 | L4 code | [aws/04-code](aws/04-code) | [gcp/04-code](gcp/04-code) |
 | Overviews | [aws/05-overview](aws/05-overview) | [gcp/05-overview](gcp/05-overview) |
-| Deployment | [aws/06-aws-deployment](aws/06-aws-deployment) | [gcp/06-gcp-deployment](gcp/06-gcp-deployment) |
+| Production deployment (two zones) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
+| DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks
 whichever direction lays each diagram out best (mostly top to bottom here). It has levels 1-3, the
-executive overview and the deployment; a file identical to its `aws/` twin (a view that `auto`
+executive overview and the Production deployment; a file identical to its `aws/` twin (a view that `auto`
 already drew left to right) is not repeated.
 
 Regenerate with `python tools/generate_payments_samples.py`. Every fact here is fictional.
 """
 SAME = "same as AWS"
 LEFT_TO_RIGHT_KEEP = {"01-system-context", "02-containers", "03-components", "05-overview",
-                      "06-aws-deployment"}
+                      "06-deployment-production"}
 
 
 def readme():

@@ -168,13 +168,21 @@
       "label_reach_max": 0,
       "warnings": 0
     },
-    "06-aws-deployment/aws-deployment": {
-      "bends": 32,
-      "crossings": 1,
-      "detour_excess_max": 762,
+    "06-deployment-dr/deployment-dr": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
       "findings": 0,
-      "label_reach_max": 438,
+      "label_reach_max": 188,
       "warnings": 0
+    },
+    "06-deployment-production/deployment-production": {
+      "bends": 90,
+      "crossings": 21,
+      "detour_excess_max": 2268,
+      "findings": 0,
+      "label_reach_max": 812,
+      "warnings": 4
     }
   },
   "payments-aws-large-overviews": {
@@ -364,13 +372,21 @@
       "label_reach_max": 892,
       "warnings": 1
     },
-    "06-aws-deployment/aws-deployment": {
-      "bends": 32,
-      "crossings": 2,
-      "detour_excess_max": 909,
+    "06-deployment-dr/deployment-dr": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
       "findings": 0,
-      "label_reach_max": 561,
+      "label_reach_max": 188,
       "warnings": 0
+    },
+    "06-deployment-production/deployment-production": {
+      "bends": 90,
+      "crossings": 21,
+      "detour_excess_max": 2268,
+      "findings": 0,
+      "label_reach_max": 812,
+      "warnings": 4
     }
   },
   "payments-gcp": {
@@ -542,13 +558,21 @@
       "label_reach_max": 0,
       "warnings": 0
     },
-    "06-gcp-deployment/gcp-deployment": {
-      "bends": 34,
-      "crossings": 4,
-      "detour_excess_max": 976,
+    "06-deployment-dr/deployment-dr": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
       "findings": 0,
-      "label_reach_max": 400,
+      "label_reach_max": 188,
       "warnings": 0
+    },
+    "06-deployment-production/deployment-production": {
+      "bends": 92,
+      "crossings": 21,
+      "detour_excess_max": 2329,
+      "findings": 0,
+      "label_reach_max": 889,
+      "warnings": 5
     }
   },
   "payments-gcp-large-overviews": {
@@ -666,12 +690,12 @@
       "label_reach_max": 398,
       "warnings": 0
     },
-    "06-gcp-deployment/gcp-deployment": {
-      "bends": 40,
+    "06-deployment/deployment": {
+      "bends": 32,
       "crossings": 3,
-      "detour_excess_max": 935,
+      "detour_excess_max": 300,
       "findings": 0,
-      "label_reach_max": 343,
+      "label_reach_max": 556,
       "warnings": 0
     }
   },
@@ -840,12 +864,12 @@
       "label_reach_max": 283,
       "warnings": 0
     },
-    "06-gcp-deployment/gcp-deployment": {
-      "bends": 40,
+    "06-deployment/deployment": {
+      "bends": 32,
       "crossings": 3,
-      "detour_excess_max": 935,
+      "detour_excess_max": 300,
       "findings": 0,
-      "label_reach_max": 343,
+      "label_reach_max": 556,
       "warnings": 0
     }
   },
@@ -922,13 +946,13 @@
       "label_reach_max": 235,
       "warnings": 0
     },
-    "06-gcp-deployment/gcp-deployment": {
-      "bends": 40,
-      "crossings": 3,
-      "detour_excess_max": 935,
+    "06-deployment/deployment": {
+      "bends": 32,
+      "crossings": 4,
+      "detour_excess_max": 252,
       "findings": 0,
-      "label_reach_max": 343,
-      "warnings": 0
+      "label_reach_max": 827,
+      "warnings": 1
     }
   },
   "starter-order-platform": {
@@ -1028,7 +1052,7 @@
       "label_reach_max": 114,
       "warnings": 0
     },
-    "06-aws-deployment/aws-deployment": {
+    "06-deployment/deployment": {
       "bends": 0,
       "crossings": 0,
       "detour_excess_max": 0,
@@ -1134,7 +1158,7 @@
       "label_reach_max": 114,
       "warnings": 0
     },
-    "06-aws-deployment/aws-deployment": {
+    "06-deployment/deployment": {
       "bends": 0,
       "crossings": 0,
       "detour_excess_max": 0,
@@ -1240,7 +1264,7 @@
       "label_reach_max": 114,
       "warnings": 0
     },
-    "06-aws-deployment/aws-deployment": {
+    "06-deployment/deployment": {
       "bends": 0,
       "crossings": 0,
       "detour_excess_max": 0,

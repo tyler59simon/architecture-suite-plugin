@@ -264,16 +264,58 @@ Illustrative owned services running on AWS
       "score": 747.1465592715812,
       "advisories": []
     },
-    "06-aws-deployment/aws-deployment": {
+    "06-deployment-dr/deployment-dr": {
       "findings": [],
       "warnings": [],
-      "crossings": 2,
-      "bends": 32,
-      "detour_excess_max": 909,
-      "label_reach_max": 561,
-      "aspect_ratio": 2.42,
-      "score": 298.42024691358023,
+      "crossings": 0,
+      "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 188,
+      "aspect_ratio": 1.48,
+      "score": 1.48,
       "advisories": []
+    },
+    "06-deployment-production/deployment-production": {
+      "findings": [],
+      "warnings": [
+        {
+          "code": "readability-long-detour",
+          "elements": [
+            "production-d11"
+          ],
+          "value": 2268
+        },
+        {
+          "code": "readability-long-detour",
+          "elements": [
+            "production-d12"
+          ],
+          "value": 1956
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d26"
+          ],
+          "value": 800
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d7"
+          ],
+          "value": 812
+        }
+      ],
+      "crossings": 21,
+      "bends": 90,
+      "detour_excess_max": 2268,
+      "label_reach_max": 812,
+      "aspect_ratio": 2.036,
+      "score": 2372.035877594091,
+      "advisories": [
+        "Dense view; split by scope or use small-multiples"
+      ]
     }
   }
 }

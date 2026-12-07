@@ -1,0 +1,101 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+!include <C4/C4_Deployment>
+LAYOUT_LEFT_RIGHT()
+Deployment_Node(n0, "Google Cloud", "cloud") {
+  Deployment_Node(n1, "paystream-prod", "project") {
+    Node(n2, "Cloud CDN", "cdn", "")
+    Node(n3, "Cloud DNS", "dns", "")
+    Container(n4, "Merchant Dashboard", "React single-page app", "Payments, refunds, disputes and payouts for merchants")
+    Deployment_Node(n5, "europe-west1", "region") {
+      Node(n6, "Cloud Armor", "waf", "")
+      Container(n7, "Fraud Scoring", "Python ML model", "Scores each payment for fraud risk before authorization")
+      ContainerDb(n8, "Ledger Store", "Distributed SQL", "Strongly consistent journal and balance records")
+      ContainerQueue(n9, "Payment Event Stream", "Event bus", "Ordered payment lifecycle events")
+      ContainerDb(n10, "Reporting Warehouse", "Columnar warehouse", "Reconciliation and finance analytics")
+      ContainerDb(n11, "Settlement Archive", "Object storage", "Raw acquirer settlement files")
+      Container(n12, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")
+      ContainerDb(n13, "Vault Key Store", "Managed KMS", "Key-encryption keys for the card vault")
+      Container(n14, "Webhook Dispatcher", "Node.js", "Signs and delivers payment events to merchants, with retries")
+      Deployment_Node(n15, "payments-vpc", "vpc") {
+        Node(n16, "External load balancer", "load-balancer", "")
+        Deployment_Node(n17, "europe-west1-b", "zone") {
+          Deployment_Node(n18, "app-subnet-b", "subnet") {
+            Container(n19, "Ledger Service", "Kotlin", "Double-entry ledger of balances, fees and payouts")
+            Container(n20, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
+            Deployment_Node(n21, "orchestrator-cluster-b", "cluster") {
+              Container(n22, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
+            }
+          }
+          Deployment_Node(n23, "cde-subnet-b (cardholder data)", "subnet") {
+            Deployment_Node(n24, "vault-cluster-b", "cluster") {
+              Container(n25, "Card Vault", "Rust", "Tokenizes card numbers inside the cardholder data environment")
+            }
+          }
+          Deployment_Node(n26, "data-subnet-b", "subnet") {
+            ContainerDb(n27, "Idempotency Cache", "Redis", "Short-lived idempotency keys and responses")
+            ContainerDb(n28, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+          }
+        }
+        Deployment_Node(n29, "europe-west1-c", "zone") {
+          Deployment_Node(n30, "app-subnet-c", "subnet") {
+            Container(n31, "Ledger Service", "Kotlin", "Double-entry ledger of balances, fees and payouts")
+            Container(n32, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
+            Deployment_Node(n33, "orchestrator-cluster-c", "cluster") {
+              Container(n34, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
+            }
+          }
+          Deployment_Node(n35, "cde-subnet-c (cardholder data)", "subnet") {
+            Deployment_Node(n36, "vault-cluster-c", "cluster") {
+              Container(n37, "Card Vault", "Rust", "Tokenizes card numbers inside the cardholder data environment")
+            }
+          }
+          Deployment_Node(n38, "data-subnet-c", "subnet") {
+            ContainerDb(n39, "Idempotency Cache", "Redis", "Short-lived idempotency keys and responses")
+            ContainerDb(n40, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+          }
+        }
+      }
+    }
+  }
+}
+Deployment_Node(n41, "Shopper browser", "device") {
+  Deployment_Node(n42, "Web browser", "execution-environment") {
+    Container(n43, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
+  }
+}
+Rel(n25, n13, "Wraps and unwraps data keys [KMS API]")
+Rel(n16, n20, "Forwards API requests [HTTPS]")
+Rel(n16, n32, "Forwards API requests [HTTPS]")
+Rel(n19, n8, "Posts double-entry journal entries [SQL]")
+Rel(n19, n10, "Streams journal entries [batch export]")
+Rel(n31, n8, "Posts double-entry journal entries [SQL]")
+Rel(n31, n10, "Streams journal entries [batch export]")
+Rel(n9, n19, "Delivers captured, refunded and fee events [events]")
+Rel(n9, n31, "Delivers captured, refunded and fee events [events]")
+Rel(n9, n14, "Delivers merchant-facing events [events]")
+Rel(n22, n25, "Detokenizes the card for the network request [mTLS]")
+Rel(n37, n13, "Wraps and unwraps data keys [KMS API]")
+Rel(n22, n7, "Requests a fraud score [gRPC]")
+Rel(n22, n9, "Publishes payment lifecycle events [events]")
+Rel(n34, n37, "Detokenizes the card for the network request [mTLS]")
+Rel(n34, n7, "Requests a fraud score [gRPC]")
+Rel(n34, n9, "Publishes payment lifecycle events [events]")
+Rel(n20, n27, "Stores request keys and responses [Redis]")
+Rel(n20, n22, "Starts authorization [gRPC]")
+Rel(n20, n28, "Looks up API keys; Persists payment intents [SQL]")
+Rel(n32, n39, "Stores request keys and responses [Redis]")
+Rel(n32, n34, "Starts authorization [gRPC]")
+Rel(n43, n2, "Sends card data and payment confirmations [HTTPS]")
+Rel(n32, n40, "Looks up API keys; Persists payment intents [SQL]")
+Rel(n12, n19, "Reconciles merchant balances [gRPC]")
+Rel(n12, n31, "Reconciles merchant balances [gRPC]")
+Rel(n12, n11, "Archives settlement files [object API]")
+Rel(n6, n16, "Passes allowed requests [HTTPS]")
+Rel(n2, n6, "Forwards API traffic [HTTPS]")
+Rel(n2, n4, "Serves the dashboard app [HTTPS]")
+Rel(n3, n2, "Resolves pay.paystream.example [DNS]")
+Rel(n16, n25, "Forwards tokenization requests [HTTPS]")
+Rel(n16, n37, "Forwards tokenization requests [HTTPS]")
+SHOW_LEGEND()
+@enduml

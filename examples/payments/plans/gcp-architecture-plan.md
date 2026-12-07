@@ -436,80 +436,235 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
-  provider: gcp
-  nodes:
-  - id: example-org
-    name: Example Organization
-    type: organization
-    children:
+  environments:
+  - name: Production
+    id: production
+    nodes:
     - id: paystream-prod
       name: paystream-prod
       type: project
+      provider: gcp
+      infrastructure:
+      - name: Cloud DNS
+        role: dns
+        gcp_service: Cloud DNS
+      - name: Cloud CDN
+        role: cdn
+        gcp_service: Cloud CDN
       children:
       - id: primary-region
         name: europe-west1
         type: region
+        infrastructure:
+        - name: Cloud Armor
+          role: waf
+          gcp_service: Cloud Armor
         children:
         - id: payments-vpc
           name: payments-vpc
           type: vpc
+          infrastructure:
+          - name: External load balancer
+            role: load-balancer
+            gcp_service: Cloud Load Balancing
           children:
-          - id: app-subnet
-            name: app-subnet
-            type: subnet
+          - id: zone-b
+            name: europe-west1-b
+            type: zone
             children:
-            - id: orchestrator-cluster
-              name: orchestrator-cluster
-              type: cluster
-          - id: cde-subnet
-            name: cde-subnet (cardholder data)
-            type: subnet
+            - id: app-subnet-b
+              name: app-subnet-b
+              type: subnet
+              children:
+              - id: orchestrator-cluster-b
+                name: orchestrator-cluster-b
+                type: cluster
+            - id: cde-subnet-b
+              name: cde-subnet-b (cardholder data)
+              type: subnet
+              children:
+              - id: vault-cluster-b
+                name: vault-cluster-b
+                type: cluster
+            - id: data-subnet-b
+              name: data-subnet-b
+              type: subnet
+          - id: zone-c
+            name: europe-west1-c
+            type: zone
             children:
-            - id: vault-cluster
-              name: vault-cluster
-              type: cluster
-          - id: data-subnet
-            name: data-subnet
+            - id: app-subnet-c
+              name: app-subnet-c
+              type: subnet
+              children:
+              - id: orchestrator-cluster-c
+                name: orchestrator-cluster-c
+                type: cluster
+            - id: cde-subnet-c
+              name: cde-subnet-c (cardholder data)
+              type: subnet
+              children:
+              - id: vault-cluster-c
+                name: vault-cluster-c
+                type: cluster
+            - id: data-subnet-c
+              name: data-subnet-c
+              type: subnet
+    - id: shopper-browser
+      name: Shopper browser
+      type: device
+      children:
+      - id: browser-runtime
+        name: Web browser
+        type: execution-environment
+    placements:
+    - element: Checkout Web SDK
+      node: browser-runtime
+    - element: Merchant Dashboard
+      node: paystream-prod
+    - element: Payments API
+      node: app-subnet-b
+      groups:
+      - zone-b
+    - element: Payment Orchestrator
+      node: orchestrator-cluster-b
+      groups:
+      - zone-b
+    - element: Ledger Service
+      node: app-subnet-b
+      groups:
+      - zone-b
+    - element: Card Vault
+      node: vault-cluster-b
+      groups:
+      - zone-b
+    - element: Payments Database
+      node: data-subnet-b
+      groups:
+      - zone-b
+    - element: Idempotency Cache
+      node: data-subnet-b
+      groups:
+      - zone-b
+    - element: Payments API
+      node: app-subnet-c
+      groups:
+      - zone-c
+    - element: Payment Orchestrator
+      node: orchestrator-cluster-c
+      groups:
+      - zone-c
+    - element: Ledger Service
+      node: app-subnet-c
+      groups:
+      - zone-c
+    - element: Card Vault
+      node: vault-cluster-c
+      groups:
+      - zone-c
+    - element: Payments Database
+      node: data-subnet-c
+      groups:
+      - zone-c
+    - element: Idempotency Cache
+      node: data-subnet-c
+      groups:
+      - zone-c
+    - element: Fraud Scoring
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Webhook Dispatcher
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Settlement Worker
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Payment Event Stream
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Vault Key Store
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Settlement Archive
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Ledger Store
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Reporting Warehouse
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    links:
+    - from: Cloud DNS
+      to: Cloud CDN
+      description: Resolves pay.paystream.example
+      technology: DNS
+    - from: Checkout Web SDK
+      to: Cloud CDN
+      description: Sends card data and payment confirmations
+      technology: HTTPS
+    - from: Cloud CDN
+      to: Merchant Dashboard
+      description: Serves the dashboard app
+      technology: HTTPS
+    - from: Cloud CDN
+      to: Cloud Armor
+      description: Forwards API traffic
+      technology: HTTPS
+    - from: Cloud Armor
+      to: External load balancer
+      description: Passes allowed requests
+      technology: HTTPS
+    - from: External load balancer
+      to: Payments API
+      description: Forwards API requests
+      technology: HTTPS
+    - from: External load balancer
+      to: Card Vault
+      description: Forwards tokenization requests
+      technology: HTTPS
+  - name: DR
+    id: dr
+    nodes:
+    - id: paystream-dr
+      name: paystream-dr
+      type: project
+      provider: gcp
+      children:
+      - id: dr-region
+        name: europe-west4
+        type: region
+        children:
+        - id: dr-vpc
+          name: dr-vpc
+          type: vpc
+          children:
+          - id: dr-app-subnet
+            name: dr-app-subnet
             type: subnet
-  - id: shopper-browser
-    name: Shopper browser
-    type: device
-    children:
-    - id: browser-runtime
-      name: Web browser
-      type: execution-environment
-  placements:
-  - element: Checkout Web SDK
-    node_id: browser-runtime
-  - element: Payments API
-    node_id: app-subnet
-  - element: Payment Orchestrator
-    node_id: orchestrator-cluster
-  - element: Ledger Service
-    node_id: app-subnet
-  - element: Card Vault
-    node_id: vault-cluster
-  - element: Payments Database
-    node_id: data-subnet
-  - element: Ledger Store
-    node_id: paystream-prod
-  - element: Idempotency Cache
-    node_id: data-subnet
-  - element: Reporting Warehouse
-    node_id: paystream-prod
-  - element: Fraud Scoring
-    node_id: primary-region
-  - element: Webhook Dispatcher
-    node_id: primary-region
-  - element: Settlement Worker
-    node_id: primary-region
-  - element: Payment Event Stream
-    node_id: primary-region
-  - element: Vault Key Store
-    node_id: primary-region
-  - element: Settlement Archive
-    node_id: primary-region
-  - element: Merchant Dashboard
-    node_id: paystream-prod
+          - id: dr-data-subnet
+            name: dr-data-subnet
+            type: subnet
+    placements:
+    - element: Payments API
+      node: dr-app-subnet
+    - element: Payments Database
+      node: dr-data-subnet
 gcp_icon_style: auto
 ```

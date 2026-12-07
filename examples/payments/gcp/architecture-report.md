@@ -278,16 +278,65 @@ Illustrative owned services running on Google Cloud
         "Long page; consider a different direction"
       ]
     },
-    "06-gcp-deployment/gcp-deployment": {
+    "06-deployment-dr/deployment-dr": {
       "findings": [],
       "warnings": [],
-      "crossings": 4,
-      "bends": 34,
-      "detour_excess_max": 976,
-      "label_reach_max": 400,
-      "aspect_ratio": 1.564,
-      "score": 503.5640735792827,
+      "crossings": 0,
+      "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 188,
+      "aspect_ratio": 1.48,
+      "score": 1.48,
       "advisories": []
+    },
+    "06-deployment-production/deployment-production": {
+      "findings": [],
+      "warnings": [
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d12"
+          ],
+          "value": 858
+        },
+        {
+          "code": "readability-long-detour",
+          "elements": [
+            "production-d16"
+          ],
+          "value": 2329
+        },
+        {
+          "code": "readability-long-detour",
+          "elements": [
+            "production-d17"
+          ],
+          "value": 2108
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d20"
+          ],
+          "value": 866
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d8"
+          ],
+          "value": 889
+        }
+      ],
+      "crossings": 21,
+      "bends": 92,
+      "detour_excess_max": 2329,
+      "label_reach_max": 889,
+      "aspect_ratio": 1.953,
+      "score": 2377.953046953047,
+      "advisories": [
+        "Dense view; split by scope or use small-multiples"
+      ]
     }
   }
 }

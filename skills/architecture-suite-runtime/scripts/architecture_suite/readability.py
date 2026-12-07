@@ -2,7 +2,7 @@
 
 import math
 
-from .scene import Scene
+from .scene import Scene, frame_title_crossings
 
 # Non-blocking warning thresholds, calibrated on 2026-12-02 against the 85 views of the
 # six example plans: the payments webhook arrow (containers-r6) detours 2,378 px and its
@@ -55,6 +55,11 @@ def layout_warnings(scene: Scene) -> list[dict]:
             warnings.append(
                 {"code": "readability-label-reach", "elements": [edge.id], "value": round(reach)}
             )
+    for box in scene.boxes:
+        # place_frame_titles found no clear place for this title.
+        crossed = frame_title_crossings(scene, box) if box.role == "frame" else []
+        if crossed:
+            warnings.append({"code": "readability-title-crossed", "elements": [box.id, *crossed]})
     return warnings
 
 

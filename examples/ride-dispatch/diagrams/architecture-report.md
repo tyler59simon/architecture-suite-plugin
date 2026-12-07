@@ -144,15 +144,15 @@ Illustrative owned services running on Google Cloud
         "Long page; consider a different direction"
       ]
     },
-    "06-gcp-deployment/gcp-deployment": {
+    "06-deployment/deployment": {
       "findings": [],
       "warnings": [],
       "crossings": 3,
-      "bends": 40,
-      "detour_excess_max": 935,
-      "label_reach_max": 343,
-      "aspect_ratio": 1.146,
-      "score": 421.1460659223817,
+      "bends": 32,
+      "detour_excess_max": 300,
+      "label_reach_max": 556,
+      "aspect_ratio": 1.493,
+      "score": 397.4934403457324,
       "advisories": []
     }
   }

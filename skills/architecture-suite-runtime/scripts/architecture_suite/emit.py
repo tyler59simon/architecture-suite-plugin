@@ -9,7 +9,7 @@ from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
 from .aws import ASSETS, icon_bytes
-from .scene import Scene
+from .scene import FRAME_TEXT_TOP, Scene
 from .style import CYLINDER_CAP, INK, box_style, claim_cue
 
 KEY = (
@@ -37,7 +37,7 @@ def _key(scene) -> tuple:
 
 def _text_top(box) -> int:
     """Distance from a box's top edge to its first text line."""
-    top = (10 if box.role == "frame" else 16) + box.label.top_pad
+    top = (FRAME_TEXT_TOP if box.role == "frame" else 16) + box.label.top_pad
     return top + (box.label.icon_size + 8 if box.label.icon else 0)
 
 
@@ -45,7 +45,7 @@ def _placements(box):
     y = box.y + _text_top(box)
     for line in box.label.lines:
         y += line.height
-        yield box.x + box.width / 2, y - 4, line
+        yield box.x + box.width / 2 + box.title_dx, y - 4, line
 
 
 def _cylinder(box, stroke, fill, dash="") -> str:
@@ -260,9 +260,11 @@ def render_scene_drawio(scene: Scene) -> str:
                     (
                         cell_ids[box.id] + f"-text-{index}",
                         html.escape(line.text),
-                        tx - box.width / 2,
+                        # As wide as the title, not the frame: a title moved off the
+                        # frame's centre line must not reach past the frame's side.
+                        tx - box.label.width / 2 - 8,
                         ty - line.font,
-                        box.width,
+                        box.label.width + 16,
                         line.height,
                         f"text;html=1;align=center;fontSize={line.font};fontFamily=Roboto;"
                         "spacing=0;labelBackgroundColor=#ffffff;",
@@ -691,6 +693,8 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
             box.width,
             box.height,
             top=_text_top(box),
+            # A frame title moved off its centre line (scene.place_frame_titles).
+            pin=((box.width / 2 + box.title_dx) / 96, box.height / 2 / 96),
         )
         if box.label.icon in media:
             size = box.label.icon_size

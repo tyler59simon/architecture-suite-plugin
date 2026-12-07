@@ -40,8 +40,8 @@ None of this ships in the plugin. All systems and facts are invented.
 | `c4-component` | [payments/aws/03-components](payments/aws/03-components) |
 | `c4-code` | [payments/aws/04-code](payments/aws/04-code) |
 | `c4-overview` | [payments/aws/05-overview](payments/aws/05-overview), [payments/aws/large-overviews](payments/aws/large-overviews), [cli-features/explorer](cli-features/explorer/explorer.html) |
-| `c4-aws` | [payments/aws/06-aws-deployment](payments/aws/06-aws-deployment), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
-| `c4-gcp` | [payments/gcp/06-gcp-deployment](payments/gcp/06-gcp-deployment), [ride-dispatch/diagrams/06-gcp-deployment](ride-dispatch/diagrams/06-gcp-deployment), [ride-dispatch/icon-styles](ride-dispatch/icon-styles) |
+| `c4-aws` | [payments/aws/06-deployment-production](payments/aws/06-deployment-production), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
+| `c4-gcp` | [payments/gcp/06-deployment-production](payments/gcp/06-deployment-production), [ride-dispatch/diagrams/06-deployment](ride-dispatch/diagrams/06-deployment), [ride-dispatch/icon-styles](ride-dispatch/icon-styles) |
 | `reverse-engineer-c4` | [ride-dispatch/from-source-code](ride-dispatch/from-source-code) |
 
 ## Regenerate

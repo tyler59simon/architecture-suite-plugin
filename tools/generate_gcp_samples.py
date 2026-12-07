@@ -50,7 +50,7 @@ A real-time ride dispatch and fleet telemetry platform on Google Cloud.
 | L3 components | [diagrams/03-components](diagrams/03-components) |
 | L4 code | [diagrams/04-code](diagrams/04-code) |
 | Overviews (executive, progressive, hierarchy) | [diagrams/05-overview](diagrams/05-overview) |
-| Google Cloud deployment | [diagrams/06-gcp-deployment](diagrams/06-gcp-deployment) |
+| Google Cloud deployment | [diagrams/06-deployment](diagrams/06-deployment) |
 | Ride request sequence | [diagrams/c4-dynamic.mmd](diagrams/c4-dynamic.mmd) |
 | Small-multiples and complete overviews (SVG/Draw.io) | [diagrams/large-overviews](diagrams/large-overviews) |
 | Modern vs legacy Google Cloud icons | [icon-styles/modern](icon-styles/modern) (containers and deployment), [icon-styles/legacy](icon-styles/legacy) (deployment only); a file identical to its `diagrams/` twin is not repeated |
@@ -98,7 +98,7 @@ def main():
                "--gcp-icon-style", style, label=f"{style} icons")
         # Icons only differ on containers and the deployment. Modern keeps both views; legacy keeps
         # the deployment. Files that match the default render are dropped in both.
-        keep = {"02-containers", "06-gcp-deployment"} if style == "modern" else {"06-gcp-deployment"}
+        keep = {"02-containers", "06-deployment"} if style == "modern" else {"06-deployment"}
         for child in target.iterdir():
             if child.is_dir() and child.name not in keep:
                 shutil.rmtree(child)

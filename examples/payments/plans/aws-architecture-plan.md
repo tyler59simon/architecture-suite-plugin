@@ -436,72 +436,228 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
-  provider: aws
-  nodes:
-  - id: paystream-prod
-    name: PayStream production account
-    type: account
-    children:
-    - id: primary-region
-      name: eu-west-1
-      type: region
+  environments:
+  - name: Production
+    id: production
+    nodes:
+    - id: paystream-prod
+      name: PayStream production account
+      type: account
+      provider: aws
+      infrastructure:
+      - name: Route 53
+        role: dns
+        aws_service: Amazon Route 53
+      - name: CloudFront
+        role: cdn
+        aws_service: Amazon CloudFront
       children:
-      - id: payments-vpc
-        name: payments-vpc
-        type: vpc
+      - id: primary-region
+        name: eu-west-1
+        type: region
+        infrastructure:
+        - name: Edge WAF
+          role: waf
+          aws_service: AWS WAF
         children:
-        - id: app-subnet
-          name: app-subnet
-          type: subnet
+        - id: payments-vpc
+          name: payments-vpc
+          type: vpc
+          infrastructure:
+          - name: Public ALB
+            role: load-balancer
+            aws_service: Elastic Load Balancing
           children:
-          - id: orchestrator-cluster
-            name: orchestrator-cluster
-            type: cluster
-        - id: cde-subnet
-          name: cde-subnet (cardholder data)
-          type: subnet
-          children: []
-        - id: data-subnet
-          name: data-subnet
-          type: subnet
-  - id: shopper-browser
-    name: Shopper browser
-    type: device
-    children:
-    - id: browser-runtime
-      name: Web browser
-      type: execution-environment
-  placements:
-  - element: Checkout Web SDK
-    node_id: browser-runtime
-  - element: Payments API
-    node_id: app-subnet
-  - element: Payment Orchestrator
-    node_id: orchestrator-cluster
-  - element: Ledger Service
-    node_id: app-subnet
-  - element: Card Vault
-    node_id: cde-subnet
-  - element: Payments Database
-    node_id: data-subnet
-  - element: Ledger Store
-    node_id: data-subnet
-  - element: Idempotency Cache
-    node_id: data-subnet
-  - element: Reporting Warehouse
-    node_id: data-subnet
-  - element: Fraud Scoring
-    node_id: primary-region
-  - element: Webhook Dispatcher
-    node_id: primary-region
-  - element: Settlement Worker
-    node_id: primary-region
-  - element: Payment Event Stream
-    node_id: primary-region
-  - element: Vault Key Store
-    node_id: primary-region
-  - element: Settlement Archive
-    node_id: primary-region
-  - element: Merchant Dashboard
-    node_id: paystream-prod
+          - id: az-a
+            name: eu-west-1a
+            type: availability-zone
+            children:
+            - id: app-subnet-a
+              name: app-subnet-a
+              type: subnet
+              children:
+              - id: orchestrator-cluster-a
+                name: orchestrator-cluster-a
+                type: cluster
+            - id: cde-subnet-a
+              name: cde-subnet-a (cardholder data)
+              type: subnet
+              children: []
+            - id: data-subnet-a
+              name: data-subnet-a
+              type: subnet
+          - id: az-b
+            name: eu-west-1b
+            type: availability-zone
+            children:
+            - id: app-subnet-b
+              name: app-subnet-b
+              type: subnet
+              children:
+              - id: orchestrator-cluster-b
+                name: orchestrator-cluster-b
+                type: cluster
+            - id: cde-subnet-b
+              name: cde-subnet-b (cardholder data)
+              type: subnet
+              children: []
+            - id: data-subnet-b
+              name: data-subnet-b
+              type: subnet
+    - id: shopper-browser
+      name: Shopper browser
+      type: device
+      children:
+      - id: browser-runtime
+        name: Web browser
+        type: execution-environment
+    placements:
+    - element: Checkout Web SDK
+      node: browser-runtime
+    - element: Merchant Dashboard
+      node: paystream-prod
+    - element: Payments API
+      node: app-subnet-a
+      groups:
+      - az-a
+    - element: Payment Orchestrator
+      node: orchestrator-cluster-a
+      groups:
+      - az-a
+    - element: Ledger Service
+      node: app-subnet-a
+      groups:
+      - az-a
+    - element: Card Vault
+      node: cde-subnet-a
+      groups:
+      - az-a
+    - element: Payments Database
+      node: data-subnet-a
+      groups:
+      - az-a
+    - element: Idempotency Cache
+      node: data-subnet-a
+      groups:
+      - az-a
+    - element: Payments API
+      node: app-subnet-b
+      groups:
+      - az-b
+    - element: Payment Orchestrator
+      node: orchestrator-cluster-b
+      groups:
+      - az-b
+    - element: Ledger Service
+      node: app-subnet-b
+      groups:
+      - az-b
+    - element: Card Vault
+      node: cde-subnet-b
+      groups:
+      - az-b
+    - element: Payments Database
+      node: data-subnet-b
+      groups:
+      - az-b
+    - element: Idempotency Cache
+      node: data-subnet-b
+      groups:
+      - az-b
+    - element: Fraud Scoring
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Webhook Dispatcher
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Settlement Worker
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Payment Event Stream
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Vault Key Store
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Settlement Archive
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Ledger Store
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    - element: Reporting Warehouse
+      node: primary-region
+      groups:
+      - az-a
+      - az-b
+    links:
+    - from: Route 53
+      to: CloudFront
+      description: Resolves pay.paystream.example
+      technology: DNS
+    - from: Checkout Web SDK
+      to: CloudFront
+      description: Sends card data and payment confirmations
+      technology: HTTPS
+    - from: CloudFront
+      to: Merchant Dashboard
+      description: Serves the dashboard app
+      technology: HTTPS
+    - from: CloudFront
+      to: Edge WAF
+      description: Forwards API traffic
+      technology: HTTPS
+    - from: Edge WAF
+      to: Public ALB
+      description: Passes allowed requests
+      technology: HTTPS
+    - from: Public ALB
+      to: Payments API
+      description: Forwards API requests
+      technology: HTTPS
+    - from: Public ALB
+      to: Card Vault
+      description: Forwards tokenization requests
+      technology: HTTPS
+  - name: DR
+    id: dr
+    nodes:
+    - id: paystream-dr
+      name: PayStream DR account
+      type: account
+      provider: aws
+      children:
+      - id: dr-region
+        name: eu-central-1
+        type: region
+        children:
+        - id: dr-vpc
+          name: dr-vpc
+          type: vpc
+          children:
+          - id: dr-app-subnet
+            name: dr-app-subnet
+            type: subnet
+          - id: dr-data-subnet
+            name: dr-data-subnet
+            type: subnet
+    placements:
+    - element: Payments API
+      node: dr-app-subnet
+    - element: Payments Database
+      node: dr-data-subnet
 ```

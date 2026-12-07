@@ -207,7 +207,7 @@ def ridepulse_model(gcp_icon_style: str | None = None) -> dict:
     return compile_plan(ridepulse_plan(), gcp_icon_style)[0]
 
 
-DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 2.0 C4 views.
+DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 3.0 C4 views.
 sequenceDiagram
   actor Rider
   participant Gateway as Rider Gateway

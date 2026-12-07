@@ -13,7 +13,7 @@ PayStream is a fictional online payments system. Every diagram below comes from 
 | --- | --- |
 | ![PayStream system context](../examples/payments/aws/01-system-context/system-context.png) | ![PayStream containers](../examples/payments/aws/02-containers/containers.png) |
 | **AWS deployment** | **Executive overview** |
-| ![PayStream AWS deployment](../examples/payments/aws/06-aws-deployment/aws-deployment.png) | ![PayStream executive overview](../examples/payments/aws/05-overview/overview-executive.png) |
+| ![PayStream AWS production deployment](../examples/payments/aws/06-deployment-production/deployment-production.png) | ![PayStream executive overview](../examples/payments/aws/05-overview/overview-executive.png) |
 
 Open the same system in the [interactive explorer](explorers.md), which shows every view, element and relationship in one offline page.
 

@@ -1,0 +1,21 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+!include <C4/C4_Deployment>
+LAYOUT_LEFT_RIGHT()
+Deployment_Node(n0, "Google Cloud", "cloud") {
+  Deployment_Node(n1, "paystream-dr", "project") {
+    Deployment_Node(n2, "europe-west4", "region") {
+      Deployment_Node(n3, "dr-vpc", "vpc") {
+        Deployment_Node(n4, "dr-app-subnet", "subnet") {
+          Container(n5, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
+        }
+        Deployment_Node(n6, "dr-data-subnet", "subnet") {
+          ContainerDb(n7, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+        }
+      }
+    }
+  }
+}
+Rel(n5, n7, "Looks up API keys; Persists payment intents [SQL]")
+SHOW_LEGEND()
+@enduml
