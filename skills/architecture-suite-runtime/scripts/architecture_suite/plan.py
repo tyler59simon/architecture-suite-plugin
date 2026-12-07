@@ -258,21 +258,25 @@ def plan_provider(plan: dict) -> str:
 
 
 def _infrastructure_entries(deployment) -> list[dict]:
-    """Every infrastructure mapping in a deployment section, unchecked input included."""
+    """The infrastructure mappings whose provider the plan-wide guess decides: those under no
+    environment or top-level node that names its own provider. Unchecked input is skipped."""
     found = []
 
     def listed(value):
         return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
 
-    def walk(nodes):
+    def walk(nodes, top=False):
         for node in listed(nodes):
+            if top and node.get("provider") in PROVIDERS:
+                continue  # this subtree has its own provider
             found.extend(listed(node.get("infrastructure")))
             walk(node.get("children", node.get("nodes")))
 
     if isinstance(deployment, dict):
-        walk(deployment.get("nodes"))
+        walk(deployment.get("nodes"), top=True)
         for env in listed(deployment.get("environments")):
-            walk(env.get("nodes"))
+            if env.get("provider") not in PROVIDERS:
+                walk(env.get("nodes"), top=True)
     return found
 
 

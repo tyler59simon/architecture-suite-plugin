@@ -296,13 +296,35 @@ Illustrative owned services running on Google Cloud
     },
     "06-deployment-production/deployment-production": {
       "findings": [],
-      "warnings": [],
-      "crossings": 2,
-      "bends": 38,
-      "detour_excess_max": 602,
-      "label_reach_max": 334,
-      "aspect_ratio": 2.548,
-      "score": 316.5484949832776,
+      "warnings": [
+        {
+          "code": "readability-long-detour",
+          "elements": [
+            "production-d18"
+          ],
+          "value": 3768
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d18"
+          ],
+          "value": 936
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d8"
+          ],
+          "value": 848
+        }
+      ],
+      "crossings": 1,
+      "bends": 36,
+      "detour_excess_max": 3768,
+      "label_reach_max": 936,
+      "aspect_ratio": 3.338,
+      "score": 211.33784928027094,
       "advisories": []
     }
   }

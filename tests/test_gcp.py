@@ -143,10 +143,27 @@ def test_infrastructure_services_count_toward_the_provider_guess():
     model, _ = compile_plan(plan)
     assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {"gcp-cloud"}
     assert build_cloud_scene(model).title == "Shop — deployment (Google Cloud)"
-    # The same inside an environment, under a child node.
+    # The same inside an environment, under a child listed with the `nodes` alias.
     child = {"name": "europe-west1", "type": "region", "infrastructure": [balancer]}
-    env = {"name": "Production", "nodes": [{"name": "Shop project", "type": "project", "children": [child]}]}
-    assert plan_provider({**plan, "deployment": {"environments": [env]}}) == "gcp"
+    env = {"name": "Production", "nodes": [{"name": "Shop project", "type": "project", "nodes": [child]}],
+           "placements": [{"element": "Web", "node": "europe-west1"}]}
+    model, _ = compile_plan({**plan, "deployment": {"environments": [env]}})
+    assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {"production-gcp-cloud"}
+    # An AWS service on infrastructure keeps AWS.
+    aws_lb = {"name": "Old LB", "role": "load-balancer", "aws_service": "Elastic Load Balancing"}
+    vetoed = {**plan, "deployment": {"nodes": [{**nodes[0], "infrastructure": [balancer, aws_lb]}]}}
+    assert plan_provider(vetoed) == "aws"
+    # A Google Cloud environment that names its provider does not decide for an unnamed one:
+    # the AWS account in Staging stays on AWS, as before infrastructure counted.
+    gcp_env = {"name": "Production", "provider": "gcp", "nodes": [{**nodes[0]}],
+               "placements": [{"element": "Web", "node": "Shop project"}]}
+    staging = {"name": "Staging", "nodes": [{"name": "Staging account", "type": "account"}],
+               "placements": [{"element": "Web", "node": "Staging account"}]}
+    mixed = {**plan, "deployment": {"environments": [gcp_env, staging]}}
+    assert plan_provider(mixed) == "aws"
+    model, _ = compile_plan(mixed)
+    assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {
+        "production-gcp-cloud", "staging-aws-cloud"}
     # An AWS service anywhere keeps AWS, as before.
     plan["containers"][0]["aws_service"] = "Amazon ECS"
     assert plan_provider(plan) == "aws"

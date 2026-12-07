@@ -15,14 +15,15 @@ byte-identical.
 | L3 components | [aws/03-components](aws/03-components) | [gcp/03-components](gcp/03-components) |
 | L4 code | [aws/04-code](aws/04-code) | same as AWS |
 | Overviews | [aws/05-overview](aws/05-overview) | [gcp/05-overview](gcp/05-overview) |
-| Production deployment (two zones; see below) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
+| Production deployment (see below) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
 
-The two clouds place Production differently, each following its provider. On AWS, subnets,
-the ECS services and the EKS cluster are zonal, so each runs once per availability zone. On Google
-Cloud, subnets, Cloud Run and regional GKE clusters are regional, so those run once in the region,
-and only the Cloud SQL and Memorystore instances sit in the two zones.
+The two clouds place Production differently. The AWS plan puts the API, the services and their
+data stores in per-zone subnets and runs a copy in each of two availability zones. The Google Cloud
+plan follows Google Cloud's regional products: a global VPC with regional subnets holding regional
+GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
+each, and the CDN, Cloud Armor and the global external load balancer at project scope.
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks

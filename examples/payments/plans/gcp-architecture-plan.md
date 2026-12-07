@@ -451,43 +451,34 @@ deployment:
       - name: Cloud CDN
         role: cdn
         gcp_service: Cloud CDN
+      - name: Cloud Armor
+        role: waf
+        gcp_service: Cloud Armor
+      - name: Global external load balancer
+        role: load-balancer
+        gcp_service: Cloud Load Balancing
       children:
       - id: primary-region
         name: europe-west1
         type: region
-        infrastructure:
-        - name: Cloud Armor
-          role: waf
-          gcp_service: Cloud Armor
+      - id: payments-vpc
+        name: payments-vpc
+        type: vpc
         children:
-        - id: payments-vpc
-          name: payments-vpc
-          type: vpc
-          infrastructure:
-          - name: External load balancer
-            role: load-balancer
-            gcp_service: Cloud Load Balancing
+        - id: app-subnet
+          name: app-subnet (europe-west1)
+          type: subnet
           children:
-          - id: app-subnet
-            name: app-subnet
-            type: subnet
-            children:
-            - id: orchestrator-cluster
-              name: orchestrator-cluster
-              type: cluster
-          - id: cde-subnet
-            name: cde-subnet (cardholder data)
-            type: subnet
-            children:
-            - id: vault-cluster
-              name: vault-cluster
-              type: cluster
-        - id: zone-b
-          name: europe-west1-b
-          type: zone
-        - id: zone-c
-          name: europe-west1-c
-          type: zone
+          - id: orchestrator-cluster
+            name: orchestrator-cluster
+            type: cluster
+        - id: cde-subnet
+          name: cde-subnet (europe-west1, cardholder data)
+          type: subnet
+          children:
+          - id: vault-cluster
+            name: vault-cluster
+            type: cluster
     - id: shopper-browser
       name: Shopper browser
       type: device
@@ -500,82 +491,62 @@ deployment:
       node: browser-runtime
     - element: Merchant Dashboard
       node: paystream-prod
-    - element: Payments Database
-      node: zone-b
-      groups:
-      - zone-b
-    - element: Idempotency Cache
-      node: zone-b
-      groups:
-      - zone-b
-    - element: Payments Database
-      node: zone-c
-      groups:
-      - zone-c
-    - element: Idempotency Cache
-      node: zone-c
-      groups:
-      - zone-c
     - element: Payments API
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Ledger Service
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
+    - element: Payments Database
+      node: primary-region
+      groups:
+      - europe-west1
+    - element: Idempotency Cache
+      node: primary-region
+      groups:
+      - europe-west1
     - element: Payment Orchestrator
       node: orchestrator-cluster
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Card Vault
       node: vault-cluster
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Fraud Scoring
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Webhook Dispatcher
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Settlement Worker
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Payment Event Stream
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Vault Key Store
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Settlement Archive
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Ledger Store
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     - element: Reporting Warehouse
       node: primary-region
       groups:
-      - zone-b
-      - zone-c
+      - europe-west1
     links:
     - from: Cloud DNS
       to: Cloud CDN
@@ -598,14 +569,14 @@ deployment:
       description: Forwards API traffic
       technology: HTTPS
     - from: Cloud Armor
-      to: External load balancer
+      to: Global external load balancer
       description: Passes allowed requests
       technology: HTTPS
-    - from: External load balancer
+    - from: Global external load balancer
       to: Payments API
       description: Forwards API requests
       technology: HTTPS
-    - from: External load balancer
+    - from: Global external load balancer
       to: Card Vault
       description: Forwards tokenization requests
       technology: HTTPS
