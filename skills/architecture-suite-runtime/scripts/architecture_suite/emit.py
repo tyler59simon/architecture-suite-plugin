@@ -793,13 +793,14 @@ def render_scene_vsdx(
     used = sorted({b.label.icon for b in scene.boxes if b.label.icon in icons})
     media = {name: f"rId{i + 1}" for i, name in enumerate(used)}
     ids = iter(range(1, 10**9))
-    names = {"Title", "Notation key"}
+    # Visio looks shape names up without regard to case, so `title` would meet `Title`.
+    names = {"title", "notation key"}
 
     def unique(name: str) -> str:
         candidate, n = name, 2
-        while candidate in names:
+        while candidate.casefold() in names:
             candidate, n = f"{name}_{n}", n + 1
-        names.add(candidate)
+        names.add(candidate.casefold())
         return candidate
 
     def new_shape(kind="Shape", name=None):
@@ -811,9 +812,9 @@ def render_scene_vsdx(
         return ident, ET.SubElement(shapes, "Shape", attrs)
 
     def membership(shape, layers: str) -> None:
+        # Layer Membership is a one-row section, which VSDX stores as a shape cell.
         if layers:
-            row = ET.SubElement(ET.SubElement(shape, "Section", N="LayerMem"), "Row", IX="0")
-            _cell(row, "LayerMember", layers)
+            _cell(shape, "LayerMember", layers)
 
     def shape2d(x, y, w, h, *, kind="Shape", name=None):
         ident, shape = new_shape(kind, name)
@@ -871,7 +872,8 @@ def render_scene_vsdx(
                 if element.get("type") == "group"
                 else element.get("element_id", element.get("id", "")),
             )
-        membership(shape, _layers(box.role, box.element))
+        layers = _layers(box.role, box.element)
+        membership(shape, layers)
         if box.role == "panel-title":
             text_only(shape)
         else:
@@ -907,6 +909,7 @@ def render_scene_vsdx(
             size = box.label.icon_size
             x = box.x + (box.width - size) / 2
             _, image = shape2d(x, box.y + 14 + box.label.top_pad, size, size, kind="Foreign")
+            membership(image, layers)  # an icon hides and locks with its box
             _cells(
                 image,
                 (
@@ -937,6 +940,7 @@ def render_scene_vsdx(
                 shape,
                 edge.element,
                 evidence,
+                C4Name=edge.element.get("name", ""),
                 C4Type="Relationship",
                 ElementId=edge.element.get("id", ""),
             )

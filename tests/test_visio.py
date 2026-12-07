@@ -200,7 +200,11 @@ def test_cli_publishes_icon_free_visio_without_a_browser(model, tmp_path, monkey
     assert main(argv) == 0
     capsys.readouterr()
     drawing = (output / "02-containers/containers.vsdx").read_bytes()
-    assert "visio/pages/page1.xml" in _package(drawing)
+    shapes = _shapes(_page(drawing))
+    # render passes the model's evidence references into the shape data.
+    element = next(e for e in model["elements"] if e["id"] in shapes and e["evidence_ids"])
+    reference = next(v["reference"] for v in model["evidence"] if v["id"] == element["evidence_ids"][0])
+    assert _data(shapes[element["id"]])["Evidence"].startswith(reference)
 
 
 @pytest.mark.browser
@@ -253,8 +257,7 @@ def _data(shape) -> dict:
 
 
 def _layer_member(shape) -> str:
-    cell = shape.find("v:Section[@N='LayerMem']/v:Row/v:Cell[@N='LayerMember']", NS)
-    return cell.get("V") if cell is not None else ""
+    return _cells(shape).get("LayerMember", "")
 
 
 def test_vsdx_shapes_carry_c4_data_and_claim_layers(plan):
@@ -284,6 +287,8 @@ def test_vsdx_shapes_carry_c4_data_and_claim_layers(plan):
     for edge in scene.edges:
         rows = _data(shapes[edge.id])
         assert (rows["C4Type"], rows["ElementId"]) == ("Relationship", edge.element["id"])
+        assert set(rows) == {"C4Name", "C4Type", "C4Technology", "C4Description", "Status",
+                             "Evidence", "ElementId"}
     assert any(_layer_member(shapes[e.id]) == "1" for e in scene.edges)
     # Visio expects a shape's cells before its sections and its text after them.
     order = {"Cell": 0, "Section": 2, "Text": 3}
@@ -323,3 +328,29 @@ def test_vsdx_names_stay_unique():
     page = _page(render_scene_vsdx(Scene("t", 400, 400, boxes, edges)))
     names = [s.get("NameU") for s in page.findall("v:Shapes/v:Shape", NS)]
     assert names == ["Title", "a", "b", "a_2", "Notation key"]
+    # Visio compares names without case: an element called `title` is not the title.
+    boxes = [Box("title", "card", 0, 100, 200, 80, Label([TextLine("t")]))]
+    page = _page(render_scene_vsdx(Scene("t", 400, 400, boxes)))
+    assert [s.get("NameU") for s in page.findall("v:Shapes/v:Shape", NS)] == [
+        "Title", "title_2", "Notation key"]
+
+
+def test_vsdx_icons_share_their_box_layers():
+    from test_deployment_views import production
+
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    scene = build_cloud_scene(production(), environment="production")
+    iconic = [b for b in scene.boxes if b.label.icon]
+    assert iconic
+    icons = {b.label.icon: b"png" for b in iconic}
+    page = _page(render_scene_vsdx(scene, icons))
+    shapes = page.findall("v:Shapes/v:Shape", NS)
+    named = {s.get("NameU"): i for i, s in enumerate(shapes)}
+    members = []
+    for box in iconic:
+        index = named[box.id]
+        icon = next(s for s in shapes[index + 1 :] if s.get("Type") == "Foreign")
+        assert _layer_member(icon) == _layer_member(shapes[index])
+        members.append(_layer_member(icon))
+    assert "2" in members  # infrastructure icons
