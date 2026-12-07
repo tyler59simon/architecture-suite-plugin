@@ -65,9 +65,10 @@ def build_scene(
     frames: dict[str, dict] | None = None,
     direction: str = "auto",
     feedback: bool = False,
+    label_ends: dict[str, str] | None = None,
 ) -> Scene:
     args = (title, elements, relationships, parents or {}, frames or {}, (direction, feedback))
-    scene = _laid_out(*args, {})
+    scene = _laid_out(*args, {}, label_ends)
     # ELK ignores minimum sizes of nested frames, so a narrow frame can be narrower than
     # its title, or leave the title no place beside an entering edge. Widen those frames'
     # sides and lay out once more.
@@ -80,37 +81,7 @@ def build_scene(
         if b.role == "frame"
     }
     widen = {k: v for k, v in widen.items() if v > 0}
-    if widen:
-        scene = _laid_out(*args, widen)
-    return _nearer_labels(scene, args, widen)
-
-
-def _nearer_labels(scene, args, widen):
-    """Labels ELK centred far from both boxes of their arrow: try them at the source end,
-    then the target end, and keep a layout that clears warnings without adding findings
-    or crossings."""
-    from .readability import (  # readability imports this module
-        LABEL_REACH_PX, _label_reach, layout_warnings, readability_findings, score_scene,
-    )
-
-    def rank(s):
-        return (
-            len(scene_collisions(s)) + len(readability_findings(s)),
-            score_scene(s)["crossings"],
-            len(layout_warnings(s)),
-        )
-
-    boxes = {b.id: b for b in scene.boxes}
-    far = [e.id for e in scene.edges if _label_reach(e, boxes) > LABEL_REACH_PX]
-    if not far:
-        return scene
-    best = rank(scene)
-    for end in ("TAIL", "HEAD"):
-        trial = _laid_out(*args, widen, {ident: end for ident in far})
-        found = rank(trial)
-        if found[0] <= best[0] and found[1] <= best[1] and found[2] < best[2]:
-            scene, best = trial, found
-    return scene
+    return _laid_out(*args, widen, label_ends) if widen else scene
 
 
 def _laid_out(
@@ -514,43 +485,69 @@ def build_view_scene_elk(model: dict, view: dict):
     )
 
 
-def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
+def layout_counts(scene: Scene) -> dict:
+    """What choose_scene compares: blocking collisions and findings, non-blocking
+    warnings, crossings, and the overall score."""
     from .readability import layout_warnings, readability_findings, score_scene  # readability imports this module
 
-    directions = ("right", "down") if direction == "auto" else (direction,)
+    score = score_scene(scene)
+    return {
+        "collisions": len(scene_collisions(scene)),
+        "findings": len(readability_findings(scene)),
+        "warnings": len(layout_warnings(scene)),
+        "crossings": score["crossings"],
+        "score": score["score"],
+    }
 
-    def laid_out(feedback):
-        return [
-            build_scene(
-                title, elements, relationships,
-                parents=parents, frames=frames, direction=d, feedback=feedback,
-            )
-            for d in directions
-        ]
 
-    def blocking(s):
-        return len(scene_collisions(s)) + len(readability_findings(s))
+COMPARED = ("collisions", "findings", "warnings", "crossings")
 
-    def counts(s):
-        return len(layout_warnings(s)), score_scene(s)["crossings"]
 
-    def better(s, best):
-        # No more findings, and fewer warnings or crossings with neither count rising.
-        return blocking(s) <= blocking(best) and counts(s) != counts(best) and all(
-            a <= b for a, b in zip(counts(s), counts(best))
+def preferred_scene(baseline, trials, measure=layout_counts):
+    """The baseline, or the trial that improves on it without being worse anywhere: no
+    more collisions, findings, warnings or crossings, and fewer of at least one. Among
+    such trials, fewer warnings win, then fewer crossings, the score, and the earlier
+    trial."""
+    base = measure(baseline)
+    eligible = []
+    for order, trial in enumerate(trials):
+        found = measure(trial)
+        if all(found[k] <= base[k] for k in COMPARED) and any(found[k] < base[k] for k in COMPARED):
+            key = (found["collisions"] + found["findings"], found["warnings"], found["crossings"],
+                   found["score"], order)
+            eligible.append((key, trial))
+    return min(eligible, key=lambda e: e[0])[1] if eligible else baseline
+
+
+def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
+    from .readability import LABEL_REACH_PX, _label_reach  # readability imports this module
+
+    def built(d, feedback=False, label_ends=None):
+        return build_scene(
+            title, elements, relationships, parents=parents, frames=frames,
+            direction=d, feedback=feedback, label_ends=label_ends,
         )
 
-    plain = laid_out(False)
-    fewest = min(blocking(s) for s in plain)
-    best = min((s for s in plain if blocking(s) == fewest), key=lambda s: score_scene(s)["score"])
-    for s in plain:
-        if better(s, best):
-            best = s
-    if counts(best) == (0, 0) and blocking(best) == 0:
-        return best
-    # Feedback routing (cycle-closing edges around the nodes) only replaces a layout
-    # that it improves.
-    for s in laid_out(True):
-        if blocking(s) < blocking(best) or better(s, best):
-            best = s
-    return best
+    directions = ("right", "down") if direction == "auto" else (direction,)
+    plain = {(d, False): built(d) for d in directions}
+    counts = {key: layout_counts(s) for key, s in plain.items()}
+    fewest = min(c["collisions"] + c["findings"] for c in counts.values())
+    # The baseline is the layout chosen before LY-TUNE: fewest blocking defects, then score.
+    key = min(
+        (k for k, c in counts.items() if c["collisions"] + c["findings"] == fewest),
+        key=lambda k: counts[k]["score"],
+    )
+    baseline = plain[key]
+    if all(counts[key][k] == 0 for k in COMPARED):
+        return baseline
+    # Trials: the other direction, cycle-closing edges routed around the boxes, and
+    # labels far from both of their boxes moved to the source or the target end.
+    candidates = dict(plain)
+    candidates.update({(d, True): built(d, True) for d in directions})
+    trials = [s for k, s in candidates.items() if k != key]
+    for (d, feedback), scene in candidates.items():
+        boxes = {b.id: b for b in scene.boxes}
+        far = [e.id for e in scene.edges if _label_reach(e, boxes) > LABEL_REACH_PX]
+        for end in ("TAIL", "HEAD") if far else ():
+            trials.append(built(d, feedback, {ident: end for ident in far}))
+    return preferred_scene(baseline, trials)

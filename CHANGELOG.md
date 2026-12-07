@@ -28,7 +28,7 @@ Deployment follows Structurizr's model: a plan can describe several environments
 
 ### Changed
 
-- **Fewer detours and distant labels:** layouts are also ranked by their long-detour and far-label warnings and their crossings, a layout with cycle-closing arrows routed around the boxes is tried when it helps, and a label far from both of its boxes moves to an end of its arrow. Across the example views warnings drop from 47 to 14 and crossings from 155 to 138, with no view worse on either.
+- **Fewer detours and distant labels:** when the chosen layout has a warning or a crossing, the other direction, a layout with cycle-closing arrows routed around the boxes, and layouts with far labels moved to an end of their arrow are tried; one replaces it only when it has no more collisions, findings, warnings or crossings and fewer of at least one. Across the example views warnings drop from 47 to 14 and crossings from 155 to 138, with no view worse on either.
 - **Deployment titles name the cloud:** `PayStream — Production deployment (AWS)`, or `(AWS, Google Cloud)` for an environment on both. An environment with a top-level off-cloud node adds `on-premises`, as in `(AWS, on-premises)`; one with only devices names nothing.
 - **Mermaid and PlantUML titles:** the Mermaid file of every C4, overview and deployment view starts with front matter holding the view title, and its PlantUML file has a `title` line. Scenario exports are unchanged. Their header comments say schema 3.0.
 - **Frame titles move off arrows:** a frame title stays centred unless an arrow or arrow label crosses it, then moves to the frame's left or right. A frame too narrow for that is widened. SVG, PNG, Draw.io and Visio draw the moved title.

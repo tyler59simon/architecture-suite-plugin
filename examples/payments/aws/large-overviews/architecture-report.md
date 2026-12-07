@@ -29,15 +29,15 @@ Illustrative owned services running on AWS
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2277
+          "value": 2457
         }
       ],
       "crossings": 1,
       "bends": 54,
-      "detour_excess_max": 2277,
-      "label_reach_max": 582,
+      "detour_excess_max": 2457,
+      "label_reach_max": 700,
       "aspect_ratio": 3.872,
-      "score": 265.8724141073544,
+      "score": 265.87186731067163,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -71,15 +71,15 @@ Illustrative owned services running on AWS
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2380
+          "value": 2014
         }
       ],
       "crossings": 2,
       "bends": 52,
-      "detour_excess_max": 2380,
-      "label_reach_max": 668,
-      "aspect_ratio": 3.764,
-      "score": 359.76447782893143,
+      "detour_excess_max": 2014,
+      "label_reach_max": 785,
+      "aspect_ratio": 3.761,
+      "score": 359.7610855342864,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

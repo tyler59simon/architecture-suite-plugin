@@ -294,8 +294,8 @@ Illustrative owned services running on Google Cloud
       "bends": 34,
       "detour_excess_max": 4002,
       "label_reach_max": 334,
-      "aspect_ratio": 3.502,
-      "score": 205.50155235675982,
+      "aspect_ratio": 3.476,
+      "score": 205.47615015523567,
       "advisories": []
     }
   }

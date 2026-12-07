@@ -774,4 +774,34 @@ def test_feedback_routing_is_taken_when_it_removes_a_crossing():
     view = renderers.layout_report(model, (), "component")["diagrams"][
         "03-components/component-dispatch-service"
     ]
-    assert (view["crossings"], view["warnings"]) == (0, [])
+    assert (view["crossings"], view["warnings"], view["findings"]) == (0, [], [])
+
+
+def _pick(baseline, *trials):
+    """preferred_scene over stub layouts: (collisions, findings, warnings, crossings, score)."""
+    from architecture_suite.scene import preferred_scene
+
+    def measure(layout):
+        return dict(zip(("collisions", "findings", "warnings", "crossings", "score"), layout))
+
+    return preferred_scene(baseline, list(trials), measure)
+
+
+def test_a_trial_never_adds_crossings_to_the_baseline():
+    # MS13-A1: a label retry with fewer warnings but more crossings than the old winner.
+    assert _pick((0, 0, 1, 1, 220), (0, 0, 0, 2, 215)) == (0, 0, 1, 1, 220)
+
+
+def test_a_trial_never_trades_a_finding_for_a_collision():
+    # MS13-A2: the blocking total ties, but an arrow now runs through a card.
+    assert _pick((0, 1, 2, 0, 10), (1, 0, 1, 0, 10)) == (0, 1, 2, 0, 10)
+
+
+def test_eligible_trials_are_ranked_not_taken_in_order():
+    # MS13-A3: fewer warnings win over the earlier trial, and TAIL does not shadow HEAD.
+    assert _pick((0, 0, 3, 3, 10), (0, 0, 2, 0, 10), (0, 0, 0, 2, 10)) == (0, 0, 0, 2, 10)
+    assert _pick((0, 0, 2, 4, 10), (0, 0, 1, 4, 10), (0, 0, 1, 3, 10)) == (0, 0, 1, 3, 10)
+
+
+def test_a_trial_must_improve_something():
+    assert _pick((0, 0, 1, 1, 50), (0, 0, 1, 1, 10)) == (0, 0, 1, 1, 50)

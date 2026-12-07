@@ -129,10 +129,10 @@ Illustrative owned services running on Google Cloud
       "warnings": [],
       "crossings": 4,
       "bends": 32,
-      "detour_excess_max": 252,
-      "label_reach_max": 423,
-      "aspect_ratio": 1.704,
-      "score": 497.7041578419351,
+      "detour_excess_max": 597,
+      "label_reach_max": 406,
+      "aspect_ratio": 1.685,
+      "score": 497.6854308326831,
       "advisories": []
     }
   }

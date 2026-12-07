@@ -257,17 +257,17 @@
     "05-overview/overview-complete": {
       "bends": 52,
       "crossings": 2,
-      "detour_excess_max": 2380,
+      "detour_excess_max": 2014,
       "findings": 0,
-      "label_reach_max": 668,
+      "label_reach_max": 785,
       "warnings": 1
     },
     "05-overview/overview-progressive": {
       "bends": 54,
       "crossings": 1,
-      "detour_excess_max": 2277,
+      "detour_excess_max": 2457,
       "findings": 0,
-      "label_reach_max": 582,
+      "label_reach_max": 700,
       "warnings": 1
     },
     "05-overview/overview-small-multiples": {
@@ -647,17 +647,17 @@
     "05-overview/overview-complete": {
       "bends": 52,
       "crossings": 2,
-      "detour_excess_max": 2380,
+      "detour_excess_max": 2014,
       "findings": 0,
-      "label_reach_max": 668,
+      "label_reach_max": 785,
       "warnings": 1
     },
     "05-overview/overview-progressive": {
       "bends": 54,
       "crossings": 1,
-      "detour_excess_max": 2277,
+      "detour_excess_max": 2457,
       "findings": 0,
-      "label_reach_max": 582,
+      "label_reach_max": 700,
       "warnings": 1
     },
     "05-overview/overview-small-multiples": {
@@ -1017,9 +1017,9 @@
     "06-deployment/deployment": {
       "bends": 32,
       "crossings": 4,
-      "detour_excess_max": 252,
+      "detour_excess_max": 597,
       "findings": 0,
-      "label_reach_max": 423,
+      "label_reach_max": 406,
       "warnings": 0
     }
   },
