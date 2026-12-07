@@ -251,9 +251,29 @@ def plan_provider(plan: dict) -> str:
     if explicit in PROVIDERS:
         return explicit
     entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
+    entries += _infrastructure_entries(deployment)
     has_gcp = any(item.get("gcp_service") for item in entries)
     has_aws = any(item.get("aws_service") for item in entries)
     return "gcp" if has_gcp and not has_aws else "aws"
+
+
+def _infrastructure_entries(deployment) -> list[dict]:
+    """Every infrastructure mapping in a deployment section, unchecked input included."""
+    found = []
+
+    def listed(value):
+        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+    def walk(nodes):
+        for node in listed(nodes):
+            found.extend(listed(node.get("infrastructure")))
+            walk(node.get("children", node.get("nodes")))
+
+    if isinstance(deployment, dict):
+        walk(deployment.get("nodes"))
+        for env in listed(deployment.get("environments")):
+            walk(env.get("nodes"))
+    return found
 
 
 def _environments(deployment: dict) -> list[tuple[str, str, dict]]:

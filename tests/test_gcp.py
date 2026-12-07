@@ -126,6 +126,35 @@ def test_provider_inference_and_aws_default():
     assert plan_provider({"system": {}, "containers": []}) == "aws"
 
 
+def test_infrastructure_services_count_toward_the_provider_guess():
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    balancer = {"name": "Edge LB", "role": "load-balancer", "gcp_service": "Cloud Load Balancing"}
+    nodes = [{"name": "Shop project", "type": "project", "infrastructure": [balancer]}]
+    plan = {
+        "system": {"name": "Shop", "description": "Sells", "classification": "internal", "scope": "Shop"},
+        "containers": [{"name": "Web", "description": "Serves pages", "technology": "Go",
+                        "evidence": "brief.md"}],
+        "flows": [],
+        "deployment": {"nodes": nodes, "placements": [{"element": "Web", "node": "Shop project"}]},
+    }
+    # The only cloud service is on infrastructure; without it this plan was drawn as AWS.
+    assert plan_provider(plan) == "gcp"
+    model, _ = compile_plan(plan)
+    assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {"gcp-cloud"}
+    assert build_cloud_scene(model).title == "Shop — deployment (Google Cloud)"
+    # The same inside an environment, under a child node.
+    child = {"name": "europe-west1", "type": "region", "infrastructure": [balancer]}
+    env = {"name": "Production", "nodes": [{"name": "Shop project", "type": "project", "children": [child]}]}
+    assert plan_provider({**plan, "deployment": {"environments": [env]}}) == "gcp"
+    # An AWS service anywhere keeps AWS, as before.
+    plan["containers"][0]["aws_service"] = "Amazon ECS"
+    assert plan_provider(plan) == "aws"
+    # Unchecked shapes do not raise; lint reports them.
+    for broken in ({"nodes": "x"}, {"environments": [None, {"nodes": [None, {"infrastructure": 3}]}]}, []):
+        assert plan_provider({"containers": [], "deployment": broken}) == "aws"
+
+
 def test_lint_findings_for_gcp_fields():
     plan = ridepulse_plan()
     plan["containers"][0]["gcp_service"] = "Made Up Service"
