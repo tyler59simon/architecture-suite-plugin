@@ -468,48 +468,26 @@ deployment:
             role: load-balancer
             gcp_service: Cloud Load Balancing
           children:
-          - id: zone-b
-            name: europe-west1-b
-            type: zone
+          - id: app-subnet
+            name: app-subnet
+            type: subnet
             children:
-            - id: app-subnet-b
-              name: app-subnet-b
-              type: subnet
-              children:
-              - id: orchestrator-cluster-b
-                name: orchestrator-cluster-b
-                type: cluster
-            - id: cde-subnet-b
-              name: cde-subnet-b (cardholder data)
-              type: subnet
-              children:
-              - id: vault-cluster-b
-                name: vault-cluster-b
-                type: cluster
-            - id: data-subnet-b
-              name: data-subnet-b
-              type: subnet
-          - id: zone-c
-            name: europe-west1-c
-            type: zone
+            - id: orchestrator-cluster
+              name: orchestrator-cluster
+              type: cluster
+          - id: cde-subnet
+            name: cde-subnet (cardholder data)
+            type: subnet
             children:
-            - id: app-subnet-c
-              name: app-subnet-c
-              type: subnet
-              children:
-              - id: orchestrator-cluster-c
-                name: orchestrator-cluster-c
-                type: cluster
-            - id: cde-subnet-c
-              name: cde-subnet-c (cardholder data)
-              type: subnet
-              children:
-              - id: vault-cluster-c
-                name: vault-cluster-c
-                type: cluster
-            - id: data-subnet-c
-              name: data-subnet-c
-              type: subnet
+            - id: vault-cluster
+              name: vault-cluster
+              type: cluster
+        - id: zone-b
+          name: europe-west1-b
+          type: zone
+        - id: zone-c
+          name: europe-west1-c
+          type: zone
     - id: shopper-browser
       name: Shopper browser
       type: device
@@ -522,53 +500,41 @@ deployment:
       node: browser-runtime
     - element: Merchant Dashboard
       node: paystream-prod
-    - element: Payments API
-      node: app-subnet-b
-      groups:
-      - zone-b
-    - element: Payment Orchestrator
-      node: orchestrator-cluster-b
-      groups:
-      - zone-b
-    - element: Ledger Service
-      node: app-subnet-b
-      groups:
-      - zone-b
-    - element: Card Vault
-      node: vault-cluster-b
-      groups:
-      - zone-b
     - element: Payments Database
-      node: data-subnet-b
+      node: zone-b
       groups:
       - zone-b
     - element: Idempotency Cache
-      node: data-subnet-b
+      node: zone-b
       groups:
       - zone-b
-    - element: Payments API
-      node: app-subnet-c
-      groups:
-      - zone-c
-    - element: Payment Orchestrator
-      node: orchestrator-cluster-c
-      groups:
-      - zone-c
-    - element: Ledger Service
-      node: app-subnet-c
-      groups:
-      - zone-c
-    - element: Card Vault
-      node: vault-cluster-c
-      groups:
-      - zone-c
     - element: Payments Database
-      node: data-subnet-c
+      node: zone-c
       groups:
       - zone-c
     - element: Idempotency Cache
-      node: data-subnet-c
+      node: zone-c
       groups:
+      - zone-c
+    - element: Payments API
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Ledger Service
+      node: primary-region
+      groups:
+      - zone-b
+      - zone-c
+    - element: Payment Orchestrator
+      node: orchestrator-cluster
+      groups:
+      - zone-b
+      - zone-c
+    - element: Card Vault
+      node: vault-cluster
+      groups:
+      - zone-b
       - zone-c
     - element: Fraud Scoring
       node: primary-region
@@ -654,21 +620,10 @@ deployment:
       - id: dr-region
         name: europe-west4
         type: region
-        children:
-        - id: dr-vpc
-          name: dr-vpc
-          type: vpc
-          children:
-          - id: dr-app-subnet
-            name: dr-app-subnet
-            type: subnet
-          - id: dr-data-subnet
-            name: dr-data-subnet
-            type: subnet
     placements:
     - element: Payments API
-      node: dr-app-subnet
+      node: dr-region
     - element: Payments Database
-      node: dr-data-subnet
+      node: dr-region
 gcp_icon_style: auto
 ```

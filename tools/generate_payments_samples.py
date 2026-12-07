@@ -178,18 +178,30 @@ FLOWS = [
 
 
 # Production runs these containers once per zone (deployment groups az-a and az-b on AWS,
-# zone-b and zone-c on Google Cloud), each in the zone's subnet or cluster named here.
+# zone-b and zone-c on Google Cloud), each on the node named here plus the zone suffix. On
+# AWS, subnets and the ECS and EKS services are zonal. On Google Cloud, subnets, Cloud Run and
+# regional GKE clusters are regional, so only Cloud SQL and Memorystore sit in a zone.
 ZONAL = {
-    "Payments API": "app-subnet",
-    "Payment Orchestrator": "orchestrator-cluster",
-    "Ledger Service": "app-subnet",
-    "Card Vault": "cde-subnet",
-    "Payments Database": "data-subnet",
-    "Idempotency Cache": "data-subnet",
+    "aws": {
+        "Payments API": "app-subnet",
+        "Payment Orchestrator": "orchestrator-cluster",
+        "Ledger Service": "app-subnet",
+        "Card Vault": "cde-subnet",
+        "Payments Database": "data-subnet",
+        "Idempotency Cache": "data-subnet",
+    },
+    "gcp": {"Payments Database": "zone", "Idempotency Cache": "zone"},
 }
 # Regional managed services, in both groups so their links reach both zones.
 REGIONAL = ("Fraud Scoring", "Webhook Dispatcher", "Settlement Worker", "Payment Event Stream",
             "Vault Key Store", "Settlement Archive", "Ledger Store", "Reporting Warehouse")
+# Google Cloud's regional runtimes, placed once on the node named here.
+GCP_REGIONAL = {
+    "Payments API": "primary-region",
+    "Ledger Service": "primary-region",
+    "Payment Orchestrator": "orchestrator-cluster",
+    "Card Vault": "vault-cluster",
+}
 # name, role, AWS service, Google Cloud service; by the node that holds them.
 EDGE = {
     "aws": {"account": [("Route 53", "dns", "Amazon Route 53"),
@@ -211,25 +223,38 @@ def infrastructure(cloud, level):
 
 def zone(cloud, ident, name):
     suffix = ident.rsplit("-", 1)[1]
-    vault = [{"id": f"vault-cluster-{suffix}", "name": f"vault-cluster-{suffix}", "type": "cluster"}]
+    if cloud == "gcp":
+        # Holds the zonal Cloud SQL and Memorystore instances; it sits under the region.
+        return {"id": ident, "name": name, "type": "zone"}
     return {
-        "id": ident, "name": name, "type": "availability-zone" if cloud == "aws" else "zone",
+        "id": ident, "name": name, "type": "availability-zone",
         "children": [
             {"id": f"app-subnet-{suffix}", "name": f"app-subnet-{suffix}", "type": "subnet",
              "children": [{"id": f"orchestrator-cluster-{suffix}",
                            "name": f"orchestrator-cluster-{suffix}", "type": "cluster"}]},
             {"id": f"cde-subnet-{suffix}", "name": f"cde-subnet-{suffix} (cardholder data)",
-             "type": "subnet", "children": vault if cloud == "gcp" else []},
+             "type": "subnet", "children": []},
             {"id": f"data-subnet-{suffix}", "name": f"data-subnet-{suffix}", "type": "subnet"},
         ],
     }
 
 
+def gcp_subnets():
+    """Regional subnets, each holding a regional GKE cluster."""
+    return [
+        {"id": "app-subnet", "name": "app-subnet", "type": "subnet", "children": [
+            {"id": "orchestrator-cluster", "name": "orchestrator-cluster", "type": "cluster"}]},
+        {"id": "cde-subnet", "name": "cde-subnet (cardholder data)", "type": "subnet", "children": [
+            {"id": "vault-cluster", "name": "vault-cluster", "type": "cluster"}]},
+    ]
+
+
 def production(cloud):
     region = "eu-west-1" if cloud == "aws" else "europe-west1"
+    zones = [zone(cloud, *z) for z in ZONES[cloud]]
     vpc = {"id": "payments-vpc", "name": "payments-vpc", "type": "vpc",
            "infrastructure": infrastructure(cloud, "vpc"),
-           "children": [zone(cloud, *z) for z in ZONES[cloud]]}
+           "children": zones if cloud == "aws" else gcp_subnets()}
     owner = {"id": "paystream-prod", "name": "PayStream production account", "type": "account"}
     if cloud == "gcp":
         owner = {"id": "paystream-prod", "name": "paystream-prod", "type": "project"}
@@ -237,7 +262,8 @@ def production(cloud):
         "provider": cloud,
         "infrastructure": infrastructure(cloud, "account"),
         "children": [{"id": "primary-region", "name": region, "type": "region",
-                      "infrastructure": infrastructure(cloud, "region"), "children": [vpc]}],
+                      "infrastructure": infrastructure(cloud, "region"),
+                      "children": [vpc] if cloud == "aws" else [vpc, *zones]}],
     }
     browser = {
         "id": "shopper-browser", "name": "Shopper browser", "type": "device",
@@ -248,10 +274,11 @@ def production(cloud):
     groups = [g for g, _ in ZONES[cloud]]
     for group in groups:
         suffix = group.rsplit("-", 1)[1]
-        for element, node in ZONAL.items():
-            if element == "Card Vault" and cloud == "gcp":
-                node = "vault-cluster"
+        for element, node in ZONAL[cloud].items():
             placements.append({"element": element, "node": f"{node}-{suffix}", "groups": [group]})
+    if cloud == "gcp":
+        placements += [{"element": e, "node": node, "groups": list(groups)}
+                       for e, node in GCP_REGIONAL.items()]
     placements += [{"element": e, "node": "primary-region", "groups": list(groups)} for e in REGIONAL]
     dns, cdn = (name for name, _, _ in EDGE[cloud]["account"])
     (waf, _, _), = EDGE[cloud]["region"]
@@ -280,8 +307,15 @@ def production(cloud):
 
 def disaster_recovery(cloud):
     region = "eu-central-1" if cloud == "aws" else "europe-west4"
-    owner = ({"id": "paystream-dr", "name": "PayStream DR account", "type": "account"}
-             if cloud == "aws" else {"id": "paystream-dr", "name": "paystream-dr", "type": "project"})
+    if cloud == "gcp":
+        # Cloud Run and a regional Cloud SQL instance: nothing here is zonal or in a subnet.
+        owner = {"id": "paystream-dr", "name": "paystream-dr", "type": "project", "provider": cloud,
+                 "children": [{"id": "dr-region", "name": region, "type": "region"}]}
+        return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
+            {"element": "Payments API", "node": "dr-region"},
+            {"element": "Payments Database", "node": "dr-region"},
+        ]}
+    owner = {"id": "paystream-dr", "name": "PayStream DR account", "type": "account"}
     owner |= {"provider": cloud, "children": [{
         "id": "dr-region", "name": region, "type": "region", "children": [{
             "id": "dr-vpc", "name": "dr-vpc", "type": "vpc", "children": [
@@ -409,9 +443,14 @@ byte-identical.
 | L3 components | [aws/03-components](aws/03-components) | [gcp/03-components](gcp/03-components) |
 | L4 code | [aws/04-code](aws/04-code) | [gcp/04-code](gcp/04-code) |
 | Overviews | [aws/05-overview](aws/05-overview) | [gcp/05-overview](gcp/05-overview) |
-| Production deployment (two zones) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
+| Production deployment (two zones; see below) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
+
+The two clouds place Production differently, each following its provider. On AWS, subnets,
+the ECS services and the EKS cluster are zonal, so each runs once per availability zone. On Google
+Cloud, subnets, Cloud Run and regional GKE clusters are regional, so those run once in the region,
+and only the Cloud SQL and Memorystore instances sit in the two zones.
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks

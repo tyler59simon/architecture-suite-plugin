@@ -19,7 +19,7 @@ Deployment follows Structurizr's model: a plan can describe several environments
 - **Declared links:** `links` draw arrows no flow implies, such as DNS to CDN or a load balancer to a service, between nodes, infrastructure nodes and placed elements.
 - **Per-environment reporting:** `plan-review` reports the deployment level as ready when any environment has placements, gives a reason for each environment without one, and `unplaced-container` names the environments a container is missing from. `levels_skipped` lists an environment with no placements by its view id. `architecture-report.md` lists each deployment folder with its environment and clouds.
 - **`readability-title-crossed` warning:** names a frame whose title an arrow still crosses after the title has been moved.
-- **Worked example:** PayStream on AWS and Google Cloud has a Production environment across two zones, with DNS, CDN, WAF and a load balancer, and a small DR environment. The sample plan in `samples/plan-example.md` shows Production and Staging.
+- **Worked example:** PayStream on AWS and Google Cloud has a Production environment across two zones, with DNS, CDN, WAF and a load balancer, and a small DR environment. Each cloud follows its provider: on AWS the services and subnets run once per availability zone, while on Google Cloud subnets, Cloud Run and GKE clusters are regional and only Cloud SQL and Memorystore sit in the zones. The sample plan in `samples/plan-example.md` shows Production and Staging.
 
 ### Changed
 

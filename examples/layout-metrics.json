@@ -563,16 +563,16 @@
       "crossings": 0,
       "detour_excess_max": 0,
       "findings": 0,
-      "label_reach_max": 188,
+      "label_reach_max": 33,
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 94,
-      "crossings": 20,
-      "detour_excess_max": 2329,
+      "bends": 38,
+      "crossings": 2,
+      "detour_excess_max": 602,
       "findings": 0,
-      "label_reach_max": 889,
-      "warnings": 5
+      "label_reach_max": 334,
+      "warnings": 0
     }
   },
   "payments-gcp-large-overviews": {

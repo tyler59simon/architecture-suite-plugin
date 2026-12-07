@@ -120,15 +120,28 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
         for r in deployment["relationships"]
         if r["environment"] == "production"
     ]
-    zonal = load_generator().ZONAL
+    zonal = load_generator().ZONAL[cloud]
     for (source, s_groups), (target, t_groups), implied in links:
         if implied and source in zonal and target in zonal:
             assert s_groups == t_groups, (source, target)  # never across zones
     balancer = load_generator().EDGE[cloud]["vpc"][0][0]
     cdn = load_generator().EDGE[cloud]["account"][1][0]
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == 2
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == 2
-    # Every zone's orchestrator reaches the regional fraud scorer.
-    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == 2
+    # AWS runs the API, the vault and the orchestrator once per zone; Google Cloud once per region.
+    copies = 2 if cloud == "aws" else 1
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == copies
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == copies
+    # Every orchestrator reaches the regional fraud scorer.
+    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == copies
+    if cloud == "gcp":
+        # The regional API reaches the Cloud SQL instance in each zone.
+        api_to_db = [t_groups for (s, _), (t, t_groups), _ in links
+                     if s == "Payments API" and t == "Payments Database"]
+        assert sorted(api_to_db) == [("zone-b",), ("zone-c",)]
+        # Only Cloud SQL and Memorystore sit in a zone; subnets and clusters are regional.
+        nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
+        zones = {i for i, n in nodes.items() if n["type"] == "zone"}
+        assert {nodes[i]["type"] for i, n in nodes.items() if n.get("parent_id") in zones} == set()
+        in_zone = {names[i["element_id"]] for i in instances.values() if i["node_id"] in zones}
+        assert in_zone == {"Payments Database", "Idempotency Cache"}
     # The merchant dashboard reaches the API through the CDN, WAF and load balancer.
     assert any(s == "Merchant Dashboard" and t == cdn for (s, _), (t, _), _ in links)
