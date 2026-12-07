@@ -1144,15 +1144,48 @@ def test_diff_identities_must_name_existing_ids(model, tmp_path):
 def test_diff_ids_are_readable(model):
     after = deepcopy(model)
     removed = after["relationships"].pop()
-    after["deployment"]["placements"].pop(0)
+    after["deployment"]["instances"].pop(0)
+    after["deployment"]["relationships"].pop(0)
+    after["deployment"]["environments"][0]["name"] = "Production"
     changes = {c["section"]: c["id"] for c in diff_models(model, after)["changes"]}
     assert changes["relationships"] == f"{removed['source_id']}->{removed['destination_id']}"
-    assert changes["placements"] == "api->private-subnet"
+    assert changes["instances"] == "api@private-subnet"
+    # Instance ends read as element@node, not as the instance ordinal.
+    assert changes["deployment_relationships"] == "api@private-subnet->order-queue@us-east-1"
+    assert changes["environments"] == "default"
     duplicate = deepcopy(model)
     duplicate["relationships"].append({**removed, "id": "extra", "description": "Other"})
     ids = [c["id"] for c in diff_models(model, duplicate)["changes"]]
     assert len(ids) == 1 and ids[0].startswith(f"{removed['source_id']}->{removed['destination_id']} {{")
     assert not any(i.startswith("(") for i in ids)
+
+
+def test_diff_ignores_renumbered_instances_and_links():
+    from architecture_suite.examples import example_plan
+
+    plan = example_plan()
+    placements = plan["deployment"]["placements"]
+    placements.append({"element": "Worker", "node": "Private Subnet"})
+    before = compile_plan(plan)[0]
+    # Swapping the two Worker placements swaps their instance ids and can renumber the
+    # deployment relationships; nothing about the architecture changed.
+    i = next(n for n, p in enumerate(placements) if p["element"] == "Worker")
+    placements.append(placements.pop(i))
+    after = compile_plan(plan)[0]
+    worker = {i["node_id"]: i["id"] for i in before["deployment"]["instances"] if i["element_id"] == "worker"}
+    moved = {i["node_id"]: i["id"] for i in after["deployment"]["instances"] if i["element_id"] == "worker"}
+    assert worker != moved  # the fixture really renumbers
+    assert diff_models(before, after)["changes"] == []
+
+
+def test_diff_identities_reach_infrastructure_nodes(model):
+    model["deployment"]["infrastructure_nodes"] = [
+        {"id": "edge-lb", "environment": "default", "parent_id": "us-east-1",
+         "name": "Edge LB", "role": "load-balancer"}
+    ]
+    after = deepcopy(model)
+    after["deployment"]["infrastructure_nodes"][0]["id"] = "public-lb"
+    assert diff_models(model, after, {"edge-lb": "public-lb"})["changes"] == []
 
 
 @pytest.mark.slow

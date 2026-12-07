@@ -135,6 +135,11 @@ def view_id_for(view_type: str, boundary_id: str) -> str:
     return f"{view_type}-{boundary_id}"
 
 
+def deployment_view_id(environment_id: str) -> str:
+    """The deployment view of an environment: `deployment` for the shorthand's `default`."""
+    return "deployment" + ("" if environment_id == "default" else "-" + environment_id)
+
+
 def load_model(path: Path, label: str = "") -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8-sig"))  # tolerate a BOM

@@ -7,7 +7,7 @@ from architecture_suite.model import normalized_model
 @pytest.mark.browser
 @pytest.mark.slow
 def test_published_helpers_and_tuple_contracts(model, tmp_path):
-    assert normalized_model(model)["schema_version"] == "2.0"
+    assert normalized_model(model)["schema_version"] == "3.0"
     report = renderers.layout_report(model, ["all"])
     assert len(report["diagrams"]) == 13 and report["ok"]
     assert renderers.layout_measurements(model, ["executive"]).keys()

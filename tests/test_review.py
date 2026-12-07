@@ -59,7 +59,7 @@ def test_container_only_plan_reports_the_evidenced_prefix(plan):
 def test_publish_handles_the_empty_placements_that_review_blocks(plan, tmp_path, capsys):
     plan["deployment"]["placements"] = []
     reasons = review_plan(plan)["levels"]["deployment"]["reasons"]
-    assert reasons == ["deployment has no placements"]
+    assert reasons == ["deployment has no instances"]
     source = tmp_path / "plan.md"
     source.write_text(render_plan(plan), encoding="utf-8")
     argv = ["plan-render", "--plan", str(source), "--output", str(tmp_path / "out")]
@@ -71,6 +71,56 @@ def test_publish_handles_the_empty_placements_that_review_blocks(plan, tmp_path,
     summary = json.loads(capsys.readouterr().out)
     assert "deployment" in summary["levels_skipped"]
     assert not any("deployment" in f for f in summary["files"])
+
+
+def environments_plan(plan):
+    """Production runs every container, DR only the API, Staging nothing."""
+    shorthand = plan.pop("deployment")
+
+    def env(name, prefix, placements):
+        nodes = [{"id": f"{prefix}-account", "name": f"{name} account", "type": "account",
+                  "provider": "aws"}]
+        return {"name": name, "nodes": nodes,
+                "placements": [{"element": p["element"], "node": f"{prefix}-account"}
+                               for p in placements]}
+
+    placements = shorthand["placements"]
+    plan["deployment"] = {"environments": [
+        env("Production", "prod", placements),
+        env("DR", "dr", [p for p in placements if p["element"] == "API"]),
+        env("Staging", "stage", []),
+    ]}
+    return plan
+
+
+def test_unplaced_container_names_the_environments_it_is_missing_from(plan):
+    review = review_plan(environments_plan(plan))
+    assert review["ok"], [f for f in review["findings"] if f["severity"] == "error"]
+    deployment = review["levels"]["deployment"]
+    assert deployment["status"] == "ready"
+    assert deployment["reasons"] == [
+        "environment 'Staging' has no instances, so its view is not drawn"
+    ]
+    unplaced = {f["where"]: f for f in find(review, "unplaced-container")}
+    placed = {p["element"] for p in plan["deployment"]["environments"][0]["placements"]}
+    assert "API" not in unplaced and set(unplaced) == placed - {"API"}
+    for name, finding in unplaced.items():
+        # Staging has no instances at all, so only DR is named.
+        assert finding["message"] == "Container has no instance in: DR"
+        assert finding["question"] == f"Where does {name!r} run in DR, or does it not run there?"
+
+
+def test_publish_skips_an_environment_with_no_instances(plan, tmp_path, capsys):
+    source = tmp_path / "plan.md"
+    source.write_text(render_plan(environments_plan(plan)), encoding="utf-8")
+    argv = ["plan-render", "--plan", str(source), "--output", str(tmp_path / "out"), "--dry-run"]
+    for level in ("deployment", "all"):
+        assert main(argv + ["--level", level]) == 0
+        summary = json.loads(capsys.readouterr().out)
+        folders = {f.split("/")[0] for f in summary["files"] if f.startswith("06-")}
+        assert folders == {"06-deployment-production", "06-deployment-dr"}
+        assert "deployment-staging" in summary["levels_skipped"]
+        assert "deployment" not in summary["levels_skipped"]
 
 
 def mutate_people(p):

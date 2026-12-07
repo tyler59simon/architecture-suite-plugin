@@ -247,9 +247,9 @@ def test_cli_cloud_profile_and_icon_style(tmp_path, capsys):
         )
         == 0
     )
-    svg = (out / "06-gcp-deployment/gcp-deployment.svg").read_text(encoding="utf-8")
+    svg = (out / "06-deployment/deployment.svg").read_text(encoding="utf-8")
     assert "Google Cloud" in svg and "data:image/svg+xml;base64," in svg
-    assert (out / "06-gcp-deployment/gcp-deployment.mmd").exists()
+    assert (out / "06-deployment/deployment.mmd").exists()
 
 
 @pytest.mark.browser

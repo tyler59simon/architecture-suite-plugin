@@ -90,9 +90,9 @@ def test_deployment_level_needs_no_component_or_code_views(tmp_path, capsys):
         p.relative_to(output).as_posix() for p in output.glob("0*/*") if p.is_file()
     )
     assert diagrams == [
-        "06-aws-deployment/aws-deployment.drawio",
-        "06-aws-deployment/aws-deployment.mmd",
-        "06-aws-deployment/aws-deployment.svg",
+        "06-deployment/deployment.drawio",
+        "06-deployment/deployment.mmd",
+        "06-deployment/deployment.svg",
     ]
     plan.pop("deployment")
     source.write_text(render_plan(plan), encoding="utf-8")

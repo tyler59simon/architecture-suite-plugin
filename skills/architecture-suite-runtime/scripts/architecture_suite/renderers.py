@@ -21,7 +21,7 @@ except ImportError:
 from .scene import build_view_scene_elk, scene_collisions
 from .aws import ASSETS, icon_bytes, verify_assets
 from .emit import _claimed, render_scene_drawio, render_scene_svg, render_scene_vsdx
-from .model import VIEW_FOLDERS
+from .model import VIEW_FOLDERS, deployment_view_id
 from .overview_layout import (
     build_cloud_scene,
     build_overview_scene,
@@ -108,7 +108,7 @@ def diagram_specs(
         # `default`, 06-deployment-<env>/ for a named one.
         for env in deployment["environments"]:
             if env["id"] in placed:
-                ident = "deployment" + ("" if env["id"] == "default" else "-" + env["id"])
+                ident = deployment_view_id(env["id"])
                 specs.append(
                     (
                         f"06-{ident}/{ident}",
