@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "2.0"
+      "const": "3.0"
     },
     "system": {
       "type": "object",
@@ -278,11 +278,29 @@
     "deployment": {
       "type": "object",
       "properties": {
-        "provider": {
-          "enum": [
-            "aws",
-            "gcp"
-          ]
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "deployment_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
         },
         "nodes": {
           "type": "array",
@@ -300,37 +318,214 @@
               },
               "parent_id": {
                 "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "aws",
+                  "gcp"
+                ]
+              },
+              "technology": {
+                "type": "string"
+              },
+              "instances": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
               "id",
+              "environment",
               "type",
               "name"
             ]
           }
         },
-        "placements": {
+        "infrastructure_nodes": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
+              "id": {
+                "type": "string"
+              },
+              "parent_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "technology": {
+                "type": "string"
+              },
+              "cloud": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string"
+                  },
+                  "service": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "service"
+                ]
+              },
+              "environment": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "environment",
+              "parent_id",
+              "name",
+              "role"
+            ]
+          }
+        },
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
               "element_id": {
                 "type": "string"
               },
               "node_id": {
                 "type": "string"
+              },
+              "instance_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "deployment_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "environment": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
+              "id",
+              "environment",
               "element_id",
-              "node_id"
+              "node_id",
+              "instance_id"
+            ]
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "destination_id": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "technology": {
+                "type": "string"
+              },
+              "linked_relationship_id": {
+                "type": "string"
+              },
+              "environment": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "environment",
+              "source_id",
+              "destination_id"
             ]
           }
         }
       },
       "required": [
+        "environments",
         "nodes",
-        "placements"
+        "infrastructure_nodes",
+        "instances",
+        "relationships"
       ]
     }
   },

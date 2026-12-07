@@ -395,7 +395,187 @@
       "required": []
     },
     "deployment": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "provider": {
+          "enum": [
+            "aws",
+            "gcp"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deployment_node"
+          }
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "element": {
+                "type": "string"
+              },
+              "element_id": {
+                "type": "string"
+              },
+              "container": {
+                "type": "string"
+              },
+              "node": {
+                "type": "string"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deployment_groups": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": []
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "technology": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          }
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "provider": {
+                "enum": [
+                  "aws",
+                  "gcp"
+                ]
+              },
+              "nodes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/deployment_node"
+                }
+              },
+              "placements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "element": {
+                      "type": "string"
+                    },
+                    "element_id": {
+                      "type": "string"
+                    },
+                    "container": {
+                      "type": "string"
+                    },
+                    "node": {
+                      "type": "string"
+                    },
+                    "node_id": {
+                      "type": "string"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "deployment_groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": []
+                }
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "technology": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "observed",
+                        "inferred",
+                        "proposed",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      },
+      "required": []
     },
     "evidence": {
       "type": "array"
@@ -419,5 +599,91 @@
     "flows"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "deployment_node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "aws",
+            "gcp"
+          ]
+        },
+        "instances": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "technology": {
+          "type": "string"
+        },
+        "infrastructure": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "technology": {
+                "type": "string"
+              },
+              "aws_service": {
+                "type": "string"
+              },
+              "gcp_service": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "role"
+            ]
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deployment_node"
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deployment_node"
+          }
+        }
+      },
+      "required": [
+        "name"
+      ]
+    }
+  }
 }

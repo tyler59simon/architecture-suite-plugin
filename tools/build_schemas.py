@@ -86,25 +86,80 @@ def main():
         },
         ("id", "type", "title", "element_ids", "relationship_ids"),
     )
-    node = obj(
-        {"id": STRING, "type": STRING, "name": STRING, "parent_id": STRING},
-        ("id", "type", "name"),
-    )
+    provider = {"enum": ["aws", "gcp"]}
+    cloud = obj({"provider": STRING, "service": STRING}, ("provider", "service"))
+    # Structurizr-shaped deployment: every item names its environment.
+    tracked = {"environment": STRING, "status": STATUS, "evidence_ids": STRINGS}
     deployment = obj(
         {
-            "provider": {"enum": ["aws", "gcp"]},
-            "nodes": array(node),
-            "placements": array(
+            "environments": array(
                 obj(
-                    {"element_id": STRING, "node_id": STRING}, ("element_id", "node_id")
+                    {"id": STRING, "name": STRING, "deployment_groups": STRINGS},
+                    ("id", "name"),
+                )
+            ),
+            "nodes": array(
+                obj(
+                    {
+                        "id": STRING,
+                        "type": STRING,
+                        "name": STRING,
+                        "parent_id": STRING,
+                        "provider": provider,
+                        "technology": STRING,
+                        "instances": STRING,
+                        **tracked,
+                    },
+                    ("id", "environment", "type", "name"),
+                )
+            ),
+            "infrastructure_nodes": array(
+                obj(
+                    {
+                        "id": STRING,
+                        "parent_id": STRING,
+                        "name": STRING,
+                        "role": STRING,
+                        "technology": STRING,
+                        "cloud": cloud,
+                        **tracked,
+                    },
+                    ("id", "environment", "parent_id", "name", "role"),
+                )
+            ),
+            "instances": array(
+                obj(
+                    {
+                        "id": STRING,
+                        "element_id": STRING,
+                        "node_id": STRING,
+                        "instance_id": {"type": "integer", "minimum": 1},
+                        "deployment_groups": STRINGS,
+                        **tracked,
+                    },
+                    ("id", "environment", "element_id", "node_id", "instance_id"),
+                )
+            ),
+            "relationships": array(
+                obj(
+                    {
+                        "id": STRING,
+                        "source_id": STRING,
+                        "destination_id": STRING,
+                        "description": STRING,
+                        "technology": STRING,
+                        "linked_relationship_id": STRING,
+                        **tracked,
+                    },
+                    ("id", "environment", "source_id", "destination_id"),
                 )
             ),
         },
-        ("nodes", "placements"),
+        ("environments", "nodes", "infrastructure_nodes", "instances", "relationships"),
     )
     model = obj(
         {
-            "schema_version": {"const": "2.0"},
+            "schema_version": {"const": "3.0"},
             "system": obj(
                 {k: STRING for k in ("name", "description", "classification", "scope")},
                 ("name", "description", "classification", "scope"),
@@ -150,6 +205,61 @@ def main():
     )
     for item in (code, component, container):
         item["additionalProperties"] = False
+    # Deployment objects stay open: plan-lint reports unknown keys as findings.
+    plan_node = obj(
+        {
+            "id": STRING,
+            "name": STRING,
+            "type": STRING,
+            "provider": provider,
+            "instances": {"oneOf": [{"type": "integer", "minimum": 1}, STRING]},
+            "technology": STRING,
+            "infrastructure": array(
+                obj(
+                    {
+                        "name": STRING,
+                        "role": STRING,
+                        "technology": STRING,
+                        "aws_service": STRING,
+                        "gcp_service": STRING,
+                        "status": STATUS,
+                    },
+                    ("name", "role"),
+                )
+            ),
+            "children": array({"$ref": "#/$defs/deployment_node"}),
+            "nodes": array({"$ref": "#/$defs/deployment_node"}),
+        },
+        ("name",),
+    )
+    plan_deployment = {
+        "nodes": array({"$ref": "#/$defs/deployment_node"}),
+        "placements": array(
+            obj(
+                {
+                    "element": STRING,
+                    "element_id": STRING,
+                    "container": STRING,
+                    "node": STRING,
+                    "node_id": STRING,
+                    "groups": STRINGS,
+                    "deployment_groups": STRINGS,
+                }
+            )
+        ),
+        "links": array(
+            obj(
+                {
+                    "from": STRING,
+                    "to": STRING,
+                    "description": STRING,
+                    "technology": STRING,
+                    "status": STATUS,
+                },
+                ("from", "to"),
+            )
+        ),
+    }
     plan = obj(
         {
             "schema_version": {"const": "architecture-plan/v1"},
@@ -182,7 +292,18 @@ def main():
                     },
                 }
             ),
-            "deployment": {"type": "object"},
+            "deployment": obj(
+                {
+                    "provider": provider,
+                    **plan_deployment,
+                    "environments": array(
+                        obj(
+                            {"id": STRING, "name": STRING, "provider": provider, **plan_deployment},
+                            ("name",),
+                        )
+                    ),
+                }
+            ),
             "evidence": {"type": "array"},
             "assumptions": STRINGS,
             "gaps": STRINGS,
@@ -193,6 +314,7 @@ def main():
         {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "additionalProperties": False,
+            "$defs": {"deployment_node": plan_node},
         }
     )
     (ASSETS / "architecture-plan.schema.json").write_text(

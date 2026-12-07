@@ -1,6 +1,7 @@
-"""Schema 2.0 validation and scope projection."""
+"""Schema 3.0 validation and scope projection."""
 
 from __future__ import annotations
+from collections import Counter, defaultdict
 from copy import deepcopy
 import hashlib
 import json
@@ -10,7 +11,7 @@ from typing import Any
 import unicodedata
 from .safety import contains_secret
 
-SCHEMA_VERSION = "2.0"
+SCHEMA_VERSION = "3.0"
 DIRECTIONS = ("auto", "down", "right")  # a view's reading direction
 VIEW_LEVELS = (
     ("system-context", "context", "01-system-context"),
@@ -37,6 +38,75 @@ VIEW_BOUNDARY_TYPES = {
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Optional per-claim status, weakest first. Absent means "not stated" and renders as today.
 CLAIM_STATUSES = ("unknown", "proposed", "inferred", "observed")
+
+NODE_TYPES = frozenset(
+    {
+        "cloud",
+        "organization",
+        "folder",
+        "project",
+        "zone",
+        "account",
+        "region",
+        "vpc",
+        "availability-zone",
+        "subnet",
+        "cluster",
+        "device",
+        "off-cloud",
+        "execution-environment",
+    }
+)
+INFRASTRUCTURE_ROLES = frozenset(
+    {
+        "load-balancer",
+        "api-gateway",
+        "waf",
+        "firewall",
+        "dns",
+        "cdn",
+        "nat",
+        "vpn-gateway",
+        "ingress",
+    }
+)
+_RUNTIME_PARENTS = {"device", "off-cloud", "execution-environment"}
+# Allowed parent types per node type, by the provider of the node's cloud root. Under a
+# device or off-cloud root (provider None) only execution environments nest; every
+# cloud-only type gets an empty set, so it is always out of place there.
+NODE_PARENT_TYPES = {
+    "aws": {
+        "account": {"cloud"},
+        "region": {"account"},
+        "vpc": {"region"},
+        "availability-zone": {"vpc"},
+        "subnet": {"availability-zone", "vpc"},
+        "cluster": {"subnet", "availability-zone", "vpc", "region"},
+        "execution-environment": _RUNTIME_PARENTS,
+    },
+    "gcp": {
+        "organization": {"cloud"},
+        "folder": {"organization", "folder"},
+        "project": {"cloud", "organization", "folder"},
+        "region": {"project"},
+        "vpc": {"project", "region"},
+        "zone": {"region", "vpc"},
+        "subnet": {"region", "zone", "vpc"},
+        "cluster": {"subnet", "zone", "vpc", "region", "project"},
+        "execution-environment": _RUNTIME_PARENTS,
+    },
+    None: {
+        **{t: set() for t in NODE_TYPES - _RUNTIME_PARENTS - {"cloud"}},
+        "execution-environment": _RUNTIME_PARENTS,
+    },
+}
+# Boundaries that belong to the other provider's hierarchy.
+FOREIGN_NODE_TYPES = {
+    "aws": {"organization", "folder", "project", "zone"},
+    "gcp": {"account", "availability-zone"},
+}
+# Structurizr's instance counts: "3", or a range "1..5", "0..N", "2..*".
+INSTANCES_PATTERN = re.compile(r"([1-9][0-9]*)|([0-9]+)\.\.([0-9]+|N|\*)")
 
 
 SLUG_MAX = 80
@@ -108,9 +178,16 @@ def normalized_model(model: dict) -> dict:
     for key in ("assumptions", "gaps"):
         value.setdefault(key, []).sort()
     if isinstance(value.get("deployment"), dict):
-        value["deployment"].setdefault("nodes", []).sort(key=lambda n: n["id"])
-        value["deployment"].setdefault("placements", []).sort(
-            key=lambda p: (p["element_id"], p["node_id"])
+        deployment = value["deployment"]
+        for key in ("environments", "nodes", "infrastructure_nodes", "relationships"):
+            deployment.setdefault(key, []).sort(key=lambda item: str(item.get("id", "")))
+        # By number, so instance 10 follows instance 2.
+        deployment.setdefault("instances", []).sort(
+            key=lambda i: (
+                str(i.get("environment", "")),
+                str(i.get("element_id", "")),
+                i.get("instance_id", 0),
+            )
         )
     return value
 
@@ -139,10 +216,21 @@ def project_model(model: dict, profile: str) -> dict:
         if depth == 1:
             result.pop("deployment")
         else:
-            result["deployment"]["placements"] = [
-                p
-                for p in result["deployment"].get("placements", [])
-                if p.get("element_id") in visible
+            deployment = result["deployment"]
+            deployment["instances"] = [
+                i
+                for i in deployment.get("instances", [])
+                if i.get("element_id") in visible
+            ]
+            kept = {
+                item.get("id")
+                for key in ("nodes", "infrastructure_nodes", "instances")
+                for item in deployment.get(key, [])
+            }
+            deployment["relationships"] = [
+                r
+                for r in deployment.get("relationships", [])
+                if {r.get("source_id"), r.get("destination_id")} <= kept
             ]
     result["gaps"] = [
         g
@@ -309,6 +397,16 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
         return [
             {"code": "model-object", "message": "Model must be an object", "path": ""}
         ]
+    # Before the shape check: a 1.x model fails it everywhere, and this says why.
+    version = model.get("schema_version")
+    if version != SCHEMA_VERSION:
+        message = (
+            "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it "
+            "from its plan with `plan-render`"
+            if version == "2.0"
+            else f"schema_version must be '{SCHEMA_VERSION}'"
+        )
+        return [{"code": "schema-version", "message": message, "path": "schema_version"}]
     from jsonschema import Draft202012Validator
     from .aws import ASSETS
 
@@ -327,8 +425,6 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             }
             for e in shape_errors
         ]
-    if model.get("schema_version") != SCHEMA_VERSION:
-        add("schema-version", "schema_version must be '2.0'", "schema_version")
     system = model.get("system")
     if not isinstance(system, dict):
         add("system-required", "system must be an object", "system")
@@ -392,20 +488,8 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             or not 0 <= e["confidence"] <= 1
         ):
             add("confidence", "Confidence must be between 0 and 1", ident)
-        if e.get("cloud"):
-            from .aws import catalog
-
-            provider = (
-                e["cloud"].get("provider") if isinstance(e["cloud"], dict) else None
-            )
-            if provider not in ("aws", "gcp") or e["cloud"].get(
-                "service"
-            ) not in catalog(provider):
-                add(
-                    "gcp-service" if provider == "gcp" else "aws-service",
-                    f"Invalid {(provider or 'AWS').upper()} service metadata",
-                    ident,
-                )
+        if e.get("cloud") and (problem := _cloud_problem(e["cloud"])):
+            add(*problem, ident)
         for ref in e.get("evidence_ids", []):
             if ref not in evidence:
                 add("evidence-reference", "Unknown evidence id", ident)
@@ -519,118 +603,193 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             add("view-direction", "Direction must be auto, down or right", ident)
     deployment = model.get("deployment")
     if deployment is not None:
-        if (
-            not isinstance(deployment, dict)
-            or not isinstance(deployment.get("nodes"), list)
-            or not isinstance(deployment.get("placements"), list)
-        ):
-            add("deployment-shape", "Deployment requires nodes and placements arrays")
-        else:
-            nodes = {
-                n.get("id"): n
-                for n in deployment["nodes"]
-                if isinstance(n, dict) and isinstance(n.get("id"), str)
-            }
-            if len(nodes) != len(deployment["nodes"]):
-                ids = [n.get("id") if isinstance(n, dict) else None for n in deployment["nodes"]]
-                repeated = sorted({str(i) for i in ids if ids.count(i) > 1})
-                add(
-                    "deployment-id",
-                    "Invalid or duplicate deployment id"
-                    + (": " + ", ".join(repeated) if repeated else ""),
-                    ", ".join(repeated),
-                )
-            # Boundaries that belong to the other provider's hierarchy.
-            foreign = {
-                "aws": {"organization", "folder", "project", "zone"},
-                "gcp": {"account", "availability-zone"},
-            }.get(deployment.get("provider"), set())
-            for nid, node in nodes.items():
-                if not ID_PATTERN.fullmatch(nid) or node.get("type") not in {
-                    "cloud",
-                    "organization",
-                    "folder",
-                    "project",
-                    "zone",
-                    "account",
-                    "region",
-                    "vpc",
-                    "availability-zone",
-                    "subnet",
-                    "cluster",
-                    "device",
-                    "off-cloud",
-                    "execution-environment",
-                    "deployment-group",
-                }:
-                    add("deployment-node", "Unsupported deployment node", nid)
-                elif node.get("type") in foreign:
-                    add(
-                        "deployment-node",
-                        f"{node['type']} nodes are not part of a "
-                        f"{deployment['provider']} deployment",
-                        nid,
-                    )
-                parent_types = {
-                    "account": {"cloud"},
-                    "region": {"account"},
-                    "vpc": {"region"},
-                    "availability-zone": {"vpc"},
-                    "subnet": {"availability-zone", "vpc"},
-                    "cluster": {"subnet", "availability-zone", "vpc", "region"},
-                    "execution-environment": {"device", "off-cloud", "execution-environment"},
-                }
-                if deployment.get("provider") == "gcp":
-                    parent_types = {
-                        "organization": {"cloud"},
-                        "folder": {"organization", "folder"},
-                        "project": {"cloud", "organization", "folder"},
-                        "region": {"project"},
-                        "vpc": {"project", "region"},
-                        "zone": {"region", "vpc"},
-                        "subnet": {"region", "zone", "vpc"},
-                        "cluster": {"subnet", "zone", "vpc", "region", "project"},
-                        "execution-environment": {"device", "off-cloud", "execution-environment"},
-                    }
-                if (
-                    node.get("type") in parent_types
-                    and nodes.get(node.get("parent_id"), {}).get("type")
-                    not in parent_types[node["type"]]
-                ):
-                    add("deployment-hierarchy", "Invalid deployment boundary parent type", nid)
-                seen, parent = {nid}, node.get("parent_id")
-                while parent:
-                    if parent in seen or parent not in nodes:
-                        add(
-                            "deployment-parent",
-                            "Missing or cyclic deployment parent",
-                            nid,
-                        )
-                        break
-                    seen.add(parent)
-                    parent = nodes[parent].get("parent_id")
-            placements = set()
-            for p in deployment["placements"]:
-                if (
-                    not isinstance(p, dict)
-                    or elements.get(p.get("element_id"), {}).get("type") != "container"
-                    or p.get("node_id") not in nodes
-                ):
-                    where = (
-                        f"{p.get('element_id')} -> {p.get('node_id')}"
-                        if isinstance(p, dict)
-                        else ""
-                    )
-                    add(
-                        "deployment-placement",
-                        "Placements require a container and existing node",
-                        where,
-                    )
-                    continue
-                pair = p["element_id"]
-                if pair in placements:
-                    add("deployment-placement", "Duplicate placement", pair)
-                placements.add(pair)
+        _deployment_findings(deployment, elements, relationships, evidence, add)
     if contains_secret(json.dumps(model, ensure_ascii=False)):
         add("credential", "Credential-like value must be redacted")
     return findings
+
+
+def _cloud_problem(cloud) -> tuple[str, str] | None:
+    """The finding code and message for cloud metadata outside the bundled catalog."""
+    from .aws import catalog
+
+    provider = cloud.get("provider") if isinstance(cloud, dict) else None
+    if provider not in ("aws", "gcp") or cloud.get("service") not in catalog(provider):
+        return (
+            "gcp-service" if provider == "gcp" else "aws-service",
+            f"Invalid {(provider or 'AWS').upper()} service metadata",
+        )
+    return None
+
+
+def _instances_problem(value: str) -> bool:
+    match = INSTANCES_PATTERN.fullmatch(value)
+    if not match:
+        return True
+    low, high = match.group(2), match.group(3)
+    return bool(low and high.isdigit() and int(low) > int(high))
+
+
+# Deployment relationship endpoints the Structurizr DSL allows. Instance to instance
+# is allowed too, but only as an implied link (linked_relationship_id set).
+DEPLOYMENT_LINKS = {
+    ("node", "node"),
+    ("infrastructure", "node"),
+    ("infrastructure", "infrastructure"),
+    ("infrastructure", "instance"),
+    ("instance", "infrastructure"),
+}
+
+
+def _deployment_findings(deployment, elements, relationships, evidence, add) -> None:
+    """Semantic checks of a schema 3.0 deployment; the JSON schema already checked its shape."""
+    envs = {}
+    for env in deployment["environments"]:
+        ident = env["id"]
+        if not ID_PATTERN.fullmatch(ident):
+            add("deployment-id", "Deployment ids must be kebab-case", ident)
+        if ident in envs:
+            add("deployment-environment", f"Duplicate environment {ident}", ident)
+        envs[ident] = env
+        if not env["name"].strip():
+            add("deployment-environment", "Environment name required", ident)
+        groups = env.get("deployment_groups", [])
+        if len(groups) != len(set(groups)):
+            add("deployment-environment", "Duplicate deployment group", ident)
+    if not envs:
+        add("deployment-environment", "Deployment requires at least one environment")
+
+    kinds = ("nodes", "infrastructure_nodes", "instances", "relationships")
+    items = {kind: {} for kind in kinds}
+    ids = list(elements)
+    for kind in kinds:
+        for item in deployment[kind]:
+            ident = item["id"]
+            ids.append(ident)
+            items[kind][ident] = item
+            if not ID_PATTERN.fullmatch(ident):
+                add("deployment-id", "Deployment ids must be kebab-case", ident)
+            if item["environment"] not in envs:
+                add("deployment-environment", "Unknown environment", ident)
+            if any(ref not in evidence for ref in item.get("evidence_ids", [])):
+                add("evidence-reference", "Unknown deployment evidence", ident)
+    # One id namespace: element and deployment ids name scene boxes side by side.
+    repeated = sorted(i for i, n in Counter(ids).items() if n > 1)
+    if repeated:
+        add(
+            "deployment-id",
+            "Duplicate id across elements and deployment: " + ", ".join(repeated),
+            ", ".join(repeated),
+        )
+    nodes, infra, instances, links = (items[kind] for kind in kinds)
+
+    def in_env(item, ref, pool):
+        return ref in pool and pool[ref]["environment"] == item["environment"]
+
+    for nid, node in nodes.items():
+        typ, parent_id = node["type"], node.get("parent_id")
+        root, seen, parent = node, {nid}, parent_id
+        while parent:
+            if parent in seen or parent not in nodes:
+                add("deployment-parent", "Missing or cyclic deployment parent", nid)
+                root = None
+                break
+            seen.add(parent)
+            root, parent = nodes[parent], nodes[parent].get("parent_id")
+        if parent_id in nodes and not in_env(node, parent_id, nodes):
+            add("deployment-parent", "Parent node is in another environment", nid)
+        if typ not in NODE_TYPES:
+            add("deployment-node", "Unsupported deployment node", nid)
+            continue
+        if typ == "cloud" and (not node.get("provider") or parent_id):
+            add("deployment-node", "Cloud nodes need a provider and no parent", nid)
+        if typ != "cloud" and node.get("provider"):
+            add("deployment-node", "Only cloud nodes take a provider", nid)
+        if "instances" in node and _instances_problem(node["instances"]):
+            add("deployment-instances", "instances must be like 3, 1..5, 0..N or 2..*", nid)
+        provider = root.get("provider") if root and root["type"] == "cloud" else None
+        rules = NODE_PARENT_TYPES[provider]
+        if typ in FOREIGN_NODE_TYPES.get(provider, ()):
+            add(
+                "deployment-node",
+                f"{typ} nodes are not part of a {provider} deployment",
+                nid,
+            )
+        elif typ in rules and nodes.get(parent_id, {}).get("type") not in rules[typ]:
+            add("deployment-hierarchy", "Invalid deployment boundary parent type", nid)
+
+    for ident, item in infra.items():
+        if not in_env(item, item["parent_id"], nodes):
+            add(
+                "deployment-infrastructure",
+                "Infrastructure nodes need a parent node in the same environment",
+                ident,
+            )
+        if item["role"] not in INFRASTRUCTURE_ROLES:
+            add("deployment-infrastructure", "Unsupported infrastructure role", ident)
+        if item.get("cloud") and (problem := _cloud_problem(item["cloud"])):
+            add(*problem, ident)
+
+    placed, numbers = set(), defaultdict(list)
+    for ident, item in instances.items():
+        env, element = item["environment"], item["element_id"]
+        if elements.get(element, {}).get("type") not in ("container", "software_system"):
+            add(
+                "deployment-instance",
+                "Instances need a container or software system",
+                ident,
+            )
+        if not in_env(item, item["node_id"], nodes):
+            add(
+                "deployment-instance",
+                "Instances need a node in the same environment",
+                ident,
+            )
+        pair = (env, element, item["node_id"])
+        if pair in placed:
+            add(
+                "deployment-instance",
+                "Element already has an instance on this node; use the node's instances count",
+                ident,
+            )
+        placed.add(pair)
+        numbers[env, element].append(item["instance_id"])
+        declared = envs.get(env, {}).get("deployment_groups", [])
+        if any(g not in declared for g in item.get("deployment_groups", [])):
+            add("deployment-instance", "Undeclared deployment group", ident)
+    for (env, element), got in sorted(numbers.items()):
+        if sorted(got) != list(range(1, len(got) + 1)):
+            add(
+                "deployment-instance",
+                "instance_id must run 1..n per element and environment",
+                f"{env}/{element}",
+            )
+
+    kind_of = {
+        **{i: "node" for i in nodes},
+        **{i: "infrastructure" for i in infra},
+        **{i: "instance" for i in instances},
+    }
+    pool = {**nodes, **infra, **instances}
+    for ident, rel in links.items():
+        ends = (rel["source_id"], rel["destination_id"])
+        if not all(in_env(rel, end, pool) for end in ends):
+            add(
+                "deployment-relationship",
+                "Relationship endpoints must exist in its environment",
+                ident,
+            )
+            continue
+        linked = rel.get("linked_relationship_id")
+        pair = tuple(kind_of[end] for end in ends)
+        if pair not in DEPLOYMENT_LINKS and not (
+            pair == ("instance", "instance") and linked is not None
+        ):
+            add(
+                "deployment-relationship",
+                f"A {pair[0]} cannot link to a {pair[1]}"
+                + (" without linked_relationship_id" if pair == ("instance", "instance") else ""),
+                ident,
+            )
+        if linked is not None and linked not in relationships:
+            add("deployment-relationship", "Unknown linked relationship", ident)
