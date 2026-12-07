@@ -30,12 +30,9 @@ def _cells(shape) -> dict:
     return {c.get("N"): c.get("V") for c in shape.findall("v:Cell", NS)}
 
 
-def _shapes(page, prefix) -> dict:
-    return {
-        s.get("NameU")[len(prefix) :]: s
-        for s in page.findall("v:Shapes/v:Shape", NS)
-        if (s.get("NameU") or "").startswith(prefix)
-    }
+def _shapes(page) -> dict:
+    """Shapes by name: a shape is named by its scene id (the model id)."""
+    return {s.get("NameU"): s for s in page.findall("v:Shapes/v:Shape", NS) if s.get("NameU")}
 
 
 def _container_scene(model):
@@ -69,18 +66,19 @@ def test_vsdx_package_shapes_geometry_and_glue(model):
     assert "application/vnd.ms-visio.page+xml" in types
 
     page = _page(data)
-    boxes, edges = _shapes(page, "box-"), _shapes(page, "edge-")
-    assert set(boxes) == {b.id for b in scene.boxes}
-    assert set(edges) == {e.id for e in scene.edges if e.points}
+    boxes = edges = _shapes(page)
+    assert set(boxes) == {b.id for b in scene.boxes} | {
+        e.id for e in scene.edges if e.points
+    } | {"Title", "Notation key"}
     ids = {s.get("NameU"): s.get("ID") for s in page.findall("v:Shapes/v:Shape", NS)}
     connects = {
         (c.get("FromSheet"), c.get("FromCell")): c.get("ToSheet")
         for c in page.findall("v:Connects/v:Connect", NS)
     }
     for edge in scene.edges:
-        sheet = ids[f"edge-{edge.id}"]
-        assert connects[(sheet, "BeginX")] == ids[f"box-{edge.source_id}"]
-        assert connects[(sheet, "EndX")] == ids[f"box-{edge.destination_id}"]
+        sheet = ids[edge.id]
+        assert connects[(sheet, "BeginX")] == ids[edge.source_id]
+        assert connects[(sheet, "EndX")] == ids[edge.destination_id]
         cells = _cells(edges[edge.id])
         assert float(cells["BeginX"]) == pytest.approx(edge.points[0][0] / 96, abs=1e-5)
         assert float(cells["EndY"]) == pytest.approx(
@@ -122,7 +120,7 @@ def test_vsdx_arrow_labels_are_connector_text(model):
     labelled = [e for e in scene.edges if e.points and e.label]
     assert labelled
     page = _page(render_scene_vsdx(scene))
-    edges = _shapes(page, "edge-")
+    edges = _shapes(page)
     for edge in labelled:
         shape = edges[edge.id]
         assert "".join(shape.find("v:Text", NS).itertext()) == edge.label.label.plain()
@@ -144,7 +142,7 @@ def test_vsdx_arrow_labels_are_connector_text(model):
     others = [
         "".join(t.itertext())
         for s in page.findall("v:Shapes/v:Shape", NS)
-        if not (s.get("NameU") or "").startswith("edge-")
+        if s.get("NameU") not in {e.id for e in scene.edges}
         for t in s.findall("v:Text", NS)
     ]
     assert not {e.label.label.plain() for e in labelled} & set(others)
@@ -163,10 +161,11 @@ def test_vsdx_claim_cues(plan):
     ident = next(e["id"] for e in model["elements"] if e["name"] == target)
     scene = _container_scene(model)
     page = _page(renderers.scene_vsdx(scene))
-    boxes = _shapes(page, "box-")
+    boxes = _shapes(page)
     claimed_box = next(b for b in scene.boxes if (b.element or {}).get("id") == ident)
     assert _cells(boxes[claimed_box.id])["LinePattern"] == "3"
-    assert any(_cells(s)["LinePattern"] == "3" for s in _shapes(page, "edge-").values())
+    edges = {e.id for e in scene.edges}
+    assert any(_cells(s)["LinePattern"] == "3" for n, s in _shapes(page).items() if n in edges)
     text = "".join(page.itertext())
     assert "«proposed»" in text and "claim not observed" in text
 
@@ -243,3 +242,84 @@ def test_scenario_render_visio(inputs, tmp_path, capsys):
         "scenario.vsdx",
     ]
     assert "Submit order" in "".join(_page((output / "scenario.vsdx").read_bytes()).itertext())
+
+
+def _data(shape) -> dict:
+    """Shape data rows: name -> value."""
+    return {
+        row.get("N"): row.find("v:Cell[@N='Value']", NS).get("V")
+        for row in shape.findall("v:Section[@N='Property']/v:Row", NS)
+    }
+
+
+def _layer_member(shape) -> str:
+    cell = shape.find("v:Section[@N='LayerMem']/v:Row/v:Cell[@N='LayerMember']", NS)
+    return cell.get("V") if cell is not None else ""
+
+
+def test_vsdx_shapes_carry_c4_data_and_claim_layers(plan):
+    claimed = deepcopy(plan)
+    claimed["containers"][2]["status"] = "proposed"
+    claimed["flows"][0]["status"] = "inferred"
+    model, _ = compile_plan(claimed)
+    scene = _container_scene(model)
+    evidence = renderers.evidence_references(model)
+    data = render_scene_vsdx(scene, evidence=evidence)
+    assert data == render_scene_vsdx(scene, evidence=evidence)  # byte-identical across runs
+    package = _package(data)
+    page = ET.fromstring(package["visio/pages/page1.xml"])
+    shapes = _shapes(page)
+    elements = {e["id"]: e for e in model["elements"]}
+    for box in scene.boxes:
+        element = elements[box.id]
+        rows = _data(shapes[box.id])
+        assert rows["C4Name"] == element["name"] and rows["ElementId"] == element["id"]
+        assert rows["Evidence"] == "; ".join(evidence[i] for i in element["evidence_ids"])
+        layers = set(_layer_member(shapes[box.id]).split(";")) - {""}
+        status = element.get("status")
+        assert ("1" in layers) == (status == "proposed")
+        assert ("3" in layers) == (box.role == "frame")
+    proposed = next(e["id"] for e in model["elements"] if e.get("status") == "proposed")
+    assert _data(shapes[proposed])["Status"] == "proposed"
+    for edge in scene.edges:
+        rows = _data(shapes[edge.id])
+        assert (rows["C4Type"], rows["ElementId"]) == ("Relationship", edge.element["id"])
+    assert any(_layer_member(shapes[e.id]) == "1" for e in scene.edges)
+    # Visio expects a shape's cells before its sections and its text after them.
+    order = {"Cell": 0, "Section": 2, "Text": 3}
+    for shape in shapes.values():
+        ranks = [order.get(part.tag.split("}")[1], 4) for part in shape]
+        assert ranks == sorted(ranks)
+    pages = ET.fromstring(package["visio/pages/pages.xml"])
+    names = [c.get("V") for c in pages.findall(".//v:Section[@N='Layer']/v:Row/v:Cell[@N='Name']", NS)]
+    assert names == ["Observed", "Not observed", "Infrastructure", "Frames"]
+
+
+def test_vsdx_deployment_cards_name_their_element_and_infrastructure_layer():
+    from test_deployment_views import production
+
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    model = production()
+    scene = build_cloud_scene(model, environment="production")
+    shapes = _shapes(_page(render_scene_vsdx(scene)))
+    instances = {i["id"]: i for i in model["deployment"]["instances"]}
+    infrastructure = {n["id"] for n in model["deployment"]["infrastructure_nodes"]}
+    for box in scene.boxes:
+        rows = _data(shapes[box.id])
+        if box.id in instances:
+            assert rows["ElementId"] == instances[box.id]["element_id"]
+        if box.id in infrastructure:
+            assert rows["C4Type"] == "Infrastructure Node"
+            assert "2" in _layer_member(shapes[box.id]).split(";")
+
+
+def test_vsdx_names_stay_unique():
+    from architecture_suite.scene import Box, Edge, Scene
+    from architecture_suite.style import Label, TextLine
+
+    boxes = [Box(i, "card", 0, 100 + 100 * n, 200, 80, Label([TextLine(i)])) for n, i in enumerate("ab")]
+    edges = [Edge("a", "a", "b", [(100, 180), (100, 200)])]
+    page = _page(render_scene_vsdx(Scene("t", 400, 400, boxes, edges)))
+    names = [s.get("NameU") for s in page.findall("v:Shapes/v:Shape", NS)]
+    assert names == ["Title", "a", "b", "a_2", "Notation key"]

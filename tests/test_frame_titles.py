@@ -73,7 +73,7 @@ def test_every_format_draws_the_moved_title_where_the_scene_puts_it():
     assert frame.title_dx and f"{side}={abs(2 * frame.title_dx)};" in style
     with zipfile.ZipFile(io.BytesIO(render_scene_vsdx(scene))) as package:
         page = package.read("visio/pages/page1.xml").decode()
-    shape = page.split('Name="box-vpc"', 1)[1].split("</Shape>", 1)[0]
+    shape = page.split('Name="vpc"', 1)[1].split("</Shape>", 1)[0]
     pin = float(shape.split('N="TxtPinX" V="', 1)[1].split('"', 1)[0])
     assert round(pin * 96, 3) == round(frame.width / 2 + frame.title_dx, 3)
 

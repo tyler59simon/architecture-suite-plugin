@@ -173,7 +173,7 @@ def _cmd_extension(args):
                 if fmt == "svg"
                 else (lambda: render_scene_drawio(scene(), evidence_references(model)))
                 if fmt == "drawio"
-                else (lambda: scene_vsdx(scene()))
+                else (lambda: scene_vsdx(scene(), evidence=evidence_references(model)))
                 if fmt == "visio"
                 else None
             )

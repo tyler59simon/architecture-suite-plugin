@@ -641,6 +641,26 @@ def _vsdx_package(scene: Scene, page_xml: ET.Element, media: dict, icons: dict) 
     _cell(sheet, "PageScale", 1, "IN")
     _cell(sheet, "DrawingScale", 1, "IN")
     _cells(sheet, (("DrawingSizeType", 3), ("DrawingScaleType", 0)))
+    # Layers let Visio show, hide or lock observed and unobserved claims, infrastructure
+    # and frames; Color 255 keeps each shape's own colour.
+    layers = ET.SubElement(sheet, "Section", N="Layer")
+    for index, name in enumerate(VISIO_LAYERS):
+        row = ET.SubElement(layers, "Row", IX=str(index))
+        _cells(row, (("Name", name), ("NameUniv", name)))
+        _cells(
+            row,
+            (
+                ("Color", 255),
+                ("Status", 0),
+                ("Visible", 1),
+                ("Print", 1),
+                ("Active", 0),
+                ("Lock", 0),
+                ("Snap", 1),
+                ("Glue", 1),
+                ("ColorTrans", 0),
+            ),
+        )
     ET.SubElement(page, "Rel", {"r:id": "rId1"})
 
     core = ET.Element(
@@ -721,9 +741,51 @@ def _vsdx_package(scene: Scene, page_xml: ET.Element, media: dict, icons: dict) 
     return buffer.getvalue()
 
 
-def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> bytes:
-    """Editable Visio drawing: shapes, glued connectors, text and PNG icons (name -> PNG)."""
+# Layers on every page, in index order; a shape's LayerMember lists these indexes.
+VISIO_LAYERS = ("Observed", "Not observed", "Infrastructure", "Frames")
+# Visio expects a shape's parts in this order.
+SHAPE_PART_ORDER = {"Cell": 0, "Trigger": 1, "Section": 2, "Text": 3, "ForeignData": 4}
+
+
+def _layers(role: str, item: dict | None) -> str:
+    item = item or {}
+    status = item.get("status")
+    layers = [0] if status == "observed" else [1] if claim_cue(status) else []
+    if item.get("type") == "infrastructure_node":
+        layers.append(2)
+    if role == "frame":
+        layers.append(3)
+    return ";".join(map(str, layers))
+
+
+def _shape_data(shape, item: dict, evidence: dict, **fields: str) -> None:
+    """Visio shape data (the Shape Data window): the C4 fields, claim status, evidence
+    and model id, as text."""
+    references = [evidence.get(i, i) for i in item.get("evidence_ids", [])]
+    rows = {
+        **fields,
+        "C4Technology": item.get("technology", ""),
+        "C4Description": item.get("description", ""),
+        "Status": item.get("status", ""),
+        "Evidence": "; ".join(references),
+    }
+    section = ET.SubElement(shape, "Section", N="Property")
+    for name, value in rows.items():
+        row = ET.SubElement(section, "Row", N=name)
+        _cells(row, (("Label", name), ("Prompt", ""), ("Type", 0), ("Invisible", 0)))
+        _cell(row, "Value", safe_text(value), "STR")
+
+
+def render_scene_vsdx(
+    scene: Scene,
+    icons: dict[str, bytes] | None = None,
+    evidence: dict[str, str] | None = None,
+) -> bytes:
+    """Editable Visio drawing: shapes, glued connectors, text and PNG icons (name -> PNG).
+    Shapes are named by scene id and carry shape data and layers; `evidence` maps
+    evidence ids to the references shown in their Evidence data."""
     icons = icons or {}
+    evidence = evidence or {}
     page_height = scene.height
     page_xml = ET.Element("PageContents", {"xmlns": VISIO_NS, "xmlns:r": OFFICE_REL})
     shapes = ET.SubElement(page_xml, "Shapes")
@@ -731,6 +793,14 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
     used = sorted({b.label.icon for b in scene.boxes if b.label.icon in icons})
     media = {name: f"rId{i + 1}" for i, name in enumerate(used)}
     ids = iter(range(1, 10**9))
+    names = {"Title", "Notation key"}
+
+    def unique(name: str) -> str:
+        candidate, n = name, 2
+        while candidate in names:
+            candidate, n = f"{name}_{n}", n + 1
+        names.add(candidate)
+        return candidate
 
     def new_shape(kind="Shape", name=None):
         ident = next(ids)
@@ -739,6 +809,11 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
         if name:
             attrs.update(NameU=name, Name=name)
         return ident, ET.SubElement(shapes, "Shape", attrs)
+
+    def membership(shape, layers: str) -> None:
+        if layers:
+            row = ET.SubElement(ET.SubElement(shape, "Section", N="LayerMem"), "Row", IX="0")
+            _cell(row, "LayerMember", layers)
 
     def shape2d(x, y, w, h, *, kind="Shape", name=None):
         ident, shape = new_shape(kind, name)
@@ -781,8 +856,22 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
     # Scene preorder puts frames before their children, so they stay underneath.
     for box in scene.boxes:
         shape_kind, line_color, fill = box_style(box)
-        ident, shape = shape2d(box.x, box.y, box.width, box.height, name=f"box-{box.id}")
+        ident, shape = shape2d(box.x, box.y, box.width, box.height, name=unique(box.id))
         box_ids[box.id] = ident
+        if box.element:
+            element = box.element
+            _shape_data(
+                shape,
+                element,
+                evidence,
+                C4Name=element.get("name", ""),
+                C4Type=_c4_type(box) or "",
+                # An instance card's id is the instance's; ElementId is the element's.
+                ElementId=""
+                if element.get("type") == "group"
+                else element.get("element_id", element.get("id", "")),
+            )
+        membership(shape, _layers(box.role, box.element))
         if box.role == "panel-title":
             text_only(shape)
         else:
@@ -842,7 +931,16 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
         length = math.hypot(ex - bx, ey - by)
         angle = math.atan2(ey - by, ex - bx) if length else 0.0
         cos, sin = math.cos(angle), math.sin(angle)
-        ident, shape = new_shape(name=f"edge-{edge.id}")
+        ident, shape = new_shape(name=unique(edge.id))
+        if edge.element is not None:
+            _shape_data(
+                shape,
+                edge.element,
+                evidence,
+                C4Type="Relationship",
+                ElementId=edge.element.get("id", ""),
+            )
+        membership(shape, _layers("edge", edge.element))
         _cells(
             shape,
             (
@@ -921,4 +1019,6 @@ def render_scene_vsdx(scene: Scene, icons: dict[str, bytes] | None = None) -> by
         section = ET.SubElement(page_xml, "Connects")
         for attrs in connects:
             ET.SubElement(section, "Connect", attrs)
+    for shape in shapes:
+        shape[:] = sorted(shape, key=lambda part: SHAPE_PART_ORDER.get(part.tag, 5))
     return _vsdx_package(scene, page_xml, media, icons)

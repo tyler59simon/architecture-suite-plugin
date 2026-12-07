@@ -902,14 +902,14 @@ def evidence_references(model: dict) -> dict[str, str]:
     return {e["id"]: e.get("reference") or e["id"] for e in model.get("evidence", [])}
 
 
-def scene_vsdx(scene, *, page=None) -> bytes:
+def scene_vsdx(scene, *, page=None, evidence=None) -> bytes:
     """Visio export; icons are rasterized offline, only when the scene has some."""
     if not any(box.label.icon for box in scene.boxes):
-        return render_scene_vsdx(scene)
+        return render_scene_vsdx(scene, evidence=evidence)
     if page is None:
         with raster_page() as active:
-            return render_scene_vsdx(scene, rasterize_icons(scene, active))
-    return render_scene_vsdx(scene, rasterize_icons(scene, page))
+            return render_scene_vsdx(scene, rasterize_icons(scene, active), evidence)
+    return render_scene_vsdx(scene, rasterize_icons(scene, page), evidence)
 
 
 def render_artifacts(
@@ -942,7 +942,9 @@ def render_artifacts(
                     # Icon-free drawings need no rasterizing; share one engine otherwise.
                     if page is None and any(b.label.icon for b in scene.boxes):
                         page = stack.enter_context(raster_page())
-                    path.write_bytes(scene_vsdx(scene, page=page))
+                    path.write_bytes(
+                        scene_vsdx(scene, page=page, evidence=evidence_references(model))
+                    )
                 elif fmt == "png":
                     render_svg_png(
                         render_scene_svg(scene),
