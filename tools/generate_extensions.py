@@ -86,6 +86,24 @@ commands = [
         "--output",
         str(out / "infrastructure"),
     ],
+    # Terraform drafts a deployment too: VPC, zones and subnets as nodes, the load
+    # balancer as infrastructure, the Auto Scaling group and ECS service placed per subnet.
+    [
+        "import-infra",
+        "--input",
+        str(out / "infrastructure-inputs/aws-terraform-plan.json"),
+        "--output",
+        str(out / "infrastructure-aws"),
+    ],
+    [
+        "plan-render",
+        "--plan",
+        str(out / "infrastructure-aws/architecture-plan.md"),
+        "--output",
+        str(out / "infrastructure-aws/diagrams"),
+        "--level",
+        "all",
+    ],
     [
         "check",
         "--model",

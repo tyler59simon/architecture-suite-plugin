@@ -84,7 +84,8 @@ NODE_PARENT_TYPES = {
         "availability-zone": {"vpc"},
         "subnet": {"availability-zone", "vpc"},
         "cluster": {"subnet", "availability-zone", "vpc", "region"},
-        "execution-environment": _RUNTIME_PARENTS,
+        # Pods in a cluster, tasks or instances in a subnet.
+        "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet"},
     },
     "gcp": {
         "organization": {"cloud"},
@@ -95,7 +96,7 @@ NODE_PARENT_TYPES = {
         "zone": {"region", "vpc"},
         "subnet": {"region", "zone", "vpc"},
         "cluster": {"subnet", "zone", "vpc", "region", "project"},
-        "execution-environment": _RUNTIME_PARENTS,
+        "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet"},
     },
     None: {
         **{t: set() for t in NODE_TYPES - _RUNTIME_PARENTS - {"cloud"}},

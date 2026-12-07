@@ -1,0 +1,281 @@
+{
+  "format_version": "1.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "google_compute_network.shop",
+          "mode": "managed",
+          "type": "google_compute_network",
+          "name": "shop",
+          "values": {
+            "project": "acme-shop-prod",
+            "auto_create_subnetworks": false
+          }
+        },
+        {
+          "address": "google_compute_subnetwork.app",
+          "mode": "managed",
+          "type": "google_compute_subnetwork",
+          "name": "app",
+          "values": {
+            "project": "acme-shop-prod",
+            "region": "europe-west1",
+            "ip_cidr_range": "10.30.0.0/20"
+          }
+        },
+        {
+          "address": "google_container_cluster.main",
+          "mode": "managed",
+          "type": "google_container_cluster",
+          "name": "main",
+          "values": {
+            "project": "acme-shop-prod",
+            "location": "europe-west1"
+          }
+        },
+        {
+          "address": "google_compute_instance_template.web",
+          "mode": "managed",
+          "type": "google_compute_instance_template",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod",
+            "machine_type": "e2-small"
+          }
+        },
+        {
+          "address": "google_compute_region_instance_group_manager.web",
+          "mode": "managed",
+          "type": "google_compute_region_instance_group_manager",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod",
+            "region": "europe-west1",
+            "target_size": 3
+          }
+        },
+        {
+          "address": "google_compute_security_policy.edge",
+          "mode": "managed",
+          "type": "google_compute_security_policy",
+          "name": "edge",
+          "values": {
+            "project": "acme-shop-prod"
+          }
+        },
+        {
+          "address": "google_compute_backend_service.web",
+          "mode": "managed",
+          "type": "google_compute_backend_service",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod",
+            "protocol": "HTTP"
+          }
+        },
+        {
+          "address": "google_compute_url_map.web",
+          "mode": "managed",
+          "type": "google_compute_url_map",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod"
+          }
+        },
+        {
+          "address": "google_compute_target_http_proxy.web",
+          "mode": "managed",
+          "type": "google_compute_target_http_proxy",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod"
+          }
+        },
+        {
+          "address": "google_compute_global_forwarding_rule.web",
+          "mode": "managed",
+          "type": "google_compute_global_forwarding_rule",
+          "name": "web",
+          "values": {
+            "project": "acme-shop-prod",
+            "port_range": "80"
+          }
+        },
+        {
+          "address": "google_cloud_run_v2_service.api",
+          "mode": "managed",
+          "type": "google_cloud_run_v2_service",
+          "name": "api",
+          "values": {
+            "project": "acme-shop-prod",
+            "location": "europe-west1"
+          }
+        }
+      ]
+    }
+  },
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "google_compute_network.shop",
+          "mode": "managed",
+          "type": "google_compute_network",
+          "name": "shop",
+          "expressions": {}
+        },
+        {
+          "address": "google_compute_subnetwork.app",
+          "mode": "managed",
+          "type": "google_compute_subnetwork",
+          "name": "app",
+          "expressions": {
+            "network": {
+              "references": [
+                "google_compute_network.shop.id",
+                "google_compute_network.shop"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_container_cluster.main",
+          "mode": "managed",
+          "type": "google_container_cluster",
+          "name": "main",
+          "expressions": {
+            "network": {
+              "references": [
+                "google_compute_network.shop.id",
+                "google_compute_network.shop"
+              ]
+            },
+            "subnetwork": {
+              "references": [
+                "google_compute_subnetwork.app.id",
+                "google_compute_subnetwork.app"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_compute_instance_template.web",
+          "mode": "managed",
+          "type": "google_compute_instance_template",
+          "name": "web",
+          "expressions": {
+            "network_interface": [
+              {
+                "subnetwork": {
+                  "references": [
+                    "google_compute_subnetwork.app.id",
+                    "google_compute_subnetwork.app"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "google_compute_region_instance_group_manager.web",
+          "mode": "managed",
+          "type": "google_compute_region_instance_group_manager",
+          "name": "web",
+          "expressions": {
+            "version": [
+              {
+                "instance_template": {
+                  "references": [
+                    "google_compute_instance_template.web.id",
+                    "google_compute_instance_template.web"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "google_compute_security_policy.edge",
+          "mode": "managed",
+          "type": "google_compute_security_policy",
+          "name": "edge",
+          "expressions": {}
+        },
+        {
+          "address": "google_compute_backend_service.web",
+          "mode": "managed",
+          "type": "google_compute_backend_service",
+          "name": "web",
+          "expressions": {
+            "backend": [
+              {
+                "group": {
+                  "references": [
+                    "google_compute_region_instance_group_manager.web.id",
+                    "google_compute_region_instance_group_manager.web"
+                  ]
+                }
+              }
+            ],
+            "security_policy": {
+              "references": [
+                "google_compute_security_policy.edge.id",
+                "google_compute_security_policy.edge"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_compute_url_map.web",
+          "mode": "managed",
+          "type": "google_compute_url_map",
+          "name": "web",
+          "expressions": {
+            "default_service": {
+              "references": [
+                "google_compute_backend_service.web.id",
+                "google_compute_backend_service.web"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_compute_target_http_proxy.web",
+          "mode": "managed",
+          "type": "google_compute_target_http_proxy",
+          "name": "web",
+          "expressions": {
+            "url_map": {
+              "references": [
+                "google_compute_url_map.web.id",
+                "google_compute_url_map.web"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_compute_global_forwarding_rule.web",
+          "mode": "managed",
+          "type": "google_compute_global_forwarding_rule",
+          "name": "web",
+          "expressions": {
+            "target": {
+              "references": [
+                "google_compute_target_http_proxy.web.id",
+                "google_compute_target_http_proxy.web"
+              ]
+            }
+          }
+        },
+        {
+          "address": "google_cloud_run_v2_service.api",
+          "mode": "managed",
+          "type": "google_cloud_run_v2_service",
+          "name": "api",
+          "expressions": {}
+        }
+      ]
+    }
+  }
+}

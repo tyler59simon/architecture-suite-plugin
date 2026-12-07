@@ -474,3 +474,17 @@ def test_devices_and_sites_are_roots_or_sit_in_an_off_cloud_node(nodes, ok):
     else:
         with pytest.raises(PlanError, match="Devices and off-cloud nodes are roots"):
             compile_plan(plan)
+
+
+@pytest.mark.parametrize("provider", ["aws", "gcp"])
+@pytest.mark.parametrize("parent, ok", [("cluster", True), ("subnet", True), ("vpc", False)])
+def test_execution_environments_sit_in_clusters_and_subnets(provider, parent, ok):
+    root = {"aws": ("account", "region"), "gcp": ("project", "region")}[provider]
+    chain = {"cluster": ["vpc", "subnet", "cluster"], "subnet": ["vpc", "subnet"],
+             "vpc": ["vpc"]}[parent]
+    leaf = {"name": "Pods", "type": "execution-environment", "instances": 3}
+    for depth, kind in reversed(list(enumerate([*root, *chain]))):
+        leaf = {"name": f"{kind}-{depth}", "type": kind, "children": [leaf]}
+    plan = paystream({"provider": provider, "nodes": [leaf], "placements": [
+        {"element": "Payments API", "node": "Pods"}]})
+    assert ("deployment-hierarchy" not in lint_codes(plan)) is ok

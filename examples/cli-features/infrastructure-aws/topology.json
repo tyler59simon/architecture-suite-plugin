@@ -1,0 +1,288 @@
+{
+  "schema_version": "architecture-topology/v1",
+  "resources": [
+    {
+      "id": "input-0-aws-vpc-main",
+      "type": "aws_vpc",
+      "properties": {
+        "cidr_block": "10.20.0.0/16",
+        "tags": {
+          "Name": "shop-vpc"
+        }
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-subnet-app-a",
+      "type": "aws_subnet",
+      "properties": {
+        "availability_zone": "eu-west-1a",
+        "cidr_block": "10.20.1.0/24"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": "input-0-aws-vpc-main"
+    },
+    {
+      "id": "input-0-aws-subnet-app-b",
+      "type": "aws_subnet",
+      "properties": {
+        "availability_zone": "eu-west-1b",
+        "cidr_block": "10.20.2.0/24"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": "input-0-aws-vpc-main"
+    },
+    {
+      "id": "input-0-aws-lb-web",
+      "type": "aws_lb",
+      "properties": {
+        "load_balancer_type": "application",
+        "internal": false
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-lb-target-group-web",
+      "type": "aws_lb_target_group",
+      "properties": {
+        "port": 8080,
+        "protocol": "HTTP"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-lb-listener-https",
+      "type": "aws_lb_listener",
+      "properties": {
+        "port": 443,
+        "protocol": "HTTPS"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-launch-template-web",
+      "type": "aws_launch_template",
+      "properties": {
+        "instance_type": "t3.small"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-autoscaling-group-web",
+      "type": "aws_autoscaling_group",
+      "properties": {
+        "desired_capacity": 2,
+        "min_size": 2,
+        "max_size": 6
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-ecs-service-worker",
+      "type": "aws_ecs_service",
+      "properties": {
+        "desired_count": 3,
+        "launch_type": "FARGATE"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-db-subnet-group-orders",
+      "type": "aws_db_subnet_group",
+      "properties": {
+        "name": "orders"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-aws-db-instance-orders",
+      "type": "aws_db_instance",
+      "properties": {
+        "engine": "postgres",
+        "instance_class": "db.t3.medium"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    }
+  ],
+  "relationships": [
+    {
+      "source_id": "input-0-aws-subnet-app-a",
+      "destination_id": "input-0-aws-vpc-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-subnet-app-b",
+      "destination_id": "input-0-aws-vpc-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-lb-web",
+      "destination_id": "input-0-aws-subnet-app-a",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-lb-web",
+      "destination_id": "input-0-aws-subnet-app-b",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-lb-target-group-web",
+      "destination_id": "input-0-aws-vpc-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-lb-listener-https",
+      "destination_id": "input-0-aws-lb-target-group-web",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-lb-listener-https",
+      "destination_id": "input-0-aws-lb-web",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-autoscaling-group-web",
+      "destination_id": "input-0-aws-launch-template-web",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-autoscaling-group-web",
+      "destination_id": "input-0-aws-lb-target-group-web",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-autoscaling-group-web",
+      "destination_id": "input-0-aws-subnet-app-a",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-autoscaling-group-web",
+      "destination_id": "input-0-aws-subnet-app-b",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-ecs-service-worker",
+      "destination_id": "input-0-aws-subnet-app-a",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-db-subnet-group-orders",
+      "destination_id": "input-0-aws-subnet-app-a",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-db-subnet-group-orders",
+      "destination_id": "input-0-aws-subnet-app-b",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-aws-db-instance-orders",
+      "destination_id": "input-0-aws-db-subnet-group-orders",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
+        "document": 1
+      }
+    }
+  ],
+  "bindings": {},
+  "findings": []
+}

@@ -1,0 +1,36 @@
+---
+title: "Imported Infrastructure — deployment (AWS)"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["AWS Cloud"]
+    subgraph n1["AWS account"]
+      subgraph n2["eu-west-1"]
+        subgraph n3["input-0-aws-vpc-main"]
+          n4["input-0-aws-lb-web#10;«load-balancer» «inferred»"]
+          subgraph n5["eu-west-1a"]
+            subgraph n6["input-0-aws-subnet-app-a"]
+              subgraph n7["input-0-aws-autoscaling-group-web<br/>instances"]
+                n8["input-0-aws-autoscaling-group-web#10;«container» «inferred»#10;aws_autoscaling_group#10;aws_autoscaling_group"]
+              end
+              subgraph n9["input-0-aws-ecs-service-worker tasks<br/>3 instances"]
+                n10["input-0-aws-ecs-service-worker#10;«container» «inferred»#10;aws_ecs_service#10;aws_ecs_service"]
+              end
+            end
+          end
+          subgraph n11["eu-west-1b"]
+            subgraph n12["input-0-aws-subnet-app-b"]
+              subgraph n13["input-0-aws-autoscaling-group-web<br/>instances"]
+                n14["input-0-aws-autoscaling-group-web#10;«container» «inferred»#10;aws_autoscaling_group#10;aws_autoscaling_group"]
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  n4 -->|"Routes requests"| n8
+  n4 -->|"Routes requests"| n14
+  classDef claim stroke-dasharray:3 3
+  class n4,n8,n10,n14 claim
+  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]

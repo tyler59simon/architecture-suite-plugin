@@ -18,6 +18,7 @@ from .safety import (
 )
 from .plan import parse_yaml, render_plan
 from .changes import diff_models, check_rules, markdown_report
+from .deployment_import import bound_deployment, render_deployment_plan
 from .infrastructure import import_infrastructure, topology_plan
 from .scenarios import (
     validate_scenario,
@@ -109,10 +110,15 @@ def _cmd_extension(args):
                 raise ValueError("Bindings must name existing C4 containers")
         elif report["bindings"]:
             raise ValueError("Bindings require --model")
+        plan = topology_plan(report)
         files = {
             "topology.json": report,
-            "architecture-plan.md": render_plan(topology_plan(report)),
+            "architecture-plan.md": render_plan(plan),
         }
+        if report["bindings"] and "deployment" in plan:
+            # The drafted deployment for the model's own containers, to paste into its plan.
+            deployment, gaps = bound_deployment(plan["deployment"], report["bindings"])
+            files["deployment-plan.md"] = render_deployment_plan(deployment, gaps)
     elif args.command == "diff":
         report = diff_models(
             _model(args.before, "--before"),
