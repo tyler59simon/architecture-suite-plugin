@@ -506,14 +506,23 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
     def named(item):
         return isinstance(item.get("name"), str) and item["name"].strip()
 
+    def pinned(item, where):
+        # A given id must be one: an empty or non-string id would quietly become the name's slug.
+        if "id" in item and not (isinstance(item["id"], str) and ID_PATTERN.fullmatch(item["id"])):
+            found.append(
+                ("deployment-id", "id must be lower-case letters, digits and single hyphens", where)
+            )
+
     def nodes(items, where):
         for node in mappings(items, "node", where):
             label = str(node.get("name") or node.get("id", ""))
             if not named(node):
                 found.append(("deployment-node-name", "Every deployment node needs a name", label))
+            pinned(node, label)
             for entry in mappings(node.get("infrastructure"), "infrastructure", f"{label} infrastructure"):
                 if not named(entry):
                     found.append(("deployment-node-name", "Every infrastructure node needs a name", label))
+                pinned(entry, str(entry.get("name", label)))
                 for provider in PROVIDERS:
                     service = entry.get(f"{provider}_service")
                     key = f"{provider}_service"

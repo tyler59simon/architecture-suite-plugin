@@ -211,7 +211,7 @@ def main():
     # Deployment objects stay open: plan-lint reports unknown keys as findings.
     plan_node = obj(
         {
-            "id": STRING,
+            "id": plan_id,
             "name": STRING,
             "type": STRING,
             "provider": provider,
@@ -220,7 +220,7 @@ def main():
             "infrastructure": array(
                 obj(
                     {
-                        "id": STRING,
+                        "id": plan_id,
                         "name": STRING,
                         "role": STRING,
                         "technology": STRING,
@@ -273,7 +273,10 @@ def main():
             "schema_version": {"const": "architecture-plan/v1"},
             "title": STRING,
             "gcp_icon_style": {"enum": ["auto", "modern", "legacy"]},
-            "system": model["properties"]["system"],
+            "system": {
+                **model["properties"]["system"],
+                "properties": {**model["properties"]["system"]["properties"], "id": plan_id},
+            },
             "people": array(obj(base, ("name", "description"))),
             "external_systems": array(obj(base, ("name", "description"))),
             "containers": array(container),

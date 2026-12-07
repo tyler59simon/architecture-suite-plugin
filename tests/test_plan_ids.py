@@ -48,7 +48,7 @@ def plan() -> dict:
 
 def model(source=None) -> dict:
     built = compile_plan(source or plan())[0]
-    assert validate_model(built, "component") == []
+    assert validate_model(built, "code" if any(e["type"] == "code" for e in built["elements"]) else "component") == []
     return built
 
 
@@ -121,3 +121,65 @@ def test_bad_ids_are_reported(change, code):
     source = deepcopy(plan())
     change(source)
     assert code in codes(source)
+
+
+@pytest.mark.parametrize("bad", ["", 7, False, "Edge LB"])
+@pytest.mark.parametrize("where", ["infrastructure", "node"])
+def test_a_given_deployment_id_must_be_a_valid_id(bad, where):
+    source = deepcopy(plan())
+    node = source["deployment"]["nodes"][0]
+    (node["infrastructure"][0] if where == "infrastructure" else node)["id"] = bad
+    assert "deployment-id" in codes(source)
+
+
+def test_the_plan_schema_checks_ids_on_the_system_and_infrastructure():
+    import json
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads(
+        (Path(__file__).resolve().parents[1]
+         / "skills/architecture-suite-runtime/scripts/architecture_suite/assets/architecture-plan.schema.json")
+        .read_text(encoding="utf-8")
+    )
+    validator = Draft202012Validator(schema)
+    source = plan()
+    source["system"]["id"] = "shop"
+    assert validator.is_valid(source)
+    for bad in (7, "Shop"):
+        source["system"]["id"] = bad
+        assert not validator.is_valid(source)
+    source["system"]["id"] = "shop"
+    source["deployment"]["nodes"][0]["infrastructure"][0]["id"] = "Edge LB"
+    assert not validator.is_valid(source)
+
+
+def test_pinned_ids_carry_the_whole_hierarchy_and_its_views_through_a_rename():
+    from architecture_suite.renderers import diagram_specs
+
+    source = plan()
+    source["system"]["id"] = "shop"
+    source["containers"][0]["components"][0]["code"] = [
+        {"id": "order-handler", "name": "OrderHandler", "members": ["+handle(order)"],
+         "evidence": "brief.md"}]
+    source["layout"]["views"]["code-order-api"] = "down"
+    renamed = deepcopy(source)
+    renamed["system"]["name"] = "Web Shop"
+    renamed["containers"][0]["name"] = "Ordering Service"
+    renamed["containers"][0]["components"][0]["name"] = "Ordering Controller"
+    renamed["containers"][0]["components"][0]["code"][0]["name"] = "OrderingHandler"
+    renamed["flows"][1]["from"] = "order-api"  # a flow that names the id survives the rename
+    for version in (source, renamed):
+        built = model(version)
+        parents = {e["id"]: e.get("parent_id") for e in built["elements"]}
+        assert (parents["orders"], parents["order-api"], parents["order-handler"]) == (
+            "shop", "orders", "order-api")
+        views = {v["id"]: v for v in built["views"]}
+        assert (views["component-orders"]["direction"], views["code-order-api"]["direction"]) == (
+            "right", "down")
+        bases = {base for base, _ in diagram_specs(built, ["executive"])}
+        assert {"03-components/component-orders", "04-code/code-order-api"} <= bases
+    changed = {c["id"] for c in diff_models(model(source), model(renamed))["changes"]
+               if c["section"] == "elements"}
+    assert changed == {"shop", "orders", "order-api", "order-handler"}
