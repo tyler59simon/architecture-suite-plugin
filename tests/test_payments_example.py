@@ -137,18 +137,28 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
     if cloud == "aws":
         # One writer per store: both zones' APIs use the primary in zone a; the standby in
         # zone b takes no implied link, and the data subnets carry the replication link.
-        writes = [(s, t) for (s, _), (t, t_groups), implied in links
-                  if implied and t in generator.STORES]
-        assert sorted(writes) == sorted(
-            [("Payments API", "Payments Database")] * 2 + [("Payments API", "Idempotency Cache")] * 2
+        def placed(ref):
+            return names[instances[ref]["element_id"]], instances[ref]["node_id"]
+
+        writes = sorted(
+            (placed(r["source_id"]), placed(r["destination_id"]))
+            for r in deployment["relationships"]
+            if r["environment"] == "production" and r.get("linked_relationship_id")
+            and r["destination_id"] in instances
+            and names[instances[r["destination_id"]]["element_id"]] in generator.STORES
+        )
+        assert writes == sorted(
+            (("Payments API", f"app-subnet-{zone}"), (store, "data-subnet-a"))
+            for zone in ("a", "b") for store in generator.STORES
         )
         standby = {i["id"] for i in instances.values()
                    if names[i["element_id"]] in generator.STORES and i["node_id"] == "data-subnet-b"}
         assert len(standby) == 2
         assert not [r for r in deployment["relationships"]
                     if standby & {r["source_id"], r["destination_id"]}]
-        assert [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
-                if "Replicates" in r.get("description", "")] == [("data-subnet-a", "data-subnet-b")]
+        node_links = [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
+                      if r["source_id"].startswith("data-subnet")]
+        assert node_links == [("data-subnet-a", "data-subnet-b")]
     if cloud == "gcp":
         nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
         infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}

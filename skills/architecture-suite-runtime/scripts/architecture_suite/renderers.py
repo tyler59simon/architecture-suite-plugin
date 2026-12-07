@@ -161,13 +161,19 @@ def _built(
     return built
 
 
-def _quoted(value):
+def _escaped(value):
     # Mermaid entity codes prevent labels from becoming syntax, directives, or HTML.
-    return (
-        '"'
-        + "".join(f"#{ord(c)};" if c in '"<>&{}[]|`\\\n\r#' else c for c in str(value))
-        + '"'
-    )
+    return "".join(f"#{ord(c)};" if c in '"<>&{}[]|`\\\n\r#' else c for c in str(value))
+
+
+def _quoted(value):
+    return '"' + _escaped(value) + '"'
+
+
+def _quoted_lines(lines):
+    """A subgraph title: Mermaid draws it with white-space nowrap, so an encoded newline
+    shows as a space; each line is escaped on its own and joined with a real line break."""
+    return '"' + "<br/>".join(_escaped(line) for line in lines) + '"'
 
 
 def _direction(view: dict, scene) -> str:
@@ -196,7 +202,8 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
         for b in boxes:
             if b.role == "frame":
                 lines.append(
-                    indent + f"subgraph {ids[b.id]}[{_quoted(b.label.plain())}]"
+                    indent
+                    + f"subgraph {ids[b.id]}[{_quoted_lines(ln.text for ln in b.label.lines)}]"
                 )
                 emit(children.get(b.id, []), indent + "  ")
                 # Mermaid requires a member for an otherwise empty frame.

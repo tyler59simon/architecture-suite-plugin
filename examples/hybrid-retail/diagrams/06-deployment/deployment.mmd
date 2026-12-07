@@ -21,9 +21,9 @@ flowchart TB
       end
     end
   end
-  subgraph n11["Fernway store#10;1..400 instances"]
+  subgraph n11["Fernway store<br/>1..400 instances"]
     n12["Store router#10;«vpn-gateway»#10;IPsec router"]
-    subgraph n13["POS terminal#10;4 instances"]
+    subgraph n13["POS terminal<br/>4 instances"]
       subgraph n14["POS runtime"]
         n15["POS App#10;«container»#10;Kotlin on Android#10;Till software: scans items, takes payment#10;and prints receipts"]
       end

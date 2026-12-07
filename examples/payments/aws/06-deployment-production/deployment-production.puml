@@ -61,7 +61,7 @@ Deployment_Node(n39, "Shopper browser", "device") {
     Container(n41, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
   }
 }
-Rel(n25, n36, "Replicates to the standby database and cache replica\n[Aurora and ElastiCache replication]")
+Rel(n25, n36, "Managed replication to the failover replicas [Aurora cluster\nstorage, ElastiCache replication]")
 Rel(n30, n8, "Posts double-entry journal entries [SQL]")
 Rel(n30, n10, "Streams journal entries [batch export]")
 Rel(n4, n2, "Lists payments and issues refunds through the API\n[HTTPS]")

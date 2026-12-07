@@ -156,7 +156,8 @@ What the deployment shows:
   inside a site. The store reaches the Sales API through declared links: Store Hub to the store
   router, over an IPsec tunnel to the AWS VPN gateway, then to the Sales API.
 
-The plan has no components, so levels 3 and 4 are skipped. Regenerate with
+The deployment leaves out the tills' connection to the card acquirer, which the containers view
+shows. The plan has no components, so levels 3 and 4 are skipped. Regenerate with
 `python tools/generate_hybrid_samples.py`. Every fact here is fictional.
 """
 

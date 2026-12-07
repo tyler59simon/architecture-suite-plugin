@@ -72,7 +72,7 @@ flowchart LR
       n41["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
     end
   end
-  n25 -->|"Replicates to the standby database and cache replica#10;#91;Aurora and ElastiCache replication#93;"| n36
+  n25 -->|"Managed replication to the failover replicas #91;Aurora cluster#10;storage, ElastiCache replication#93;"| n36
   n30 -->|"Posts double-entry journal entries #91;SQL#93;"| n8
   n30 -->|"Streams journal entries #91;batch export#93;"| n10
   n4 -->|"Lists payments and issues refunds through the API#10;#91;HTTPS#93;"| n2

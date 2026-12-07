@@ -185,9 +185,10 @@ ZONAL = {
     "Ledger Service": "app-subnet",
     "Card Vault": "cde-subnet",
 }
-# Aurora and ElastiCache have one writer: the primary in zone a serves both zones, and the
-# standby in zone b has no group, so it takes no traffic; a node-to-node link shows the
-# replication, as Structurizr's examples draw it.
+# Aurora and ElastiCache have one writer: the primary in zone a serves both zones through the
+# cluster's primary endpoint, and the replica in zone b (the failover target) has no group, so
+# it takes no traffic; a node-to-node link summarizes the managed replication, as Structurizr's
+# examples draw replication.
 STORES = ("Payments Database", "Idempotency Cache")
 ZONES = (("az-a", "eu-west-1a"), ("az-b", "eu-west-1b"))
 # Regional managed services, in every group so their links reach each zone.
@@ -302,8 +303,8 @@ def production(cloud):
     ]
     if cloud == "aws":
         links.append({"from": "data-subnet-a", "to": "data-subnet-b",
-                      "description": "Replicates to the standby database and cache replica",
-                      "technology": "Aurora and ElastiCache replication"})
+                      "description": "Managed replication to the failover replicas",
+                      "technology": "Aurora cluster storage, ElastiCache replication"})
     return {"name": "Production", "id": "production", "nodes": [owner, browser],
             "placements": placements, "links": links}
 
@@ -451,8 +452,10 @@ byte-identical.
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
 
 The two clouds place Production differently. The AWS plan runs the API and the services once in
-each of two availability zones. The database and cache have one writer in zone a that both zones
-use, with a standby in zone b; the link between the data subnets shows the replication. The Google Cloud
+each of two availability zones. The database and cache each have one writer in zone a that both
+zones use through the cluster's primary endpoint, and a replica in zone b that takes over on
+failover. Aurora keeps the data in cluster storage shared across zones, and ElastiCache copies
+from the primary to the replica; the one link between the data subnets stands for both. The Google Cloud
 plan follows Google Cloud's regional products: a global VPC with regional subnets holding regional
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
 each, and the CDN, Cloud Armor and the global external load balancer at project scope.

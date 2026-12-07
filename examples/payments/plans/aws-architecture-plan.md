@@ -637,8 +637,8 @@ deployment:
       technology: HTTPS
     - from: data-subnet-a
       to: data-subnet-b
-      description: Replicates to the standby database and cache replica
-      technology: Aurora and ElastiCache replication
+      description: Managed replication to the failover replicas
+      technology: Aurora cluster storage, ElastiCache replication
   - name: DR
     id: dr
     nodes:

@@ -1,6 +1,7 @@
 """Schema 3.0 deployment views: one scene per environment, drawn from its own lists."""
 
 from copy import deepcopy
+from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
@@ -12,6 +13,8 @@ from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.plan import compile_plan
 from architecture_suite.renderers import diagram_specs, render_mermaid, render_plantuml
 from test_plan_deployment import DR, PRODUCTION, paystream
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def model_of(plan) -> dict:
@@ -231,24 +234,57 @@ def test_a_node_instance_count_is_drawn_on_its_frame():
     env = {
         "name": "Production",
         "nodes": [{"name": "Payments account", "type": "account", "children": [
-            {"name": "eu-west-1", "type": "region", "children": [
+            # An explicit 1 is the default and adds nothing.
+            {"name": "eu-west-1", "type": "region", "instances": 1, "children": [
                 {"name": "API hosts", "type": "cluster", "instances": 3},
+                {"name": "Workers", "type": "cluster", "instances": "0..N"},
             ]},
         ]}],
-        "placements": [{"element": "Payments API", "node": "API hosts"}],
+        "placements": [{"element": "Payments API", "node": "API hosts"},
+                       {"element": "Payments Database", "node": "Workers"}],
     }
     model = model_of(paystream({"environments": [env]}))
     view = deployment_specs(model)["06-deployment-production/deployment-production"]
     scene = renderers._scene(model, view)
     frames = {b.element["name"]: b.label.plain() for b in scene.boxes if b.role == "frame"}
     assert frames["API hosts"] == "API hosts\n3 instances"
-    # One instance, the default, adds nothing.
+    assert frames["Workers"] == "Workers\n0..N instances"
     assert frames["eu-west-1"] == "eu-west-1"
-    assert re.search(r'subgraph n\d+\["API hosts#10;3 instances"\]', render_mermaid(model, view))
+    # Mermaid draws subgraph titles without wrapping, so the count needs a real line break.
+    assert re.search(r'subgraph n\d+\["API hosts<br/>3 instances"\]', render_mermaid(model, view))
     assert re.search(
         r'Deployment_Node\(n\d+, "API hosts", "cluster", "3 instances"\)', render_plantuml(model, view)
     )
     assert re.search(r'Deployment_Node\(n\d+, "eu-west-1", "region"\)', render_plantuml(model, view))
+    # SVG draws the count as its own text line below the name.
+    texts = {t.text: float(t.get("y")) for t in ET.fromstring(renderers.render_svg(model, view)).iter()
+             if t.tag.endswith("text") and t.text in ("API hosts", "3 instances")}
+    assert texts["3 instances"] > texts["API hosts"]
+
+
+@pytest.mark.browser
+def test_mermaid_draws_a_frame_count_on_its_own_line():
+    env = {
+        "name": "Production",
+        "nodes": [{"name": "API hosts", "type": "account", "instances": 3}],
+        "placements": [{"element": "Payments API", "node": "API hosts"}],
+    }
+    model = model_of(paystream({"environments": [env]}))
+    view = deployment_specs(model)["06-deployment-production/deployment-production"]
+    source = render_mermaid(model, view)
+    with renderers.browser_page() as page:
+        page.set_content("<html><body></body></html>")
+        page.add_script_tag(path=str(ROOT / "node_modules/mermaid/dist/mermaid.min.js"))
+        page.evaluate(
+            "mermaid.initialize({startOnLoad:false,securityLevel:'strict',fontFamily:'Arial'})"
+        )
+        page.evaluate("async (s)=>{document.body.innerHTML=(await mermaid.render('m',s)).svg}", source)
+        title = page.evaluate(
+            """()=>[...document.querySelectorAll('.cluster-label foreignObject')]
+                 .find(e=>e.textContent.includes('API hosts'))"""
+            """ ?.querySelector('p').innerHTML"""
+        )
+    assert re.fullmatch(r"API hosts<br\s*/?>3 instances", title)
 
 
 def test_an_on_premises_site_is_named_in_the_title():

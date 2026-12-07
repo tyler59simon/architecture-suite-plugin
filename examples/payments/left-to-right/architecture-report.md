@@ -288,28 +288,28 @@ Illustrative owned services running on AWS
           "elements": [
             "production-d1"
           ],
-          "value": 1414
+          "value": 1428
         },
         {
           "code": "readability-long-detour",
           "elements": [
             "production-d13"
           ],
-          "value": 4992
+          "value": 5046
         },
         {
           "code": "readability-label-reach",
           "elements": [
             "production-d13"
           ],
-          "value": 1680
+          "value": 1684
         },
         {
           "code": "readability-label-reach",
           "elements": [
             "production-d14"
           ],
-          "value": 1579
+          "value": 1590
         },
         {
           "code": "readability-label-reach",
@@ -323,14 +323,14 @@ Illustrative owned services running on AWS
           "elements": [
             "production-d25"
           ],
-          "value": 1436
+          "value": 1450
         },
         {
           "code": "readability-label-reach",
           "elements": [
             "production-d27"
           ],
-          "value": 1439
+          "value": 1452
         },
         {
           "code": "readability-label-reach",
@@ -349,10 +349,10 @@ Illustrative owned services running on AWS
       ],
       "crossings": 19,
       "bends": 110,
-      "detour_excess_max": 4992,
-      "label_reach_max": 1680,
-      "aspect_ratio": 2.825,
-      "score": 2232.8247583598486,
+      "detour_excess_max": 5046,
+      "label_reach_max": 1684,
+      "aspect_ratio": 2.834,
+      "score": 2232.8344840007203,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

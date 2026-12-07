@@ -21,7 +21,7 @@ Deployment follows Structurizr's model: a plan can describe several environments
 - **Declared links:** `links` draw arrows no flow implies, such as DNS to CDN or a load balancer to a service, between nodes, infrastructure nodes and placed elements.
 - **Per-environment reporting:** `plan-review` reports the deployment level as ready when any environment has placements, gives a reason for each environment without one, and `unplaced-container` names the environments a container is missing from. `levels_skipped` lists an environment with no placements by its view id. `architecture-report.md` lists each deployment folder with its environment and clouds.
 - **`readability-title-crossed` warning:** names a frame whose title an arrow still crosses after the title has been moved.
-- **Worked example:** PayStream on AWS and Google Cloud has a Production environment with DNS, CDN, WAF and a load balancer, and a small DR environment. The AWS plan runs a copy of the API and its services in each of two availability zones, with one writable database and cache in zone a, a standby in zone b and a replication link between the data subnets; the Google Cloud plan uses regional subnets, regional GKE clusters, Cloud Run and single regional Cloud SQL and Memorystore instances, with the CDN, Cloud Armor and a global load balancer at project scope. The sample plan in `samples/plan-example.md` shows Production and Staging.
+- **Worked example:** PayStream on AWS and Google Cloud has a Production environment with DNS, CDN, WAF and a load balancer, and a small DR environment. The AWS plan runs a copy of the API and its services in each of two availability zones, with one writable database and cache in zone a, a failover replica in zone b and a link between the data subnets for the managed replication; the Google Cloud plan uses regional subnets, regional GKE clusters, Cloud Run and single regional Cloud SQL and Memorystore instances, with the CDN, Cloud Armor and a global load balancer at project scope. The sample plan in `samples/plan-example.md` shows Production and Staging.
 
 ### Changed
 
@@ -29,7 +29,7 @@ Deployment follows Structurizr's model: a plan can describe several environments
 - **Mermaid and PlantUML titles:** the Mermaid file of every C4, overview and deployment view starts with front matter holding the view title, and its PlantUML file has a `title` line. Scenario exports are unchanged. Their header comments say schema 3.0.
 - **Frame titles move off arrows:** a frame title stays centred unless an arrow or arrow label crosses it, then moves to the frame's left or right. A frame too narrow for that is widened. SVG, PNG, Draw.io and Visio draw the moved title. Draw.io title cells are as wide as the title, not the frame.
 - **`unplaced-container` wording:** "Container has no deployment instance" or "Container has no instance in: <environments>", with a question for each.
-- **c4-aws and c4-gcp skills:** describe environments, infrastructure, deployment groups and links, replication between standby copies, and the new folders.
+- **c4-aws and c4-gcp skills:** describe environments, infrastructure, deployment groups and links, replication between a primary and its replica, on-premises sites, and the new folders.
 
 ### Fixed
 
