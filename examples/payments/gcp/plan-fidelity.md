@@ -175,22 +175,15 @@
             "elements": [
               "containers-r6"
             ],
-            "value": 2378
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "containers-r6"
-            ],
-            "value": 913
+            "value": 2080
           }
         ],
-        "crossings": 6,
-        "bends": 52,
-        "detour_excess_max": 2378,
-        "label_reach_max": 913,
-        "aspect_ratio": 1.235,
-        "score": 757.235172143975,
+        "crossings": 3,
+        "bends": 50,
+        "detour_excess_max": 2080,
+        "label_reach_max": 646,
+        "aspect_ratio": 1.226,
+        "score": 451.22588373919876,
         "advisories": []
       },
       "03-components/component-card-vault": {
@@ -382,21 +375,13 @@
       },
       "05-overview/overview-executive": {
         "findings": [],
-        "warnings": [
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "containers-r6"
-            ],
-            "value": 1008
-          }
-        ],
+        "warnings": [],
         "crossings": 3,
         "bends": 50,
         "detour_excess_max": 939,
-        "label_reach_max": 1008,
-        "aspect_ratio": 1.079,
-        "score": 451.0794665184774,
+        "label_reach_max": 492,
+        "aspect_ratio": 1.107,
+        "score": 451.10728887635696,
         "advisories": []
       },
       "05-overview/overview-hierarchy": {
@@ -432,29 +417,15 @@
             "elements": [
               "production-d18"
             ],
-            "value": 3768
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d18"
-            ],
-            "value": 936
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d8"
-            ],
-            "value": 848
+            "value": 4002
           }
         ],
         "crossings": 1,
-        "bends": 36,
-        "detour_excess_max": 3768,
-        "label_reach_max": 936,
-        "aspect_ratio": 3.338,
-        "score": 211.33784928027094,
+        "bends": 34,
+        "detour_excess_max": 4002,
+        "label_reach_max": 334,
+        "aspect_ratio": 3.502,
+        "score": 205.50155235675982,
         "advisories": []
       }
     }

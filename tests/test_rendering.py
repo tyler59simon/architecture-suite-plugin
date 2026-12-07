@@ -291,9 +291,9 @@ def test_payments_containers_view_warns_only_about_the_webhook_detour():
     report = renderers.layout_report(model, (), "container")
     assert report["ok"]
     warnings = report["diagrams"]["02-containers/containers"]["warnings"]
+    # Its label sat 913 px from either box until far labels moved to an end (LY-TUNE).
     assert {(w["code"], w["elements"][0]) for w in warnings} == {
         ("readability-long-detour", "containers-r6"),
-        ("readability-label-reach", "containers-r6"),
     }
 
 
@@ -759,3 +759,19 @@ def test_overview_keeps_a_stored_arrow_whose_flow_details_are_incomplete(plan):
         d for r in overview_data(model, "complete")[1] for d in r["description"].split("; ")
     ]
     assert "Opens portal" in descriptions and "Views orders" in descriptions
+
+
+def test_feedback_routing_is_taken_when_it_removes_a_crossing():
+    # LY-TUNE: the Event Bus return arrow crossed the Location Cache route until
+    # choose_scene tried cycle-closing edges routed around the nodes.
+    from architecture_suite.cli import _selected_model
+    from architecture_suite.plan import compile_plan, parse_plan_document
+
+    plan = parse_plan_document(
+        (ROOT / "examples/ride-dispatch/plans/architecture-plan.md").read_text(encoding="utf-8")
+    )
+    model = _selected_model(compile_plan(plan)[0], "component", ())
+    view = renderers.layout_report(model, (), "component")["diagrams"][
+        "03-components/component-dispatch-service"
+    ]
+    assert (view["crossings"], view["warnings"]) == (0, [])

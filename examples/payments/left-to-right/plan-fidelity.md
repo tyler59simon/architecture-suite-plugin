@@ -175,22 +175,15 @@
             "elements": [
               "containers-r6"
             ],
-            "value": 2652
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "containers-r6"
-            ],
-            "value": 962
+            "value": 2027
           }
         ],
-        "crossings": 6,
-        "bends": 54,
-        "detour_excess_max": 2652,
-        "label_reach_max": 962,
-        "aspect_ratio": 2.921,
-        "score": 764.9209216810888,
+        "crossings": 5,
+        "bends": 52,
+        "detour_excess_max": 2027,
+        "label_reach_max": 788,
+        "aspect_ratio": 3.033,
+        "score": 659.033126078729,
         "advisories": []
       },
       "03-components/component-card-vault": {
@@ -382,21 +375,13 @@
       },
       "05-overview/overview-executive": {
         "findings": [],
-        "warnings": [
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "containers-r6"
-            ],
-            "value": 892
-          }
-        ],
+        "warnings": [],
         "crossings": 6,
-        "bends": 48,
+        "bends": 46,
         "detour_excess_max": 1404,
-        "label_reach_max": 892,
-        "aspect_ratio": 3.147,
-        "score": 747.1465592715812,
+        "label_reach_max": 718,
+        "aspect_ratio": 3.401,
+        "score": 741.4006899950715,
         "advisories": []
       },
       "06-deployment-dr/deployment-dr": {
@@ -414,75 +399,26 @@
         "findings": [],
         "warnings": [
           {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d1"
-            ],
-            "value": 1428
-          },
-          {
             "code": "readability-long-detour",
             "elements": [
               "production-d13"
             ],
-            "value": 5046
+            "value": 6123
           },
           {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d13"
-            ],
-            "value": 1684
-          },
-          {
-            "code": "readability-label-reach",
+            "code": "readability-long-detour",
             "elements": [
               "production-d14"
             ],
-            "value": 1590
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d17"
-            ],
-            "value": 1047
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d25"
-            ],
-            "value": 1450
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d27"
-            ],
-            "value": 1452
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d28"
-            ],
-            "value": 1076
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d30"
-            ],
-            "value": 1089
+            "value": 1682
           }
         ],
         "crossings": 19,
-        "bends": 110,
-        "detour_excess_max": 5046,
-        "label_reach_max": 1684,
-        "aspect_ratio": 2.834,
-        "score": 2232.8344840007203,
+        "bends": 108,
+        "detour_excess_max": 6123,
+        "label_reach_max": 464,
+        "aspect_ratio": 3.941,
+        "score": 2227.940633184763,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

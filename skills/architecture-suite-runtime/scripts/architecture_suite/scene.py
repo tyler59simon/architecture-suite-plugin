@@ -64,8 +64,9 @@ def build_scene(
     parents: dict[str, str] | None = None,
     frames: dict[str, dict] | None = None,
     direction: str = "auto",
+    feedback: bool = False,
 ) -> Scene:
-    args = (title, elements, relationships, parents or {}, frames or {}, direction)
+    args = (title, elements, relationships, parents or {}, frames or {}, (direction, feedback))
     scene = _laid_out(*args, {})
     # ELK ignores minimum sizes of nested frames, so a narrow frame can be narrower than
     # its title, or leave the title no place beside an entering edge. Widen those frames'
@@ -79,10 +80,43 @@ def build_scene(
         if b.role == "frame"
     }
     widen = {k: v for k, v in widen.items() if v > 0}
-    return _laid_out(*args, widen) if widen else scene
+    if widen:
+        scene = _laid_out(*args, widen)
+    return _nearer_labels(scene, args, widen)
 
 
-def _laid_out(title, elements, relationships, parents, frames, direction, widen) -> Scene:
+def _nearer_labels(scene, args, widen):
+    """Labels ELK centred far from both boxes of their arrow: try them at the source end,
+    then the target end, and keep a layout that clears warnings without adding findings
+    or crossings."""
+    from .readability import (  # readability imports this module
+        LABEL_REACH_PX, _label_reach, layout_warnings, readability_findings, score_scene,
+    )
+
+    def rank(s):
+        return (
+            len(scene_collisions(s)) + len(readability_findings(s)),
+            score_scene(s)["crossings"],
+            len(layout_warnings(s)),
+        )
+
+    boxes = {b.id: b for b in scene.boxes}
+    far = [e.id for e in scene.edges if _label_reach(e, boxes) > LABEL_REACH_PX]
+    if not far:
+        return scene
+    best = rank(scene)
+    for end in ("TAIL", "HEAD"):
+        trial = _laid_out(*args, widen, {ident: end for ident in far})
+        found = rank(trial)
+        if found[0] <= best[0] and found[1] <= best[1] and found[2] < best[2]:
+            scene, best = trial, found
+    return scene
+
+
+def _laid_out(
+    title, elements, relationships, parents, frames, layout, widen, label_ends=None
+) -> Scene:
+    direction, feedback = layout
     elements_by_id = {e["id"]: e for e in elements}
     labels = {e["id"]: element_label(e) for e in elements}
     labels.update(
@@ -136,6 +170,8 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.randomSeed": "1",
             "elk.padding": "[top=24,left=24,bottom=24,right=24]",
+            # Cycle-closing edges routed around the nodes: a candidate in choose_scene.
+            **({"elk.layered.feedbackEdges": "true"} if feedback else {}),
         },
     }
     for ident, node in nodes.items():
@@ -167,7 +203,9 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
                     "text": text,
                     "width": label.width + 16,
                     "height": label.height + 10,
-                    "layoutOptions": {"elk.edgeLabels.placement": "CENTER"},
+                    "layoutOptions": {
+                        "elk.edgeLabels.placement": (label_ends or {}).get(r["id"], "CENTER")
+                    },
                 }
             )
         root["edges"].append(
@@ -477,18 +515,42 @@ def build_view_scene_elk(model: dict, view: dict):
 
 
 def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
-    from .readability import readability_findings, score_scene  # readability imports this module
+    from .readability import layout_warnings, readability_findings, score_scene  # readability imports this module
 
-    candidates = [
-        build_scene(
-            title, elements, relationships, parents=parents, frames=frames, direction=d
+    directions = ("right", "down") if direction == "auto" else (direction,)
+
+    def laid_out(feedback):
+        return [
+            build_scene(
+                title, elements, relationships,
+                parents=parents, frames=frames, direction=d, feedback=feedback,
+            )
+            for d in directions
+        ]
+
+    def blocking(s):
+        return len(scene_collisions(s)) + len(readability_findings(s))
+
+    def counts(s):
+        return len(layout_warnings(s)), score_scene(s)["crossings"]
+
+    def better(s, best):
+        # No more findings, and fewer warnings or crossings with neither count rising.
+        return blocking(s) <= blocking(best) and counts(s) != counts(best) and all(
+            a <= b for a, b in zip(counts(s), counts(best))
         )
-        for d in (("right", "down") if direction == "auto" else (direction,))
-    ]
-    return min(
-        candidates,
-        key=lambda s: (
-            len(scene_collisions(s)) + len(readability_findings(s)),
-            score_scene(s)["score"],
-        ),
-    )
+
+    plain = laid_out(False)
+    fewest = min(blocking(s) for s in plain)
+    best = min((s for s in plain if blocking(s) == fewest), key=lambda s: score_scene(s)["score"])
+    for s in plain:
+        if better(s, best):
+            best = s
+    if counts(best) == (0, 0) and blocking(best) == 0:
+        return best
+    # Feedback routing (cycle-closing edges around the nodes) only replaces a layout
+    # that it improves.
+    for s in laid_out(True):
+        if blocking(s) < blocking(best) or better(s, best):
+            best = s
+    return best

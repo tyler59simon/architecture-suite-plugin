@@ -92,12 +92,12 @@
       "05-overview/overview-small-multiples": {
         "findings": [],
         "warnings": [],
-        "crossings": 4,
-        "bends": 62,
-        "detour_excess_max": 99,
+        "crossings": 3,
+        "bends": 60,
+        "detour_excess_max": 1330,
         "label_reach_max": 644,
-        "aspect_ratio": 1.531,
-        "score": 587.5312514457553,
+        "aspect_ratio": 1.527,
+        "score": 481.5270126874279,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

@@ -50,12 +50,12 @@ Illustrative owned services running on Google Cloud
     "03-components/component-dispatch-service": {
       "findings": [],
       "warnings": [],
-      "crossings": 1,
-      "bends": 14,
-      "detour_excess_max": 99,
-      "label_reach_max": 272,
-      "aspect_ratio": 1.004,
-      "score": 143.00414593698176,
+      "crossings": 0,
+      "bends": 12,
+      "detour_excess_max": 1186,
+      "label_reach_max": 481,
+      "aspect_ratio": 1.016,
+      "score": 37.016447368421055,
       "advisories": []
     },
     "03-components/component-rider-gateway": {
@@ -126,21 +126,13 @@ Illustrative owned services running on Google Cloud
     },
     "06-deployment/deployment": {
       "findings": [],
-      "warnings": [
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "default-d6"
-          ],
-          "value": 827
-        }
-      ],
+      "warnings": [],
       "crossings": 4,
       "bends": 32,
       "detour_excess_max": 252,
-      "label_reach_max": 827,
-      "aspect_ratio": 1.574,
-      "score": 497.5739748496446,
+      "label_reach_max": 423,
+      "aspect_ratio": 1.704,
+      "score": 497.7041578419351,
       "advisories": []
     }
   }

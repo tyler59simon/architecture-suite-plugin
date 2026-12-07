@@ -77,12 +77,12 @@
       "warnings": 0
     },
     "02-containers/containers": {
-      "bends": 52,
-      "crossings": 6,
-      "detour_excess_max": 2378,
+      "bends": 50,
+      "crossings": 3,
+      "detour_excess_max": 2080,
       "findings": 0,
-      "label_reach_max": 913,
-      "warnings": 2
+      "label_reach_max": 646,
+      "warnings": 1
     },
     "03-components/component-card-vault": {
       "bends": 2,
@@ -225,8 +225,8 @@
       "crossings": 3,
       "detour_excess_max": 939,
       "findings": 0,
-      "label_reach_max": 1008,
-      "warnings": 1
+      "label_reach_max": 492,
+      "warnings": 0
     },
     "05-overview/overview-hierarchy": {
       "bends": 0,
@@ -245,38 +245,38 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 110,
+      "bends": 108,
       "crossings": 19,
-      "detour_excess_max": 5046,
+      "detour_excess_max": 6123,
       "findings": 0,
-      "label_reach_max": 1684,
-      "warnings": 9
+      "label_reach_max": 464,
+      "warnings": 2
     }
   },
   "payments-aws-large-overviews": {
     "05-overview/overview-complete": {
       "bends": 52,
-      "crossings": 3,
-      "detour_excess_max": 1981,
+      "crossings": 2,
+      "detour_excess_max": 2380,
       "findings": 0,
-      "label_reach_max": 2020,
-      "warnings": 3
+      "label_reach_max": 668,
+      "warnings": 1
     },
     "05-overview/overview-progressive": {
       "bends": 54,
-      "crossings": 2,
-      "detour_excess_max": 1983,
+      "crossings": 1,
+      "detour_excess_max": 2277,
       "findings": 0,
-      "label_reach_max": 1624,
-      "warnings": 3
+      "label_reach_max": 582,
+      "warnings": 1
     },
     "05-overview/overview-small-multiples": {
-      "bends": 104,
-      "crossings": 8,
-      "detour_excess_max": 2378,
+      "bends": 102,
+      "crossings": 7,
+      "detour_excess_max": 2080,
       "findings": 0,
-      "label_reach_max": 913,
-      "warnings": 2
+      "label_reach_max": 646,
+      "warnings": 1
     }
   },
   "payments-aws-left-to-right": {
@@ -289,12 +289,12 @@
       "warnings": 0
     },
     "02-containers/containers": {
-      "bends": 54,
-      "crossings": 6,
-      "detour_excess_max": 2652,
+      "bends": 52,
+      "crossings": 5,
+      "detour_excess_max": 2027,
       "findings": 0,
-      "label_reach_max": 962,
-      "warnings": 2
+      "label_reach_max": 788,
+      "warnings": 1
     },
     "03-components/component-card-vault": {
       "bends": 2,
@@ -433,12 +433,12 @@
       "warnings": 0
     },
     "05-overview/overview-executive": {
-      "bends": 48,
+      "bends": 46,
       "crossings": 6,
       "detour_excess_max": 1404,
       "findings": 0,
-      "label_reach_max": 892,
-      "warnings": 1
+      "label_reach_max": 718,
+      "warnings": 0
     },
     "06-deployment-dr/deployment-dr": {
       "bends": 0,
@@ -449,12 +449,12 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 110,
+      "bends": 108,
       "crossings": 19,
-      "detour_excess_max": 5046,
+      "detour_excess_max": 6123,
       "findings": 0,
-      "label_reach_max": 1684,
-      "warnings": 9
+      "label_reach_max": 464,
+      "warnings": 2
     }
   },
   "payments-gcp": {
@@ -467,12 +467,12 @@
       "warnings": 0
     },
     "02-containers/containers": {
-      "bends": 52,
-      "crossings": 6,
-      "detour_excess_max": 2378,
+      "bends": 50,
+      "crossings": 3,
+      "detour_excess_max": 2080,
       "findings": 0,
-      "label_reach_max": 913,
-      "warnings": 2
+      "label_reach_max": 646,
+      "warnings": 1
     },
     "03-components/component-card-vault": {
       "bends": 2,
@@ -615,8 +615,8 @@
       "crossings": 3,
       "detour_excess_max": 939,
       "findings": 0,
-      "label_reach_max": 1008,
-      "warnings": 1
+      "label_reach_max": 492,
+      "warnings": 0
     },
     "05-overview/overview-hierarchy": {
       "bends": 0,
@@ -635,38 +635,38 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 36,
+      "bends": 34,
       "crossings": 1,
-      "detour_excess_max": 3768,
+      "detour_excess_max": 4002,
       "findings": 0,
-      "label_reach_max": 936,
-      "warnings": 3
+      "label_reach_max": 334,
+      "warnings": 1
     }
   },
   "payments-gcp-large-overviews": {
     "05-overview/overview-complete": {
       "bends": 52,
-      "crossings": 3,
-      "detour_excess_max": 1981,
+      "crossings": 2,
+      "detour_excess_max": 2380,
       "findings": 0,
-      "label_reach_max": 2020,
-      "warnings": 3
+      "label_reach_max": 668,
+      "warnings": 1
     },
     "05-overview/overview-progressive": {
       "bends": 54,
-      "crossings": 2,
-      "detour_excess_max": 1983,
+      "crossings": 1,
+      "detour_excess_max": 2277,
       "findings": 0,
-      "label_reach_max": 1624,
-      "warnings": 3
+      "label_reach_max": 582,
+      "warnings": 1
     },
     "05-overview/overview-small-multiples": {
-      "bends": 104,
-      "crossings": 8,
-      "detour_excess_max": 2378,
+      "bends": 102,
+      "crossings": 7,
+      "detour_excess_max": 2080,
       "findings": 0,
-      "label_reach_max": 913,
-      "warnings": 2
+      "label_reach_max": 646,
+      "warnings": 1
     }
   },
   "ride-dispatch": {
@@ -687,11 +687,11 @@
       "warnings": 0
     },
     "03-components/component-dispatch-service": {
-      "bends": 14,
-      "crossings": 1,
-      "detour_excess_max": 99,
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 1330,
       "findings": 0,
-      "label_reach_max": 280,
+      "label_reach_max": 523,
       "warnings": 0
     },
     "03-components/component-rider-gateway": {
@@ -851,9 +851,9 @@
       "warnings": 0
     },
     "05-overview/overview-small-multiples": {
-      "bends": 62,
-      "crossings": 4,
-      "detour_excess_max": 99,
+      "bends": 60,
+      "crossings": 3,
+      "detour_excess_max": 1330,
       "findings": 0,
       "label_reach_max": 644,
       "warnings": 0
@@ -877,11 +877,11 @@
       "warnings": 0
     },
     "03-components/component-dispatch-service": {
-      "bends": 14,
-      "crossings": 1,
-      "detour_excess_max": 99,
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 1330,
       "findings": 0,
-      "label_reach_max": 280,
+      "label_reach_max": 523,
       "warnings": 0
     },
     "03-components/component-rider-gateway": {
@@ -959,11 +959,11 @@
       "warnings": 0
     },
     "03-components/component-dispatch-service": {
-      "bends": 14,
-      "crossings": 1,
-      "detour_excess_max": 99,
+      "bends": 12,
+      "crossings": 0,
+      "detour_excess_max": 1186,
       "findings": 0,
-      "label_reach_max": 272,
+      "label_reach_max": 481,
       "warnings": 0
     },
     "03-components/component-rider-gateway": {
@@ -1019,8 +1019,8 @@
       "crossings": 4,
       "detour_excess_max": 252,
       "findings": 0,
-      "label_reach_max": 827,
-      "warnings": 1
+      "label_reach_max": 423,
+      "warnings": 0
     }
   },
   "starter-order-platform": {

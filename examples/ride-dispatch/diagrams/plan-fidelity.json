@@ -111,12 +111,12 @@
       "03-components/component-dispatch-service": {
         "findings": [],
         "warnings": [],
-        "crossings": 1,
-        "bends": 14,
-        "detour_excess_max": 99,
-        "label_reach_max": 280,
-        "aspect_ratio": 1.084,
-        "score": 143.0837479270315,
+        "crossings": 0,
+        "bends": 12,
+        "detour_excess_max": 1330,
+        "label_reach_max": 523,
+        "aspect_ratio": 1.095,
+        "score": 37.0953947368421,
         "advisories": []
       },
       "03-components/component-rider-gateway": {
