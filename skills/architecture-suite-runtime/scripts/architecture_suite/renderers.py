@@ -225,9 +225,10 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     else:
         emit(children.get(None, []), "  ")
     for edge in scene.edges:
-        text = edge.label.label.plain() if edge.label else "depends on"
+        # A deployment link with no description or technology has no label: a bare arrow.
+        text = f"|{_quoted(edge.label.label.plain())}| " if edge.label else " "
         lines.append(
-            f"  {ids[edge.source_id]} -->|{_quoted(text)}| {ids[edge.destination_id]}"
+            f"  {ids[edge.source_id]} -->{text}{ids[edge.destination_id]}"
         )
     # Claims that are not observed: dotted outline/arrow plus the «status» text cue.
     claimed = [ids[b.id] for b in scene.boxes if b.role != "frame" and _claimed(b)]
@@ -370,7 +371,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     else:
         emit(children.get(None, []), "")
     for edge in scene.edges:
-        text = edge.label.label.plain() if edge.label else "depends on"
+        text = edge.label.label.plain() if edge.label else ""
         lines.append(
             f"Rel({ids[edge.source_id]}, {ids[edge.destination_id]}, "
             + args(text, tagged=_claimed(edge))
