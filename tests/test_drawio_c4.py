@@ -7,7 +7,7 @@ from test_deployment_views import production
 
 from architecture_suite.emit import render_scene_drawio
 from architecture_suite.overview_layout import build_cloud_scene
-from architecture_suite.renderers import _scene
+from architecture_suite.renderers import _scene, evidence_references
 from architecture_suite.scene import Box, Edge, Scene
 from architecture_suite.style import Label, TextLine
 
@@ -29,9 +29,10 @@ def test_elements_and_relationships_are_c4_objects(model):
         element = elements[box.id]
         assert data["c4Name"] == element["name"] and data["c4Id"] == element["id"]
         assert data["c4Description"] == element.get("description", "")
-        assert data["c4Type"] == {
+        expected = {
             "person": "Person", "software_system": "Software System", "container": "Container"
         }[element["type"]] if box.role != "frame" else "SystemScopeBoundary"
+        assert data["c4Type"] == expected
         assert unresolved(data) == set()
         references = [evidence_of(model)[i] for i in element.get("evidence_ids", [])]
         assert data.get("c4Evidence", "") == "; ".join(references)
@@ -41,7 +42,7 @@ def test_elements_and_relationships_are_c4_objects(model):
     relationships = {r["id"]: r for r in model["relationships"]}
     for edge in scene.edges:
         data, _ = cells[edge.id]
-        assert data["c4Type"] == "Relationship"
+        assert (data["c4Type"], data["c4Id"]) == ("Relationship", edge.id)
         assert data["c4Description"] == relationships[edge.id]["description"]
 
 
@@ -83,8 +84,53 @@ def test_cell_ids_never_collide():
         for i, ident in enumerate(("a", "b"))
     ]
     # A relationship id equal to an element id still gets its own cell.
-    edges = [Edge("a", "a", "b", [(100, 180), (100, 200)])]
+    edges = [Edge("a", "a", "b", [(100, 180), (100, 200)], element={"id": "a"})]
     cells = drawio_cells(render_scene_drawio(Scene("t", 400, 400, boxes, edges)))
     assert list(cells) == ["_root", "_layer", "_title", "a", "b", "a_2", "_key"]
-    edge = cells["a_2"][1]
+    data, edge = cells["a_2"]
     assert (edge.get("source"), edge.get("target")) == ("a", "b")
+    assert data["c4Id"] == "a"  # the model's id, not the cell's
+
+
+def test_evidence_without_a_reference_shows_its_id():
+    model = {"evidence": [{"id": "ev-1", "reference": "brief.md"}, {"id": "ev-2"}]}
+    assert evidence_references(model) == {"ev-1": "brief.md", "ev-2": "ev-2"}
+
+
+def test_control_characters_are_dropped_so_the_file_parses():
+    element = {"id": "api", "name": "API", "type": "container", "description": "Bad\x00byte"}
+    box = Box("api", "card", 0, 100, 300, 120, Label([TextLine("x")]), element=element)
+    data = drawio_cells(render_scene_drawio(Scene("t", 400, 300, [box])))["api"][0]
+    assert data["c4Description"] == "Badbyte"
+
+
+def test_long_words_break_inside_the_label_as_layout_breaks_them():
+    element = {"id": "api", "name": "API", "type": "container"}
+    box = Box("api", "card", 0, 100, 300, 120, Label([TextLine("x")]), element=element)
+    edge = Edge("r", "api", "api", [(0, 0), (10, 0)],
+                Box("r-label", "edge-label", 0, 0, 60, 20, Label([TextLine("a", 11)])),
+                element={"id": "r", "description": "a"})
+    cells = drawio_cells(render_scene_drawio(Scene("t", 400, 300, [box], [edge])))
+    for ident in ("api", "r"):
+        assert "overflow-wrap:anywhere" in cells[ident][0]["label"]
+
+
+def test_a_frame_without_a_type_is_a_named_container():
+    frame = Box("f", "frame", 0, 100, 300, 200, Label([TextLine("Zone", 15)]), element={"name": "Zone"})
+    data, cell = drawio_cells(render_scene_drawio(Scene("t", 400, 400, [frame])))["f"]
+    assert "c4Type" not in data and label_text(data) == "Zone"
+    assert "container=1;" in cell.get("style")
+
+
+def test_deployment_cards_carry_their_own_evidence():
+    model = production()
+    deployment = model["deployment"]
+    instance = deployment["instances"][0]
+    infra = deployment["infrastructure_nodes"][0]
+    instance["evidence_ids"] = ["placement-ev"]
+    infra["evidence_ids"] = ["lb-ev"]
+    scene = build_cloud_scene(model, environment=instance["environment"])
+    cells = drawio_cells(render_scene_drawio(scene, {"placement-ev": "terraform/ecs.tf",
+                                                     "lb-ev": "terraform/alb.tf"}))
+    assert cells[instance["id"]][0]["c4Evidence"] == "terraform/ecs.tf"
+    assert cells[infra["id"]][0]["c4Evidence"] == "terraform/alb.tf"

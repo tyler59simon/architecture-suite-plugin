@@ -9,6 +9,7 @@ from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
 from .aws import ASSETS, icon_bytes
+from .safety import safe_text
 from .scene import Scene, text_top
 from .style import CYLINDER_CAP, INK, TextLine, box_style, claim_cue, instances_text
 
@@ -201,13 +202,18 @@ def _c4_type(box) -> str | None:
 
 def _data(text) -> str:
     # draw.io puts attribute values into an HTML label as HTML, so they are stored
-    # escaped, with line breaks as <br>.
-    return html.escape(str(text), quote=False).replace("\n", "<br>")
+    # escaped, with line breaks as <br>. Control characters, which XML cannot hold, are
+    # dropped as the scene's labels drop them.
+    return html.escape(safe_text(text), quote=False).replace("\n", "<br>")
 
 
 def _div(content: str, font: int) -> str:
     height = TextLine("", font).height
-    return f'<div style="font-size:{font}px;line-height:{height}px">{content}</div>'
+    # Layout splits a word too long for the line; overflow-wrap does the same in draw.io.
+    return (
+        f'<div style="font-size:{font}px;line-height:{height}px;overflow-wrap:anywhere">'
+        f"{content}</div>"
+    )
 
 
 def _box_object(box, evidence) -> tuple[dict, str]:
@@ -216,7 +222,8 @@ def _box_object(box, evidence) -> tuple[dict, str]:
     ident = element.get("element_id", element.get("id"))
     attributes = {
         "c4Name": _data(element.get("name", "")),
-        "c4Type": _c4_type(box),
+        # A frame with no type (only a name) has no C4 kind.
+        **({"c4Type": c4_type} if (c4_type := _c4_type(box)) else {}),
         "c4Technology": _data(element.get("technology", "")),
         "c4Description": _data(element.get("description", "")),
     }
@@ -391,6 +398,8 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
             relationship = edge.element
             attributes = {
                 "c4Type": "Relationship",
+                # The cell id may carry a panel prefix or a suffix; this is the model's.
+                "c4Id": relationship["id"],
                 "c4Description": _data(relationship.get("description", "")),
                 "c4Technology": _data(relationship.get("technology", "")),
             } | _claim_attributes(relationship, evidence)
@@ -405,7 +414,7 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
                 # measured label, plus slack for font differences.
                 font = label.label.lines[0].font
                 value = (
-                    f'<div style="width:{label.label.width + 8}px;white-space:normal;'
+                    f'<div style="width:{label.label.width + 8}px;white-space:normal;overflow-wrap:anywhere;'
                     f'font-size:{font}px;line-height:{TextLine("", font).height}px">{text}</div>'
                 )
         edge_cell = cell(

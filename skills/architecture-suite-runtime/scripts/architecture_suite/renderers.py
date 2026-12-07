@@ -898,7 +898,8 @@ def rasterize_icons(scene, page) -> dict[str, bytes]:
 
 def evidence_references(model: dict) -> dict[str, str]:
     """Evidence id -> its reference, for exporters that carry evidence on each shape."""
-    return {e["id"]: e["reference"] for e in model.get("evidence", [])}
+    # A reference is optional in the model; without one the id stands for itself.
+    return {e["id"]: e.get("reference") or e["id"] for e in model.get("evidence", [])}
 
 
 def scene_vsdx(scene, *, page=None) -> bytes:

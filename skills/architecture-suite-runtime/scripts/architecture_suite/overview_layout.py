@@ -250,15 +250,21 @@ def build_cloud_scene(
                 "type": "infrastructure_node",
                 "kind": infra["role"],
                 "description": "",
-                **{k: infra[k] for k in ("technology", "cloud", "status") if k in infra},
+                **{
+                    k: infra[k]
+                    for k in ("technology", "cloud", "status", "evidence_ids")
+                    if k in infra
+                },
             }
         )
         parents[infra["id"]] = infra["parent_id"]
     for instance in mine("instances"):
         # The card's id is the instance's; `element_id` names the element it runs.
         card = {**by_id[instance["element_id"]], "id": instance["id"], "element_id": instance["element_id"]}
-        if "status" in instance:
-            card["status"] = instance["status"]
+        # The placement's own claim and evidence, when it states them, replace the element's.
+        for key in ("status", "evidence_ids"):
+            if key in instance:
+                card[key] = instance[key]
         cards.append(card)
         parents[instance["id"]] = instance["node_id"]
     relationships = [
