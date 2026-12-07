@@ -3,7 +3,7 @@
 from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import math
-from .style import Label, TextLine, claim_cue, element_label, wrap_to_width
+from .style import Label, TextLine, claim_cue, element_label, instances_text, wrap_to_width
 from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
@@ -88,7 +88,11 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
         {
             ident: Label(
                 [TextLine(t, 15) for t in wrap_to_width(value["name"], 260, 15)]
-                + [TextLine(c, 12) for c in [claim_cue(value.get("status"))] if c]
+                + [
+                    TextLine(c, 12)
+                    for c in (instances_text(value), claim_cue(value.get("status")))
+                    if c
+                ]
             )
             for ident, value in frames.items()
         }

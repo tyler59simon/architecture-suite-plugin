@@ -134,6 +134,21 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
     assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == copies
     # Every orchestrator reaches the regional fraud scorer.
     assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == copies
+    if cloud == "aws":
+        # One writer per store: both zones' APIs use the primary in zone a; the standby in
+        # zone b takes no implied link, and the data subnets carry the replication link.
+        writes = [(s, t) for (s, _), (t, t_groups), implied in links
+                  if implied and t in generator.STORES]
+        assert sorted(writes) == sorted(
+            [("Payments API", "Payments Database")] * 2 + [("Payments API", "Idempotency Cache")] * 2
+        )
+        standby = {i["id"] for i in instances.values()
+                   if names[i["element_id"]] in generator.STORES and i["node_id"] == "data-subnet-b"}
+        assert len(standby) == 2
+        assert not [r for r in deployment["relationships"]
+                    if standby & {r["source_id"], r["destination_id"]}]
+        assert [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
+                if "Replicates" in r.get("description", "")] == [("data-subnet-a", "data-subnet-b")]
     if cloud == "gcp":
         nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
         infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}

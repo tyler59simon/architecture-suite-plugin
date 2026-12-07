@@ -225,3 +225,27 @@ def test_the_report_lists_each_deployment_view_with_its_clouds():
     report = render_architecture_report(model, verification=verification)
     assert "- `06-deployment-dr/`: DR (AWS)" in report
     assert "06-deployment-production/" not in report.split("## Layout verification")[0]
+
+
+def test_a_node_instance_count_is_drawn_on_its_frame():
+    env = {
+        "name": "Production",
+        "nodes": [{"name": "Payments account", "type": "account", "children": [
+            {"name": "eu-west-1", "type": "region", "children": [
+                {"name": "API hosts", "type": "cluster", "instances": 3},
+            ]},
+        ]}],
+        "placements": [{"element": "Payments API", "node": "API hosts"}],
+    }
+    model = model_of(paystream({"environments": [env]}))
+    view = deployment_specs(model)["06-deployment-production/deployment-production"]
+    scene = renderers._scene(model, view)
+    frames = {b.element["name"]: b.label.plain() for b in scene.boxes if b.role == "frame"}
+    assert frames["API hosts"] == "API hosts\n3 instances"
+    # One instance, the default, adds nothing.
+    assert frames["eu-west-1"] == "eu-west-1"
+    assert re.search(r'subgraph n\d+\["API hosts#10;3 instances"\]', render_mermaid(model, view))
+    assert re.search(
+        r'Deployment_Node\(n\d+, "API hosts", "cluster", "3 instances"\)', render_plantuml(model, view)
+    )
+    assert re.search(r'Deployment_Node\(n\d+, "eu-west-1", "region"\)', render_plantuml(model, view))

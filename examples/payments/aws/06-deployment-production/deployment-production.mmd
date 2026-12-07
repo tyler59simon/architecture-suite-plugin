@@ -72,7 +72,8 @@ flowchart LR
       n41["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
     end
   end
-  n24 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
+  n25 -->|"Replicates to the standby database and cache replica#10;#91;Aurora and ElastiCache replication#93;"| n36
+  n30 -->|"Posts double-entry journal entries #91;SQL#93;"| n8
   n30 -->|"Streams journal entries #91;batch export#93;"| n10
   n4 -->|"Lists payments and issues refunds through the API#10;#91;HTTPS#93;"| n2
   n9 -->|"Delivers captured, refunded and fee events #91;events#93;"| n19
@@ -82,28 +83,28 @@ flowchart LR
   n22 -->|"Requests a fraud score #91;gRPC#93;"| n7
   n22 -->|"Publishes payment lifecycle events #91;events#93;"| n9
   n33 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n35
+  n24 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
   n33 -->|"Requests a fraud score #91;gRPC#93;"| n7
-  n35 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
   n33 -->|"Publishes payment lifecycle events #91;events#93;"| n9
   n20 -->|"Stores request keys and responses #91;Redis#93;"| n26
   n20 -->|"Starts authorization #91;gRPC#93;"| n22
   n20 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n27
-  n31 -->|"Stores request keys and responses #91;Redis#93;"| n37
+  n31 -->|"Stores request keys and responses #91;Redis#93;"| n26
   n31 -->|"Starts authorization #91;gRPC#93;"| n33
-  n31 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n38
+  n31 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n27
   n16 -->|"Forwards tokenization requests #91;HTTPS#93;"| n24
   n16 -->|"Forwards tokenization requests #91;HTTPS#93;"| n35
+  n35 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
   n16 -->|"Forwards API requests #91;HTTPS#93;"| n20
-  n41 -->|"Sends card data and payment confirmations #91;HTTPS#93;"| n2
   n16 -->|"Forwards API requests #91;HTTPS#93;"| n31
   n3 -->|"Resolves pay.paystream.example #91;DNS#93;"| n2
   n12 -->|"Reconciles merchant balances #91;gRPC#93;"| n19
   n12 -->|"Reconciles merchant balances #91;gRPC#93;"| n30
   n12 -->|"Archives settlement files #91;object API#93;"| n11
+  n41 -->|"Sends card data and payment confirmations #91;HTTPS#93;"| n2
   n2 -->|"Forwards API traffic #91;HTTPS#93;"| n6
   n2 -->|"Serves the dashboard app #91;HTTPS#93;"| n4
   n6 -->|"Passes allowed requests #91;HTTPS#93;"| n16
   n19 -->|"Posts double-entry journal entries #91;SQL#93;"| n8
   n19 -->|"Streams journal entries #91;batch export#93;"| n10
-  n30 -->|"Posts double-entry journal entries #91;SQL#93;"| n8
   notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

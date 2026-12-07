@@ -425,40 +425,75 @@
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
+            "code": "readability-label-reach",
             "elements": [
-              "production-d12"
+              "production-d1"
             ],
-            "value": 2268
+            "value": 1414
           },
           {
             "code": "readability-long-detour",
             "elements": [
               "production-d13"
             ],
-            "value": 1956
+            "value": 4992
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d13"
+            ],
+            "value": 1680
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d14"
+            ],
+            "value": 1579
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d17"
+            ],
+            "value": 1047
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d25"
+            ],
+            "value": 1436
           },
           {
             "code": "readability-label-reach",
             "elements": [
               "production-d27"
             ],
-            "value": 800
+            "value": 1439
           },
           {
             "code": "readability-label-reach",
             "elements": [
-              "production-d7"
+              "production-d28"
             ],
-            "value": 812
+            "value": 1076
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d30"
+            ],
+            "value": 1089
           }
         ],
-        "crossings": 21,
-        "bends": 92,
-        "detour_excess_max": 2268,
-        "label_reach_max": 812,
-        "aspect_ratio": 2.242,
-        "score": 2378.241783150737,
+        "crossings": 19,
+        "bends": 110,
+        "detour_excess_max": 4992,
+        "label_reach_max": 1680,
+        "aspect_ratio": 2.825,
+        "score": 2232.8247583598486,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

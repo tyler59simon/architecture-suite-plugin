@@ -184,9 +184,11 @@ ZONAL = {
     "Payment Orchestrator": "orchestrator-cluster",
     "Ledger Service": "app-subnet",
     "Card Vault": "cde-subnet",
-    "Payments Database": "data-subnet",
-    "Idempotency Cache": "data-subnet",
 }
+# Aurora and ElastiCache have one writer: the primary in zone a serves both zones, and the
+# standby in zone b has no group, so it takes no traffic; a node-to-node link shows the
+# replication, as Structurizr's examples draw it.
+STORES = ("Payments Database", "Idempotency Cache")
 ZONES = (("az-a", "eu-west-1a"), ("az-b", "eu-west-1b"))
 # Regional managed services, in every group so their links reach each zone.
 REGIONAL = ("Fraud Scoring", "Webhook Dispatcher", "Settlement Worker", "Payment Event Stream",
@@ -260,6 +262,8 @@ def production(cloud):
                                "children": [vpc]}]}
         placed = [{"element": e, "node": f"{node}-{g.rsplit('-', 1)[1]}", "groups": [g]}
                   for g in groups for e, node in ZONAL.items()]
+        placed += [{"element": e, "node": "data-subnet-a", "groups": list(groups)} for e in STORES]
+        placed += [{"element": e, "node": "data-subnet-b"} for e in STORES]
     else:
         # One group: everything runs in the region, and the browser's flows still go
         # through the declared CDN and load balancer links, not straight to the API.
@@ -296,6 +300,10 @@ def production(cloud):
         {"from": balancer, "to": "Card Vault", "description": "Forwards tokenization requests",
          "technology": "HTTPS"},
     ]
+    if cloud == "aws":
+        links.append({"from": "data-subnet-a", "to": "data-subnet-b",
+                      "description": "Replicates to the standby database and cache replica",
+                      "technology": "Aurora and ElastiCache replication"})
     return {"name": "Production", "id": "production", "nodes": [owner, browser],
             "placements": placements, "links": links}
 
@@ -442,8 +450,9 @@ byte-identical.
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
 
-The two clouds place Production differently. The AWS plan puts the API, the services and their
-data stores in per-zone subnets and runs a copy in each of two availability zones. The Google Cloud
+The two clouds place Production differently. The AWS plan runs the API and the services once in
+each of two availability zones. The database and cache have one writer in zone a that both zones
+use, with a standby in zone b; the link between the data subnets shows the replication. The Google Cloud
 plan follows Google Cloud's regional products: a global VPC with regional subnets holding regional
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
 each, and the CDN, Cloud Armor and the global external load balancer at project scope.

@@ -177,12 +177,12 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 92,
-      "crossings": 21,
-      "detour_excess_max": 2268,
+      "bends": 110,
+      "crossings": 19,
+      "detour_excess_max": 4992,
       "findings": 0,
-      "label_reach_max": 812,
-      "warnings": 4
+      "label_reach_max": 1680,
+      "warnings": 9
     }
   },
   "payments-aws-large-overviews": {
@@ -381,12 +381,12 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 92,
-      "crossings": 21,
-      "detour_excess_max": 2268,
+      "bends": 110,
+      "crossings": 19,
+      "detour_excess_max": 4992,
       "findings": 0,
-      "label_reach_max": 812,
-      "warnings": 4
+      "label_reach_max": 1680,
+      "warnings": 9
     }
   },
   "payments-gcp": {

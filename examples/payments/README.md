@@ -19,8 +19,9 @@ byte-identical.
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
 
-The two clouds place Production differently. The AWS plan puts the API, the services and their
-data stores in per-zone subnets and runs a copy in each of two availability zones. The Google Cloud
+The two clouds place Production differently. The AWS plan runs the API and the services once in
+each of two availability zones. The database and cache have one writer in zone a that both zones
+use, with a standby in zone b; the link between the data subnets shows the replication. The Google Cloud
 plan follows Google Cloud's regional products: a global VPC with regional subnets holding regional
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
 each, and the CDN, Cloud Armor and the global external load balancer at project scope.

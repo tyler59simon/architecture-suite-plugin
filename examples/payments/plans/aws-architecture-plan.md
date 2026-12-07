@@ -532,14 +532,6 @@ deployment:
       node: cde-subnet-a
       groups:
       - az-a
-    - element: Payments Database
-      node: data-subnet-a
-      groups:
-      - az-a
-    - element: Idempotency Cache
-      node: data-subnet-a
-      groups:
-      - az-a
     - element: Payments API
       node: app-subnet-b
       groups:
@@ -557,13 +549,19 @@ deployment:
       groups:
       - az-b
     - element: Payments Database
-      node: data-subnet-b
+      node: data-subnet-a
       groups:
+      - az-a
       - az-b
     - element: Idempotency Cache
-      node: data-subnet-b
+      node: data-subnet-a
       groups:
+      - az-a
       - az-b
+    - element: Payments Database
+      node: data-subnet-b
+    - element: Idempotency Cache
+      node: data-subnet-b
     - element: Fraud Scoring
       node: primary-region
       groups:
@@ -637,6 +635,10 @@ deployment:
       to: Card Vault
       description: Forwards tokenization requests
       technology: HTTPS
+    - from: data-subnet-a
+      to: data-subnet-b
+      description: Replicates to the standby database and cache replica
+      technology: Aurora and ElastiCache replication
   - name: DR
     id: dr
     nodes:

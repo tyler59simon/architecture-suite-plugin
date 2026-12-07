@@ -31,7 +31,7 @@ from .overview_layout import (
 )
 from .readability import layout_warnings, readability_findings, score_scene
 from .safety import SafetyError, contained_path, run_bounded, safe_text
-from .style import box_style, claim_cue, element_visual
+from .style import box_style, claim_cue, element_visual, instances_text
 
 ARTIFACT_LEVELS = (
     "all",
@@ -332,7 +332,12 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 # A claim that is not observed keeps its status text and dashed tag.
                 label = " ".join(x for x in (name, claim_cue(element.get("status"))) if x)
                 if deployment:
-                    opening = f"Deployment_Node({alias}, {args(label, kind or '', tagged=tagged)})"
+                    # Deployment_Node(alias, label, type, descr): the count is the description.
+                    count = instances_text(element)
+                    opening = (
+                        f"Deployment_Node({alias}, "
+                        f"{args(label, kind or '', *([count] if count else []), tagged=tagged)})"
+                    )
                 elif kind == "software_system":
                     opening = f"System_Boundary({alias}, {args(label, tagged=tagged)})"
                 elif kind == "container":
