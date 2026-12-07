@@ -617,6 +617,10 @@ deployment:
       to: Merchant Dashboard
       description: Serves the dashboard app
       technology: HTTPS
+    - from: Merchant Dashboard
+      to: CloudFront
+      description: Lists payments and issues refunds through the API
+      technology: HTTPS
     - from: CloudFront
       to: Edge WAF
       description: Forwards API traffic

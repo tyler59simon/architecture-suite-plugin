@@ -177,7 +177,7 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 90,
+      "bends": 92,
       "crossings": 21,
       "detour_excess_max": 2268,
       "findings": 0,
@@ -381,7 +381,7 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 90,
+      "bends": 92,
       "crossings": 21,
       "detour_excess_max": 2268,
       "findings": 0,
@@ -567,8 +567,8 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 92,
-      "crossings": 21,
+      "bends": 94,
+      "crossings": 20,
       "detour_excess_max": 2329,
       "findings": 0,
       "label_reach_max": 889,

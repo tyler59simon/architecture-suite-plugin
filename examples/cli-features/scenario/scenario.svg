@@ -10,7 +10,7 @@
 <rect id="box-order-queue" x="718" y="120" width="260" height="80" rx="6" stroke="#879bb1" fill="#f7fafc" stroke-width="1.5"/>
 <text x="848.0" y="151" text-anchor="middle" font-size="13">Order Queue</text>
 <rect id="box-group-3" x="55" y="316" width="946" height="228" rx="6" stroke="#879bb1" fill="#f7fafc" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="528.0" y="456" text-anchor="middle" font-size="13">else: invalid</text>
+<text x="124.5" y="456" text-anchor="middle" font-size="13">else: invalid</text>
 <polyline id="edge-lifeline-order-queue" points="848,200 848,634" fill="none" stroke="#526580" stroke-width="1.5" stroke-dasharray="5 4"/>
 <polyline id="edge-lifeline-api" points="528,200 528,634" fill="none" stroke="#526580" stroke-width="1.5" stroke-dasharray="5 4"/>
 <polyline id="edge-lifeline-customer" points="208,200 208,634" fill="none" stroke="#526580" stroke-width="1.5" stroke-dasharray="5 4"/>
@@ -24,7 +24,7 @@
 <polyline id="edge-message-3" points="528,524 208,524" fill="none" stroke="#526580" stroke-width="1.5" marker-end="url(#__suite_arrow__)" stroke-dasharray="5 4"/>
 <rect x="238.0" y="488" width="260" height="26" fill="white" rx="3"/>
 <text x="368.0" y="505" font-size="11" text-anchor="middle">Validation error</text>
-<text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="528.0" y="341" text-anchor="middle" font-size="13">alt: valid order</text>
+<text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="110.5" y="341" text-anchor="middle" font-size="13">alt: valid order</text>
 <text x="48" y="684" font-size="12">Notation key</text>
 <text x="48" y="706" font-size="12">Name · «type» · technology · responsibility</text>
 <text x="48" y="728" font-size="12">Enclosing frame = named scope or deployment boundary</text>

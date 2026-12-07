@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from dataclasses import asdict, dataclass, field
+import math
 from .style import Label, TextLine, claim_cue, element_label, wrap_to_width
 from .layout_host import layout_graph
 
@@ -65,12 +66,16 @@ def build_scene(
 ) -> Scene:
     args = (title, elements, relationships, parents or {}, frames or {}, direction)
     scene = _laid_out(*args, {})
-    # ELK ignores minimum sizes of nested frames, so a narrow frame can leave its title no
-    # place beside an entering edge. Widen those frames' sides and lay out once more.
+    # ELK ignores minimum sizes of nested frames, so a narrow frame can be narrower than
+    # its title, or leave the title no place beside an entering edge. Widen those frames'
+    # sides and lay out once more.
     widen = {
-        b.id: _title_shortfall(scene, b)
+        b.id: max(
+            _title_overflow(b),
+            _title_shortfall(scene, b) if frame_title_crossings(scene, b) else 0,
+        )
         for b in scene.boxes
-        if b.role == "frame" and frame_title_crossings(scene, b)
+        if b.role == "frame"
     }
     widen = {k: v for k, v in widen.items() if v > 0}
     return _laid_out(*args, widen) if widen else scene
@@ -242,10 +247,16 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
     return scene
 
 
+def text_top(box: Box) -> int:
+    """Distance from a box's top edge to its first text line, as every emitter draws it."""
+    top = (FRAME_TEXT_TOP if box.role == "frame" else 16) + box.label.top_pad
+    return top + (box.label.icon_size + 8 if box.label.icon else 0)
+
+
 def _title_band(box: Box, x: float, width: float) -> Box:
-    """The strip from x to x + width at the height of a frame's title, with a 4 px margin."""
+    """The strip from x to x + width at the height of a box's text, with a 4 px margin."""
     height = sum(line.height for line in box.label.lines)
-    top = box.y + FRAME_TEXT_TOP + box.label.top_pad
+    top = box.y + text_top(box)
     return Box("title", "", x, top - 2, width, height + 4, Label())
 
 
@@ -275,6 +286,11 @@ def frame_title_crossings(scene: Scene, box: Box, dx: float | None = None) -> li
     return list(dict.fromkeys(ident for ident, _ in _title_obstacles(scene, band)))
 
 
+def _title_overflow(box: Box) -> int:
+    """How much wider each side of a frame must be to hold its title with side gaps."""
+    return max(0, math.ceil((box.label.width + 2 * FRAME_TITLE_INSET - box.width) / 2))
+
+
 def _title_shortfall(scene: Scene, box: Box) -> float:
     """How much wider each side of a frame must be for its title to sit, at the frame's
     left or right, clear of the edges crossing its title strip."""
@@ -287,11 +303,12 @@ def _title_shortfall(scene: Scene, box: Box) -> float:
     return max(0, round(min(left, right))) + 2
 
 
-def place_frame_titles(scene: Scene) -> None:
+def place_frame_titles(scene: Scene, roles=("frame",)) -> None:
     """Keep each frame title centred unless an edge crosses it; then move it to the
-    frame's left, then its right, taking the first clear place (fewest crossings if none)."""
+    frame's left, then its right, taking the first clear place (fewest crossings if none).
+    `roles` names the boxes whose text is placed this way."""
     for box in scene.boxes:
-        if box.role != "frame":
+        if box.role not in roles:
             continue
         free = (box.width - box.label.width) / 2 - FRAME_TITLE_INSET
         if free <= 0:

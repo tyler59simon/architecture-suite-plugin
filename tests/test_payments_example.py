@@ -101,3 +101,34 @@ def test_checked_in_payments_views_reproduce_byte_for_byte():
             assert render(view, scene).replace("\r\n", "\n") == expected.replace(
                 "\r\n", "\n"
             ), f"{base}.{ext} differs from the checked-in example"
+
+
+@pytest.mark.parametrize("cloud", ["aws", "gcp"])
+def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
+    model = compile_plan(load_generator().payments_plan(cloud))[0]
+    deployment = model["deployment"]
+    names = {e["id"]: e["name"] for e in model["elements"]}
+    names |= {n["id"]: n["name"] for n in deployment["infrastructure_nodes"]}
+    instances = {i["id"]: i for i in deployment["instances"] if i["environment"] == "production"}
+
+    def end(ref):
+        i = instances.get(ref)
+        return (names[i["element_id"]], tuple(i.get("deployment_groups", []))) if i else (names.get(ref, ref), ())
+
+    links = [
+        (end(r["source_id"]), end(r["destination_id"]), bool(r.get("linked_relationship_id")))
+        for r in deployment["relationships"]
+        if r["environment"] == "production"
+    ]
+    zonal = load_generator().ZONAL
+    for (source, s_groups), (target, t_groups), implied in links:
+        if implied and source in zonal and target in zonal:
+            assert s_groups == t_groups, (source, target)  # never across zones
+    balancer = load_generator().EDGE[cloud]["vpc"][0][0]
+    cdn = load_generator().EDGE[cloud]["account"][1][0]
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == 2
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == 2
+    # Every zone's orchestrator reaches the regional fraud scorer.
+    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == 2
+    # The merchant dashboard reaches the API through the CDN, WAF and load balancer.
+    assert any(s == "Merchant Dashboard" and t == cdn for (s, _), (t, _), _ in links)

@@ -9,7 +9,7 @@ from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
 from .aws import ASSETS, icon_bytes
-from .scene import FRAME_TEXT_TOP, Scene
+from .scene import Scene, text_top
 from .style import CYLINDER_CAP, INK, box_style, claim_cue
 
 KEY = (
@@ -35,10 +35,7 @@ def _key(scene) -> tuple:
     return key + ((CLAIM_KEY,) if claims else ())
 
 
-def _text_top(box) -> int:
-    """Distance from a box's top edge to its first text line."""
-    top = (FRAME_TEXT_TOP if box.role == "frame" else 16) + box.label.top_pad
-    return top + (box.label.icon_size + 8 if box.label.icon else 0)
+_text_top = text_top  # shared with the title placement in scene.py
 
 
 def _placements(box):
@@ -249,6 +246,15 @@ def render_scene_drawio(scene: Scene) -> str:
                 # already wrapped, so draw.io must not wrap them again.
                 else "html=1;align=center;verticalAlign=top;spacing=0;"
                 f"spacingTop={_text_top(box)};fontFamily=Roboto;"
+                # Text moved off the centre line (scene.place_frame_titles): spacing on
+                # one side shifts the centred text by half of it.
+                + (
+                    f"spacingLeft={2 * box.title_dx};"
+                    if box.title_dx > 0
+                    else f"spacingRight={-2 * box.title_dx};"
+                    if box.title_dx < 0
+                    else ""
+                )
             ),
             cell_ids.get(box.parent_id, "1"),
         )

@@ -281,21 +281,21 @@ Illustrative owned services running on AWS
         {
           "code": "readability-long-detour",
           "elements": [
-            "production-d11"
+            "production-d12"
           ],
           "value": 2268
         },
         {
           "code": "readability-long-detour",
           "elements": [
-            "production-d12"
+            "production-d13"
           ],
           "value": 1956
         },
         {
           "code": "readability-label-reach",
           "elements": [
-            "production-d26"
+            "production-d27"
           ],
           "value": 800
         },
@@ -308,11 +308,11 @@ Illustrative owned services running on AWS
         }
       ],
       "crossings": 21,
-      "bends": 90,
+      "bends": 92,
       "detour_excess_max": 2268,
       "label_reach_max": 812,
-      "aspect_ratio": 2.036,
-      "score": 2372.035877594091,
+      "aspect_ratio": 2.242,
+      "score": 2378.241783150737,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

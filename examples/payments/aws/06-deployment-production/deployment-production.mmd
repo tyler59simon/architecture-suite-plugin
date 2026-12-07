@@ -71,6 +71,7 @@ flowchart LR
   end
   n24 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
   n30 -->|"Streams journal entries #91;batch export#93;"| n10
+  n4 -->|"Lists payments and issues refunds through the API#10;#91;HTTPS#93;"| n2
   n9 -->|"Delivers captured, refunded and fee events #91;events#93;"| n19
   n9 -->|"Delivers captured, refunded and fee events #91;events#93;"| n30
   n9 -->|"Delivers merchant-facing events #91;events#93;"| n14
@@ -79,8 +80,8 @@ flowchart LR
   n22 -->|"Publishes payment lifecycle events #91;events#93;"| n9
   n33 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n35
   n33 -->|"Requests a fraud score #91;gRPC#93;"| n7
-  n33 -->|"Publishes payment lifecycle events #91;events#93;"| n9
   n35 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n13
+  n33 -->|"Publishes payment lifecycle events #91;events#93;"| n9
   n20 -->|"Stores request keys and responses #91;Redis#93;"| n26
   n20 -->|"Starts authorization #91;gRPC#93;"| n22
   n20 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n27
@@ -90,8 +91,8 @@ flowchart LR
   n16 -->|"Forwards tokenization requests #91;HTTPS#93;"| n24
   n16 -->|"Forwards tokenization requests #91;HTTPS#93;"| n35
   n16 -->|"Forwards API requests #91;HTTPS#93;"| n20
-  n16 -->|"Forwards API requests #91;HTTPS#93;"| n31
   n41 -->|"Sends card data and payment confirmations #91;HTTPS#93;"| n2
+  n16 -->|"Forwards API requests #91;HTTPS#93;"| n31
   n3 -->|"Resolves pay.paystream.example #91;DNS#93;"| n2
   n12 -->|"Reconciles merchant balances #91;gRPC#93;"| n19
   n12 -->|"Reconciles merchant balances #91;gRPC#93;"| n30

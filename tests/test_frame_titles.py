@@ -4,13 +4,19 @@ import io
 import xml.etree.ElementTree as ET
 import zipfile
 
+import json
+from pathlib import Path
+
+from architecture_suite import scene as scene_module
 from architecture_suite.emit import render_scene_drawio, render_scene_svg, render_scene_vsdx
 from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.readability import layout_warnings
+from architecture_suite.scenarios import scenario_scene
 from architecture_suite.scene import (
     Box,
     Edge,
     Scene,
+    build_scene,
     frame_title_crossings,
     place_frame_titles,
 )
@@ -79,3 +85,59 @@ def test_the_worked_example_has_no_crossed_frame_title():
     assert {b.id: frame_title_crossings(scene, b) for b in frames} == {b.id: [] for b in frames}
     # The data subnets were too narrow for a title beside the entering edge: widened.
     assert any(b.title_dx for b in frames)
+
+
+def test_the_widening_pass_makes_room_for_a_blocked_title(monkeypatch):
+    calls = []
+
+    def recording(graph):
+        calls.append(json.loads(json.dumps(graph)))
+        return layout_graph(graph)
+
+    layout_graph = scene_module.layout_graph
+    monkeypatch.setattr(scene_module, "layout_graph", recording)
+    scene = build_cloud_scene(production(), "auto", "production")
+
+    def padding(graph, ident):
+        nodes = [graph]
+        while nodes:
+            node = nodes.pop()
+            if node.get("id") == ident:
+                return node["layoutOptions"]["elk.padding"]
+            nodes += node.get("children", [])
+
+    # The narrow data subnet first leaves its title no clear place; the retry gives it
+    # wider sides, and the title then sits clear of the entering edge.
+    first, last = calls[-2], calls[-1]
+    assert "left=28," in padding(first, "data-subnet-a")
+    assert "left=28," not in padding(last, "data-subnet-a")
+    subnet = next(b for b in scene.boxes if b.id == "data-subnet-a")
+    assert subnet.title_dx and frame_title_crossings(scene, subnet) == []
+
+
+def test_a_frame_is_never_narrower_than_its_title():
+    title = "A frame with a long title that ELK would otherwise leave too narrow"
+    card = {"id": "api", "type": "container", "name": "API", "description": "Serves"}
+    # ELK drops the minimum width of a nested frame in a top-to-bottom layout.
+    frames = {"outer": {"id": "outer", "name": "Outer"}, "frame": {"id": "frame", "name": title}}
+    scene = build_scene("t", [card], [], parents={"api": "frame", "frame": "outer"},
+                        frames=frames, direction="down")
+    frame = next(b for b in scene.boxes if b.id == "frame")
+    assert frame.width >= frame.label.width + 2 * scene_module.FRAME_TITLE_INSET
+
+
+def test_scenario_group_titles_stay_off_lifelines():
+    root = Path(__file__).resolve().parents[1]
+    scenario = json.loads((root / "examples/cli-features/scenario.json").read_text("utf-8"))
+    model = json.loads((root / "examples/cli-features/model.json").read_text("utf-8"))
+    scene = scenario_scene(scenario, model)
+    # Group titles (frames) and branch conditions (panel titles inside a group).
+    groups = [b for b in scene.boxes if b.role in {"frame", "panel-title"}]
+    assert {b.role for b in groups} == {"frame", "panel-title"}
+    assert all(frame_title_crossings(scene, b) == [] for b in groups)
+    branch = next(b for b in groups if b.role == "panel-title")
+    assert branch.title_dx  # "else: invalid" was centred on the API lifeline
+    drawio = ET.fromstring(render_scene_drawio(scene))
+    cell = next(c for c in drawio.iter("mxCell") if "else: invalid" in (c.get("value") or ""))
+    side = "spacingLeft" if branch.title_dx > 0 else "spacingRight"
+    assert f"{side}={abs(2 * branch.title_dx)};" in cell.get("style")

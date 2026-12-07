@@ -623,6 +623,10 @@ deployment:
       to: Merchant Dashboard
       description: Serves the dashboard app
       technology: HTTPS
+    - from: Merchant Dashboard
+      to: Cloud CDN
+      description: Lists payments and issues refunds through the API
+      technology: HTTPS
     - from: Cloud CDN
       to: Cloud Armor
       description: Forwards API traffic
