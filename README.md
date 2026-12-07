@@ -123,7 +123,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 ## Limitations
 
 - Static analysis gives candidates to review. It does not prove deployability, ownership or runtime call graphs.
-- Deployment diagrams cover AWS and Google Cloud only. Each container can be placed on one deployment node, so one service cannot yet be drawn in several regions or environments.
+- Deployment diagrams cover AWS and Google Cloud, plus devices and off-cloud locations beside them; other clouds have no node types or icons.
 - Draw.io and Visio output can be edited, but edits are not read back into the plan.
 - PNGs are capped at 6,000 px wide and 24 million pixels; larger views are shrunk to half size at most, then refused. Use SVG or Draw.io for large overviews.
 - Setup needs network access. Layout needs Node.js, or Chromium, which setup downloads (about 150 MB) when Node.js is missing.
@@ -141,7 +141,7 @@ Details are in [compatibility and limitations](https://github.com/tyler59simon/a
 | [Mermaid C4](https://mermaid.js.org/syntax/c4.html) | You write each diagram by hand | Mermaid's own, with little control | Wherever Mermaid renders (GitHub, docs sites) |
 | Hand-drawn (Draw.io, Visio) | You draw each diagram | Manual | The drawing tool's formats |
 
-Structurizr is the better fit for a model your team maintains by hand over years, with several deployment environments. Hand-drawn diagrams give full control but go stale when the system changes. Architecture Suite suits generating a first complete set from what you already have, and regenerating it when the plan changes.
+Structurizr is the better fit for a model your team maintains by hand over years. Hand-drawn diagrams give full control but go stale when the system changes. Architecture Suite suits generating a first complete set from what you already have, and regenerating it when the plan changes.
 
 ## Trust and data handling
 

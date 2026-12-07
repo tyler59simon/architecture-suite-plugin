@@ -10,7 +10,7 @@ Rendered output from Architecture Suite for fictional systems. Every diagram her
 03-components/       C4 level 3 (one diagram per container)
 04-code/             C4 level 4 (one diagram per component)
 05-overview/         overview styles
-06-*-deployment/     AWS or Google Cloud deployment
+06-deployment*/      deployment, one folder per environment (06-deployment-production/)
 architecture-report.md, plan-fidelity.md
 ```
 

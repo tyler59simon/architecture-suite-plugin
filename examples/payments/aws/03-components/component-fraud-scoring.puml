@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Fraud Scoring — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Person(n0, "Risk Analyst", "Reviews flagged payments and fraud rules")

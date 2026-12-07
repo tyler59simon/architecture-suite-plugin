@@ -3,7 +3,7 @@
 from copy import deepcopy
 import math
 import re
-from .model import ELEMENT_TYPE_DEPTH, merge_flows
+from .model import ELEMENT_TYPE_DEPTH, deployment_title, merge_flows
 from .scene import Box, Scene, build_view_scene_elk, choose_scene
 
 # Below the 6000 px PNG cap, leaving room for the page margin.
@@ -263,10 +263,5 @@ def build_cloud_scene(
     relationships = [
         {**r, "description": r.get("description", "")} for r in mine("relationships")
     ]
-    name = model["system"]["name"]
-    title = (
-        f"{name} — deployment"
-        if env["id"] == "default"
-        else f"{name} — {env['name']} deployment"
-    )
+    title = deployment_title(model, env["id"])
     return choose_scene(title, cards, relationships, parents, frames, direction)

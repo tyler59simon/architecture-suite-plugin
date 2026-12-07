@@ -10,7 +10,7 @@ How to build a `plan.md` that produces accurate diagrams. The `architecture-plan
 | Architects, reviewers | L1-L2 | plus every container (application, service, data store) with technology |
 | Delivery teams | L1-L3 | plus components inside each container that has any |
 | Detailed design | L4 for a few components | plus code elements with members |
-| Operations, platform | deployment | containers, cloud services, deployment nodes and placements |
+| Operations, platform | deployment | containers, cloud services, environments, deployment nodes, infrastructure and placements |
 
 Levels are a prefix: L3 needs L1 and L2 to be sound. Stop at the deepest level the audience will use; detail nobody reads is detail nobody checks.
 
@@ -42,8 +42,10 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 - For the few components that need it: which classes, interfaces, modules or functions matter, and which members (methods or fields) explain them?
 
 **Deployment**
-- Which cloud (AWS or Google Cloud) and which accounts or projects, regions, networks (VPC), subnets or clusters?
-- Where does each container run, and which managed service is it (`aws_service` / `gcp_service`)?
+- Which environments do you run, and what do you call them (for example QA, UAT, Staging, Production, DR)? Use the organization's own names.
+- Which cloud (AWS or Google Cloud) and which accounts or projects, regions, networks (VPC), subnets or clusters, in each environment?
+- Where does each container run, and which managed service is it (`aws_service` / `gcp_service`)? Which run once per availability zone, and which talk only to the copy in their own zone (deployment groups)?
+- How does traffic get in: DNS, CDN, WAF, load balancer or API gateway, and where does each sit?
 - Are there devices or on-premises locations outside the cloud?
 
 ## Evidence

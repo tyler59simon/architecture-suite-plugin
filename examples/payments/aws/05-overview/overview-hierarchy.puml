@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title PayStream — Hierarchy overview
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
 System_Ext(n0, "3-D Secure Directory Server", "Card network cardholder authentication")

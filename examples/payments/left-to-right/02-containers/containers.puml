@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title PayStream — Container
 !include <C4/C4_Container>
 LAYOUT_LEFT_RIGHT()
 Person(n0, "Shopper", "Pays for orders at merchant checkouts")

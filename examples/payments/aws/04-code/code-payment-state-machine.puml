@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Payment State Machine — Code
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Boundary(n0, "Payment State Machine", "component") {

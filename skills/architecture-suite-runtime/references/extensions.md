@@ -1,6 +1,6 @@
 # Extended architecture workflows
 
-The canonical C4 model remains schema 2.0. Opt-in companion documents use independent `/v1` versions. Generation is offline after setup; no MCP server or repository execution is introduced.
+The canonical C4 model is schema 3.0. Opt-in companion documents use independent `/v1` versions. Generation is offline after setup; no MCP server or repository execution is introduced.
 
 ## Portable installation
 
@@ -43,7 +43,7 @@ architecture-suite diff --before <model.json> --after <model.json> --output <dif
 architecture-suite check --model <model.json> --rules <rules.json> --output <check-dir> --confirm-write
 ```
 
-Differences match element IDs and relationship endpoints; generated relationship ordinals and evidence/confidence changes do not create structural drift. A changed claim `status` (for example proposed to observed) is reported as a change. `--identities <mapping.json>` supplies explicit old-to-new identity mappings. No fuzzy rename matching is performed.
+Differences match element IDs and relationship endpoints; generated relationship ordinals and evidence/confidence changes do not create structural drift. Deployment is compared in five sections: `environments`, `nodes`, `infrastructure_nodes`, `instances` and `deployment_relationships`. An instance is named `<element-id>@<node-id>` and a deployment relationship by its ends (`<source>-><destination>`, instance ends as `element@node`), so renumbered instances and links are not changes; deployment groups compare as sets. A changed claim `status` (for example proposed to observed) is reported as a change. `--identities <mapping.json>` supplies explicit old-to-new identity mappings for element, deployment node and infrastructure node ids. No fuzzy rename matching is performed.
 
 Rules use `architecture-rules/v1` and a rules array. Each rule has unique id, effect allow/deny, optional source/destination selectors and severity error/warning. Selectors accept arrays of ids, types and tags (plans set `tags` on elements); selector fields combine with AND. Within a field, `ids` and `types` match any listed value, while `tags` match only elements that carry every listed tag. An empty selector matches all elements. An allow rule constrains destinations for matching sources; a deny rule rejects matching pairs. A flow appears in several views (container, component, code); each rule reports it once, at the most specific level that breaks the rule. No rule executes code.
 

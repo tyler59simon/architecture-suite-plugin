@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Ledger Service — Component
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
 Container(n0, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")

@@ -56,14 +56,14 @@ def test_the_shorthand_writes_one_unnamed_deployment_view():
     )
     model = model_of(plan)
     assert list(deployment_specs(model)) == ["06-deployment/deployment"]
-    assert build_cloud_scene(model).title == "PayStream — deployment"
+    assert build_cloud_scene(model).title == "PayStream — deployment (AWS)"
 
 
 def test_the_production_scene_draws_its_own_nodes_infrastructure_and_instances():
     model = production()
     deployment = model["deployment"]
     scene = build_cloud_scene(model, environment="production")
-    assert scene.title == "PayStream — Production deployment"
+    assert scene.title == "PayStream — Production deployment (AWS)"
     boxes = {b.id: b for b in scene.boxes}
     assert len(boxes) == len(scene.boxes)
     assert len({e.id for e in scene.edges}) == len(scene.edges)
@@ -94,10 +94,10 @@ def test_the_view_selects_its_environment():
     model = production()
     specs = deployment_specs(model)
     dr = renderers._scene(model, specs["06-deployment-dr/deployment-dr"])
-    assert dr.title == "PayStream — DR deployment"
+    assert dr.title == "PayStream — DR deployment (AWS)"
     assert {e.id for e in dr.edges} == {"dr-d1"}
     # Without an environment, the first one is drawn.
-    assert build_cloud_scene(model).title == "PayStream — Production deployment"
+    assert build_cloud_scene(model).title == "PayStream — Production deployment (AWS)"
 
 
 def test_link_labels_use_only_the_parts_a_link_has():
@@ -162,3 +162,66 @@ def test_text_formats_name_schema_3_and_draw_infrastructure_as_nodes():
     assert len(re.findall(r"(?<!_)Node\(n\d+, ", plantuml)) == 4
     assert len(re.findall(r"Container(Db)?\(n\d+, ", plantuml)) == 5
     assert "%% Architecture Suite schema 3.0;" in render_mermaid(model, view)
+
+
+def test_environments_take_the_organizations_own_names():
+    # One organization's QA is another's UAT: any name works, and an explicit id names the folder.
+    uat = {"name": "UAT", "nodes": [{"name": "UAT account", "type": "account"}],
+           "placements": [{"element": "Payments API", "node": "UAT account"}]}
+    qa = {"name": "Quality assurance", "id": "qa",
+          "nodes": [{"name": "QA account", "type": "account"}],
+          "placements": [{"element": "Payments API", "node": "QA account"}]}
+    model = model_of(paystream({"environments": [uat, qa]}))
+    specs = deployment_specs(model)
+    assert list(specs) == ["06-deployment-uat/deployment-uat", "06-deployment-qa/deployment-qa"]
+    titles = [renderers._scene(model, view).title for view in specs.values()]
+    assert titles == ["PayStream — UAT deployment (AWS)", "PayStream — Quality assurance deployment (AWS)"]
+
+
+def test_the_title_names_every_cloud_an_environment_runs_on():
+    hybrid = {
+        "name": "Production",
+        "nodes": [
+            {"name": "Shopper browser", "type": "device"},
+            {"name": "Payments account", "type": "account", "provider": "aws"},
+            {"name": "Ledger project", "type": "project", "provider": "gcp"},
+        ],
+        "placements": [
+            {"element": "Checkout Web SDK", "node": "Shopper browser"},
+            {"element": "Payments API", "node": "Payments account"},
+            {"element": "Payments Database", "node": "Ledger project"},
+        ],
+    }
+    devices = {"name": "Field", "nodes": [{"name": "Shopper browser", "type": "device"}],
+               "placements": [{"element": "Checkout Web SDK", "node": "Shopper browser"}]}
+    model = model_of(paystream({"environments": [hybrid, devices]}))
+    assert build_cloud_scene(model, environment="production").title == (
+        "PayStream — Production deployment (AWS, Google Cloud)"
+    )
+    # Only a device: no cloud to name.
+    assert build_cloud_scene(model, environment="field").title == "PayStream — Field deployment"
+
+
+def test_text_formats_carry_the_view_title():
+    model = production()
+    view = deployment_specs(model)["06-deployment-production/deployment-production"]
+    title = "PayStream — Production deployment (AWS)"
+    assert render_mermaid(model, view).startswith(f'---\ntitle: "{title}"\n---\n')
+    assert render_plantuml(model, view).splitlines()[2] == f"title {title}"
+
+
+def test_the_report_lists_each_deployment_view_with_its_clouds():
+    from architecture_suite.report import render_architecture_report
+
+    model = production()
+    report = render_architecture_report(model)
+    section = report.split("## Deployment views\n\n", 1)[1].split("\n\n", 1)[0]
+    assert section.splitlines() == [
+        "- `06-deployment-production/`: Production (AWS)",
+        "- `06-deployment-dr/`: DR (AWS)",
+    ]
+    # With a layout report, only the views this publication drew are listed.
+    verification = {"diagrams": {"06-deployment-dr/deployment-dr": {}}}
+    report = render_architecture_report(model, verification=verification)
+    assert "- `06-deployment-dr/`: DR (AWS)" in report
+    assert "06-deployment-production/" not in report.split("## Layout verification")[0]

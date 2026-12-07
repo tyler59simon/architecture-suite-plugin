@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 from contextlib import ExitStack, contextmanager
 import io
+import json
 import math
 import os
 import re
@@ -182,6 +183,10 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     for b in scene.boxes:
         children.setdefault(b.parent_id, []).append(b)
     lines = [
+        # Front matter titles the diagram; a JSON string is valid YAML and stays text.
+        "---",
+        "title: " + json.dumps(scene.title, ensure_ascii=False),
+        "---",
         "%% Architecture Suite schema 3.0; portable layout is independent of ELK",
         # The direction ELK used carries over, so the text reads like the picture.
         "flowchart TB" if _direction(view, scene) == "down" else "flowchart LR",
@@ -292,6 +297,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     lines = [
         "@startuml",
         "' Architecture Suite schema 3.0; PlantUML computes its own layout",
+        "title " + _puml_text(scene.title),
         f"!include <C4/{library}>",
         "LAYOUT_TOP_DOWN()"
         if _direction(view, scene) == "down"

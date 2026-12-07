@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Card Tokenizer — Code
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Boundary(n0, "Card Tokenizer", "component") {

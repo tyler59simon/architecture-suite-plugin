@@ -124,25 +124,75 @@ assumptions:
 - All facts in this example are fictional.
 gaps: []
 deployment:
-  nodes:
-  - name: Example Account
-    type: account
-    children:
-    - name: us-east-1
-      type: region
+  # Name environments as the organization does: QA, UAT, Pre-production, DR.
+  environments:
+  - name: Production
+    nodes:
+    - name: Example Account
+      type: account
       children:
-      - name: Booking VPC
-        type: vpc
+      - name: us-east-1
+        type: region
         children:
-        - name: Private Subnet
-          type: subnet
-  placements:
-  - element: Booking API
-    node: Private Subnet
-  - element: Ride Worker
-    node: us-east-1
-  - element: Reservation Queue
-    node: us-east-1
-  - element: Ride Store
-    node: us-east-1
+        - name: Booking VPC
+          type: vpc
+          infrastructure:
+          - name: Public Load Balancer
+            role: load-balancer
+            aws_service: Elastic Load Balancing
+          children:
+          - name: us-east-1a
+            type: availability-zone
+            children:
+            - name: Private Subnet A
+              type: subnet
+          - name: us-east-1b
+            type: availability-zone
+            children:
+            - name: Private Subnet B
+              type: subnet
+    placements:
+    # One API task per zone; each talks to the regional services through its own group.
+    - element: Booking API
+      node: Private Subnet A
+      groups: [zone-a]
+    - element: Booking API
+      node: Private Subnet B
+      groups: [zone-b]
+    - element: Ride Worker
+      node: us-east-1
+      groups: [zone-a, zone-b]
+    - element: Reservation Queue
+      node: us-east-1
+      groups: [zone-a, zone-b]
+    - element: Ride Store
+      node: us-east-1
+      groups: [zone-a, zone-b]
+    links:
+    - from: Public Load Balancer
+      to: Booking API
+      description: Forwards rider requests
+      technology: HTTPS
+  - name: Staging
+    nodes:
+    - name: Staging Account
+      type: account
+      children:
+      - name: us-east-1
+        type: region
+        children:
+        - name: Staging VPC
+          type: vpc
+          children:
+          - name: Staging Subnet
+            type: subnet
+    placements:
+    - element: Booking API
+      node: Staging Subnet
+    - element: Ride Worker
+      node: us-east-1
+    - element: Reservation Queue
+      node: us-east-1
+    - element: Ride Store
+      node: us-east-1
 ```

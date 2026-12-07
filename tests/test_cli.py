@@ -570,7 +570,8 @@ def test_direction_flag_overrides_every_diagram(inputs, tmp_path, capsys):
     assert any("overview" in p.name for p in mermaid)
     assert any("deployment" in p.name for p in mermaid)
     for path in mermaid:
-        assert path.read_text(encoding="utf-8").splitlines()[1] == "flowchart LR", path
+        # After the title front matter (three lines) and the schema comment.
+        assert path.read_text(encoding="utf-8").splitlines()[4] == "flowchart LR", path
     for path in output.rglob("*.puml"):
         assert "LAYOUT_LEFT_RIGHT()" in path.read_text(encoding="utf-8"), path
     written = json.loads((output / "architecture-model.json").read_text(encoding="utf-8"))

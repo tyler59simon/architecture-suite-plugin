@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Card Vault — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Container(n0, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")

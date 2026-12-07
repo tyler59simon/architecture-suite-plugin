@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Balance Calculator — Code
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Boundary(n0, "Balance Calculator", "component") {

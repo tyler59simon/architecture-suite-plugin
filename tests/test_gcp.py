@@ -170,7 +170,7 @@ def test_gcp_deployment_rendering():
     specs = dict(renderers.diagram_specs(model, ["executive"]))
     assert "06-deployment/deployment" in specs
     scene = build_cloud_scene(model)
-    assert scene.title == "RidePulse — deployment"
+    assert scene.title == "RidePulse — deployment (Google Cloud)"
     assert build_cloud_scene(model).as_dict() == scene.as_dict()
     assert any(b.element.get("type") == "project" for b in scene.boxes if b.element)
     svg = renderers.render_svg(model, {"type": "deployment"})

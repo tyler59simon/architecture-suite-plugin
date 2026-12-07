@@ -140,6 +140,36 @@ def deployment_view_id(environment_id: str) -> str:
     return "deployment" + ("" if environment_id == "default" else "-" + environment_id)
 
 
+PROVIDER_NAMES = {"aws": "AWS", "gcp": "Google Cloud"}
+
+
+def deployment_providers(model: dict, environment_id: str) -> list[str]:
+    """The clouds an environment runs on, by display name, from its cloud root nodes."""
+    return list(
+        dict.fromkeys(
+            PROVIDER_NAMES[n["provider"]]
+            for n in model["deployment"]["nodes"]
+            if n["environment"] == environment_id
+            and n["type"] == "cloud"
+            and n.get("provider") in PROVIDER_NAMES
+        )
+    )
+
+
+def deployment_title(model: dict, environment_id: str) -> str:
+    """`<system> — <environment> deployment (<clouds>)`. Folders are named by environment,
+    which can mix clouds, so the title says which clouds it runs on."""
+    env = next(e for e in model["deployment"]["environments"] if e["id"] == environment_id)
+    name = model["system"]["name"]
+    title = (
+        f"{name} — deployment"
+        if environment_id == "default"
+        else f"{name} — {env['name']} deployment"
+    )
+    providers = deployment_providers(model, environment_id)
+    return title + (f" ({', '.join(providers)})" if providers else "")
+
+
 def load_model(path: Path, label: str = "") -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8-sig"))  # tolerate a BOM

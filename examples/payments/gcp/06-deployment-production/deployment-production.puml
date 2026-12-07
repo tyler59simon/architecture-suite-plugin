@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title PayStream — Production deployment (Google Cloud)
 !include <C4/C4_Deployment>
 LAYOUT_LEFT_RIGHT()
 Deployment_Node(n0, "Google Cloud", "cloud") {

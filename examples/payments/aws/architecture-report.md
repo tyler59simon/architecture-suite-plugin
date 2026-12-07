@@ -15,6 +15,11 @@ Illustrative owned services running on AWS
 ## Gaps
 
 
+## Deployment views
+
+- `06-deployment-dr/`: DR (AWS)
+- `06-deployment-production/`: Production (AWS)
+
 ## Layout verification
 
 ```json

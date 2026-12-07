@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+Deployment follows Structurizr's model: a plan can describe several environments under the organization's own names, infrastructure such as load balancers and DNS, services that run once per zone, and the links between them. Each environment gets its own diagram. This changes the model schema to 3.0, so it is a major release.
+
+### Breaking changes
+
+- **Model schema 3.0:** `architecture-model.json` keeps its deployment in five lists, `environments`, `nodes`, `infrastructure_nodes`, `instances` and `relationships`, each item tagged with its environment. `deployment.provider` and `deployment.placements` are gone from the model. `render`, `verify`, `diff` and the other commands that read a model refuse a schema 2.0 model with "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it from its plan with `plan-render`".
+- **Plans:** 1.x plans compile unchanged, except that the `deployment-group` node type is removed. Put `groups` on placements instead.
+- **Deployment folders:** `06-aws-deployment/` and `06-gcp-deployment/` become `06-deployment/` for a plan without environments and `06-deployment-<env-id>/` for each environment. Scripts and links that open the old folders need the new names. The next publication into an old output folder removes the old deployment files if they are unchanged.
+- **Diff:** `diff.json` reports deployment changes in the sections `environments`, `nodes`, `infrastructure_nodes`, `instances` and `deployment_relationships`, instead of nodes and placements. Instances are named `<element-id>@<node-id>`.
+
+### Added
+
+- **Environments:** `deployment.environments` lists any number of environments, each with a free-text `name` (QA, UAT, Staging, Production, DR or whatever the organization calls them), an optional `id` for its folder, and its own `provider`, `nodes`, `placements` and `links`. One deployment diagram is drawn per environment that has placements. A plan can mix AWS, Google Cloud, devices and off-cloud locations in one environment.
+- **Infrastructure nodes:** a node's `infrastructure` list holds load balancers, API gateways, WAF, firewalls, DNS, CDN, NAT, VPN gateways and ingresses (`role`), with an optional `aws_service` or `gcp_service` for the icon.
+- **Instances and deployment groups:** an element can be placed on several nodes, for example once per availability zone, and a node can state `instances` (`3`, `1..5`, `0..N`, `2..*`). Placements take `groups`; flows between elements become links between the instances that share a group, so a zonal service talks to the database in its own zone.
+- **Declared links:** `links` draw arrows no flow implies, such as DNS to CDN or a load balancer to a service, between nodes, infrastructure nodes and placed elements.
+- **Per-environment reporting:** `plan-review` reports the deployment level as ready when any environment has placements, gives a reason for each environment without one, and `unplaced-container` names the environments a container is missing from. `levels_skipped` lists an environment with no placements by its view id. `architecture-report.md` lists each deployment folder with its environment and clouds.
+- **`readability-title-crossed` warning:** names a frame whose title an arrow still crosses after the title has been moved.
+- **Worked example:** PayStream on AWS and Google Cloud has a Production environment across two zones, with DNS, CDN, WAF and a load balancer, and a small DR environment. The sample plan in `samples/plan-example.md` shows Production and Staging.
+
+### Changed
+
+- **Deployment titles name the cloud:** `PayStream — Production deployment (AWS)`, or `(AWS, Google Cloud)` for an environment on both. An environment with only devices or off-cloud locations names no cloud.
+- **Mermaid and PlantUML titles:** every Mermaid file starts with front matter holding the view title, and every PlantUML file has a `title` line. Their header comments say schema 3.0.
+- **Frame titles move off arrows:** a frame title stays centred unless an arrow or arrow label crosses it, then moves to the frame's left or right. A frame too narrow for that is widened. SVG, PNG, Draw.io and Visio draw the moved title. Draw.io title cells are as wide as the title, not the frame.
+- **`unplaced-container` wording:** "Container has no deployment instance" or "Container has no instance in: <environments>", with a question for each.
+- **c4-aws and c4-gcp skills:** describe environments, infrastructure, deployment groups and links, and the new folders.
+
+### Fixed
+
+- **Arrows through frame titles:** arrows that enter a nested frame no longer run through its title in deployment and other diagrams.
+- **Sequence diagram labels on lifelines:** group titles and branch conditions (`alt: valid order`, `else: invalid`) no longer sit on a lifeline.
+
 ## 1.7.0 - CLI on PyPI, PNGs without a browser and a documentation site
 
 The runtime installs from PyPI without an agent, PNGs are drawn by resvg so most installs no longer download Chromium, and a documentation site with the examples gallery is published from this repository.

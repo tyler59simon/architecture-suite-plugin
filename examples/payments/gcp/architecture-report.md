@@ -15,6 +15,11 @@ Illustrative owned services running on Google Cloud
 ## Gaps
 
 
+## Deployment views
+
+- `06-deployment-dr/`: DR (Google Cloud)
+- `06-deployment-production/`: Production (Google Cloud)
+
 ## Layout verification
 
 ```json

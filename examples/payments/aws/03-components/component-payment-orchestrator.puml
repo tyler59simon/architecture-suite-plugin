@@ -1,5 +1,6 @@
 @startuml
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Payment Orchestrator — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 System_Ext(n0, "Acquirer Processor", "Card authorization, capture and settlement")

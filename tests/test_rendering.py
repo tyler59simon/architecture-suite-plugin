@@ -369,7 +369,9 @@ def test_export_xml_and_shared_geometry(model):
         assert cell.get("source") == cell_ids[edge.source_id]
         assert cell.get("target") == cell_ids[edge.destination_id]
     source = renderers.render_mermaid(model, view)
-    assert source.startswith("%% Architecture Suite") and "«container»" in source
+    # Front matter carries the view title, then the schema header.
+    header = f"---\ntitle: {json.dumps(scene.title, ensure_ascii=False)}\n---\n%% Architecture Suite"
+    assert source.startswith(header) and "«container»" in source
 
 
 def _drawio_label_text(value: str) -> list[str]:
