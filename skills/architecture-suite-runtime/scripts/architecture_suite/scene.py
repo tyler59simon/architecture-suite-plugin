@@ -36,6 +36,7 @@ class Edge:
     label: Box | None = None
     kind: str = "dependency"
     status: str | None = None
+    element: dict | None = None  # the relationship it draws, when it draws one
 
 
 @dataclass
@@ -141,7 +142,7 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
         parent = parents.get(ident)
         (nodes[parent] if parent in frames else root)["children"].append(node)
     edge_labels = {}
-    statuses = {r["id"]: r.get("status") for r in relationships}
+    by_relationship = {r["id"]: r for r in relationships}
     for r in relationships:
         if r["source_id"] not in nodes or r["destination_id"] not in nodes:
             continue
@@ -242,7 +243,8 @@ def _laid_out(title, elements, relationships, parents, frames, direction, widen)
                     edge["targets"][0],
                     points,
                     label_box,
-                    status=statuses.get(edge["id"]),
+                    status=by_relationship[edge["id"]].get("status"),
+                    element=by_relationship[edge["id"]],
                 )
             )
 

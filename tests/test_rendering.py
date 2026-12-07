@@ -8,6 +8,7 @@ from PIL import Image
 from architecture_suite import renderers
 from architecture_suite.scene import build_view_scene_elk
 from architecture_suite import emit
+from drawio_cells import drawio_cells, label_text, unresolved
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
 from architecture_suite.layout_host import layout_graph
 from architecture_suite.overview_layout import (
@@ -349,11 +350,12 @@ def test_export_xml_and_shared_geometry(model):
     drawio = render_scene_drawio(scene)
     drawio_root = ET.fromstring(drawio)
     assert svg == render_scene_svg(scene)
-    cell_ids = {box.id: f"n{i}" for i, box in enumerate(scene.boxes)}
+    cells = drawio_cells(drawio)
     for box in scene.boxes:
         xml = next(e for e in svg_root.iter() if e.get("id") == "box-" + box.id)
         assert float(xml.get("x")) == box.x and float(xml.get("height")) == box.height
-        cell = drawio_root.find(f".//mxCell[@id='{cell_ids[box.id]}']/mxGeometry")
+        # Cells keep the scene's ids, which are the model's element ids.
+        cell = cells[box.id][1].find("mxGeometry")
         parent = next((b for b in scene.boxes if b.id == box.parent_id), None)
         assert float(cell.get("x")) == box.x - (parent.x if parent else 0)
     # Every referenced SVG resource is internal, and every AWS image is embedded.
@@ -364,21 +366,14 @@ def test_export_xml_and_shared_geometry(model):
     assert "data:image/svg+xml;base64," in svg
     assert not re.search(r'(?:src|href)="https?://', svg)
     assert "image=data:image/svg+xml," in drawio
-    for index, edge in enumerate(scene.edges):
-        cell = drawio_root.find(f".//mxCell[@id='e{index}']")
-        assert cell.get("source") == cell_ids[edge.source_id]
-        assert cell.get("target") == cell_ids[edge.destination_id]
+    assert drawio_root.find(".//mxCell[@id='_layer']").get("parent") == "_root"
+    for edge in scene.edges:
+        cell = cells[edge.id][1]
+        assert (cell.get("source"), cell.get("target")) == (edge.source_id, edge.destination_id)
     source = renderers.render_mermaid(model, view)
     # Front matter carries the view title, then the schema header.
     header = f"---\ntitle: {json.dumps(scene.title, ensure_ascii=False)}\n---\n%% Architecture Suite"
     assert source.startswith(header) and "«container»" in source
-
-
-def _drawio_label_text(value: str) -> list[str]:
-    return [
-        "".join(div.itertext())
-        for div in ET.fromstring(f"<label>{value}</label>").findall("div")
-    ]
 
 
 def test_drawio_labels_belong_to_their_boxes_and_edges(model):
@@ -386,28 +381,24 @@ def test_drawio_labels_belong_to_their_boxes_and_edges(model):
     view = next(v for v in model["views"] if v["type"] == "container")
     scene = build_view_scene_elk(model, view)
     assert any(edge.label for edge in scene.edges)
-    cells = {
-        c.get("id"): c for c in ET.fromstring(render_scene_drawio(scene)).iter("mxCell")
-    }
-    for index, box in enumerate(scene.boxes):
-        if box.role == "frame":
-            continue
-        cell = cells[f"n{index}"]
-        assert _drawio_label_text(cell.get("value")) == [ln.text for ln in box.label.lines]
+    cells = drawio_cells(render_scene_drawio(scene))
+    for box in scene.boxes:
+        data, cell = cells[box.id]
+        # The label shows the same words as the SVG; draw.io wraps them in the box.
+        assert label_text(data) == " ".join(ln.text for ln in box.label.lines)
+        assert unresolved(data) == set()
         assert "html=1;" in cell.get("style")
-        # No loose per-line text cells remain inside the box.
-        assert not any(i.startswith(f"n{index}-text-") for i in cells)
-    # Only page-level text is the title, the key and frame titles.
+    # The only page-level text is the title and the key: frames hold their own titles.
     loose = {
-        i for i, c in cells.items() if c.get("parent") == "1" and c.get("vertex") == "1"
-    } - {f"n{i}" for i in range(len(scene.boxes))}
-    assert all(i in {"title", "key"} or "-text-" in i for i in loose), loose
-    for index, edge in enumerate(scene.edges):
-        cell = cells[f"e{index}"]
+        i for i, (_, c) in cells.items() if c.get("parent") == "_layer" and c.get("vertex") == "1"
+    } - {b.id for b in scene.boxes}
+    assert loose == {"_title", "_key"}
+    for edge in scene.edges:
+        data, cell = cells[edge.id]
         if not edge.label:
-            assert cell.get("value") == ""
+            assert data["label"] == ""
             continue
-        assert _drawio_label_text(cell.get("value")) == [ln.text for ln in edge.label.label.lines]
+        assert label_text(data) == " ".join(ln.text for ln in edge.label.label.lines)
         assert "labelBackgroundColor=#ffffff" in cell.get("style")
         offset = cell.find("mxGeometry/mxPoint[@as='offset']")
         mx, my = emit._midpoint(edge.points)
@@ -420,16 +411,14 @@ def test_drawio_label_insets_and_blank_lines(model):
     """Cylinder text starts at the SVG inset, and a blank line keeps its height."""
     view = next(v for v in model["views"] if v["type"] == "container")
     scene = build_view_scene_elk(model, view)
-    cells = {
-        c.get("id"): c for c in ET.fromstring(render_scene_drawio(scene)).iter("mxCell")
-    }
-    cylinders = [i for i, b in enumerate(scene.boxes) if box_style(b)[0] == "cylinder"]
+    cells = drawio_cells(render_scene_drawio(scene))
+    cylinders = [b for b in scene.boxes if box_style(b)[0] == "cylinder"]
     assert cylinders
-    for index in cylinders:
-        style = cells[f"n{index}"].get("style")
+    for box in cylinders:
+        style = cells[box.id][1].get("style")
         # boundedLbl would add twice the cap height on top of spacingTop.
         assert "boundedLbl" not in style
-        assert f"spacingTop={emit._text_top(scene.boxes[index])};" in style
+        assert f"spacingTop={emit._text_top(box)};" in style
     blank = TextLine("", 13)
     assert f"min-height:{blank.height}px" in emit._html_lines([blank])
 

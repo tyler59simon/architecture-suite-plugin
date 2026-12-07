@@ -67,11 +67,10 @@ def test_every_format_draws_the_moved_title_where_the_scene_puts_it():
     svg = ET.fromstring(render_scene_svg(scene))
     texts = [t for t in svg.iter("{http://www.w3.org/2000/svg}text") if t.text == "payments-vpc"]
     assert [float(t.get("x")) for t in texts] == [centre]
-    drawio = ET.fromstring(render_scene_drawio(scene))
-    cell = next(c for c in drawio.iter("mxCell") if c.get("value") == "payments-vpc")
-    geometry = cell.find("mxGeometry")
-    left, width = float(geometry.get("x")), float(geometry.get("width"))
-    assert left + width / 2 == centre and frame.x <= left < left + width <= frame.x + frame.width
+    # Draw.io centres the frame's own title in the frame less the one-sided spacing.
+    style = ET.fromstring(render_scene_drawio(scene)).find(".//mxCell[@id='vpc']").get("style")
+    side = "spacingLeft" if frame.title_dx > 0 else "spacingRight"
+    assert frame.title_dx and f"{side}={abs(2 * frame.title_dx)};" in style
     with zipfile.ZipFile(io.BytesIO(render_scene_vsdx(scene))) as package:
         page = package.read("visio/pages/page1.xml").decode()
     shape = page.split('Name="box-vpc"', 1)[1].split("</Shape>", 1)[0]

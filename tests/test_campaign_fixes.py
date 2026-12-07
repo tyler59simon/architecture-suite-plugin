@@ -8,6 +8,7 @@ from copy import deepcopy
 import pytest
 from PIL import Image, ImageFont
 
+from drawio_cells import drawio_cells, label_text
 from architecture_suite import cli
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
 from architecture_suite.infrastructure import import_infrastructure
@@ -348,20 +349,20 @@ def test_explicit_direction_gives_one_small_multiples_layout_at_every_level(mode
     assert sizes[0] == sizes[1]
 
 
-def test_drawio_frame_titles_draw_over_edges(model):
+def test_drawio_frames_are_containers_that_hold_their_title_and_contents(model):
+    """Moving a frame in draw.io moves its title and everything inside it (the user chose
+    this on 2026-12-07 over page-level titles drawn above the arrows)."""
     view = next(v for v in model["views"] if v["type"] == "container")
     scene = _scene(model, view)
-    cells = ET.fromstring(render_scene_drawio(scene)).find(".//root")
-    order = [c.get("id") for c in cells]
-    frame_index = next(i for i, b in enumerate(scene.boxes) if b.role == "frame")
-    frame = scene.boxes[frame_index]
-    title = cells[order.index(f"n{frame_index}-text-0")]
-    last_edge = max(i for i, c in enumerate(cells) if c.get("edge") == "1")
-    assert order.index(title.get("id")) > last_edge
-    assert title.get("parent") == "1" and "labelBackgroundColor=#ffffff" in title.get("style")
-    geometry = title.find("mxGeometry")
-    assert frame.x <= float(geometry.get("x")) < frame.x + frame.width
-    assert frame.y <= float(geometry.get("y")) < frame.y + frame.height
+    cells = drawio_cells(render_scene_drawio(scene))
+    frame = next(b for b in scene.boxes if b.role == "frame")
+    data, cell = cells[frame.id]
+    assert "container=1;collapsible=0;" in cell.get("style")
+    assert label_text(data) == " ".join(ln.text for ln in frame.label.lines)
+    assert (data["c4Type"], data["c4Id"]) == ("SystemScopeBoundary", frame.id)
+    children = [b for b in scene.boxes if b.parent_id == frame.id]
+    assert children and all(cells[b.id][1].get("parent") == frame.id for b in children)
+    assert not any("-text-" in ident for ident in cells)
 
 
 def _container_only(plan):
@@ -516,7 +517,7 @@ def test_drawio_title_wraps_like_the_svg_and_clears_the_content(model):
     for scene in scenes:
         assert len(scene.title_lines) >= 2
         cells = ET.fromstring(render_scene_drawio(scene)).find(".//root")
-        title = next(c for c in cells if c.get("id") == "title")
+        title = next(c for c in cells if c.get("id") == "_title")
         assert title.get("value").count("<br>") == len(scene.title_lines) - 1
         assert "verticalAlign=top" in title.get("style")
         geometry = title.find("mxGeometry")

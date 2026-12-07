@@ -896,6 +896,11 @@ def rasterize_icons(scene, page) -> dict[str, bytes]:
     return icons
 
 
+def evidence_references(model: dict) -> dict[str, str]:
+    """Evidence id -> its reference, for exporters that carry evidence on each shape."""
+    return {e["id"]: e["reference"] for e in model.get("evidence", [])}
+
+
 def scene_vsdx(scene, *, page=None) -> bytes:
     """Visio export; icons are rasterized offline, only when the scene has some."""
     if not any(box.label.icon for box in scene.boxes):
@@ -951,7 +956,7 @@ def render_artifacts(
                         if fmt == "mermaid"
                         else render_plantuml(model, view, scene=scene)
                         if fmt == "plantuml"
-                        else render_scene_drawio(scene)
+                        else render_scene_drawio(scene, evidence_references(model))
                         if fmt == "drawio"
                         else render_scene_svg(scene)
                     )

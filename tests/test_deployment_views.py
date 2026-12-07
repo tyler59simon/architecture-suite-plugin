@@ -139,12 +139,11 @@ def test_a_link_between_nodes_is_drawn_between_their_frames():
     assert on(edge.points[0], boxes["shopper-browser"])
     assert on(edge.points[-1], boxes["primary-region"])
     # The editable Draw.io connector is glued to both frames.
-    cells = {b.id: f"n{i}" for i, b in enumerate(scene.boxes)}
     drawio = ET.fromstring(render_scene_drawio(scene))
     assert any(
         c.get("edge") == "1"
-        and c.get("source") == cells["shopper-browser"]
-        and c.get("target") == cells["primary-region"]
+        and c.get("source") == "shopper-browser"
+        and c.get("target") == "primary-region"
         for c in drawio.iter("mxCell")
     )
 

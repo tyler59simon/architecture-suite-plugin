@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from .aws import ASSETS, icon_bytes
 from .scene import Scene, text_top
-from .style import CYLINDER_CAP, INK, box_style, claim_cue
+from .style import CYLINDER_CAP, INK, TextLine, box_style, claim_cue, instances_text
 
 KEY = (
     "Notation key",
@@ -169,7 +169,96 @@ def _midpoint(points) -> tuple[float, float]:
     return points[0]
 
 
-def render_scene_drawio(scene: Scene) -> str:
+# draw.io's C4 vocabulary (Sidebar-C4.js), plus the kinds that library has no shape for.
+C4_TYPES = {
+    "person": "Person",
+    "software_system": "Software System",
+    "container": "Container",
+    "component": "Component",
+    "code": "Code",
+    "infrastructure_node": "Infrastructure Node",
+}
+BOUNDARY_TYPES = {
+    "software_system": "SystemScopeBoundary",
+    "container": "ContainerScopeBoundary",
+    "component": "ComponentScopeBoundary",
+}
+# Fixed cells. Scene ids are model ids (lower case, digits and hyphens), so these and the
+# `_icon` and `_<n>` suffixes never meet one.
+ROOT_CELL, LAYER_CELL, TITLE_CELL, KEY_CELL = "_root", "_layer", "_title", "_key"
+
+
+def _c4_type(box) -> str | None:
+    kind = (box.element or {}).get("type")
+    if not kind:
+        return None
+    if box.role != "frame":
+        return C4_TYPES.get(kind)
+    if kind in BOUNDARY_TYPES:
+        return BOUNDARY_TYPES[kind]
+    return "Group" if kind == "group" else "Deployment Node"
+
+
+def _data(text) -> str:
+    # draw.io puts attribute values into an HTML label as HTML, so they are stored
+    # escaped, with line breaks as <br>.
+    return html.escape(str(text), quote=False).replace("\n", "<br>")
+
+
+def _div(content: str, font: int) -> str:
+    height = TextLine("", font).height
+    return f'<div style="font-size:{font}px;line-height:{height}px">{content}</div>'
+
+
+def _box_object(box, evidence) -> tuple[dict, str]:
+    """(attributes, label template) for a box that shows a model element or node."""
+    element = box.element
+    ident = element.get("element_id", element.get("id"))
+    attributes = {
+        "c4Name": _data(element.get("name", "")),
+        "c4Type": _c4_type(box),
+        "c4Technology": _data(element.get("technology", "")),
+        "c4Description": _data(element.get("description", "")),
+    }
+    if ident and element.get("type") != "group":
+        attributes["c4Id"] = ident
+    attributes |= _claim_attributes(element, evidence)
+    if element.get("type") == "infrastructure_node":
+        attributes["tags"] = " ".join(filter(None, (attributes.get("tags"), "infrastructure")))
+    cue = claim_cue(element.get("status"))
+    if box.role == "frame":
+        extra = [instances_text(element), cue]
+        template = _div("%c4Name%", 15) + "".join(_div(html.escape(t), 12) for t in extra if t)
+    else:
+        stereotype = f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else "")
+        members = element.get("members", [])
+        template = (
+            _div("%c4Name%", 15)
+            + _div(html.escape(stereotype), 12)
+            + _div("%c4Technology%", 12)
+            + _div("%c4Description%", 13)
+            + "".join(_div(html.escape(m), 12) for m in members)
+        )
+    return attributes, template
+
+
+def _claim_attributes(item: dict, evidence) -> dict:
+    result = {}
+    if item.get("status"):
+        result["c4Status"] = item["status"]
+        result["tags"] = item["status"]
+    references = [evidence.get(i, i) for i in item.get("evidence_ids", [])]
+    if references:
+        result["c4Evidence"] = _data("; ".join(references))
+    return result
+
+
+def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) -> str:
+    """A draw.io file. Boxes and arrows that show model elements are draw.io C4 objects:
+    their text lives in c4Name, c4Technology and c4Description attributes that the label
+    template shows, so Edit Data changes it. Frames are containers holding their title
+    and contents. `evidence` maps evidence ids to the references shown in c4Evidence."""
+    evidence = evidence or {}
     mxfile = ET.Element("mxfile", host="Architecture Suite", version="2.0")
     diagram = ET.SubElement(mxfile, "diagram", id="architecture", name=scene.title)
     graph = ET.SubElement(
@@ -180,23 +269,34 @@ def render_scene_drawio(scene: Scene) -> str:
         pageHeight=str(scene.height),
     )
     root = ET.SubElement(graph, "root")
-    ET.SubElement(root, "mxCell", id="0")
-    ET.SubElement(root, "mxCell", id="1", parent="0")
-    by_id = {b.id: b for b in scene.boxes}
-    cell_ids = {b.id: f"n{i}" for i, b in enumerate(scene.boxes)}
+    ET.SubElement(root, "mxCell", id=ROOT_CELL)
+    ET.SubElement(root, "mxCell", id=LAYER_CELL, parent=ROOT_CELL)
+    used = {ROOT_CELL, LAYER_CELL, TITLE_CELL, KEY_CELL}
 
-    def vertex(ident, value, x, y, w, h, style, parent="1"):
-        cell = ET.SubElement(
-            root,
-            "mxCell",
-            id=ident,
-            value=value,
-            style=style,
-            vertex="1",
-            parent=parent,
+    def unique(ident: str) -> str:
+        candidate, n = ident, 2
+        while candidate in used:
+            candidate, n = f"{ident}_{n}", n + 1
+        used.add(candidate)
+        return candidate
+
+    by_id = {b.id: b for b in scene.boxes}
+    cell_ids = {b.id: unique(b.id) for b in scene.boxes}
+
+    def cell(ident, value, style, parent, attributes=None, **kind):
+        """An mxCell, wrapped in an <object> carrying `attributes` when there are some."""
+        if attributes is None:
+            return ET.SubElement(
+                root, "mxCell", id=ident, value=value, style=style, parent=parent, **kind
+            )
+        wrapper = ET.SubElement(
+            root, "object", id=ident, label=value, placeholders="1", **attributes
         )
+        return ET.SubElement(wrapper, "mxCell", style=style, parent=parent, **kind)
+
+    def vertex(ident, value, x, y, w, h, style, parent=LAYER_CELL, attributes=None):
         ET.SubElement(
-            cell,
+            cell(ident, value, style, parent, attributes, vertex="1"),
             "mxGeometry",
             x=str(x),
             y=str(y),
@@ -207,7 +307,7 @@ def render_scene_drawio(scene: Scene) -> str:
 
     title_lines = scene.title_lines or [scene.title]
     vertex(
-        "title",
+        TITLE_CELL,
         "<br>".join(html.escape(line) for line in title_lines),
         48,
         35,
@@ -215,7 +315,6 @@ def render_scene_drawio(scene: Scene) -> str:
         max(55, 33 * len(title_lines) + 10),
         "text;html=1;fontSize=22;align=left;verticalAlign=top;fontFamily=Roboto;",
     )
-    titles = []
     for box in scene.boxes:
         parent = by_id.get(box.parent_id)
         x, y = box.x - (parent.x if parent else 0), box.y - (parent.y if parent else 0)
@@ -225,9 +324,12 @@ def render_scene_drawio(scene: Scene) -> str:
             "pill": "rounded=1;arcSize=25;",
         }.get(shape, "rounded=1;")
         frame = box.role == "frame"
+        attributes, value = (
+            _box_object(box, evidence) if box.element else (None, _html_lines(box.label.lines))
+        )
         vertex(
             cell_ids[box.id],
-            "" if frame else _html_lines(box.label.lines),
+            value,
             x,
             y,
             box.width,
@@ -238,50 +340,32 @@ def render_scene_drawio(scene: Scene) -> str:
                 if not frame and _claimed(box)
                 else f"dashed={int(frame)};"
             )
+            # A frame holds its title and its contents, so they move with it.
+            + ("container=1;collapsible=0;" if frame else "")
+            # The text starts at the same top inset as in the SVG. Element text wraps in
+            # the box, which is at least as wide as the widest measured line; draw.io
+            # must not wrap pre-wrapped text again.
+            + "html=1;align=center;verticalAlign=top;spacing=0;"
+            + f"spacingTop={_text_top(box)};fontFamily=Roboto;"
+            + ("whiteSpace=wrap;" if attributes else "")
+            # Text moved off the centre line (scene.place_frame_titles): spacing on
+            # one side shifts the centred text by half of it.
             + (
-                ""
-                if frame
-                # The label is the box's own text, laid out from the same top inset
-                # as the SVG, so it moves and edits with the box. The lines are
-                # already wrapped, so draw.io must not wrap them again.
-                else "html=1;align=center;verticalAlign=top;spacing=0;"
-                f"spacingTop={_text_top(box)};fontFamily=Roboto;"
-                # Text moved off the centre line (scene.place_frame_titles): spacing on
-                # one side shifts the centred text by half of it.
-                + (
-                    f"spacingLeft={2 * box.title_dx};"
-                    if box.title_dx > 0
-                    else f"spacingRight={-2 * box.title_dx};"
-                    if box.title_dx < 0
-                    else ""
-                )
+                f"spacingLeft={2 * box.title_dx};"
+                if box.title_dx > 0
+                else f"spacingRight={-2 * box.title_dx};"
+                if box.title_dx < 0
+                else ""
             ),
-            cell_ids.get(box.parent_id, "1"),
+            cell_ids.get(box.parent_id, LAYER_CELL),
+            attributes,
         )
-        if frame:
-            for index, (tx, ty, line) in enumerate(_placements(box)):
-                # Edges enter frames across their titles: add titles after the edges, at
-                # page coordinates and with a background, so they draw on top.
-                titles.append(
-                    (
-                        cell_ids[box.id] + f"-text-{index}",
-                        html.escape(line.text),
-                        # As wide as the title, not the frame: a title moved off the
-                        # frame's centre line must not reach past the frame's side.
-                        tx - box.label.width / 2 - 8,
-                        ty - line.font,
-                        box.label.width + 16,
-                        line.height,
-                        f"text;html=1;align=center;fontSize={line.font};fontFamily=Roboto;"
-                        "spacing=0;labelBackgroundColor=#ffffff;",
-                    )
-                )
         if box.label.icon:
             uri = "data:image/svg+xml," + quote(
                 icon_bytes(box.label.icon).decode(), safe=""
             )
             vertex(
-                cell_ids[box.id] + "-icon",
+                unique(cell_ids[box.id] + "_icon"),
                 "",
                 (box.width - box.label.icon_size) / 2,
                 14 + box.label.top_pad,
@@ -290,7 +374,7 @@ def render_scene_drawio(scene: Scene) -> str:
                 f"shape=image;imageAspect=1;image={uri};",
                 cell_ids[box.id],
             )
-    for edge_index, edge in enumerate(scene.edges):
+    for edge in scene.edges:
         source = by_id.get(edge.source_id)
         destination = by_id.get(edge.destination_id)
         connection_style = ""
@@ -302,16 +386,32 @@ def render_scene_drawio(scene: Scene) -> str:
                 f"entryX={(dx - destination.x) / destination.width};entryY={(dy - destination.y) / destination.height};entryPerimeter=0;noEdgeStyle=1;"
             )
         label = edge.label
-        cell = ET.SubElement(
-            root,
-            "mxCell",
-            id=f"e{edge_index}",
-            value=_html_lines(label.label.lines) if label else "",
-            edge="1",
-            parent="1",
-            source=cell_ids[edge.source_id],
-            target=cell_ids[edge.destination_id],
-            style=f"endArrow={'none' if edge.kind == 'lifeline' else 'block'};"
+        attributes, value = None, _html_lines(label.label.lines) if label else ""
+        if edge.element is not None:
+            relationship = edge.element
+            attributes = {
+                "c4Type": "Relationship",
+                "c4Description": _data(relationship.get("description", "")),
+                "c4Technology": _data(relationship.get("technology", "")),
+            } | _claim_attributes(relationship, evidence)
+            if label:
+                cue = claim_cue(relationship.get("status"))
+                text = (
+                    "%c4Description%"
+                    + (" [%c4Technology%]" if relationship.get("technology") else "")
+                    + (" " + html.escape(cue) if cue else "")
+                )
+                # An edge label has no box to wrap in; this div is as wide as the
+                # measured label, plus slack for font differences.
+                font = label.label.lines[0].font
+                value = (
+                    f'<div style="width:{label.label.width + 8}px;white-space:normal;'
+                    f'font-size:{font}px;line-height:{TextLine("", font).height}px">{text}</div>'
+                )
+        edge_cell = cell(
+            unique(edge.id),
+            value,
+            f"endArrow={'none' if edge.kind == 'lifeline' else 'block'};"
             + (
                 "dashed=1;dashPattern=2 3;"
                 if _claimed(edge) and edge.kind not in {"lifeline", "response"}
@@ -324,9 +424,14 @@ def render_scene_drawio(scene: Scene) -> str:
                 else ""
             )
             + connection_style,
+            LAYER_CELL,
+            attributes,
+            edge="1",
+            source=cell_ids[edge.source_id],
+            target=cell_ids[edge.destination_id],
         )
         geometry = ET.SubElement(
-            cell, "mxGeometry", relative="1", attrib={"as": "geometry"}
+            edge_cell, "mxGeometry", relative="1", attrib={"as": "geometry"}
         )
         if label and edge.points:
             # The label is the edge's own text: draw.io places it at the path midpoint
@@ -350,10 +455,8 @@ def render_scene_drawio(scene: Scene) -> str:
             array = ET.SubElement(geometry, "Array", attrib={"as": "points"})
             for x, y in edge.points[1:-1]:
                 ET.SubElement(array, "mxPoint", x=str(x), y=str(y))
-    for title in titles:
-        vertex(*title)
     vertex(
-        "key",
+        KEY_CELL,
         "<br>".join(html.escape(ln) for ln in _key(scene)),
         48,
         scene.key_y - 15,

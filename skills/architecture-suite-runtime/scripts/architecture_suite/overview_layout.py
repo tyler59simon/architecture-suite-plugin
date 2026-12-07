@@ -255,7 +255,8 @@ def build_cloud_scene(
         )
         parents[infra["id"]] = infra["parent_id"]
     for instance in mine("instances"):
-        card = {**by_id[instance["element_id"]], "id": instance["id"]}
+        # The card's id is the instance's; `element_id` names the element it runs.
+        card = {**by_id[instance["element_id"]], "id": instance["id"], "element_id": instance["element_id"]}
         if "status" in instance:
             card["status"] = instance["status"]
         cards.append(card)

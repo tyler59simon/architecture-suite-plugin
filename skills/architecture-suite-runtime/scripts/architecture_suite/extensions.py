@@ -26,7 +26,7 @@ from .scenarios import (
     scenario_plantuml,
 )
 from .emit import render_scene_svg, render_scene_drawio
-from .renderers import EXTENSIONS, render_svg_png, scene_vsdx
+from .renderers import EXTENSIONS, evidence_references, render_svg_png, scene_vsdx
 from .explorer import explorer_html
 from .inventory import dependency_inventory
 from .safety import scan_repository
@@ -171,7 +171,7 @@ def _cmd_extension(args):
                 if fmt == "plantuml"
                 else (lambda: render_scene_svg(scene()))
                 if fmt == "svg"
-                else (lambda: render_scene_drawio(scene()))
+                else (lambda: render_scene_drawio(scene(), evidence_references(model)))
                 if fmt == "drawio"
                 else (lambda: scene_vsdx(scene()))
                 if fmt == "visio"
