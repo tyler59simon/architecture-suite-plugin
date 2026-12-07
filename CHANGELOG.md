@@ -6,9 +6,9 @@ Deployment follows Structurizr's model: a plan can describe several environments
 
 ### Breaking changes
 
-- **Model schema 3.0:** `architecture-model.json` keeps its deployment in five lists, `environments`, `nodes`, `infrastructure_nodes`, `instances` and `relationships`, each item tagged with its environment. `deployment.provider` and `deployment.placements` are gone from the model. `render`, `verify`, `diff` and the other commands that read a model refuse a schema 2.0 model with "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it from its plan with `plan-render`".
-- **Plans:** 1.x plans compile unchanged, except that the `deployment-group` node type is removed. Put `groups` on placements instead.
-- **Deployment folders:** `06-aws-deployment/` and `06-gcp-deployment/` become `06-deployment/` for a plan without environments and `06-deployment-<env-id>/` for each environment. Scripts and links that open the old folders need the new names. The next publication into an old output folder removes the old deployment files if they are unchanged.
+- **Model schema 3.0:** `architecture-model.json` keeps its deployment in five lists, `environments`, `nodes`, `infrastructure_nodes`, `instances` and `relationships`, each item tagged with its environment. `deployment.provider` and `deployment.placements` are gone from the model. `render`, `verify`, `diff` and the other commands that read a model refuse a schema 2.0 model with "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it from its plan with `plan-render --emit-model`".
+- **Plans:** most 1.x plans compile unchanged. Three things stop one: the `deployment-group` node type is removed (put `groups` on placements instead); a deployment key the plan format does not list, which 1.x copied into the model, is now an `unknown-field` error (nest nodes with `children` instead of `parent_id`); and a node whose id equals an element's id, such as an account named like a container, needs its own `id`.
+- **Deployment folders:** `06-aws-deployment/` and `06-gcp-deployment/` become `06-deployment/` for a plan without environments and `06-deployment-<env-id>/` for each environment. Scripts and links that open the old folders need the new names. When the same command publishes into a folder that already holds its 1.x output, the manifest lets it remove the old deployment files that were not edited; other folders keep them.
 - **Diff:** `diff.json` reports deployment changes in the sections `environments`, `nodes`, `infrastructure_nodes`, `instances` and `deployment_relationships`, instead of nodes and placements. Instances are named `<element-id>@<node-id>`.
 
 ### Added
@@ -24,14 +24,14 @@ Deployment follows Structurizr's model: a plan can describe several environments
 ### Changed
 
 - **Deployment titles name the cloud:** `PayStream — Production deployment (AWS)`, or `(AWS, Google Cloud)` for an environment on both. An environment with only devices or off-cloud locations names no cloud.
-- **Mermaid and PlantUML titles:** every Mermaid file starts with front matter holding the view title, and every PlantUML file has a `title` line. Their header comments say schema 3.0.
+- **Mermaid and PlantUML titles:** the Mermaid file of every C4, overview and deployment view starts with front matter holding the view title, and its PlantUML file has a `title` line. Scenario exports are unchanged. Their header comments say schema 3.0.
 - **Frame titles move off arrows:** a frame title stays centred unless an arrow or arrow label crosses it, then moves to the frame's left or right. A frame too narrow for that is widened. SVG, PNG, Draw.io and Visio draw the moved title. Draw.io title cells are as wide as the title, not the frame.
 - **`unplaced-container` wording:** "Container has no deployment instance" or "Container has no instance in: <environments>", with a question for each.
 - **c4-aws and c4-gcp skills:** describe environments, infrastructure, deployment groups and links, and the new folders.
 
 ### Fixed
 
-- **Arrows through frame titles:** arrows that enter a nested frame no longer run through its title in deployment and other diagrams.
+- **Arrows through frame titles:** a title that an arrow entering a nested frame would cross is moved to a clear place in deployment and other diagrams; `readability-title-crossed` reports any title left without one.
 - **Sequence diagram labels on lifelines:** group titles and branch conditions (`alt: valid order`, `else: invalid`) no longer sit on a lifeline.
 
 ## 1.7.0 - CLI on PyPI, PNGs without a browser and a documentation site

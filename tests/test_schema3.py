@@ -204,7 +204,7 @@ def test_schema_2_model_gets_the_regenerate_message():
         {
             "code": "schema-version",
             "message": "This model uses schema 2.0 from Architecture Suite 1.x; "
-            "regenerate it from its plan with `plan-render`",
+            "regenerate it from its plan with `plan-render --emit-model`",
             "path": "schema_version",
         }
     ]

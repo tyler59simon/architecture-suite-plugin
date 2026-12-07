@@ -298,3 +298,35 @@ def test_empty_flow_ids_keep_relationships_in_overviews(model):
     for relationship in model["relationships"]:
         relationship["flow_ids"] = []
     assert overview_data(model, "executive")[1]
+
+
+def test_the_icon_style_applies_to_infrastructure_nodes():
+    from architecture_suite.plan import compile_plan, lint_plan
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    plan = {
+        "system": {"name": "Shop", "description": "Sells", "classification": "internal", "scope": "Shop"},
+        "containers": [{"name": "Web", "description": "Serves pages", "technology": "Go",
+                        "gcp_service": "Cloud Run", "evidence": "brief.md"}],
+        "flows": [],
+        "deployment": {
+            "provider": "gcp",
+            "nodes": [{"name": "Shop project", "type": "project",
+                       "infrastructure": [{"name": "Edge policy", "role": "waf",
+                                           "gcp_service": "Cloud Armor"}]}],
+            "placements": [{"element": "Web", "node": "Shop project"}],
+        },
+    }
+    def armor(style):
+        plan["gcp_icon_style"] = style
+        model, _ = compile_plan(plan)
+        return model, next(i for i in model["deployment"]["infrastructure_nodes"])["cloud"]
+
+    # Cloud Armor has only a legacy icon.
+    assert armor("legacy")[1]["service"].startswith("GCP-Legacy")
+    model, cloud = armor("modern")
+    assert cloud["icon"] is False  # the service is kept, as on elements
+    edge = next(b for b in build_cloud_scene(model).boxes if b.id == "edge-policy")
+    assert edge.label.icon is None
+    advisories = [f for f in lint_plan(plan) if f.code == "gcp-icon-unavailable"]
+    assert [(f.where, f.severity) for f in advisories] == [("Edge policy", "advisory")]

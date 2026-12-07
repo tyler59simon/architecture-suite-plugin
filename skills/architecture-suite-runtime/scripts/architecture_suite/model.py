@@ -437,7 +437,7 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
     if version != SCHEMA_VERSION:
         message = (
             "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it "
-            "from its plan with `plan-render`"
+            "from its plan with `plan-render --emit-model`"
             if version == "2.0"
             else f"schema_version must be '{SCHEMA_VERSION}'"
         )

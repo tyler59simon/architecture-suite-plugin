@@ -266,7 +266,7 @@ def _environments(deployment: dict) -> list[tuple[str, str, dict]]:
     ]
 
 
-def _infrastructure(entry: dict, ident: str, env: str, parent: str) -> dict:
+def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str = "auto") -> dict:
     item = {"id": ident, "environment": env, "parent_id": parent, "name": safe_text(entry["name"])}
     for key in ("role", "technology", "status"):
         if key in entry:
@@ -275,11 +275,22 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str) -> dict:
         service = entry.get(f"{provider}_service")
         if service and resolve_service(service, provider):
             item["cloud"] = {"provider": provider, "service": resolve_service(service, provider)}
+            # The plan's gcp_icon_style applies here as on elements: no artwork, no icon.
+            if provider == "gcp":
+                styled = resolve_service(service, "gcp", style)
+                if styled:
+                    item["cloud"]["service"] = styled
+                else:
+                    item["cloud"]["icon"] = False
     return item
 
 
 def _deployment(
-    deployment: dict, names: dict, default_provider: str = "aws", relationships=()
+    deployment: dict,
+    names: dict,
+    default_provider: str = "aws",
+    relationships=(),
+    style: str = "auto",
 ) -> tuple[dict, list[tuple[str, str, str]]]:
     """The schema 3.0 deployment, and link problems for plan-lint.
 
@@ -316,7 +327,7 @@ def _deployment(
             for entry in item.get("infrastructure", []):
                 infra_ids[entry["name"]] = scoped(entry["name"])
                 result["infrastructure_nodes"].append(
-                    _infrastructure(entry, infra_ids[entry["name"]], env, ident)
+                    _infrastructure(entry, infra_ids[entry["name"]], env, ident, style)
                 )
             for child in item.get("children", item.get("nodes", [])):
                 walk(child, ident)
@@ -803,7 +814,9 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         add(code, message, where)
     if "deployment" in plan and not shape:
         try:
-            deployment, problems = _deployment(plan["deployment"], names, plan_provider(plan))
+            deployment, problems = _deployment(
+                plan["deployment"], names, plan_provider(plan), style=style
+            )
             dummy = {
                 "schema_version": SCHEMA_VERSION,
                 "system": system,
@@ -830,6 +843,15 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     add(finding["code"], finding["message"], finding["path"])
             for code, message, where in problems:
                 add(code, message, where)
+            for infra in deployment["infrastructure_nodes"]:
+                if infra.get("cloud", {}).get("icon") is False:
+                    add(
+                        "gcp-icon-unavailable",
+                        f"No {style} icon for this service; it renders without an icon "
+                        "(the service is kept)",
+                        infra["name"],
+                        ADVISORY,
+                    )
             # An element drawn with one cloud's icon, placed in another cloud.
             service_provider = {
                 names[e["name"]]: "aws" if e.get("aws_service") else "gcp"
@@ -1102,6 +1124,7 @@ def compile_plan(
             {e["name"]: e["id"] for e in elements},
             plan_provider(plan),
             [r for r in relationships if r["id"] in shown],
+            style,
         )
     return model, measure(model, flows, merges)
 

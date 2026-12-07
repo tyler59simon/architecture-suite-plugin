@@ -643,3 +643,17 @@ def test_setup_reports_a_failed_chromium_install(monkeypatch, capsys):
     )
     assert main(["setup"]) == 3
     assert "Chromium install failed" in capsys.readouterr().err
+
+
+def test_a_schema_2_model_gets_the_regenerate_message_at_every_level(inputs, capsys):
+    # A 1.x model has its deployment in the old shape; the deployment level used to say
+    # "Plan has no deployment section" instead of why.
+    old = {"schema_version": "2.0", "elements": [], "views": []}
+    deployed = {**old, "deployment": {"provider": "aws", "nodes": [], "placements": []}}
+    for model in (old, deployed):
+        inputs[0].write_text(json.dumps(model))
+        for level in ("deployment", "all", "container"):
+            assert main(["verify", "--model", str(inputs[0]), "--level", level]) == 3
+            err = capsys.readouterr().err
+            assert "schema 2.0 from Architecture Suite 1.x" in err, (level, err)
+            assert "--emit-model" in err
