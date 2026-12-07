@@ -422,3 +422,134 @@ def test_normalized_model_sorts_instances_by_number():
         if i["element_id"] == "payments-api"
     ]
     assert numbers == list(range(1, 11))
+
+
+def with_dr(model) -> dict:
+    """Add a valid DR environment whose items could be confused with Production's."""
+    dr = {"environment": "dr"}
+    model["deployment"]["environments"].append({"id": "dr", "name": "DR"})
+    items(model, "nodes").extend(
+        [
+            node("dr-cloud", "cloud", provider="aws", **dr),
+            node("dr-account", "account", "dr-cloud", **dr),
+            node("dr-region", "region", "dr-account", **dr),
+            node("dr-vpc", "vpc", "dr-region", **dr),
+            node("dr-subnet", "subnet", "dr-vpc", **dr),
+        ]
+    )
+    items(model, "instances").append(
+        {
+            "id": "dr-payments-api-1",
+            "environment": "dr",
+            "element_id": "payments-api",
+            "node_id": "dr-subnet",
+            "instance_id": 1,
+        }
+    )
+    return model
+
+
+def test_instance_numbering_restarts_per_environment():
+    assert findings(with_dr(paystream())) == []
+
+
+@pytest.mark.parametrize(
+    "change, code",
+    [
+        (
+            lambda m: by_id(m, "relationships", "production-d3").update(
+                destination_id="dr-payments-api-1"
+            ),
+            "deployment-relationship",
+        ),
+        (
+            lambda m: by_id(m, "infrastructure_nodes", "public-alb").update(parent_id="dr-vpc"),
+            "deployment-infrastructure",
+        ),
+        (
+            lambda m: by_id(m, "instances", "production-payments-api-2").update(
+                node_id="dr-subnet"
+            ),
+            "deployment-instance",
+        ),
+    ],
+    ids=["relationship", "infrastructure-parent", "instance-node"],
+)
+def test_references_to_another_environment_are_rejected(change, code):
+    model = with_dr(paystream())
+    change(model)
+    assert code in codes(model)
+
+
+ENDPOINTS = {
+    "node": ("payments-vpc", "zone-a"),
+    "infrastructure": ("public-alb", "edge-waf"),
+    "instance": ("production-payments-api-1", "production-payments-database-1"),
+}
+ALLOWED_LINKS = {
+    ("node", "node"),
+    ("infrastructure", "node"),
+    ("infrastructure", "infrastructure"),
+    ("infrastructure", "instance"),
+    ("instance", "infrastructure"),
+}
+
+
+@pytest.mark.parametrize("source", ENDPOINTS)
+@pytest.mark.parametrize("destination", ENDPOINTS)
+def test_declared_link_endpoint_pairs(source, destination):
+    model = paystream()
+    items(model, "infrastructure_nodes").append(
+        {
+            "id": "edge-waf",
+            "environment": ENV,
+            "parent_id": "primary-region",
+            "name": "Edge WAF",
+            "role": "waf",
+        }
+    )
+    items(model, "relationships").append(
+        link("production-d9", ENDPOINTS[source][0], ENDPOINTS[destination][1])
+    )
+    rejected = "deployment-relationship" in codes(model)
+    assert rejected == ((source, destination) not in ALLOWED_LINKS)
+
+
+@pytest.mark.parametrize(
+    "key, item",
+    [
+        ("nodes", node("payments-api", "subnet", "zone-a")),
+        (
+            "infrastructure_nodes",
+            {
+                "id": "payments-api",
+                "environment": ENV,
+                "parent_id": "payments-vpc",
+                "name": "Internal NLB",
+                "role": "load-balancer",
+            },
+        ),
+        (
+            "instances",
+            {**instance("payments-database", 3, "app-subnet-a", "az-a"), "id": "payments-api"},
+        ),
+        ("relationships", link("payments-api", "public-alb", "production-payments-api-1")),
+    ],
+    ids=["node", "infrastructure", "instance", "relationship"],
+)
+def test_deployment_ids_cannot_reuse_an_element_id(key, item):
+    model = paystream()
+    items(model, key).append(item)
+    assert any(
+        f["code"] == "deployment-id" and "payments-api" in f["message"] for f in findings(model)
+    )
+
+
+def test_normalized_model_orders_every_deployment_list():
+    model = with_dr(paystream())
+    shuffled = deepcopy(model)
+    for key in ("environments", "nodes", "infrastructure_nodes", "instances", "relationships"):
+        items(shuffled, key).reverse()
+    before = deepcopy(shuffled)
+    assert models.normalized_model(shuffled) == models.normalized_model(model)
+    assert shuffled == before
