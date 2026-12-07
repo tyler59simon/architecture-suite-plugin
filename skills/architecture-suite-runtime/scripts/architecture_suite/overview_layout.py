@@ -221,39 +221,52 @@ def panel_groups(scene: Scene) -> list[tuple[Box, list[Box]]]:
     return list(groups.values())
 
 
-DEPLOYMENT_TITLES = {"aws": "AWS deployment", "gcp": "Google Cloud deployment"}
-
-
-def build_cloud_scene(model: dict, direction: str = "auto") -> Scene:
+def build_cloud_scene(
+    model: dict, direction: str = "auto", environment: str | None = None
+) -> Scene:
+    """One environment's deployment view: its nodes are frames; its infrastructure
+    nodes and instances are cards, and its deployment relationships are the arrows.
+    Without an `environment` id, the model's first environment is drawn."""
     deployment = model["deployment"]
-    by_id = {e["id"]: e for e in model["elements"]}
-    frames = {n["id"]: n for n in deployment["nodes"]}
-    parents = {
-        n["id"]: n["parent_id"] for n in deployment["nodes"] if n.get("parent_id")
-    }
-    parents.update({p["element_id"]: p["node_id"] for p in deployment["placements"]})
-    elements = [by_id[p["element_id"]] for p in deployment["placements"]]
-    visible = {e["id"] for e in elements}
-    relationships = [
-        r
-        for r in model["relationships"]
-        if r["source_id"] in visible
-        and r["destination_id"] in visible
-        and r["id"]
-        in next(v for v in model["views"] if v["type"] == "container")[
-            "relationship_ids"
-        ]
-    ]
-    return choose_scene(
-        model["system"]["name"]
-        + " — "
-        + DEPLOYMENT_TITLES[deployment.get("provider", "aws")],
-        elements,
-        relationships,
-        parents,
-        frames,
-        direction,
+    env = next(
+        e
+        for e in deployment["environments"]
+        if environment is None or e["id"] == environment
     )
 
+    def mine(key):
+        return [item for item in deployment[key] if item["environment"] == env["id"]]
 
-build_aws_scene = build_gcp_scene = build_cloud_scene
+    by_id = {e["id"]: e for e in model["elements"]}
+    frames = {n["id"]: n for n in mine("nodes")}
+    parents = {n["id"]: n["parent_id"] for n in frames.values() if n.get("parent_id")}
+    cards = []
+    for infra in mine("infrastructure_nodes"):
+        # `kind` is the stereotype element_label prints: «load-balancer».
+        cards.append(
+            {
+                "id": infra["id"],
+                "name": infra["name"],
+                "type": "infrastructure_node",
+                "kind": infra["role"],
+                "description": "",
+                **{k: infra[k] for k in ("technology", "cloud", "status") if k in infra},
+            }
+        )
+        parents[infra["id"]] = infra["parent_id"]
+    for instance in mine("instances"):
+        card = {**by_id[instance["element_id"]], "id": instance["id"]}
+        if "status" in instance:
+            card["status"] = instance["status"]
+        cards.append(card)
+        parents[instance["id"]] = instance["node_id"]
+    relationships = [
+        {**r, "description": r.get("description", "")} for r in mine("relationships")
+    ]
+    name = model["system"]["name"]
+    title = (
+        f"{name} — deployment"
+        if env["id"] == "default"
+        else f"{name} — {env['name']} deployment"
+    )
+    return choose_scene(title, cards, relationships, parents, frames, direction)

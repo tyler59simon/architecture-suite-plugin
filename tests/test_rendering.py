@@ -11,7 +11,7 @@ from architecture_suite import emit
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
 from architecture_suite.layout_host import layout_graph
 from architecture_suite.overview_layout import (
-    build_aws_scene,
+    build_cloud_scene,
     build_overview_scene,
     normalize_overview_styles,
 )
@@ -94,7 +94,7 @@ def test_all_views_geometry_and_determinism(model):
     executive = build_overview_scene(model, "executive")
     assert "RequestHandler" not in render_scene_svg(executive)
     assert "Drill-down" in render_scene_svg(executive)
-    aws = build_aws_scene(model)
+    aws = build_cloud_scene(model)
     assert any(b.element.get("type") == "subnet" for b in aws.boxes if b.element)
 
 

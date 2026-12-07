@@ -102,17 +102,24 @@ def diagram_specs(
             for s in normalize_overview_styles(overview_styles)
         )
     if level in {"all", "deployment"} and model.get("deployment"):
-        provider = model["deployment"].get("provider", "aws")
-        specs.append(
-            (
-                f"06-{provider}-deployment/{provider}-deployment",
-                {
-                    "type": "deployment",
-                    "id": f"{provider}-deployment",
-                    "direction": shared,
-                },
-            )
-        )
+        deployment = model["deployment"]
+        placed = {i["environment"] for i in deployment["instances"]}
+        # One view per environment with instances: 06-deployment/ for the shorthand's
+        # `default`, 06-deployment-<env>/ for a named one.
+        for env in deployment["environments"]:
+            if env["id"] in placed:
+                ident = "deployment" + ("" if env["id"] == "default" else "-" + env["id"])
+                specs.append(
+                    (
+                        f"06-{ident}/{ident}",
+                        {
+                            "type": "deployment",
+                            "id": ident,
+                            "environment": env["id"],
+                            "direction": shared,
+                        },
+                    )
+                )
     return specs
 
 
@@ -133,7 +140,7 @@ def _scene(model, view, view_scenes=None):
     if view["type"] == "overview":
         return build_overview_scene(model, view["style"], view_scenes, direction)
     if view["type"] == "deployment":
-        return build_cloud_scene(model, direction)
+        return build_cloud_scene(model, direction, view.get("environment"))
     return build_view_scene_elk(model, view)
 
 
@@ -175,7 +182,7 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     for b in scene.boxes:
         children.setdefault(b.parent_id, []).append(b)
     lines = [
-        "%% Architecture Suite schema 2.0; portable layout is independent of ELK",
+        "%% Architecture Suite schema 3.0; portable layout is independent of ELK",
         # The direction ELK used carries over, so the text reads like the picture.
         "flowchart TB" if _direction(view, scene) == "down" else "flowchart LR",
     ]
@@ -283,7 +290,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     claims = any(_claimed(b) for b in scene.boxes) or any(_claimed(e) for e in scene.edges)
     lines = [
         "@startuml",
-        "' Architecture Suite schema 2.0; PlantUML computes its own layout",
+        "' Architecture Suite schema 3.0; PlantUML computes its own layout",
         f"!include <C4/{library}>",
         "LAYOUT_TOP_DOWN()"
         if _direction(view, scene) == "down"
@@ -337,7 +344,12 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 if x
             )
             tagged = _claimed(b)
-            if kind in PLANTUML_CARDS:
+            if kind == "infrastructure_node":
+                # C4_Deployment's Node(alias, label, type, description): the role is the type.
+                macro = "Node"
+                text = "\n".join(x for x in (element.get("technology"), description) if x)
+                body = args(name, element.get("kind", ""), text, tagged=tagged)
+            elif kind in PLANTUML_CARDS:
                 shape = {"cylinder": 1, "pill": 2}.get(box_style(b)[0], 0)
                 macro = PLANTUML_CARDS[kind][shape]
                 technology = element.get("technology") or element.get("kind", "")

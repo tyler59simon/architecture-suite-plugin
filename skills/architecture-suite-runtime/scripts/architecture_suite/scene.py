@@ -119,28 +119,36 @@ def build_scene(
     for r in relationships:
         if r["source_id"] not in nodes or r["destination_id"] not in nodes:
             continue
-        text = r["description"] + (
-            f" [{r['technology']}]" if r.get("technology") else ""
+        # A deployment link may have no description; with nothing to say it has no label.
+        text = " ".join(
+            part
+            for part in (
+                r["description"],
+                f"[{r['technology']}]" if r.get("technology") else "",
+                claim_cue(r.get("status")),
+            )
+            if part
         )
-        if claim_cue(r.get("status")):
-            text += " " + claim_cue(r.get("status"))
-        label = Label(
-            [TextLine(t, 11) for t in wrap_to_width(text, LABEL_MAX_WIDTH, 11)]
-        )
-        edge_labels[r["id"]] = label
+        elk_labels = []
+        if text:
+            label = Label(
+                [TextLine(t, 11) for t in wrap_to_width(text, LABEL_MAX_WIDTH, 11)]
+            )
+            edge_labels[r["id"]] = label
+            elk_labels.append(
+                {
+                    "text": text,
+                    "width": label.width + 16,
+                    "height": label.height + 10,
+                    "layoutOptions": {"elk.edgeLabels.placement": "CENTER"},
+                }
+            )
         root["edges"].append(
             {
                 "id": r["id"],
                 "sources": [r["source_id"]],
                 "targets": [r["destination_id"]],
-                "labels": [
-                    {
-                        "text": text,
-                        "width": label.width + 16,
-                        "height": label.height + 10,
-                        "layoutOptions": {"elk.edgeLabels.placement": "CENTER"},
-                    }
-                ],
+                "labels": elk_labels,
             }
         )
     graph = layout_graph(root)

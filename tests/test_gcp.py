@@ -15,10 +15,7 @@ from examples_gcp import (
 )
 from architecture_suite.cloud_signals import detect_gcp
 from architecture_suite.model import validate_model
-from architecture_suite.overview_layout import (
-    build_cloud_scene,
-    build_gcp_scene,
-)
+from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.plan import (
     PlanError,
     compile_plan,
@@ -171,27 +168,26 @@ def test_gcp_deployment_hierarchy_and_service_validation():
 def test_gcp_deployment_rendering():
     model = ridepulse_model()
     specs = dict(renderers.diagram_specs(model, ["executive"]))
-    assert "06-gcp-deployment/gcp-deployment" in specs
-    scene = build_gcp_scene(model)
-    assert scene.title == "RidePulse — Google Cloud deployment"
+    assert "06-deployment/deployment" in specs
+    scene = build_cloud_scene(model)
+    assert scene.title == "RidePulse — deployment"
     assert build_cloud_scene(model).as_dict() == scene.as_dict()
     assert any(b.element.get("type") == "project" for b in scene.boxes if b.element)
     svg = renderers.render_svg(model, {"type": "deployment"})
     assert svg == render_scene_svg(scene)
     assert svg.count("data:image/svg+xml;base64,") >= 8
     assert not re.search(r'href="(?!data:)', svg)
-    drawio = render_scene_drawio(build_gcp_scene(model))
+    drawio = render_scene_drawio(build_cloud_scene(model))
     assert "shape=image" in drawio and "Rider Gateway" in drawio
     assert "Rider Gateway" in renderers.render_mermaid(model, {"type": "deployment"})
     assert "Rider Gateway" in renderers.render_plantuml(model, {"type": "deployment"})
-    vsdx = renderers.scene_vsdx(build_gcp_scene(model))
+    vsdx = renderers.scene_vsdx(build_cloud_scene(model))
     assert vsdx == renderers.scene_vsdx(scene)
-    # AWS sample keeps its original folder name.
+    # The folder no longer names the provider: AWS models use the same one.
     from architecture_suite.examples import example_model
 
-    assert (
-        "06-aws-deployment/aws-deployment"
-        in dict(renderers.diagram_specs(example_model(), ["executive"]))
+    assert "06-deployment/deployment" in dict(
+        renderers.diagram_specs(example_model(), ["executive"])
     )
 
 
@@ -272,13 +268,13 @@ def test_role_shapes_across_exporters():
     assert "Dispatch Service" not in kinds  # compute keeps the C4 rectangle
     assert element_visual({"type": "code", "cloud": {"service": "x"}}) is None
     assert element_visual({"type": "container", "name": "Plain"}) is None
-    scene = build_gcp_scene(model)
+    scene = build_cloud_scene(model)
     svg = render_scene_svg(scene)
     assert svg.count("<ellipse") == 5  # Trip Store, Location Cache, Fleet Time Series, Telemetry Lake, Location Archive
     assert 'rx="28"' in svg  # messaging pill
     mermaid = renderers.render_mermaid(model, {"type": "deployment"})
     assert "[(" in mermaid and "([" in mermaid and "style n" in mermaid
-    drawio = render_scene_drawio(build_gcp_scene(model))
+    drawio = render_scene_drawio(build_cloud_scene(model))
     assert "shape=cylinder3" in drawio and "arcSize=25" in drawio
     # Cylinder labels reserve room for the cap, and frames get boundary colours.
     cylinder = next(b for b in scene.boxes if box_style(b)[0] == "cylinder")
