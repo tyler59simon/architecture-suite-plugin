@@ -9,7 +9,14 @@ import re
 from typing import Any
 import yaml
 from .aws import PROVIDERS, normalize_gcp_icon_style, resolve_service
-from .model import CLAIM_STATUSES, SCHEMA_VERSION, derive_views, slugify, validate_model
+from .model import (
+    CLAIM_STATUSES,
+    ID_PATTERN,
+    SCHEMA_VERSION,
+    derive_views,
+    slugify,
+    validate_model,
+)
 from .safety import contains_secret, safe_text
 
 # Values left over from assets/architecture-plan-template.md or common stand-ins.
@@ -47,7 +54,7 @@ DEPLOYMENT_KEYS = {
         "children",
         "nodes",
     },
-    "infrastructure": {"name", "role", "technology", "aws_service", "gcp_service", "status"},
+    "infrastructure": {"id", "name", "role", "technology", "aws_service", "gcp_service", "status"},
     "placement": {"element", "element_id", "container", "node", "node_id", "groups", "deployment_groups"},
     "link": {"from", "to", "description", "technology", "status"},
 }
@@ -215,6 +222,12 @@ def fence_advisories(source: str) -> list[Finding]:
     return findings
 
 
+def element_id(item: dict) -> str:
+    """An element's id: its explicit `id`, or the slug of its name."""
+    ident = item.get("id")
+    return ident if isinstance(ident, str) and ident else slugify(item["name"])
+
+
 def _entries(plan):
     yield plan.get("system"), "system", None
 
@@ -349,9 +362,10 @@ def _deployment(
                 node["provider"] = item.get("provider") or fallback
             result["nodes"].append(node)
             for entry in item.get("infrastructure", []):
-                infra_ids[entry["name"]] = scoped(entry["name"])
+                infra_id = scoped(entry["name"], entry.get("id"))
+                infra_ids[entry["name"]] = infra_ids[infra_id] = infra_id
                 result["infrastructure_nodes"].append(
-                    _infrastructure(entry, infra_ids[entry["name"]], env, ident, style)
+                    _infrastructure(entry, infra_id, env, ident, style)
                 )
             for child in item.get("children", item.get("nodes", [])):
                 walk(child, ident)
@@ -613,13 +627,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if section not in plan:
             add("section-required", f"{section} is required", section)
     names, ids, groups, decomposed = {}, set(), {}, set()
-    firsts = {}
+    firsts, slugs, owners = {}, set(), {}
     entries = list(_entries(plan))
     for item, typ, parent in entries:
         if not isinstance(item, dict):
             add("element-object", "Element must be a mapping", typ)
             continue
-        allowed = {"name", "description", "technology", "group", "evidence", "tags", "status"}
+        allowed = {"id", "name", "description", "technology", "group", "evidence", "tags", "status"}
         allowed |= {"classification", "scope"} if typ == "system" else set()
         allowed |= {"components", "aws_service", "gcp_service"} if typ == "container" else set()
         allowed |= {"code", "aws_service", "gcp_service"} if typ == "component" else set()
@@ -634,10 +648,22 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if not isinstance(name, str) or not name.strip():
             add("element-name", "Element name is required", typ)
             continue
-        ident = slugify(name)
-        message = f"Names must slugify to unique IDs ({ident!r} is already used)"
-        if ident in ids:
-            first = firsts[ident]
+        if "id" in item and (
+            not isinstance(item["id"], str) or not ID_PATTERN.fullmatch(item["id"])
+        ):
+            add("element-id", "id must be lower-case letters, digits and single hyphens", name)
+        slug_of_name = slugify(name)
+        ident = element_id(item) if isinstance(item.get("id"), str) else slug_of_name
+        message = f"Names must slugify to unique IDs ({slug_of_name!r} is already used)"
+        if ident in owners and slug_of_name not in slugs:
+            add(
+                "duplicate-id",
+                f"Ids must be unique ({ident!r} is already used by {owners[ident]!r})",
+                name,
+            )
+        owners.setdefault(ident, name)
+        if slug_of_name in slugs:
+            first = firsts[slug_of_name]
             kind = item.get("kind", "class")
             if typ == "code" and first == (typ, parent, kind, name):
                 message += (
@@ -647,13 +673,14 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 )
             add("duplicate-name", message, name)
         else:
-            firsts[ident] = (typ, parent, item.get("kind", "class"), name)
+            firsts[slug_of_name] = (typ, parent, item.get("kind", "class"), name)
+        slugs.add(slug_of_name)
         ids.add(ident)
         names[name] = ident
         # Component-level flows to components with code are normal (code views are a
         # selection); only a container-level flow on a decomposed container is flagged.
         if typ == "container" and isinstance(item.get("components"), list) and item["components"]:
-            decomposed.add(name)
+            decomposed.add(ident)
         if typ != "code" and (
             not isinstance(item.get("description"), str)
             or not item["description"].strip()
@@ -737,6 +764,15 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 str(group[1]),
                 ADVISORY,
             )
+    # A reference names an element or gives its id; one string must not mean both.
+    for name, ident in names.items():
+        if name in owners and owners[name] != name and ident != name:
+            add(
+                "ambiguous-reference",
+                f"{name!r} is this element's name and the id of {owners[name]!r}",
+                name,
+            )
+    refs = {**{ident: ident for ident in ids}, **names}
     flows = plan.get("flows", [])
     for i, flow in enumerate(flows if isinstance(flows, list) else []):
         if not isinstance(flow, dict):
@@ -748,7 +784,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if "status" in flow and flow["status"] not in CLAIM_STATUSES:
             add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), str(i))
         for key in ("from", "to"):
-            if not isinstance(flow.get(key), str) or flow[key] not in names:
+            if not isinstance(flow.get(key), str) or flow[key] not in refs:
                 close = (
                     difflib.get_close_matches(flow[key], list(names), n=1)
                     if isinstance(flow.get(key), str)
@@ -760,11 +796,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     + (f" (did you mean {close[0]!r}?)" if close else ""),
                     str(i),
                 )
-        if flow.get("from") == flow.get("to"):
+        ends = [refs.get(flow.get(key)) if isinstance(flow.get(key), str) else None
+                for key in ("from", "to")]
+        if flow.get("from") == flow.get("to") or ends[0] and ends[0] == ends[1]:
             add("self-flow", "Flow endpoints must differ", str(i))
         for key in ("from", "to"):
             # The scope's own view shows its parts, not the scope, so the arrow is dropped there.
-            if isinstance(flow.get(key), str) and flow[key] in decomposed:
+            if isinstance(flow.get(key), str) and refs.get(flow[key]) in decomposed:
                 add(
                     "hidden-flow",
                     f"Flow {key} {flow[key]!r} names a container that has components, so "
@@ -800,7 +838,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     valid_views = (
         {"system-context", "containers"}
         | {
-            f"component-{slugify(e['name'])}"
+            f"component-{element_id(e)}"
             for e, t, _ in entries
             if isinstance(e, dict)
             and t == "container"
@@ -808,7 +846,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             and isinstance(e.get("name"), str)
         }
         | {
-            f"code-{slugify(e['name'])}"
+            f"code-{element_id(e)}"
             for e, t, _ in entries
             if isinstance(e, dict)
             and t == "component"
@@ -839,7 +877,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     if "deployment" in plan and not shape:
         try:
             deployment, problems = _deployment(
-                plan["deployment"], names, plan_provider(plan), style=style
+                plan["deployment"], refs, plan_provider(plan), style=style
             )
             dummy = {
                 "schema_version": SCHEMA_VERSION,
@@ -1065,19 +1103,20 @@ def compile_plan(
             ids.append(refs[reference])
         return ids
 
+    # Names (and the ids themselves) to ids; lint has made both unique and unambiguous.
+    ids = {item["name"]: element_id(item) for item, _, _ in _entries(plan)}
+    ids |= {ident: ident for ident in list(ids.values())}
     for item, typ, parent in _entries(plan):
         element = {
             k: safe_text(item[k])
             for k in ("name", "description", "technology", "group", "kind")
             if k in item
         }
-        element.update(
-            id=slugify(item["name"]), type="software_system" if typ == "system" else typ
-        )
+        element.update(id=ids[item["name"]], type="software_system" if typ == "system" else typ)
         if typ == "code" and not element.get("description"):
             element["description"] = f"{item.get('kind', 'class')} {item['name']}"
         if parent:
-            element["parent_id"] = slugify(parent)
+            element["parent_id"] = ids[parent]
         if typ == "software_system":
             element["external"] = True
         if typ == "code":
@@ -1107,8 +1146,8 @@ def compile_plan(
         flows.append(
             {
                 "id": f"flow-{i + 1}",
-                "source_id": slugify(flow["from"]),
-                "destination_id": slugify(flow["to"]),
+                "source_id": ids.get(flow["from"], flow["from"]),
+                "destination_id": ids.get(flow["to"], flow["to"]),
                 # `order` numbers the step on the arrow, as in a C4 dynamic diagram.
                 "description": safe_text(
                     f"{flow['order']}. {flow['description']}"
@@ -1145,7 +1184,7 @@ def compile_plan(
         shown = {r for v in views if v["type"] == "container" for r in v["relationship_ids"]}
         model["deployment"], _ = _deployment(
             plan["deployment"],
-            {e["name"]: e["id"] for e in elements},
+            {**{e["id"]: e["id"] for e in elements}, **{e["name"]: e["id"] for e in elements}},
             plan_provider(plan),
             [r for r in relationships if r["id"] in shown],
             style,

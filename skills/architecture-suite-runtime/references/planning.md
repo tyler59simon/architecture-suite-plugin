@@ -74,6 +74,7 @@ Never mark something `observed` without evidence; `plan-review` reports it as `o
 ## Naming and structure
 
 - Names must be unique across the plan once slugified (`Order API` and `order-api` collide). Use the name people use for the thing.
+- Give an element an explicit `id` when its name may change (`id: orders` on `Order Service`): the id, not the name, is its identity in `diff`, check baselines and scenarios, so a rename is one change instead of a removal and an addition.
 - Describe each element by its responsibility in one sentence ("Accepts and validates customer orders"), not by restating its name.
 - Nest once: components inside their container, code inside its component. Give each flow at the most specific level known; coarser arrows are derived.
 - Use `group` to frame related elements, with at least two per group.

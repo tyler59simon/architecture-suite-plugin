@@ -179,7 +179,10 @@ def main():
         json.dumps(model, indent=2), encoding="utf-8", newline="\r\n"
     )
     refs = {"oneOf": [STRING, STRINGS]}
+    # An explicit id pins an element's identity across renames; it defaults to the name's slug.
+    plan_id = {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
     base = {
+        "id": plan_id,
         "name": STRING,
         "description": STRING,
         "technology": STRING,
@@ -217,6 +220,7 @@ def main():
             "infrastructure": array(
                 obj(
                     {
+                        "id": STRING,
                         "name": STRING,
                         "role": STRING,
                         "technology": STRING,

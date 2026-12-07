@@ -188,10 +188,12 @@ def review_plan(
             )
         )
     parents = {e["id"]: e.get("parent_id") for e in model["elements"]}
+    # A flow end is an element's name or its explicit id.
+    ends = {**{i: i for i in parents}, **{e["name"]: e["id"] for e in model["elements"]}}
     touched = set()
     for flow in flows:
         for end in (flow["from"], flow["to"]):
-            node = slugify(end)
+            node = ends.get(end, slugify(end))
             while node and node not in touched:  # a flow on a part touches its parents
                 touched.add(node)
                 node = parents.get(node)
