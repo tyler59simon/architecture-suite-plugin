@@ -45,7 +45,7 @@ def _case(source, level, styles, direction=None, icon_style=None):
 
 
 # What the example generators render (tools/generate_payments_samples.py,
-# generate_hybrid_samples.py, generate_gcp_samples.py and generate_samples.py). A source is a plan path, a starter
+# generate_hybrid_samples.py, generate_gcp_samples.py, generate_samples.py and generate_extensions.py). A source is a plan path, a starter
 # system index for example_model(), or ("repo", path) for `analyze --cloud-profile gcp`.
 CASES = {
     "payments-aws": _case(PAYMENTS.format("aws"), "all", ("executive", "hierarchy")),
@@ -60,6 +60,9 @@ CASES = {
     "ride-dispatch-legacy-icons": _case(RIDE, "all", ("executive",), icon_style="legacy"),
     "ride-dispatch-from-source-code": _case(
         ("repo", RIDE_REPO), "all", parse_overview_styles(None)
+    ),
+    "infrastructure-aws": _case(
+        "examples/cli-features/infrastructure-aws/architecture-plan.md", "all", parse_overview_styles(None)
     ),
     "starter-order-platform": _case(0, "all", ("all",)),
     "starter-research-portal": _case(1, "all", ("all",)),

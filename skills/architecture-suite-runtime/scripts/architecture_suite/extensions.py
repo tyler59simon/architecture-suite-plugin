@@ -117,7 +117,9 @@ def _cmd_extension(args):
         }
         if report["bindings"] and "deployment" in plan:
             # The drafted deployment for the model's own containers, to paste into its plan.
-            deployment, gaps = bound_deployment(plan["deployment"], report["bindings"])
+            deployment, gaps = bound_deployment(
+                plan["deployment"], report["bindings"], plan["gaps"]
+            )
             files["deployment-plan.md"] = render_deployment_plan(deployment, gaps)
     elif args.command == "diff":
         report = diff_models(

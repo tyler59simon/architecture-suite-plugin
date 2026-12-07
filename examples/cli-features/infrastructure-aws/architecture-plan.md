@@ -64,7 +64,7 @@ deployment:
           status: inferred
           aws_service: Elastic Load Balancing
         children:
-        - id: input-0-aws-vpc-main-eu-west-1a
+        - id: zone-input-0-aws-vpc-main-eu-west-1a
           name: eu-west-1a
           type: availability-zone
           children:
@@ -72,14 +72,14 @@ deployment:
             name: input-0-aws-subnet-app-a
             type: subnet
             children:
-            - id: input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
+            - id: ee-input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
               name: input-0-aws-autoscaling-group-web instances
               type: execution-environment
-            - id: input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
+            - id: ee-input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
               name: input-0-aws-ecs-service-worker tasks
               type: execution-environment
               instances: 3
-        - id: input-0-aws-vpc-main-eu-west-1b
+        - id: zone-input-0-aws-vpc-main-eu-west-1b
           name: eu-west-1b
           type: availability-zone
           children:
@@ -87,22 +87,23 @@ deployment:
             name: input-0-aws-subnet-app-b
             type: subnet
             children:
-            - id: input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
+            - id: ee-input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
               name: input-0-aws-autoscaling-group-web instances
               type: execution-environment
   placements:
   - element: input-0-aws-autoscaling-group-web
-    node: input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
+    node: ee-input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
     groups:
     - eu-west-1a
   - element: input-0-aws-autoscaling-group-web
-    node: input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
+    node: ee-input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
     groups:
     - eu-west-1b
   - element: input-0-aws-ecs-service-worker
-    node: input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
+    node: ee-input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
     groups:
     - eu-west-1a
+    - eu-west-1b
   links:
   - from: input-0-aws-lb-web
     to: input-0-aws-autoscaling-group-web

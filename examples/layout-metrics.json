@@ -33,6 +33,40 @@
       "warnings": 0
     }
   },
+  "infrastructure-aws": {
+    "01-system-context/system-context": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 0,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 98,
+      "warnings": 0
+    },
+    "05-overview/overview-progressive": {
+      "bends": 0,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 98,
+      "warnings": 0
+    },
+    "06-deployment/deployment": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 168,
+      "warnings": 0
+    }
+  },
   "payments-aws": {
     "01-system-context/system-context": {
       "bends": 14,
@@ -213,9 +247,9 @@
     "06-deployment-production/deployment-production": {
       "bends": 110,
       "crossings": 19,
-      "detour_excess_max": 4992,
+      "detour_excess_max": 5046,
       "findings": 0,
-      "label_reach_max": 1680,
+      "label_reach_max": 1684,
       "warnings": 9
     }
   },
@@ -417,9 +451,9 @@
     "06-deployment-production/deployment-production": {
       "bends": 110,
       "crossings": 19,
-      "detour_excess_max": 4992,
+      "detour_excess_max": 5046,
       "findings": 0,
-      "label_reach_max": 1680,
+      "label_reach_max": 1684,
       "warnings": 9
     }
   },
