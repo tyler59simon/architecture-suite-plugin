@@ -329,3 +329,118 @@ def test_service_from_another_cloud_is_an_advisory():
     advisories = [f for f in lint_plan(plan) if f.code == "provider-service"]
     assert [f.where for f in advisories] == ["payments-api"]
     assert "AWS" in advisories[0].message
+
+
+def test_relationship_ids_follow_sorted_endpoints_and_keep_their_source():
+    plan = paystream()
+    plan["flows"][1]["status"] = "observed"
+    model, _ = compile_plan(plan)
+    deployment = model["deployment"]
+    ids = {
+        (r["source_id"], r["destination_id"]): r["id"]
+        for r in deployment["relationships"]
+        if r["environment"] == "production"
+    }
+    assert ids == {
+        ("production-cloudfront", "production-edge-waf"): "production-d1",
+        ("production-edge-waf", "production-public-alb"): "production-d2",
+        ("production-payments-api-1", "production-payments-database-1"): "production-d3",
+        ("production-payments-api-2", "production-payments-database-2"): "production-d4",
+        ("production-public-alb", "production-payments-api-1"): "production-d5",
+        ("production-public-alb", "production-payments-api-2"): "production-d6",
+        ("production-route-53", "production-cloudfront"): "production-d7",
+    }
+    source = next(
+        r["id"]
+        for r in model["relationships"]
+        if (r["source_id"], r["destination_id"]) == ("payments-api", "payments-database")
+    )
+    implied = next(r for r in deployment["relationships"] if r["id"] == "production-d3")
+    assert implied["linked_relationship_id"] == source
+    assert implied["status"] == "observed"
+
+
+def test_environment_provider_overrides_the_deployment_default():
+    plan = paystream(
+        {
+            "provider": "aws",
+            "environments": [
+                {
+                    "name": "Analytics",
+                    "provider": "gcp",
+                    "nodes": [
+                        {"name": "Ledger project", "type": "project"},
+                        {"name": "Billing account", "type": "account", "provider": "aws"},
+                    ],
+                    "placements": [
+                        {"element": "Payments API", "node": "Billing account"},
+                        {"element": "Payments Database", "node": "Ledger project"},
+                    ],
+                }
+            ],
+        }
+    )
+    deployment = compiled(plan)
+    parents = {n["id"]: n.get("parent_id") for n in deployment["nodes"]}
+    assert parents["analytics-ledger-project"] == "analytics-gcp-cloud"
+    assert parents["analytics-billing-account"] == "analytics-aws-cloud"
+
+
+def test_a_container_can_be_placed_on_the_cloud_root_as_in_1x():
+    deployment = compiled(
+        paystream(
+            {
+                "provider": "aws",
+                "nodes": [{"name": "Payments account", "type": "account"}],
+                "placements": [
+                    {"element": "Payments API", "node": "AWS Cloud"},
+                    {"element": "Payments Database", "node": "aws-cloud"},
+                ],
+            }
+        )
+    )
+    assert {i["node_id"] for i in deployment["instances"]} == {"aws-cloud"}
+
+
+@pytest.mark.parametrize("value", ["az-a", ["az-a", 3], [""]])
+def test_groups_must_be_a_list_of_names(value):
+    plan = paystream()
+    plan["deployment"]["environments"][0]["placements"][1]["groups"] = value
+    assert "deployment-shape" in lint_codes(plan)
+
+
+def test_infrastructure_service_must_be_a_name():
+    plan = paystream()
+    entry = plan["deployment"]["environments"][0]["nodes"][0]["infrastructure"][0]
+    entry["aws_service"] = False
+    assert "unknown-aws-service" in lint_codes(plan)
+
+
+@pytest.mark.parametrize(
+    "placement, valid",
+    [
+        ({}, False),
+        ({"element": "API"}, False),
+        ({"node": "subnet"}, False),
+        ({"element": "API", "node": "subnet"}, True),
+        ({"container": "API", "node_id": "subnet"}, True),
+        ({"element_id": "api", "node": "subnet", "groups": ["az-a"]}, True),
+    ],
+)
+def test_plan_schema_placements_need_an_element_and_a_node(placement, valid):
+    import json
+
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads(
+        (ROOT / "skills/architecture-suite-runtime/scripts/architecture_suite/assets/architecture-plan.schema.json")
+        .read_text(encoding="utf-8")
+    )
+    validator = Draft202012Validator(schema)
+    plan = paystream()
+    for deployment in (
+        {"nodes": [], "placements": [placement]},
+        {"environments": [{"name": "Prod", "placements": [placement]}]},
+    ):
+        plan["deployment"] = deployment
+        assert validator.is_valid(plan) == valid

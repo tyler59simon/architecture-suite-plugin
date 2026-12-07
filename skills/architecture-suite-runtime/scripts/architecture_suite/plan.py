@@ -332,6 +332,7 @@ def _deployment(
                 # A root only when something goes in it: on-premises-only gets no cloud.
                 ident, name = CLOUD_ROOTS[provider]
                 roots[provider] = ident if env == "default" else f"{env}-{ident}"
+                node_ids[name] = node_ids[roots[provider]] = roots[provider]
                 result["nodes"].append(
                     {
                         "id": roots[provider],
@@ -466,7 +467,8 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                     found.append(("deployment-node-name", "Every infrastructure node needs a name", label))
                 for provider in PROVIDERS:
                     service = entry.get(f"{provider}_service")
-                    if service and not (isinstance(service, str) and resolve_service(service, provider)):
+                    key = f"{provider}_service"
+                    if key in entry and not (isinstance(service, str) and resolve_service(service, provider)):
                         found.append(
                             (
                                 f"unknown-{provider}-service",
@@ -497,7 +499,14 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                 sections.append((env["name"], env))
     for where, section in sections:
         nodes(section.get("nodes"), f"{where} nodes")
-        mappings(section.get("placements"), "placement", f"{where} placements")
+        for i, placement in enumerate(mappings(section.get("placements"), "placement", f"{where} placements")):
+            for key in ("groups", "deployment_groups"):
+                value = placement.get(key, [])
+                # `groups: az-a` would otherwise become the groups a, z, -, a.
+                if not (isinstance(value, list) and all(isinstance(g, str) and g.strip() for g in value)):
+                    found.append(
+                        ("deployment-shape", f"{key} must be a list of names", f"{where} placements[{i}]")
+                    )
         for i, link in enumerate(mappings(section.get("links"), "link", f"{where} links")):
             if not all(isinstance(link.get(key), str) for key in ("from", "to")):
                 found.append(("deployment-link", "Links need from and to names", f"{where} links[{i}]"))
