@@ -56,7 +56,9 @@ def _identities(before, after, identities):
 def diff_models(before, after, identities=None):
     aliases = _identities(before, after, identities)
     before = deepcopy(before)
-    for values in _sections(before).values():
+    for section, values in _sections(before).items():
+        if section == "environments":
+            continue  # their own id namespace: an element alias must not rename one
         for item in values:
             for key in (
                 "id",
@@ -102,6 +104,9 @@ def diff_models(before, after, identities=None):
                     for k, v in value.items()
                     if k not in ignored and k not in ordinals.get(section, ())
                 }
+                if "deployment_groups" in clean:
+                    # Group lists keep placement order; membership is what matters.
+                    clean["deployment_groups"] = sorted(clean["deployment_groups"])
                 result.setdefault(key, []).append(clean)
             return result
 

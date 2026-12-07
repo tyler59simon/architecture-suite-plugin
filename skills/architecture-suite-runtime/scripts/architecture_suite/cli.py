@@ -168,7 +168,8 @@ def _selected_model(model, level, styles):
     problem = deployment_placement_problem(selected.get("deployment"))
     if problem and level == "deployment":
         raise SafetyError(
-            f"Deployment is blocked: {problem}; add placements to the plan's deployment section"
+            f"Deployment is blocked: {problem}; add placements to the plan's deployment "
+            "section, or instances to the model"
         )
     if problem and level == "all":
         # Like a missing component or code level, an unplaced deployment is skipped.

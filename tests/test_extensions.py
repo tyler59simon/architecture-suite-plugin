@@ -1178,6 +1178,35 @@ def test_diff_ignores_renumbered_instances_and_links():
     assert diff_models(before, after)["changes"] == []
 
 
+def test_diff_compares_deployment_groups_as_sets():
+    from architecture_suite.examples import example_plan
+
+    plan = example_plan()
+    placements = plan["deployment"]["placements"]
+    placements[:] = [p for p in placements if p["element"] != "API"] + [
+        {"element": "API", "node": "Private Subnet", "groups": ["az-a", "blue"]},
+        {"element": "API", "node": "us-east-1", "groups": ["az-b"]},
+    ]
+    before = compile_plan(plan)[0]
+    # Reordering placements reorders the environment's group list, and reordering one
+    # placement's groups reorders its own: memberships are unchanged.
+    placements[-2:] = [placements[-1], {**placements[-2], "groups": ["blue", "az-a"]}]
+    after = compile_plan(plan)[0]
+    groups = before["deployment"]["environments"][0]["deployment_groups"]
+    assert groups != after["deployment"]["environments"][0]["deployment_groups"]
+    assert diff_models(before, after)["changes"] == []
+
+
+def test_element_identity_does_not_rename_an_environment(model):
+    model["deployment"]["environments"].append(
+        {"id": "api", "name": "API sandbox", "deployment_groups": []}
+    )
+    after = json.loads(json.dumps(model).replace('"api"', '"orders-api"'))
+    after["deployment"]["environments"][-1]["id"] = "api"
+    changes = diff_models(model, after, {"api": "orders-api"})["changes"]
+    assert [c for c in changes if c["section"] == "environments"] == []
+
+
 def test_diff_identities_reach_infrastructure_nodes(model):
     model["deployment"]["infrastructure_nodes"] = [
         {"id": "edge-lb", "environment": "default", "parent_id": "us-east-1",

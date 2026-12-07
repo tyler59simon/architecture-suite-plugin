@@ -2,7 +2,7 @@ from copy import deepcopy
 import json
 import pytest
 from architecture_suite.cli import main
-from architecture_suite.plan import render_plan
+from architecture_suite.plan import compile_plan, render_plan
 from architecture_suite.review import render_review_markdown, review_exit_code, review_plan
 
 
@@ -94,20 +94,25 @@ def environments_plan(plan):
 
 
 def test_unplaced_container_names_the_environments_it_is_missing_from(plan):
-    review = review_plan(environments_plan(plan))
+    environments_plan(plan)
+    production = plan["deployment"]["environments"][0]
+    production["placements"] = [p for p in production["placements"] if p["element"] != "Worker"]
+    review = review_plan(plan)
     assert review["ok"], [f for f in review["findings"] if f["severity"] == "error"]
     deployment = review["levels"]["deployment"]
     assert deployment["status"] == "ready"
     assert deployment["reasons"] == [
         "environment 'Staging' has no instances, so its view is not drawn"
     ]
-    unplaced = {f["where"]: f for f in find(review, "unplaced-container")}
-    placed = {p["element"] for p in plan["deployment"]["environments"][0]["placements"]}
-    assert "API" not in unplaced and set(unplaced) == placed - {"API"}
-    for name, finding in unplaced.items():
-        # Staging has no instances at all, so only DR is named.
-        assert finding["message"] == "Container has no instance in: DR"
-        assert finding["question"] == f"Where does {name!r} run in DR, or does it not run there?"
+    unplaced = [(f["where"], f["message"], f["question"]) for f in find(review, "unplaced-container")]
+    # One advisory per container; Staging has no instances at all, so only DR is named.
+    assert sorted(unplaced) == sorted(
+        [("Worker", "Container has no deployment instance",
+          "Where does 'Worker' run (account or project, region, network)?")]
+        + [(name, "Container has no instance in: DR",
+            f"Where does {name!r} run in DR, or does it not run there?")
+           for name in {p["element"] for p in production["placements"]} - {"API"}]
+    )
 
 
 def test_publish_skips_an_environment_with_no_instances(plan, tmp_path, capsys):
@@ -121,6 +126,34 @@ def test_publish_skips_an_environment_with_no_instances(plan, tmp_path, capsys):
         assert folders == {"06-deployment-production", "06-deployment-dr"}
         assert "deployment-staging" in summary["levels_skipped"]
         assert "deployment" not in summary["levels_skipped"]
+
+
+def test_default_and_named_environments_publish_alike_from_plan_and_model(plan, tmp_path, capsys):
+    environments_plan(plan)
+    plan["deployment"]["environments"][0]["id"] = "default"  # Production is the default
+    source, model = tmp_path / "plan.md", tmp_path / "model.json"
+    source.write_text(render_plan(plan), encoding="utf-8")
+    model.write_text(json.dumps(compile_plan(plan)[0]), encoding="utf-8")
+    out = ["--output", str(tmp_path / "out"), "--dry-run"]
+    for command in (["plan-render", "--plan", str(source)], ["render", "--model", str(model)]):
+        for level in ("all", "deployment"):
+            assert main(command + out + ["--level", level]) == 0
+            summary = json.loads(capsys.readouterr().out)
+            folders = {f.split("/")[0] for f in summary["files"] if f.startswith("06-")}
+            assert folders == {"06-deployment", "06-deployment-dr"}
+            assert [s for s in summary["levels_skipped"] if s.startswith("deployment")] == [
+                "deployment-staging"
+            ]
+
+
+def test_render_from_a_model_with_no_instances_names_the_model(model, tmp_path, capsys):
+    model["deployment"]["instances"] = []
+    model["deployment"]["relationships"] = []
+    source = tmp_path / "model.json"
+    source.write_text(json.dumps(model), encoding="utf-8")
+    argv = ["render", "--model", str(source), "--output", str(tmp_path / "out"), "--dry-run"]
+    assert main(argv + ["--level", "deployment"]) == 3
+    assert "or instances to the model" in capsys.readouterr().err
 
 
 def mutate_people(p):
