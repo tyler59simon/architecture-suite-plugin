@@ -232,21 +232,25 @@ def main():
         },
         ("name",),
     )
+    placement = obj(
+        {
+            "element": STRING,
+            "element_id": STRING,
+            "container": STRING,
+            "node": STRING,
+            "node_id": STRING,
+            "groups": STRINGS,
+            "deployment_groups": STRINGS,
+        }
+    )
+    # One spelling of each endpoint is required.
+    placement["allOf"] = [
+        {"anyOf": [{"required": [key]} for key in ("element", "element_id", "container")]},
+        {"anyOf": [{"required": [key]} for key in ("node", "node_id")]},
+    ]
     plan_deployment = {
         "nodes": array({"$ref": "#/$defs/deployment_node"}),
-        "placements": array(
-            obj(
-                {
-                    "element": STRING,
-                    "element_id": STRING,
-                    "container": STRING,
-                    "node": STRING,
-                    "node_id": STRING,
-                    "groups": STRINGS,
-                    "deployment_groups": STRINGS,
-                }
-            )
-        ),
+        "placements": array(placement),
         "links": array(
             obj(
                 {

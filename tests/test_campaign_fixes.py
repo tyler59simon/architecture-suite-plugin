@@ -253,13 +253,16 @@ def test_deployment_node_types_follow_the_provider(plan):
     )
     mixed = deepcopy(plan)
     mixed["deployment"]["provider"] = "aws"
+    # The icon follows aws_service when both are set, so drop it to draw a GCP icon.
+    mixed["containers"][0].pop("aws_service", None)
     mixed["containers"][0]["gcp_service"] = "Cloud Run"
     assert "provider-service" in _codes(lint_plan(mixed))
     duplicated = deepcopy(plan)
     duplicated["deployment"]["placements"].append({"element": "API", "node": "us-east-1"})
     duplicated["deployment"]["placements"].append({"element": "Customer", "node": "us-east-1"})
-    where = {f.where for f in lint_plan(duplicated) if f.code == "deployment-placement"}
-    assert where == {"api", "customer -> us-east-1"}
+    # A second API placement is a second instance; a person cannot be deployed.
+    where = {(f.code, f.where) for f in lint_plan(duplicated) if f.blocking}
+    assert where == {("deployment-instance", "default-customer-1")}
     model = compile_plan(plan)[0]
     model["deployment"]["nodes"].append(dict(model["deployment"]["nodes"][1]))
     assert any(

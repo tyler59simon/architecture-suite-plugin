@@ -85,9 +85,9 @@ def test_model_roundtrip_profiles(model, inputs):
         lambda m: m["deployment"]["nodes"][0].update(
             parent_id=m["deployment"]["nodes"][-1]["id"]
         ),
-        lambda m: m["deployment"]["placements"][0].update(element_id="customer"),
-        lambda m: m["deployment"]["placements"].append(
-            deepcopy(m["deployment"]["placements"][0])
+        lambda m: m["deployment"]["instances"][0].update(element_id="customer"),
+        lambda m: m["deployment"]["instances"].append(
+            deepcopy(m["deployment"]["instances"][0])
         ),
         lambda m: m["gaps"].append("AKIA" + "A" * 16),
         lambda m: m["views"][0].update(element_ids=[{}, 2]),
@@ -412,9 +412,18 @@ def test_advisories_groups_and_explicit_deployment(plan):
     ]
     plan["deployment"]["placements"] = [{"element_id": "api", "node_id": "r1"}]
     assert not errors(lint_plan(plan))
-    assert compile_plan(plan)[0]["deployment"]["placements"] == [
-        {"element_id": "api", "node_id": "r1"}
+    deployment = compile_plan(plan)[0]["deployment"]
+    assert deployment["instances"] == [
+        {
+            "id": "default-api-1",
+            "environment": "default",
+            "element_id": "api",
+            "node_id": "r1",
+            "instance_id": 1,
+        }
     ]
+    # An explicit cloud node takes the deployment's provider.
+    assert next(n for n in deployment["nodes"] if n["id"] == "cloud")["provider"] == "aws"
     assert lint_plan([])[0].blocking
 
 

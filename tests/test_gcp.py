@@ -80,7 +80,8 @@ def test_ridepulse_plan_compiles_and_validates():
     assert not errors(lint_plan(plan))
     model = ridepulse_model()
     assert not validate_model(model)
-    assert model["deployment"]["provider"] == "gcp"
+    clouds = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
+    assert [n["provider"] for n in clouds] == ["gcp"]
     services = {
         e["name"]: e["cloud"]["service"] for e in model["elements"] if e.get("cloud")
     }
@@ -150,6 +151,7 @@ def test_gcp_deployment_hierarchy_and_service_validation():
     model["deployment"]["nodes"].append(
         {
             "id": "bad-zone",
+            "environment": "default",
             "type": "zone",
             "name": "Misplaced",
             "parent_id": "example-organization",

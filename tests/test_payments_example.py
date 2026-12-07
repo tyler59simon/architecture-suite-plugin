@@ -31,7 +31,8 @@ def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     assert not validate_model(model)
     levels = {v["type"] for v in model["views"]}
     assert {"context", "container", "component", "code"} <= levels
-    assert model["deployment"]["provider"] == cloud
+    roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
+    assert {n["provider"] for n in roots} == {cloud}
     services = {e["cloud"]["provider"] for e in model["elements"] if e.get("cloud")}
     assert services == {cloud}
 

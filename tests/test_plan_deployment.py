@@ -1,0 +1,331 @@
+"""Plans compile to the schema 3.0 deployment: environments, instances and links.
+
+The main fixture is the worked example in the M-SCHEMA design: PayStream in a
+Production environment across two availability zones, and a smaller DR environment.
+"""
+
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+
+from architecture_suite.model import slugify, validate_model
+from architecture_suite.plan import compile_plan, errors, lint_plan, parse_plan_document
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def subnet(ident):
+    return {"id": ident, "name": ident, "type": "subnet"}
+
+
+def zone(ident, name, suffix):
+    return {
+        "id": ident,
+        "name": name,
+        "type": "availability-zone",
+        "children": [subnet(f"app-subnet-{suffix}"), subnet(f"data-subnet-{suffix}")],
+    }
+
+
+PRODUCTION = {
+    "name": "Production",
+    "id": "production",
+    "nodes": [
+        {
+            "id": "paystream-prod",
+            "name": "PayStream production account",
+            "type": "account",
+            "provider": "aws",
+            "infrastructure": [
+                {"name": "Route 53", "role": "dns", "aws_service": "Amazon Route 53"},
+                {"name": "CloudFront", "role": "cdn", "aws_service": "Amazon CloudFront"},
+            ],
+            "children": [
+                {
+                    "id": "primary-region",
+                    "name": "eu-west-1",
+                    "type": "region",
+                    "infrastructure": [{"name": "Edge WAF", "role": "waf"}],
+                    "children": [
+                        {
+                            "id": "payments-vpc",
+                            "name": "payments-vpc",
+                            "type": "vpc",
+                            "infrastructure": [
+                                {
+                                    "name": "Public ALB",
+                                    "role": "load-balancer",
+                                    "aws_service": "Elastic Load Balancing",
+                                }
+                            ],
+                            "children": [zone("az-a", "eu-west-1a", "a"), zone("az-b", "eu-west-1b", "b")],
+                        }
+                    ],
+                }
+            ],
+        },
+        {
+            "id": "shopper-browser",
+            "name": "Shopper browser",
+            "type": "device",
+            "children": [
+                {"id": "browser-runtime", "name": "Web browser", "type": "execution-environment"}
+            ],
+        },
+    ],
+    "placements": [
+        {"element": "Checkout Web SDK", "node": "browser-runtime"},
+        {"element": "Payments API", "node": "app-subnet-a", "groups": ["az-a"]},
+        {"element": "Payments API", "node": "app-subnet-b", "groups": ["az-b"]},
+        {"element": "Payments Database", "node": "data-subnet-a", "groups": ["az-a"]},
+        {"element": "Payments Database", "node": "data-subnet-b", "groups": ["az-b"]},
+    ],
+    "links": [
+        {"from": "Route 53", "to": "CloudFront", "description": "Resolves pay.paystream.example", "technology": "DNS"},
+        {"from": "CloudFront", "to": "Edge WAF", "technology": "HTTPS"},
+        {"from": "Edge WAF", "to": "Public ALB", "technology": "HTTPS"},
+        {"from": "Public ALB", "to": "Payments API", "description": "Forwards requests", "technology": "HTTPS"},
+    ],
+}
+DR = {
+    "name": "DR",
+    "id": "dr",
+    "nodes": [
+        {
+            "id": "paystream-dr",
+            "name": "PayStream DR account",
+            "type": "account",
+            "provider": "aws",
+            "children": [
+                {
+                    "id": "dr-region",
+                    "name": "eu-central-1",
+                    "type": "region",
+                    "children": [
+                        {
+                            "id": "dr-vpc",
+                            "name": "dr-vpc",
+                            "type": "vpc",
+                            "children": [subnet("dr-app-subnet"), subnet("dr-data-subnet")],
+                        }
+                    ],
+                }
+            ],
+        }
+    ],
+    "placements": [
+        {"element": "Payments API", "node": "dr-app-subnet"},
+        {"element": "Payments Database", "node": "dr-data-subnet"},
+    ],
+}
+
+
+def container(name, description):
+    return {"name": name, "description": description, "evidence": "brief.md"}
+
+
+def paystream(deployment=None) -> dict:
+    return {
+        "system": {
+            "name": "PayStream",
+            "description": "Card payments",
+            "classification": "internal",
+            "scope": "Payments",
+        },
+        "containers": [
+            container("Checkout Web SDK", "Collects card details"),
+            container("Payments API", "Takes payments"),
+            container("Payments Database", "Stores payments"),
+        ],
+        "flows": [
+            {"from": "Checkout Web SDK", "to": "Payments API", "description": "Confirms payments", "evidence": "brief.md"},
+            {"from": "Payments API", "to": "Payments Database", "description": "Reads and writes", "technology": "SQL/TLS", "evidence": "brief.md"},
+        ],
+        "deployment": deepcopy(deployment or {"environments": [PRODUCTION, DR]}),
+    }
+
+
+def compiled(plan, profile="container") -> dict:
+    model, _ = compile_plan(plan)
+    assert validate_model(model, profile) == []
+    return model["deployment"]
+
+
+def pairs(deployment, env, linked=None):
+    return {
+        (r["source_id"], r["destination_id"])
+        for r in deployment["relationships"]
+        if r["environment"] == env and (linked is None or bool(r.get("linked_relationship_id")) == linked)
+    }
+
+
+def lint_codes(plan) -> set[str]:
+    return {f.code for f in errors(lint_plan(plan))}
+
+
+def test_worked_example_environments_roots_and_instances():
+    deployment = compiled(paystream())
+    assert [(e["id"], e["deployment_groups"]) for e in deployment["environments"]] == [
+        ("production", ["az-a", "az-b"]),
+        ("dr", []),
+    ]
+    clouds = {n["id"]: n["provider"] for n in deployment["nodes"] if n["type"] == "cloud"}
+    assert clouds == {"production-aws-cloud": "aws", "dr-aws-cloud": "aws"}
+    assert {i["id"] for i in deployment["instances"]} == {
+        "production-checkout-web-sdk-1",
+        "production-payments-api-1",
+        "production-payments-api-2",
+        "production-payments-database-1",
+        "production-payments-database-2",
+        "dr-payments-api-1",
+        "dr-payments-database-1",
+    }
+    alb = next(i for i in deployment["infrastructure_nodes"] if i["name"] == "Public ALB")
+    assert alb["id"] == "production-public-alb"
+    assert alb["parent_id"] == "payments-vpc"
+    assert alb["cloud"] == {"provider": "aws", "service": "Elastic-Load-Balancing"}
+
+
+def test_implied_links_follow_deployment_groups():
+    deployment = compiled(paystream())
+    # Same zone only, and no SDK-to-API link: the SDK is ungrouped, the API instances are not.
+    assert pairs(deployment, "production", linked=True) == {
+        ("production-payments-api-1", "production-payments-database-1"),
+        ("production-payments-api-2", "production-payments-database-2"),
+    }
+    assert pairs(deployment, "dr", linked=True) == {("dr-payments-api-1", "dr-payments-database-1")}
+    implied = next(r for r in deployment["relationships"] if r.get("linked_relationship_id"))
+    assert implied["description"] == "Reads and writes"
+    assert implied["technology"] == "SQL/TLS"
+
+
+def test_declared_links_expand_an_element_to_its_instances():
+    deployment = compiled(paystream())
+    assert pairs(deployment, "production", linked=False) == {
+        ("production-route-53", "production-cloudfront"),
+        ("production-cloudfront", "production-edge-waf"),
+        ("production-edge-waf", "production-public-alb"),
+        ("production-public-alb", "production-payments-api-1"),
+        ("production-public-alb", "production-payments-api-2"),
+    }
+    ids = [r["id"] for r in deployment["relationships"] if r["environment"] == "production"]
+    assert sorted(ids) == sorted(f"production-d{n}" for n in range(1, 8))
+
+
+def test_shorthand_compiles_to_the_default_environment_with_todays_ids():
+    path = ROOT / "examples/payments/plans/aws-architecture-plan.md"
+    plan = parse_plan_document(path.read_text(encoding="utf-8"))
+    deployment = compiled(plan, "full")
+    assert [e["id"] for e in deployment["environments"]] == ["default"]
+    expected = {"aws-cloud"}
+
+    def walk(nodes):
+        for n in nodes:
+            expected.add(n.get("id") or slugify(n["name"]))
+            walk(n.get("children", []))
+
+    walk(plan["deployment"]["nodes"])
+    assert {n["id"] for n in deployment["nodes"]} == expected
+    assert all(i["id"].startswith("default-") for i in deployment["instances"])
+    assert pairs(deployment, "default", linked=True)
+
+
+def test_each_top_level_node_can_name_its_provider():
+    deployment = compiled(
+        paystream(
+            {
+                "nodes": [
+                    {"name": "Payments account", "type": "account", "provider": "aws", "children": [
+                        {"name": "us-east-1", "type": "region"}]},
+                    {"name": "Ledger project", "type": "project", "provider": "gcp", "children": [
+                        {"name": "europe-west1", "type": "region"}]},
+                ],
+                "placements": [
+                    {"element": "Payments API", "node": "us-east-1"},
+                    {"element": "Payments Database", "node": "europe-west1"},
+                ],
+            }
+        )
+    )
+    roots = {n["id"]: n["provider"] for n in deployment["nodes"] if n["type"] == "cloud"}
+    assert roots == {"aws-cloud": "aws", "gcp-cloud": "gcp"}
+    parents = {n["id"]: n.get("parent_id") for n in deployment["nodes"]}
+    assert parents["payments-account"] == "aws-cloud"
+    assert parents["ledger-project"] == "gcp-cloud"
+
+
+def test_an_element_can_be_placed_on_several_nodes():
+    shorthand = deepcopy(PRODUCTION)
+    for key in ("name", "id"):
+        shorthand.pop(key)
+    deployment = compiled(paystream(shorthand))
+    api = [i for i in deployment["instances"] if i["element_id"] == "payments-api"]
+    assert [(i["id"], i["node_id"]) for i in api] == [
+        ("default-payments-api-1", "app-subnet-a"),
+        ("default-payments-api-2", "app-subnet-b"),
+    ]
+
+
+def test_environments_cannot_mix_with_top_level_nodes():
+    plan = paystream()
+    plan["deployment"]["placements"] = []
+    assert "deployment-shape" in lint_codes(plan)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d.update(region="eu"),
+        lambda d: d["environments"][0].update(stage="prod"),
+        lambda d: d["environments"][0]["nodes"][0].update(instance=3),
+        lambda d: d["environments"][0]["nodes"][0]["infrastructure"][0].update(zone="a"),
+        lambda d: d["environments"][0]["placements"][0].update(count=2),
+        lambda d: d["environments"][0]["links"][0].update(label="x"),
+    ],
+    ids=["deployment", "environment", "node", "infrastructure", "placement", "link"],
+)
+def test_unknown_deployment_keys_are_errors(change):
+    plan = paystream()
+    change(plan["deployment"])
+    assert "unknown-field" in lint_codes(plan)
+
+
+def test_unknown_link_endpoint_suggests_a_name():
+    plan = paystream()
+    plan["deployment"]["environments"][0]["links"][0]["to"] = "Cloudfront"
+    (finding,) = [f for f in lint_plan(plan) if f.code == "deployment-link"]
+    assert "did you mean 'CloudFront'?" in finding.message
+
+
+def test_link_to_an_element_with_no_instance_in_the_environment():
+    plan = paystream()
+    plan["deployment"]["environments"][1]["links"] = [{"from": "Payments API", "to": "Checkout Web SDK"}]
+    (finding,) = [f for f in lint_plan(plan) if f.code == "deployment-link"]
+    assert "has no instance in DR" in finding.message
+
+
+def test_environment_provider_must_be_known():
+    plan = paystream()
+    plan["deployment"]["environments"][1]["provider"] = "azure"
+    assert "unknown-provider" in lint_codes(plan)
+
+
+def test_model_shape_errors_in_the_deployment_reach_lint():
+    plan = paystream()
+    plan["deployment"]["environments"][1]["nodes"][0].pop("type")
+    assert "model-schema" in lint_codes(plan)
+
+
+def test_bad_instance_count_is_a_finding():
+    plan = paystream()
+    plan["deployment"]["environments"][1]["nodes"][0]["instances"] = "x"
+    assert "deployment-instances" in lint_codes(plan)
+
+
+def test_service_from_another_cloud_is_an_advisory():
+    plan = paystream()
+    plan["containers"][1]["gcp_service"] = "Cloud Run"
+    advisories = [f for f in lint_plan(plan) if f.code == "provider-service"]
+    assert [f.where for f in advisories] == ["payments-api"]
+    assert "AWS" in advisories[0].message

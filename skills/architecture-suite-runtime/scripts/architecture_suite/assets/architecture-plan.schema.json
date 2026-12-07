@@ -442,7 +442,42 @@
                 }
               }
             },
-            "required": []
+            "required": [],
+            "allOf": [
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "element"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "element_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "container"
+                    ]
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "node"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "node_id"
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         },
         "links": {
@@ -533,7 +568,42 @@
                       }
                     }
                   },
-                  "required": []
+                  "required": [],
+                  "allOf": [
+                    {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "element"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "element_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "container"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "node"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "node_id"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               },
               "links": {
