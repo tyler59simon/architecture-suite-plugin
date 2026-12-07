@@ -25,6 +25,7 @@ None of this ships in the plugin. All systems and facts are invented.
 | Example | Cloud | What it shows |
 | --- | --- | --- |
 | [payments](payments/README.md) | AWS **and** Google Cloud | PayStream online payments, the most complete example: one architecture rendered on both clouds with every level, overview and deployment, plus a card-payment sequence and a [left-to-right](payments/left-to-right) render (`--direction right`) |
+| [hybrid-retail](hybrid-retail/README.md) | AWS **and** on-premises | Fernway Markets grocery stores: one deployment environment with an AWS account and an on-premises store site joined by a VPN, with instance counts on the store (`1..400`) and its POS terminals (`4`) |
 | [ride-dispatch](ride-dispatch/README.md) | Google Cloud | RidePulse ride dispatch: full set, modern vs legacy GCP icons, and reverse-engineering diagrams from a small source repository |
 | [starter-systems](starter-systems/index.md) | AWS | Three small systems (order platform, research portal, telemetry platform), the output of `architecture-suite examples` with all five overview styles; shared component and code views appear once |
 | [cli-features](cli-features/README.md) | - | Request scenarios, architecture diffs, rule checks, infrastructure import and the offline HTML explorer |
@@ -40,7 +41,7 @@ None of this ships in the plugin. All systems and facts are invented.
 | `c4-component` | [payments/aws/03-components](payments/aws/03-components) |
 | `c4-code` | [payments/aws/04-code](payments/aws/04-code) |
 | `c4-overview` | [payments/aws/05-overview](payments/aws/05-overview), [payments/aws/large-overviews](payments/aws/large-overviews), [cli-features/explorer](cli-features/explorer/explorer.html) |
-| `c4-aws` | [payments/aws/06-deployment-production](payments/aws/06-deployment-production), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
+| `c4-aws` | [payments/aws/06-deployment-production](payments/aws/06-deployment-production), [hybrid-retail/diagrams/06-deployment](hybrid-retail/diagrams/06-deployment) (AWS and on-premises), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
 | `c4-gcp` | [payments/gcp/06-deployment-production](payments/gcp/06-deployment-production), [ride-dispatch/diagrams/06-deployment](ride-dispatch/diagrams/06-deployment), [ride-dispatch/icon-styles](ride-dispatch/icon-styles) |
 | `reverse-engineer-c4` | [ride-dispatch/from-source-code](ride-dispatch/from-source-code) |
 
@@ -48,6 +49,7 @@ None of this ships in the plugin. All systems and facts are invented.
 
 ```text
 python tools/generate_payments_samples.py   # payments/
+python tools/generate_hybrid_samples.py     # hybrid-retail/
 python tools/generate_gcp_samples.py        # ride-dispatch/
 python tools/generate_samples.py            # starter-systems/
 python tools/generate_extensions.py         # cli-features/

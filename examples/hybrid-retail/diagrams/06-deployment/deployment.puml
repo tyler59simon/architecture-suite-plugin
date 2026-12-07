@@ -1,0 +1,44 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Fernway Markets — deployment (AWS, on-premises)
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+Deployment_Node(n0, "AWS Cloud", "cloud") {
+  Deployment_Node(n1, "Fernway AWS account", "account") {
+    Container(n2, "Back Office Web", "React single-page app", "Head-office web app for prices and promotions")
+    Deployment_Node(n3, "eu-west-2", "region") {
+      Container(n4, "Catalog Service", "Python", "Prices, promotions and product data")
+      Deployment_Node(n5, "stores-vpc", "vpc") {
+        Node(n6, "AWS VPN gateway", "vpn-gateway", "")
+        Deployment_Node(n7, "app-subnet", "subnet") {
+          Container(n8, "Sales API", "Java", "Receives sales from every store and serves price updates")
+        }
+        Deployment_Node(n9, "data-subnet", "subnet") {
+          ContainerDb(n10, "Sales Database", "PostgreSQL", "Sales from every store")
+        }
+      }
+    }
+  }
+}
+Deployment_Node(n11, "Fernway store", "off-cloud", "1..400 instances") {
+  Node(n12, "Store router", "vpn-gateway", "IPsec router")
+  Deployment_Node(n13, "POS terminal", "device", "4 instances") {
+    Deployment_Node(n14, "POS runtime", "execution-environment") {
+      Container(n15, "POS App", "Kotlin on Android", "Till software: scans items, takes payment and prints receipts")
+    }
+  }
+  Deployment_Node(n16, "Store server", "execution-environment") {
+    Container(n17, "Store Database", "PostgreSQL", "The store's copy of prices and its unsent sales")
+    Container(n18, "Store Hub", "Go service", "Store server: prices, stock and a queue of sales to send when the link is down")
+  }
+}
+Rel(n6, n8, "Forwards store traffic [HTTPS]")
+Rel(n2, n4, "Updates prices and promotions [HTTPS]")
+Rel(n15, n18, "Looks up prices and records sales [HTTPS]")
+Rel(n8, n4, "Reads current prices [HTTPS]")
+Rel(n8, n10, "Stores sales [SQL]")
+Rel(n18, n17, "Reads prices and queues sales [SQL]")
+Rel(n18, n12, "Sends sales and fetches price updates [HTTPS]")
+Rel(n12, n6, "Site-to-site tunnel [IPsec]")
+SHOW_LEGEND()
+@enduml

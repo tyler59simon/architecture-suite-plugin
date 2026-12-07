@@ -1,0 +1,44 @@
+---
+title: "Fernway Markets — deployment (AWS, on-premises)"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart TB
+  subgraph n0["AWS Cloud"]
+    subgraph n1["Fernway AWS account"]
+      n2["Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
+      subgraph n3["eu-west-2"]
+        n4["Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
+        subgraph n5["stores-vpc"]
+          n6["AWS VPN gateway#10;«vpn-gateway»"]
+          subgraph n7["app-subnet"]
+            n8["Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
+          end
+          subgraph n9["data-subnet"]
+            n10[("Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
+            style n10 fill:#eaf6ec,stroke:#2e7d32
+          end
+        end
+      end
+    end
+  end
+  subgraph n11["Fernway store#10;1..400 instances"]
+    n12["Store router#10;«vpn-gateway»#10;IPsec router"]
+    subgraph n13["POS terminal#10;4 instances"]
+      subgraph n14["POS runtime"]
+        n15["POS App#10;«container»#10;Kotlin on Android#10;Till software: scans items, takes payment#10;and prints receipts"]
+      end
+    end
+    subgraph n16["Store server"]
+      n17["Store Database#10;«container»#10;PostgreSQL#10;The store's copy of prices and its unsent#10;sales"]
+      n18["Store Hub#10;«container»#10;Go service#10;Store server: prices, stock and a queue of#10;sales to send when the link is down"]
+    end
+  end
+  n6 -->|"Forwards store traffic #91;HTTPS#93;"| n8
+  n2 -->|"Updates prices and promotions #91;HTTPS#93;"| n4
+  n15 -->|"Looks up prices and records sales #91;HTTPS#93;"| n18
+  n8 -->|"Reads current prices #91;HTTPS#93;"| n4
+  n8 -->|"Stores sales #91;SQL#93;"| n10
+  n18 -->|"Reads prices and queues sales #91;SQL#93;"| n17
+  n18 -->|"Sends sales and fetches price updates #91;HTTPS#93;"| n12
+  n12 -->|"Site-to-site tunnel #91;IPsec#93;"| n6
+  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

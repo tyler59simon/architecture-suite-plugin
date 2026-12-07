@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from architecture_suite.model import slugify, validate_model
-from architecture_suite.plan import compile_plan, errors, lint_plan, parse_plan_document
+from architecture_suite.plan import PlanError, compile_plan, errors, lint_plan, parse_plan_document
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -446,3 +446,31 @@ def test_plan_schema_placements_need_an_element_and_a_node(placement, valid):
     ):
         plan["deployment"] = deployment
         assert validator.is_valid(plan) == valid
+
+
+@pytest.mark.parametrize(
+    "nodes, ok",
+    [
+        # A terminal in a store, and a data hall in a site: allowed.
+        ([{"name": "Store", "type": "off-cloud", "children": [
+            {"name": "POS terminal", "type": "device"},
+            {"name": "Back room", "type": "off-cloud"}]}], True),
+        # A device or site inside a cloud boundary, or a site inside a device: refused.
+        ([{"name": "Account", "type": "account", "children": [
+            {"name": "eu-west-1", "type": "region", "children": [
+                {"name": "Kiosk", "type": "device"}]}]}], False),
+        ([{"name": "Account", "type": "account", "children": [
+            {"name": "Branch", "type": "off-cloud"}]}], False),
+        ([{"name": "Phone", "type": "device", "children": [
+            {"name": "Branch", "type": "off-cloud"}]}], False),
+    ],
+)
+def test_devices_and_sites_are_roots_or_sit_in_an_off_cloud_node(nodes, ok):
+    plan = paystream({"provider": "aws", "nodes": nodes, "placements": [
+        {"element": "Payments API", "node": nodes[0]["name"]}]})
+    assert ("deployment-hierarchy" not in lint_codes(plan)) is ok
+    if ok:
+        compiled(plan)
+    else:
+        with pytest.raises(PlanError, match="Devices and off-cloud nodes are roots"):
+            compile_plan(plan)

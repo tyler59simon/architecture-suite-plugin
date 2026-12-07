@@ -249,3 +249,27 @@ def test_a_node_instance_count_is_drawn_on_its_frame():
         r'Deployment_Node\(n\d+, "API hosts", "cluster", "3 instances"\)', render_plantuml(model, view)
     )
     assert re.search(r'Deployment_Node\(n\d+, "eu-west-1", "region"\)', render_plantuml(model, view))
+
+
+def test_an_on_premises_site_is_named_in_the_title():
+    hybrid = {
+        "name": "Production",
+        "nodes": [
+            {"name": "Payments account", "type": "account", "provider": "aws"},
+            {"name": "Branch", "type": "off-cloud", "children": [
+                {"name": "Teller PC", "type": "device"}]},
+        ],
+        "placements": [
+            {"element": "Payments API", "node": "Payments account"},
+            {"element": "Checkout Web SDK", "node": "Teller PC"},
+        ],
+    }
+    site = {"name": "Branch only", "nodes": [{"name": "Branch", "type": "off-cloud"}],
+            "placements": [{"element": "Payments API", "node": "Branch"}]}
+    model = model_of(paystream({"environments": [hybrid, site]}))
+    assert build_cloud_scene(model, environment="production").title == (
+        "PayStream — Production deployment (AWS, on-premises)"
+    )
+    assert build_cloud_scene(model, environment="branch-only").title == (
+        "PayStream — Branch only deployment (on-premises)"
+    )

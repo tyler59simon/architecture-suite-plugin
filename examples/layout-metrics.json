@@ -1,4 +1,38 @@
 {
+  "hybrid-retail": {
+    "01-system-context/system-context": {
+      "bends": 2,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 113,
+      "warnings": 0
+    },
+    "02-containers/containers": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 224,
+      "warnings": 0
+    },
+    "05-overview/overview-executive": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 224,
+      "warnings": 0
+    },
+    "06-deployment/deployment": {
+      "bends": 6,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 146,
+      "warnings": 0
+    }
+  },
   "payments-aws": {
     "01-system-context/system-context": {
       "bends": 14,

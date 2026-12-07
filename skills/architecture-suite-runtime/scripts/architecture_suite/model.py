@@ -71,9 +71,11 @@ INFRASTRUCTURE_ROLES = frozenset(
     }
 )
 _RUNTIME_PARENTS = {"device", "off-cloud", "execution-environment"}
+SITE_TYPES = {"device", "off-cloud"}
 # Allowed parent types per node type, by the provider of the node's cloud root. Under a
-# device or off-cloud root (provider None) only execution environments nest; every
-# cloud-only type gets an empty set, so it is always out of place there.
+# device or off-cloud root (provider None) only execution environments, devices and
+# off-cloud sites nest (SITE_TYPES are checked separately); every cloud-only type gets an
+# empty set, so it is always out of place there.
 NODE_PARENT_TYPES = {
     "aws": {
         "account": {"cloud"},
@@ -144,16 +146,20 @@ PROVIDER_NAMES = {"aws": "AWS", "gcp": "Google Cloud"}
 
 
 def deployment_providers(model: dict, environment_id: str) -> list[str]:
-    """The clouds an environment runs on, by display name, from its cloud root nodes."""
-    return list(
-        dict.fromkeys(
-            PROVIDER_NAMES[n["provider"]]
-            for n in model["deployment"]["nodes"]
-            if n["environment"] == environment_id
-            and n["type"] == "cloud"
-            and n.get("provider") in PROVIDER_NAMES
-        )
-    )
+    """Where an environment runs, by display name: the clouds of its cloud root nodes, then
+    "on-premises" when it has an off-cloud root. Devices alone (a browser) are not named."""
+    roots = [
+        n
+        for n in model["deployment"]["nodes"]
+        if n["environment"] == environment_id and not n.get("parent_id")
+    ]
+    clouds = [
+        PROVIDER_NAMES[n["provider"]]
+        for n in roots
+        if n["type"] == "cloud" and n.get("provider") in PROVIDER_NAMES
+    ]
+    sites = ["on-premises"] if any(n["type"] == "off-cloud" for n in roots) else []
+    return list(dict.fromkeys(clouds)) + sites
 
 
 def deployment_title(model: dict, environment_id: str) -> str:
@@ -752,6 +758,14 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
             )
         elif typ in rules and nodes.get(parent_id, {}).get("type") not in rules[typ]:
             add("deployment-hierarchy", "Invalid deployment boundary parent type", nid)
+        # A device or on-premises site is a root, or sits in an off-cloud site (a store
+        # holding its terminals); never inside a cloud boundary.
+        if typ in SITE_TYPES and parent_id in nodes and nodes[parent_id]["type"] != "off-cloud":
+            add(
+                "deployment-hierarchy",
+                "Devices and off-cloud nodes are roots or sit in an off-cloud node",
+                nid,
+            )
 
     for ident, item in infra.items():
         if not in_env(item, item["parent_id"], nodes):

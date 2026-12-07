@@ -1,0 +1,14 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Fernway Markets — Context
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+System(n0, "Fernway Markets", "Store tills, store servers and head-office sales for a grocery chain")
+Person(n1, "Cashier", "Rings up purchases at the till")
+Person(n2, "Merchandiser", "Sets prices and promotions at head office")
+System_Ext(n3, "Card Acquirer", "Authorizes card payments at the till")
+Rel(n1, n0, "Rings up purchases [Touch screen]")
+Rel(n0, n3, "Authorizes card payments [ISO 8583 over TLS]")
+Rel(n2, n0, "Sets prices and promotions [HTTPS]")
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,28 @@
+---
+title: "Fernway Markets — Executive overview"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  n0["Card Acquirer#10;«software_system»#10;Authorizes card payments at the till"]
+  n1["Cashier#10;«person»#10;Rings up purchases at the till"]
+  n2["Merchandiser#10;«person»#10;Sets prices and promotions at head office"]
+  subgraph n3["Fernway Markets"]
+    n4["Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
+    n5["Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
+    n6["POS App#10;«container»#10;Kotlin on Android#10;Till software: scans items, takes payment#10;and prints receipts"]
+    n7["Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
+    n8[("Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
+    style n8 fill:#eaf6ec,stroke:#2e7d32
+    n9["Store Database#10;«container»#10;PostgreSQL#10;The store's copy of prices and its unsent#10;sales"]
+    n10["Store Hub#10;«container»#10;Go service#10;Store server: prices, stock and a queue of#10;sales to send when the link is down"]
+  end
+  n1 -->|"Rings up purchases #91;Touch screen#93;"| n6
+  n6 -->|"Looks up prices and records sales #91;HTTPS#93;"| n10
+  n6 -->|"Authorizes card payments #91;ISO 8583 over TLS#93;"| n0
+  n10 -->|"Reads prices and queues sales #91;SQL#93;"| n9
+  n10 -->|"Sends sales and fetches price updates #91;HTTPS#93;"| n7
+  n7 -->|"Stores sales #91;SQL#93;"| n8
+  n7 -->|"Reads current prices #91;HTTPS#93;"| n5
+  n2 -->|"Sets prices and promotions #91;HTTPS#93;"| n4
+  n4 -->|"Updates prices and promotions #91;HTTPS#93;"| n5
+  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

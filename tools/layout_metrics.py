@@ -29,6 +29,7 @@ SNAPSHOT = ROOT / "examples/layout-metrics.json"
 METRICS = ("crossings", "bends", "detour_excess_max", "label_reach_max", "findings", "warnings")
 PAYMENTS = "examples/payments/plans/{}-architecture-plan.md"
 RIDE = "examples/ride-dispatch/plans/architecture-plan.md"
+HYBRID = "examples/hybrid-retail/plans/architecture-plan.md"
 RIDE_REPO = "examples/ride-dispatch/from-source-code/ridepulse-repo"
 LARGE = ("progressive", "small-multiples", "complete")
 
@@ -44,7 +45,7 @@ def _case(source, level, styles, direction=None, icon_style=None):
 
 
 # What the example generators render (tools/generate_payments_samples.py,
-# generate_gcp_samples.py and generate_samples.py). A source is a plan path, a starter
+# generate_hybrid_samples.py, generate_gcp_samples.py and generate_samples.py). A source is a plan path, a starter
 # system index for example_model(), or ("repo", path) for `analyze --cloud-profile gcp`.
 CASES = {
     "payments-aws": _case(PAYMENTS.format("aws"), "all", ("executive", "hierarchy")),
@@ -52,6 +53,7 @@ CASES = {
     "payments-aws-left-to-right": _case(PAYMENTS.format("aws"), "all", ("executive",), "right"),
     "payments-gcp": _case(PAYMENTS.format("gcp"), "all", ("executive", "hierarchy")),
     "payments-gcp-large-overviews": _case(PAYMENTS.format("gcp"), "overview", LARGE),
+    "hybrid-retail": _case(HYBRID, "all", ("executive",)),
     "ride-dispatch": _case(RIDE, "all", ("executive", "progressive", "hierarchy")),
     "ride-dispatch-large-overviews": _case(RIDE, "overview", ("small-multiples", "complete")),
     "ride-dispatch-modern-icons": _case(RIDE, "all", ("executive",), icon_style="modern"),

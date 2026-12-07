@@ -53,6 +53,8 @@ EXPLORERS = (
      "examples/payments/plans/aws-architecture-plan.md"),
     ("payments-gcp", "PayStream on Google Cloud", "payments", "plan",
      "examples/payments/plans/gcp-architecture-plan.md"),
+    ("hybrid-retail", "Fernway Markets, stores and AWS", "hybrid-retail", "plan",
+     "examples/hybrid-retail/plans/architecture-plan.md"),
     ("ride-dispatch", "RidePulse dispatch", "ride-dispatch", "plan",
      "examples/ride-dispatch/plans/architecture-plan.md"),
     ("ride-dispatch-from-source", "RidePulse, drafted from source code", "ride-dispatch", "model",

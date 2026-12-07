@@ -1,0 +1,28 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Fernway Markets — Executive overview
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+System_Ext(n0, "Card Acquirer", "Authorizes card payments at the till")
+Person(n1, "Cashier", "Rings up purchases at the till")
+Person(n2, "Merchandiser", "Sets prices and promotions at head office")
+System_Boundary(n3, "Fernway Markets") {
+  Container(n4, "Back Office Web", "React single-page app", "Head-office web app for prices and promotions")
+  Container(n5, "Catalog Service", "Python", "Prices, promotions and product data")
+  Container(n6, "POS App", "Kotlin on Android", "Till software: scans items, takes payment and prints receipts")
+  Container(n7, "Sales API", "Java", "Receives sales from every store and serves price updates")
+  ContainerDb(n8, "Sales Database", "PostgreSQL", "Sales from every store")
+  Container(n9, "Store Database", "PostgreSQL", "The store's copy of prices and its unsent sales")
+  Container(n10, "Store Hub", "Go service", "Store server: prices, stock and a queue of sales to send when the link is down")
+}
+Rel(n1, n6, "Rings up purchases [Touch screen]")
+Rel(n6, n10, "Looks up prices and records sales [HTTPS]")
+Rel(n6, n0, "Authorizes card payments [ISO 8583 over TLS]")
+Rel(n10, n9, "Reads prices and queues sales [SQL]")
+Rel(n10, n7, "Sends sales and fetches price updates [HTTPS]")
+Rel(n7, n8, "Stores sales [SQL]")
+Rel(n7, n5, "Reads current prices [HTTPS]")
+Rel(n2, n4, "Sets prices and promotions [HTTPS]")
+Rel(n4, n5, "Updates prices and promotions [HTTPS]")
+SHOW_LEGEND()
+@enduml
