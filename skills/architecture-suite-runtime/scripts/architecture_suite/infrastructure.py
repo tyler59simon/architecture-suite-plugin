@@ -7,6 +7,7 @@ import re
 import yaml
 from .plan import _Loader, _mapping as _unique_mapping
 from .safety import canonical_existing_file, redact
+from .deployment_import import draft_deployment
 from .model import slugify
 
 
@@ -847,7 +848,10 @@ def import_infrastructure(paths, bindings=None):
 
 
 def topology_plan(topology):
-    return {
+    """A reviewable plan: workloads and other resources as containers, references as
+    flows, and a drafted deployment section when the input has networks or clusters."""
+    deployment, consumed, gaps = draft_deployment(topology)
+    plan = {
         "schema_version": "architecture-plan/v1",
         "system": {
             "name": "Imported Infrastructure",
@@ -864,6 +868,7 @@ def topology_plan(topology):
                 "status": "inferred",
             }
             for r in topology["resources"]
+            if r["id"] not in consumed
         ],
         "flows": [
             {
@@ -874,7 +879,11 @@ def topology_plan(topology):
                 "status": "inferred",
             }
             for e in topology["relationships"]
+            if not {e["source_id"], e["destination_id"]} & consumed
         ],
         "assumptions": [],
-        "gaps": [f.get("message", "") for f in topology["findings"]],
+        "gaps": [f.get("message", "") for f in topology["findings"]] + gaps,
     }
+    if deployment:
+        plan["deployment"] = deployment
+    return plan

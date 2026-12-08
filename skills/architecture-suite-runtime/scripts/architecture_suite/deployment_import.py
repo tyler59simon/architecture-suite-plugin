@@ -1,0 +1,531 @@
+"""Draft a plan's deployment section from imported infrastructure (`import-infra`).
+
+It reads the topology `infrastructure.import_infrastructure` builds: resources and the
+references between them. Networks, subnets and clusters become deployment nodes; load
+balancers, ingresses and Cloud Armor policies become infrastructure nodes; workloads are
+placed on the subnets or clusters they reference, one placement per subnet grouped by
+availability zone; load-balancer routing becomes links. Whatever the input does not state
+(an account, a region, a zone, a count) becomes a gap, never a guess.
+"""
+
+from __future__ import annotations
+import re
+import yaml
+from .model import slugify
+
+NETWORKS = {"aws_vpc": "aws", "AWS::EC2::VPC": "aws", "google_compute_network": "gcp"}
+SUBNETS = {"aws_subnet": "aws", "AWS::EC2::Subnet": "aws", "google_compute_subnetwork": "gcp"}
+CLUSTERS = {
+    "aws_eks_cluster": "aws",
+    "AWS::EKS::Cluster": "aws",
+    "google_container_cluster": "gcp",
+}
+# Resource type -> (provider, infrastructure role, official service for the icon).
+INFRASTRUCTURE = {
+    "aws_lb": ("aws", "load-balancer", "Elastic Load Balancing"),
+    "aws_alb": ("aws", "load-balancer", "Elastic Load Balancing"),
+    "AWS::ElasticLoadBalancingV2::LoadBalancer": ("aws", "load-balancer", "Elastic Load Balancing"),
+    "google_compute_global_forwarding_rule": ("gcp", "load-balancer", "Cloud Load Balancing"),
+    "google_compute_forwarding_rule": ("gcp", "load-balancer", "Cloud Load Balancing"),
+    "google_compute_security_policy": ("gcp", "waf", "Cloud Armor"),
+    "google_compute_region_security_policy": ("gcp", "waf", "Cloud Armor"),
+    "kubernetes/Ingress": (None, "ingress", None),
+}
+# Load-balancer plumbing: it routes traffic, and is drawn as the links it makes.
+ROUTING = {
+    "aws_lb_target_group",
+    "aws_alb_target_group",
+    "aws_lb_listener",
+    "aws_alb_listener",
+    "aws_lb_listener_rule",
+    "aws_alb_listener_rule",
+    "aws_lb_target_group_attachment",
+    "aws_autoscaling_attachment",
+    "AWS::ElasticLoadBalancingV2::TargetGroup",
+    "AWS::ElasticLoadBalancingV2::Listener",
+    "AWS::ElasticLoadBalancingV2::ListenerRule",
+    "google_compute_backend_service",
+    "google_compute_region_backend_service",
+    "google_compute_url_map",
+    "google_compute_target_http_proxy",
+    "google_compute_target_https_proxy",
+    "google_compute_region_url_map",
+    "google_compute_region_target_http_proxy",
+    "google_compute_region_target_https_proxy",
+}
+# Routing behind the frontend: once a walk from a load balancer reaches one of these, it
+# never climbs back to another frontend's listeners, URL maps or proxies.
+BACKENDS = {
+    "aws_lb_target_group",
+    "aws_alb_target_group",
+    "aws_lb_target_group_attachment",
+    "aws_autoscaling_attachment",
+    "AWS::ElasticLoadBalancingV2::TargetGroup",
+    "google_compute_backend_service",
+    "google_compute_region_backend_service",
+    "kubernetes/Service",
+}
+WAFS = {"google_compute_security_policy", "google_compute_region_security_policy"}
+# References that carry traffic or configuration; deployment ordering does not route.
+ROUTE_EDGES = {"explicit-reference", "resolved-resource-id", "selector", "ingress-backend"}
+# Placed by their stated location, even when they name a subnet (Direct VPC egress).
+PLACED_BY_LOCATION = {"google_cloud_run_v2_service", "google_cloud_run_service"}
+# A workload reaches its subnet through its launch or instance template.
+TEMPLATES = {
+    "aws_launch_template",
+    "aws_launch_configuration",
+    "AWS::EC2::LaunchTemplate",
+    "google_compute_instance_template",
+    "google_compute_region_instance_template",
+}
+# Resource type -> (provider, what its replicas are called, count properties). A workload
+# with replicas runs in an execution environment on each subnet; one without is placed on
+# the subnet itself.
+WORKLOADS = {
+    "aws_autoscaling_group": ("aws", "instances", ("desired_capacity", "min_size", "max_size")),
+    "AWS::AutoScaling::AutoScalingGroup": (
+        "aws",
+        "instances",
+        ("DesiredCapacity", "MinSize", "MaxSize"),
+    ),
+    "aws_ecs_service": ("aws", "tasks", ("desired_count",)),
+    "AWS::ECS::Service": ("aws", "tasks", ("DesiredCount",)),
+    "aws_instance": ("aws", None, ()),
+    "AWS::EC2::Instance": ("aws", None, ()),
+    "google_compute_instance": ("gcp", None, ()),
+    "google_compute_instance_group_manager": ("gcp", "instances", ("target_size",)),
+    "google_compute_region_instance_group_manager": ("gcp", "instances", ("target_size",)),
+    "google_cloud_run_v2_service": ("gcp", None, ()),
+    "google_cloud_run_service": ("gcp", None, ()),
+    "kubernetes/Deployment": (None, "pods", ("replicas",)),
+    "kubernetes/StatefulSet": (None, "pods", ("replicas",)),
+}
+AVAILABILITY_ZONE = re.compile(r"[a-z]{2}(?:-[a-z]+)+-\d[a-z]")
+GCP_REGION = re.compile(r"[a-z]+-[a-z]+\d")
+
+
+def _known(value):
+    """A value the input states: a plain string or number, not a masked placeholder."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip() and not value.startswith("["):
+        # CloudFormation writes numbers as strings ("2").
+        return int(value) if value.isdigit() else value
+    return None
+
+
+def _clusters(clusters: list) -> str:
+    return "no cluster in the input" if not clusters else f"{len(clusters)} clusters in the input"
+
+
+def _prop(resource: dict, *keys: str):
+    props = resource["properties"] if isinstance(resource["properties"], dict) else {}
+    for key in keys:
+        value = _known(props.get(key))
+        if value is not None:
+            return value
+    return None
+
+
+def _kind(resource: dict) -> str:
+    kind = resource["type"]
+    if kind == "kubernetes/Service":
+        spec = resource["properties"] if isinstance(resource["properties"], dict) else {}
+        return "infrastructure" if spec.get("type") == "LoadBalancer" else "routing"
+    if kind in NETWORKS:
+        return "network"
+    if kind in SUBNETS:
+        return "subnet"
+    if kind in CLUSTERS:
+        return "cluster"
+    if kind in INFRASTRUCTURE:
+        return "infrastructure"
+    if kind in ROUTING:
+        return "routing"
+    if kind in TEMPLATES:
+        return "template"
+    if kind in WORKLOADS:
+        return "workload"
+    return "element"
+
+
+def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
+    """(deployment section or None, ids of resources it consumed, gaps).
+
+    Consumed resources (networks, subnets, clusters, infrastructure, routing and
+    templates) leave the plan's containers; workloads stay containers and are placed."""
+    resources = {r["id"]: r for r in topology["resources"]}
+    kinds = {ident: _kind(r) for ident, r in resources.items()}
+    if not any(k in {"network", "subnet", "cluster", "infrastructure"} for k in kinds.values()):
+        return None, set(), []
+    out, into = {}, {}
+    for edge in topology["relationships"]:
+        out.setdefault(edge["source_id"], []).append(edge["destination_id"])
+        into.setdefault(edge["destination_id"], []).append(edge["source_id"])
+    gaps: list[str] = []
+    nodes: dict[str, dict] = {}  # id -> plan node; children are linked at the end
+    parent: dict[str, str | None] = {}
+    providers = set()
+
+    def node(ident, name, kind, under=None, **extra):
+        if ident not in nodes:
+            nodes[ident] = {"id": ident, "name": name, "type": kind, **extra}
+            parent[ident] = under
+        return ident
+
+    def of_kind(ident, kind):
+        return [t for t in out.get(ident, []) if kinds.get(t) == kind]
+
+    # --- Roots: an AWS account and a Google Cloud project ---------------------------
+    def aws_account():
+        if "aws-account" not in nodes:
+            gaps.append("AWS account: the input does not name it; rename the `AWS account` node")
+            providers.add("aws")
+        return node("aws-account", "AWS account", "account")
+
+    def aws_region(region):
+        if region:
+            return node("aws-region-" + slugify(region), region, "region", aws_account())
+        if "aws-region-not-stated" not in nodes:
+            gaps.append("AWS region: no subnet states an availability zone; name the region")
+        return node("aws-region-not-stated", "AWS region", "region", aws_account())
+
+    projects = {
+        _prop(r, "project")
+        for r in resources.values()
+        if r["type"].startswith("google_") and _prop(r, "project")
+    }
+
+    def gcp_project(resource):
+        """The project a resource names, or the only project the input names."""
+        name = _prop(resource, "project") or (next(iter(projects)) if len(projects) == 1 else None)
+        providers.add("gcp")
+        if name:
+            return node("gcp-project-" + slugify(str(name)), str(name), "project")
+        gap = f"{resource['id']}: its project is not stated; it sits in `Google Cloud project`"
+        if gap not in gaps:
+            gaps.append(gap)
+        return node("gcp-project", "Google Cloud project", "project")
+
+    def gcp_region(region, resource):
+        project = gcp_project(resource)
+        return node(f"{project}-{slugify(region)}", region, "region", project)
+
+    # --- Networks and subnets ------------------------------------------------------
+    subnet_zone = {}
+    for ident, r in resources.items():
+        if kinds[ident] == "subnet" and SUBNETS[r["type"]] == "aws":
+            zone = _prop(r, "availability_zone", "AvailabilityZone")
+            if isinstance(zone, str) and AVAILABILITY_ZONE.fullmatch(zone):
+                subnet_zone[ident] = zone
+            else:
+                gaps.append(f"{ident}: availability zone not stated; it sits directly in its VPC")
+    subnet_network = {
+        ident: r.get("parent_id") if r.get("parent_id") in resources else None
+        for ident, r in resources.items()
+        if kinds[ident] == "subnet"
+    }
+
+    def network_node(ident):
+        r = resources[ident]
+        if NETWORKS[r["type"]] == "aws":
+            regions = {
+                subnet_zone[s][:-1]
+                for s, n in subnet_network.items()
+                if n == ident and s in subnet_zone
+            }
+            under = aws_region(next(iter(regions)) if len(regions) == 1 else None)
+        else:
+            under = gcp_project(r)
+        return node(ident, ident, "vpc", under)
+
+    def subnet_node(ident):
+        if ident in nodes:
+            return ident
+        network = subnet_network[ident]
+        r = resources[ident]
+        if network is None:
+            gaps.append(f"{ident}: its network is not in the input; the subnet is not drawn")
+            return None
+        under = network_node(network)
+        if SUBNETS[r["type"]] == "aws" and ident in subnet_zone:
+            zone = subnet_zone[ident]
+            under = node(f"zone-{network}-{slugify(zone)}", zone, "availability-zone", under)
+        technology = _prop(r, "region") if SUBNETS[r["type"]] == "gcp" else None
+        return node(ident, ident, "subnet", under, **({"technology": technology} if technology else {}))
+
+    for ident in resources:
+        if kinds[ident] == "network":
+            network_node(ident)
+        elif kinds[ident] == "subnet":
+            subnet_node(ident)
+
+    # --- Clusters ------------------------------------------------------------------
+    def cluster_node(ident):
+        r = resources[ident]
+        provider = CLUSTERS[r["type"]]
+        subnets = [s for s in of_kind(ident, "subnet") if subnet_node(s)]
+        networks = {subnet_network[s] for s in subnets} | set(of_kind(ident, "network"))
+        if len(subnets) == 1:
+            under = subnets[0]
+        elif len(networks) == 1:
+            under = network_node(next(iter(networks)))
+        elif provider == "gcp":
+            location = _prop(r, "location", "region")
+            region = location if isinstance(location, str) and GCP_REGION.fullmatch(location) else None
+            under = gcp_region(region, r) if region else gcp_project(r)
+        else:
+            gaps.append(f"{ident}: its subnets are not in the input; it sits in the region")
+            under = aws_region(None)
+        return node(ident, ident, "cluster", under)
+
+    clusters = [cluster_node(i) for i in resources if kinds[i] == "cluster"]
+
+    # --- Infrastructure ------------------------------------------------------------
+    for ident, r in resources.items():
+        if kinds[ident] != "infrastructure":
+            continue
+        if r["type"].startswith("kubernetes/"):
+            provider, role, service = None, INFRASTRUCTURE.get(r["type"], (None, "load-balancer", None))[1], None
+        else:
+            provider, role, service = INFRASTRUCTURE[r["type"]]
+        if provider == "aws":
+            networks = {subnet_network[s] for s in of_kind(ident, "subnet")} - {None}
+            if len(networks) == 1:
+                host = network_node(next(iter(networks)))
+            else:
+                gaps.append(f"{ident}: its subnets are not in the input; it sits in the account")
+                host = aws_account()
+        elif provider == "gcp":
+            host = gcp_project(r)
+        elif len(clusters) == 1:
+            host = clusters[0]
+        else:
+            gaps.append(f"{ident}: {_clusters(clusters)}; place it by hand")
+            continue
+        entry = {"id": ident, "name": ident, "role": role, "status": "inferred"}
+        if service:
+            entry[f"{provider}_service"] = service
+        nodes[host].setdefault("infrastructure", []).append(entry)
+    infrastructure = {
+        entry["id"] for n in nodes.values() for entry in n.get("infrastructure", [])
+    }
+
+    # --- Workloads -----------------------------------------------------------------
+    placements = []
+    placed = set()
+    for ident, r in resources.items():
+        if kinds[ident] != "workload":
+            continue
+        provider, replicas, count_keys = WORKLOADS[r["type"]]
+        reached, frontier = set(), [] if r["type"] in PLACED_BY_LOCATION else [ident]
+        while frontier:  # through templates to subnets
+            for target in out.get(frontier.pop(), []):
+                if target not in reached and kinds.get(target) in {"template", "subnet"}:
+                    reached.add(target)
+                    frontier.append(target)
+        hosts = [s for s in sorted(reached, key=list(resources).index) if kinds[s] == "subnet"]
+        hosts = [s for s in hosts if subnet_node(s)]
+        if not hosts and r["type"].startswith("kubernetes/"):
+            if len(clusters) == 1:
+                hosts = clusters
+            else:
+                gaps.append(f"{ident}: {_clusters(clusters)}; place it by hand")
+                continue
+        if not hosts and provider == "gcp":
+            location = _prop(r, "location", "region")
+            if isinstance(location, str) and GCP_REGION.fullmatch(location):
+                hosts = [gcp_region(location, r)]
+        if not hosts:
+            gaps.append(f"{ident}: no subnet or cluster found in the input; it is not placed")
+            continue
+        counts = [_prop(r, k) for k in count_keys]
+        count = None
+        if counts and isinstance(counts[0], int):
+            count = counts[0]
+        elif len(counts) == 3 and all(isinstance(c, int) for c in counts[1:]):
+            count = f"{counts[1]}..{counts[2]}" if counts[1] != counts[2] else counts[1]
+        if count == 0:
+            # A node cannot hold zero instances; the workload is drawn without a count.
+            gaps.append(f"{ident}: scaled to 0 {replicas}; drawn without a count")
+            count = None
+        elif replicas and count is None:
+            gaps.append(f"{ident}: the number of {replicas} is not stated")
+        if replicas and count is not None and len(hosts) > 1:
+            gaps.append(
+                f"{ident}: {count} {replicas} across {len(hosts)} subnets; "
+                "the count per subnet is not stated"
+            )
+        for host in hosts:
+            target = host
+            # Replicas run in an execution environment, which sits in a subnet or cluster;
+            # on a region the workload is placed directly, without its count.
+            if replicas and nodes[host]["type"] in {"subnet", "cluster"}:
+                extra = {"instances": count} if count is not None and len(hosts) == 1 else {}
+                target = node(
+                    f"ee-{host}-{ident}", f"{ident} {replicas}", "execution-environment", host, **extra
+                )
+            elif replicas and count is not None:
+                gaps.append(f"{ident}: {count} {replicas} in {nodes[host]['name']}; no subnet to draw them in")
+            placement = {"element": ident, "node": target}
+            zone = subnet_zone.get(host)
+            if zone:
+                placement["groups"] = [zone]
+            placements.append(placement)
+        placed.add(ident)
+    # An element in one zone joins every zone group, so the multi-zone workloads it talks
+    # to link to it from each zone (as a primary database serves both zones' services).
+    zones = sorted({g for p in placements for g in p.get("groups", [])})
+    by_element = {}
+    for placement in placements:
+        by_element.setdefault(placement["element"], []).append(placement)
+    for element_placements in by_element.values():
+        if len(element_placements) == 1 and "groups" in element_placements[0] and len(zones) > 1:
+            element_placements[0]["groups"] = zones
+
+    # --- Links: load-balancer routing, then references between infrastructure -------
+    links, seen = [], set()
+
+    def link(source, target, description):
+        if (source, target) not in seen and source != target:
+            seen.add((source, target))
+            links.append({"from": source, "to": target, "description": description})
+
+    routes = [e for e in topology["relationships"] if e["kind"] in ROUTE_EDGES]
+    neighbours = {}
+    for edge in routes:
+        neighbours.setdefault(edge["source_id"], []).append(edge["destination_id"])
+        neighbours.setdefault(edge["destination_id"], []).append(edge["source_id"])
+    for ident in (i for i in resources if i in infrastructure):  # in input order
+        if resources[ident]["type"] in WAFS:
+            continue
+        visited, frontier = {ident}, [(ident, False)]
+        while frontier:  # through listeners, URL maps and proxies, then backends
+            current, behind = frontier.pop()
+            for other in neighbours.get(current, []):
+                if other in visited:
+                    continue
+                kind = resources.get(other, {}).get("type")
+                if kinds.get(other) == "routing":
+                    if behind and kind not in BACKENDS:
+                        continue  # another frontend's listener or URL map
+                    visited.add(other)
+                    frontier.append((other, behind or kind in BACKENDS))
+                elif other in placed:
+                    visited.add(other)
+                    link(ident, other, "Routes requests")
+                elif kind in WAFS:
+                    visited.add(other)
+                    link(other, ident, "Filters requests")
+    for edge in routes:
+        source, target = edge["source_id"], edge["destination_id"]
+        if source in infrastructure and target in infrastructure:
+            link(source, target, "Routes requests")
+
+    consumed = {
+        i
+        for i, k in kinds.items()
+        if k in {"network", "subnet", "cluster", "infrastructure", "routing", "template"}
+        and resources[i]["type"] != "kubernetes/Service"
+        or i in infrastructure
+    }
+    # A container that refers to a consumed resource (a database subnet group naming its
+    # subnets) is not placed by this draft; a person places or links it.
+    for ident in resources:
+        if ident in consumed or kinds[ident] == "workload":
+            continue
+        targets = [t for t in out.get(ident, []) if t in consumed]
+        if targets:
+            gaps.append(
+                f"{ident} refers to {', '.join(targets)}, now in the deployment; "
+                "place or link it by hand"
+            )
+
+    if not nodes:  # nothing to place on: the resources stay containers
+        return None, set(), gaps
+    roots = []
+    for ident, n in nodes.items():
+        under = parent[ident]
+        if under is None:
+            roots.append(n)
+        else:
+            nodes[under].setdefault("children", []).append(n)
+    deployment = {}
+    if len(providers) == 1:
+        deployment["provider"] = next(iter(providers))
+    else:
+        for root in roots:
+            root["provider"] = "aws" if root["type"] == "account" else "gcp"
+    deployment["nodes"] = roots
+    deployment["placements"] = placements
+    if links:
+        deployment["links"] = links
+    return deployment, consumed, gaps
+
+
+def bound_deployment(
+    deployment: dict, bindings: dict, draft_gaps: list[str] = ()
+) -> tuple[dict, list[str]]:
+    """The drafted deployment with workloads replaced by the model containers they are
+    bound to (`--bindings`), ready to paste into the main plan. Placements and links of
+    an unbound workload are left out, with a gap for each; the draft's own gaps carry
+    over."""
+    gaps, kept = list(draft_gaps), []
+    for placement in deployment["placements"]:
+        element = placement["element"]
+        if element in bindings:
+            bound = {**placement, "element": bindings[element]}
+            if bound not in kept:  # two resources bound to one container on one node
+                kept.append(bound)
+        else:
+            gap = f"{element}: not bound to a container; its placements are left out"
+            if gap not in gaps:
+                gaps.append(gap)
+    drafted = {p["element"] for p in deployment["placements"]}
+    gaps += [
+        f"{source}: bound to {target}, but the draft did not place it"
+        for source, target in bindings.items()
+        if source not in drafted
+    ]
+    used = {p["node"] for p in kept}
+
+    def prune(items):
+        # An execution environment drafted for an unbound workload holds nothing now.
+        result = []
+        for item in items:
+            item = dict(item)
+            if "children" in item:
+                item["children"] = prune(item["children"])
+                if not item["children"]:
+                    del item["children"]
+            if item["type"] != "execution-environment" or item["id"] in used:
+                result.append(item)
+        return result
+
+    bound = {k: v for k, v in deployment.items() if k not in {"placements", "links"}}
+    bound["nodes"] = prune(deployment["nodes"])
+    bound["placements"] = kept
+    placed = {p["element"] for p in deployment["placements"]}
+    links = []
+    for link in deployment.get("links", []):
+        ends = (link["from"], link["to"])
+        # An end that was a placed workload must be bound; infrastructure ends stay.
+        if all(end in bindings or end not in placed for end in ends):
+            source, target = (bindings.get(end, end) if end in placed else end for end in ends)
+            links.append({**link, "from": source, "to": target})
+    if links:
+        bound["links"] = links
+    return bound, gaps
+
+
+def render_deployment_plan(deployment: dict, gaps: list[str]) -> str:
+    return (
+        "# Deployment plan\n\n"
+        "Drafted by import-infra from the infrastructure input and the `--bindings` file. "
+        "Review the gaps, then copy the `deployment` section into the architecture plan; "
+        "its placements name the bound containers by id.\n\n```yaml\n"
+        + yaml.safe_dump({"deployment": deployment, "gaps": gaps}, allow_unicode=True, sort_keys=False)
+        + "```\n"
+    )

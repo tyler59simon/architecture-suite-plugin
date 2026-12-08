@@ -1,6 +1,7 @@
 """Human-authored Markdown/YAML plan parser, lint, and fidelity compiler."""
 
 from __future__ import annotations
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 import difflib
 import json
@@ -8,7 +9,14 @@ import re
 from typing import Any
 import yaml
 from .aws import PROVIDERS, normalize_gcp_icon_style, resolve_service
-from .model import CLAIM_STATUSES, derive_views, slugify, validate_model
+from .model import (
+    CLAIM_STATUSES,
+    ID_PATTERN,
+    SCHEMA_VERSION,
+    derive_views,
+    slugify,
+    validate_model,
+)
 from .safety import contains_secret, safe_text
 
 # Values left over from assets/architecture-plan-template.md or common stand-ins.
@@ -31,6 +39,25 @@ ERROR, ADVISORY = "error", "advisory"
 META_KEYS = {"schema_version", "title", "gcp_icon_style"}
 CLOUD_ROOTS = {"aws": ("aws-cloud", "AWS Cloud"), "gcp": ("gcp-cloud", "Google Cloud")}
 OFF_CLOUD_TYPES = {"device", "off-cloud"}
+# Keys each part of a plan's deployment section may hold; any other key is a lint error.
+DEPLOYMENT_KEYS = {
+    "deployment": {"provider", "nodes", "placements", "links", "environments"},
+    "environment": {"id", "name", "provider", "nodes", "placements", "links"},
+    "node": {
+        "id",
+        "name",
+        "type",
+        "provider",
+        "instances",
+        "technology",
+        "infrastructure",
+        "children",
+        "nodes",
+    },
+    "infrastructure": {"id", "name", "role", "technology", "aws_service", "gcp_service", "status"},
+    "placement": {"element", "element_id", "container", "node", "node_id", "groups", "deployment_groups"},
+    "link": {"from", "to", "description", "technology", "status"},
+}
 
 
 class PlanError(ValueError):
@@ -195,6 +222,12 @@ def fence_advisories(source: str) -> list[Finding]:
     return findings
 
 
+def element_id(item: dict) -> str:
+    """An element's id: its explicit `id`, or the slug of its name."""
+    ident = item.get("id")
+    return ident if isinstance(ident, str) and ident else slugify(item["name"])
+
+
 def _entries(plan):
     yield plan.get("system"), "system", None
 
@@ -231,48 +264,325 @@ def plan_provider(plan: dict) -> str:
     if explicit in PROVIDERS:
         return explicit
     entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
+    entries += _infrastructure_entries(deployment)
     has_gcp = any(item.get("gcp_service") for item in entries)
     has_aws = any(item.get("aws_service") for item in entries)
     return "gcp" if has_gcp and not has_aws else "aws"
 
 
-def _deployment(deployment: dict, names: dict, provider: str = "aws") -> dict:
-    nodes = []
-    entries = deployment.get("nodes", [])
-    cloud = None
-    # Top-level devices and off-cloud locations (a shopper's browser, an on-premises site)
-    # sit beside the cloud root, not inside it.
-    outside = [n for n in entries if n.get("type") in OFF_CLOUD_TYPES]
-    # Supply a cloud root only when something goes in it: an on-premises-only
-    # deployment gets no invented cloud.
-    if len(outside) < len(entries) and not any(n.get("type") == "cloud" for n in entries):
-        cloud, cloud_name = CLOUD_ROOTS[provider]
-        nodes.append({"id": cloud, "name": cloud_name, "type": "cloud"})
+def _infrastructure_entries(deployment) -> list[dict]:
+    """The infrastructure mappings whose provider the plan-wide guess decides: those under no
+    environment or top-level node that names its own provider. Unchecked input is skipped."""
+    found = []
 
-    def walk(items, parent):
-        for item in items:
-            ident = item.get("id") or slugify(item["name"])
-            node = {k: v for k, v in item.items() if k not in {"children", "nodes"}}
-            node["id"] = ident
+    def listed(value):
+        return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+    def walk(nodes, top=False):
+        for node in listed(nodes):
+            if top and node.get("provider") in PROVIDERS:
+                continue  # this subtree has its own provider
+            found.extend(listed(node.get("infrastructure")))
+            walk(node.get("children", node.get("nodes")))
+
+    if isinstance(deployment, dict):
+        walk(deployment.get("nodes"), top=True)
+        for env in listed(deployment.get("environments")):
+            if env.get("provider") not in PROVIDERS:
+                walk(env.get("nodes"), top=True)
+    return found
+
+
+def _environments(deployment: dict) -> list[tuple[str, str, dict]]:
+    """(id, name, section) per environment; a deployment without environments is `default`."""
+    if "environments" not in deployment:
+        return [("default", "Default", deployment)]
+    return [
+        (env.get("id") or slugify(env["name"]), env["name"], env)
+        for env in deployment["environments"]
+    ]
+
+
+def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str = "auto") -> dict:
+    item = {"id": ident, "environment": env, "parent_id": parent, "name": safe_text(entry["name"])}
+    for key in ("role", "technology", "status"):
+        if key in entry:
+            item[key] = safe_text(entry[key]) if key == "technology" else entry[key]
+    for provider in PROVIDERS:
+        service = entry.get(f"{provider}_service")
+        if service and resolve_service(service, provider):
+            item["cloud"] = {"provider": provider, "service": resolve_service(service, provider)}
+            # The plan's gcp_icon_style applies here as on elements: no artwork, no icon.
+            if provider == "gcp":
+                styled = resolve_service(service, "gcp", style)
+                if styled:
+                    item["cloud"]["service"] = styled
+                else:
+                    item["cloud"]["icon"] = False
+    return item
+
+
+def _deployment(
+    deployment: dict,
+    names: dict,
+    default_provider: str = "aws",
+    relationships=(),
+    style: str = "auto",
+) -> tuple[dict, list[tuple[str, str, str]]]:
+    """The schema 3.0 deployment, and link problems for plan-lint.
+
+    `relationships` are the containers view relationships; each becomes an implied link
+    between instances that share a deployment group (Structurizr's replication rule).
+    """
+    result = {
+        key: []
+        for key in ("environments", "nodes", "infrastructure_nodes", "instances", "relationships")
+    }
+    problems = []
+    for env, env_name, section in _environments(deployment):
+        fallback = section.get("provider") or deployment.get("provider") or default_provider
+        node_ids, infra_ids, roots = {}, {}, {}
+
+        def scoped(name, ident=None, env=env):
+            return ident or (slugify(name) if env == "default" else f"{env}-{slugify(name)}")
+
+        def walk(item, parent, env=env, node_ids=node_ids, infra_ids=infra_ids, fallback=fallback):
+            ident = scoped(item["name"], item.get("id"))
+            node_ids[item["name"]] = node_ids[ident] = ident
+            node = {"id": ident, "environment": env, "name": safe_text(item["name"])}
+            if "type" in item:
+                node["type"] = item["type"]
+            if "technology" in item:
+                node["technology"] = safe_text(item["technology"])
+            if "instances" in item:
+                node["instances"] = str(item["instances"])
             if parent:
                 node["parent_id"] = parent
-            nodes.append(node)
-            walk(item.get("children", item.get("nodes", [])), ident)
+            if item.get("type") == "cloud":
+                node["provider"] = item.get("provider") or fallback
+            result["nodes"].append(node)
+            for entry in item.get("infrastructure", []):
+                infra_id = scoped(entry["name"], entry.get("id"))
+                infra_ids[entry["name"]] = infra_ids[infra_id] = infra_id
+                result["infrastructure_nodes"].append(
+                    _infrastructure(entry, infra_id, env, ident, style)
+                )
+            for child in item.get("children", item.get("nodes", [])):
+                walk(child, ident)
 
-    walk([n for n in entries if n not in outside], cloud)
-    walk(outside, None)
-    node_names = {n["name"]: n["id"] for n in nodes}
-    placements = []
-    for p in deployment.get("placements", []):
-        element = p.get("element", p.get("element_id", p.get("container")))
-        node = p.get("node", p.get("node_id"))
-        placements.append(
-            {
-                "element_id": names.get(element, element),
-                "node_id": node_names.get(node, node),
+        for item in section.get("nodes", []):
+            # Devices and off-cloud locations (a shopper's browser, an on-premises site)
+            # sit beside the cloud roots; explicit cloud nodes are roots themselves.
+            if item.get("type") in OFF_CLOUD_TYPES | {"cloud"}:
+                walk(item, None)
+                continue
+            provider = item.get("provider") or fallback
+            if provider not in roots:
+                # A root only when something goes in it: on-premises-only gets no cloud.
+                ident, name = CLOUD_ROOTS[provider]
+                roots[provider] = ident if env == "default" else f"{env}-{ident}"
+                node_ids[name] = node_ids[roots[provider]] = roots[provider]
+                result["nodes"].append(
+                    {
+                        "id": roots[provider],
+                        "environment": env,
+                        "type": "cloud",
+                        "name": name,
+                        "provider": provider,
+                    }
+                )
+            walk(item, roots[provider])
+
+        by_element, groups, counts = {}, [], Counter()
+        for p in section.get("placements", []):
+            element = p.get("element", p.get("element_id", p.get("container")))
+            element_id = names.get(element, element)
+            node = p.get("node", p.get("node_id"))
+            counts[element_id] += 1
+            instance = {
+                "id": f"{env}-{element_id}-{counts[element_id]}",
+                "environment": env,
+                "element_id": element_id,
+                "node_id": node_ids.get(node, node),
+                "instance_id": counts[element_id],
             }
+            placed_groups = list(p.get("groups", p.get("deployment_groups", [])))
+            if placed_groups:
+                instance["deployment_groups"] = placed_groups
+            groups += [g for g in placed_groups if g not in groups]
+            by_element.setdefault(element_id, []).append(instance)
+            result["instances"].append(instance)
+
+        links = []
+        for rel in relationships:
+            for a in by_element.get(rel["source_id"], []):
+                for b in by_element.get(rel["destination_id"], []):
+                    ga, gb = set(a.get("deployment_groups", [])), set(b.get("deployment_groups", []))
+                    # Ungrouped instances share the implicit default group.
+                    if ga & gb or not (ga or gb):
+                        links.append(
+                            {
+                                "source_id": a["id"],
+                                "destination_id": b["id"],
+                                **{k: rel[k] for k in ("description", "technology", "status") if rel.get(k)},
+                                "linked_relationship_id": rel["id"],
+                            }
+                        )
+        element_names = {name: ident for name, ident in names.items() if ident in by_element}
+        for i, link in enumerate(section.get("links", [])):
+            ends = []
+            for key in ("from", "to"):
+                name = link.get(key)
+                if name in node_ids:
+                    ends.append([node_ids[name]])
+                elif name in infra_ids:
+                    ends.append([infra_ids[name]])
+                elif name in element_names:
+                    ends.append([x["id"] for x in by_element[element_names[name]]])
+                else:
+                    known = list(node_ids) + list(infra_ids) + list(element_names)
+                    close = difflib.get_close_matches(str(name), known, n=1)
+                    unplaced = name in names
+                    problems.append(
+                        (
+                            "deployment-link",
+                            f"Link {key} {name!r} "
+                            + (
+                                f"has no instance in {env_name}; place it first"
+                                if unplaced
+                                else "is not a node, infrastructure node or placed element"
+                                + (f" (did you mean {close[0]!r}?)" if close else "")
+                            ),
+                            f"{env_name} links[{i}]",
+                        )
+                    )
+            if len(ends) < 2:
+                continue
+            extra = {
+                k: safe_text(link[k]) if k != "status" else link[k]
+                for k in ("description", "technology", "status")
+                if k in link
+            }
+            links += [
+                {"source_id": s, "destination_id": d, **extra} for s in ends[0] for d in ends[1]
+            ]
+        links.sort(key=lambda r: (r["source_id"], r["destination_id"]))
+        result["relationships"] += [
+            {"id": f"{env}-d{n}", "environment": env, **rel} for n, rel in enumerate(links, 1)
+        ]
+        result["environments"].append(
+            {"id": env, "name": safe_text(env_name), "deployment_groups": groups}
         )
-    return {"provider": provider, "nodes": nodes, "placements": placements}
+    return result, problems
+
+
+def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
+    """Errors that stop the deployment from being built: shape, keys, names, providers."""
+    found = []
+
+    def mapping(item, kind, where):
+        if not isinstance(item, dict):
+            found.append(("deployment-shape", f"Each {kind} must be a mapping", where))
+            return False
+        extra = set(item) - DEPLOYMENT_KEYS[kind]
+        if extra:
+            found.append(
+                ("unknown-field", f"Unknown {kind} field: " + ", ".join(sorted(map(str, extra))), where)
+            )
+        if "provider" in item and item["provider"] not in PROVIDERS:
+            found.append(("unknown-provider", "provider must be " + " or ".join(PROVIDERS), where))
+        if "status" in item and item["status"] not in CLAIM_STATUSES:
+            found.append(("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), where))
+        return True
+
+    def mappings(items, kind, where):
+        if items is None:
+            return []
+        if not isinstance(items, list):
+            found.append(("deployment-shape", f"{where} must be a list", where))
+            return []
+        return [item for i, item in enumerate(items) if mapping(item, kind, f"{where}[{i}]")]
+
+    def named(item):
+        return isinstance(item.get("name"), str) and item["name"].strip()
+
+    def pinned(item, where):
+        # A given id must be one: an empty or non-string id would quietly become the name's slug.
+        if "id" in item and not (isinstance(item["id"], str) and ID_PATTERN.fullmatch(item["id"])):
+            found.append(
+                ("deployment-id", "id must be lower-case letters, digits and single hyphens", where)
+            )
+
+    def nodes(items, where):
+        for node in mappings(items, "node", where):
+            label = str(node.get("name") or node.get("id", ""))
+            if not named(node):
+                found.append(("deployment-node-name", "Every deployment node needs a name", label))
+            pinned(node, label)
+            for entry in mappings(node.get("infrastructure"), "infrastructure", f"{label} infrastructure"):
+                if not named(entry):
+                    found.append(("deployment-node-name", "Every infrastructure node needs a name", label))
+                pinned(entry, str(entry.get("name", label)))
+                for provider in PROVIDERS:
+                    service = entry.get(f"{provider}_service")
+                    key = f"{provider}_service"
+                    if key in entry and not (isinstance(service, str) and resolve_service(service, provider)):
+                        found.append(
+                            (
+                                f"unknown-{provider}-service",
+                                f"No matching official {provider.upper()} service",
+                                str(entry.get("name", label)),
+                            )
+                        )
+            nodes(node.get("children", node.get("nodes")), f"{label} children")
+
+    if not mapping(deployment, "deployment", "deployment"):
+        return found
+    sections = [("deployment", deployment)]
+    if "environments" in deployment:
+        mixed = [key for key in ("nodes", "placements", "links") if key in deployment]
+        if mixed:
+            found.append(
+                (
+                    "deployment-shape",
+                    "Use environments or top-level " + ", ".join(mixed) + ", not both",
+                    "deployment",
+                )
+            )
+        sections = []
+        for env in mappings(deployment["environments"], "environment", "deployment.environments"):
+            if not named(env):
+                found.append(("deployment-node-name", "Every environment needs a name", str(env.get("id", ""))))
+            else:
+                sections.append((env["name"], env))
+    for where, section in sections:
+        nodes(section.get("nodes"), f"{where} nodes")
+        for i, placement in enumerate(mappings(section.get("placements"), "placement", f"{where} placements")):
+            for key in ("groups", "deployment_groups"):
+                value = placement.get(key, [])
+                # `groups: az-a` would otherwise become the groups a, z, -, a.
+                if not (isinstance(value, list) and all(isinstance(g, str) and g.strip() for g in value)):
+                    found.append(
+                        ("deployment-shape", f"{key} must be a list of names", f"{where} placements[{i}]")
+                    )
+        for i, link in enumerate(mappings(section.get("links"), "link", f"{where} links")):
+            if not all(isinstance(link.get(key), str) for key in ("from", "to")):
+                found.append(("deployment-link", "Links need from and to names", f"{where} links[{i}]"))
+    return found
+
+
+def _root_providers(nodes: list[dict]) -> dict[str, str]:
+    """Node id to the provider of its cloud root; nodes under no cloud are left out."""
+    by_id = {n["id"]: n for n in nodes}
+    result = {}
+    for ident in by_id:
+        node, seen = by_id[ident], {ident}
+        while node.get("parent_id") in by_id and node["parent_id"] not in seen:
+            seen.add(node["parent_id"])
+            node = by_id[node["parent_id"]]
+        if node.get("type") == "cloud" and node.get("provider"):
+            result[ident] = node["provider"]
+    return result
 
 
 def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
@@ -326,13 +636,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if section not in plan:
             add("section-required", f"{section} is required", section)
     names, ids, groups, decomposed = {}, set(), {}, set()
-    firsts = {}
+    firsts, slugs, owners = {}, set(), {}
     entries = list(_entries(plan))
     for item, typ, parent in entries:
         if not isinstance(item, dict):
             add("element-object", "Element must be a mapping", typ)
             continue
-        allowed = {"name", "description", "technology", "group", "evidence", "tags", "status"}
+        allowed = {"id", "name", "description", "technology", "group", "evidence", "tags", "status"}
         allowed |= {"classification", "scope"} if typ == "system" else set()
         allowed |= {"components", "aws_service", "gcp_service"} if typ == "container" else set()
         allowed |= {"code", "aws_service", "gcp_service"} if typ == "component" else set()
@@ -347,10 +657,22 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if not isinstance(name, str) or not name.strip():
             add("element-name", "Element name is required", typ)
             continue
-        ident = slugify(name)
-        message = f"Names must slugify to unique IDs ({ident!r} is already used)"
-        if ident in ids:
-            first = firsts[ident]
+        if "id" in item and (
+            not isinstance(item["id"], str) or not ID_PATTERN.fullmatch(item["id"])
+        ):
+            add("element-id", "id must be lower-case letters, digits and single hyphens", name)
+        slug_of_name = slugify(name)
+        ident = element_id(item) if isinstance(item.get("id"), str) else slug_of_name
+        message = f"Names must slugify to unique IDs ({slug_of_name!r} is already used)"
+        if ident in owners and slug_of_name not in slugs:
+            add(
+                "duplicate-id",
+                f"Ids must be unique ({ident!r} is already used by {owners[ident]!r})",
+                name,
+            )
+        owners.setdefault(ident, name)
+        if slug_of_name in slugs:
+            first = firsts[slug_of_name]
             kind = item.get("kind", "class")
             if typ == "code" and first == (typ, parent, kind, name):
                 message += (
@@ -360,13 +682,14 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 )
             add("duplicate-name", message, name)
         else:
-            firsts[ident] = (typ, parent, item.get("kind", "class"), name)
+            firsts[slug_of_name] = (typ, parent, item.get("kind", "class"), name)
+        slugs.add(slug_of_name)
         ids.add(ident)
         names[name] = ident
         # Component-level flows to components with code are normal (code views are a
         # selection); only a container-level flow on a decomposed container is flagged.
         if typ == "container" and isinstance(item.get("components"), list) and item["components"]:
-            decomposed.add(name)
+            decomposed.add(ident)
         if typ != "code" and (
             not isinstance(item.get("description"), str)
             or not item["description"].strip()
@@ -450,6 +773,15 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 str(group[1]),
                 ADVISORY,
             )
+    # A reference names an element or gives its id; one string must not mean both.
+    for name, ident in names.items():
+        if name in owners and owners[name] != name and ident != name:
+            add(
+                "ambiguous-reference",
+                f"{name!r} is this element's name and the id of {owners[name]!r}",
+                name,
+            )
+    refs = {**{ident: ident for ident in ids}, **names}
     flows = plan.get("flows", [])
     for i, flow in enumerate(flows if isinstance(flows, list) else []):
         if not isinstance(flow, dict):
@@ -461,7 +793,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if "status" in flow and flow["status"] not in CLAIM_STATUSES:
             add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), str(i))
         for key in ("from", "to"):
-            if not isinstance(flow.get(key), str) or flow[key] not in names:
+            if not isinstance(flow.get(key), str) or flow[key] not in refs:
                 close = (
                     difflib.get_close_matches(flow[key], list(names), n=1)
                     if isinstance(flow.get(key), str)
@@ -473,11 +805,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     + (f" (did you mean {close[0]!r}?)" if close else ""),
                     str(i),
                 )
-        if flow.get("from") == flow.get("to"):
+        ends = [refs.get(flow.get(key)) if isinstance(flow.get(key), str) else None
+                for key in ("from", "to")]
+        if flow.get("from") == flow.get("to") or ends[0] and ends[0] == ends[1]:
             add("self-flow", "Flow endpoints must differ", str(i))
         for key in ("from", "to"):
             # The scope's own view shows its parts, not the scope, so the arrow is dropped there.
-            if isinstance(flow.get(key), str) and flow[key] in decomposed:
+            if isinstance(flow.get(key), str) and refs.get(flow[key]) in decomposed:
                 add(
                     "hidden-flow",
                     f"Flow {key} {flow[key]!r} names a container that has components, so "
@@ -513,7 +847,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     valid_views = (
         {"system-context", "containers"}
         | {
-            f"component-{slugify(e['name'])}"
+            f"component-{element_id(e)}"
             for e, t, _ in entries
             if isinstance(e, dict)
             and t == "container"
@@ -521,7 +855,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             and isinstance(e.get("name"), str)
         }
         | {
-            f"code-{slugify(e['name'])}"
+            f"code-{element_id(e)}"
             for e, t, _ in entries
             if isinstance(e, dict)
             and t == "component"
@@ -546,52 +880,21 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 add("unknown-view", "Layout names an absent view", v)
             if direction not in ("auto", "down", "right"):
                 add("layout-direction", "Unknown layout direction", v)
-    if (
-        isinstance(plan.get("deployment"), dict)
-        and "provider" in plan["deployment"]
-        and plan["deployment"]["provider"] not in PROVIDERS
-    ):
-        add(
-            "unknown-provider",
-            "deployment.provider must be " + " or ".join(PROVIDERS),
-            "deployment",
-        )
-    if isinstance(plan.get("deployment"), dict) and plan["deployment"].get("provider") in PROVIDERS:
-        other = "gcp_service" if plan["deployment"]["provider"] == "aws" else "aws_service"
-        for item, _, _ in entries:
-            if isinstance(item, dict) and item.get(other):
-                add(
-                    "provider-service",
-                    f"{other} does not apply to a {plan['deployment']['provider']} "
-                    "deployment; its icon would be drawn in the wrong cloud",
-                    str(item.get("name", "")),
-                    ADVISORY,
-                )
-    def unnamed_nodes(items):
-        for item in items if isinstance(items, list) else []:
-            if isinstance(item, dict):
-                if not isinstance(item.get("name"), str) or not item["name"].strip():
-                    yield str(item.get("id", ""))
-                yield from unnamed_nodes(item.get("children", item.get("nodes", [])))
-
-    deployment_section = plan.get("deployment")
-    unnamed = list(
-        unnamed_nodes(deployment_section.get("nodes"))
-        if isinstance(deployment_section, dict)
-        else []
-    )
-    for ident in unnamed:
-        add("deployment-node-name", "Every deployment node needs a name", ident)
-    if "deployment" in plan and not unnamed:
+    shape = _deployment_shape(plan["deployment"]) if "deployment" in plan else []
+    for code, message, where in shape:
+        add(code, message, where)
+    if "deployment" in plan and not shape:
         try:
-            deployment = _deployment(plan["deployment"], names, plan_provider(plan))
+            deployment, problems = _deployment(
+                plan["deployment"], refs, plan_provider(plan), style=style
+            )
             dummy = {
-                "schema_version": "2.0",
+                "schema_version": SCHEMA_VERSION,
                 "system": system,
                 "elements": [
                     {
                         "id": names[e["name"]],
-                        "type": "container" if t == "container" else "person",
+                        "type": "software_system" if t == "system" else t,
                         "name": e["name"],
                         "description": "lint",
                     }
@@ -604,8 +907,44 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 "deployment": deployment,
             }
             for finding in validate_model(dummy):
-                if finding["code"].startswith("deployment"):
+                # Shape errors inside the deployment are the plan's; the rest is the dummy's.
+                if finding["code"].startswith("deployment") or (
+                    finding["code"] == "model-schema" and finding["path"].startswith("deployment")
+                ):
                     add(finding["code"], finding["message"], finding["path"])
+            for code, message, where in problems:
+                add(code, message, where)
+            for infra in deployment["infrastructure_nodes"]:
+                if infra.get("cloud", {}).get("icon") is False:
+                    add(
+                        "gcp-icon-unavailable",
+                        f"No {style} icon for this service; it renders without an icon "
+                        "(the service is kept)",
+                        infra["name"],
+                        ADVISORY,
+                    )
+            # An element drawn with one cloud's icon, placed in another cloud.
+            service_provider = {
+                names[e["name"]]: "aws" if e.get("aws_service") else "gcp"
+                for e, _, _ in entries
+                if isinstance(e, dict)
+                and e.get("name") in names
+                and (e.get("aws_service") or e.get("gcp_service"))
+            }
+            hosts = _root_providers(deployment["nodes"])
+            flagged = set()
+            for instance in deployment["instances"]:
+                want = service_provider.get(instance["element_id"])
+                got = hosts.get(instance["node_id"])
+                if want and got and want != got and instance["element_id"] not in flagged:
+                    flagged.add(instance["element_id"])
+                    add(
+                        "provider-service",
+                        f"Uses a {want.upper()} service but is placed in {got.upper()}; "
+                        "its icon would be drawn in the wrong cloud",
+                        instance["element_id"],
+                        ADVISORY,
+                    )
         except (KeyError, TypeError, AttributeError, RecursionError):
             add("deployment-shape", "Invalid deployment mapping")
     if contains_secret(json.dumps(plan, default=str)):
@@ -773,19 +1112,20 @@ def compile_plan(
             ids.append(refs[reference])
         return ids
 
+    # Names (and the ids themselves) to ids; lint has made both unique and unambiguous.
+    ids = {item["name"]: element_id(item) for item, _, _ in _entries(plan)}
+    ids |= {ident: ident for ident in list(ids.values())}
     for item, typ, parent in _entries(plan):
         element = {
             k: safe_text(item[k])
             for k in ("name", "description", "technology", "group", "kind")
             if k in item
         }
-        element.update(
-            id=slugify(item["name"]), type="software_system" if typ == "system" else typ
-        )
+        element.update(id=ids[item["name"]], type="software_system" if typ == "system" else typ)
         if typ == "code" and not element.get("description"):
             element["description"] = f"{item.get('kind', 'class')} {item['name']}"
         if parent:
-            element["parent_id"] = slugify(parent)
+            element["parent_id"] = ids[parent]
         if typ == "software_system":
             element["external"] = True
         if typ == "code":
@@ -815,8 +1155,8 @@ def compile_plan(
         flows.append(
             {
                 "id": f"flow-{i + 1}",
-                "source_id": slugify(flow["from"]),
-                "destination_id": slugify(flow["to"]),
+                "source_id": ids.get(flow["from"], flow["from"]),
+                "destination_id": ids.get(flow["to"], flow["to"]),
                 # `order` numbers the step on the arrow, as in a C4 dynamic diagram.
                 "description": safe_text(
                     f"{flow['order']}. {flow['description']}"
@@ -836,7 +1176,7 @@ def compile_plan(
         )
     views, relationships, merges = derive_views(elements, flows, plan.get("layout"))
     model = {
-        "schema_version": "2.0",
+        "schema_version": SCHEMA_VERSION,
         "system": {
             k: safe_text(plan["system"][k])
             for k in ("name", "description", "classification", "scope")
@@ -849,10 +1189,14 @@ def compile_plan(
         "gaps": list(plan.get("gaps", [])),
     }
     if plan.get("deployment"):
-        model["deployment"] = _deployment(
+        # Implied instance links follow the containers view's relationships.
+        shown = {r for v in views if v["type"] == "container" for r in v["relationship_ids"]}
+        model["deployment"], _ = _deployment(
             plan["deployment"],
-            {e["name"]: e["id"] for e in elements},
+            {**{e["id"]: e["id"] for e in elements}, **{e["name"]: e["id"] for e in elements}},
             plan_provider(plan),
+            [r for r in relationships if r["id"] in shown],
+            style,
         )
     return model, measure(model, flows, merges)
 

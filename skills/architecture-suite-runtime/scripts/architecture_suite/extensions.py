@@ -18,6 +18,7 @@ from .safety import (
 )
 from .plan import parse_yaml, render_plan
 from .changes import diff_models, check_rules, markdown_report
+from .deployment_import import bound_deployment, render_deployment_plan
 from .infrastructure import import_infrastructure, topology_plan
 from .scenarios import (
     validate_scenario,
@@ -26,7 +27,7 @@ from .scenarios import (
     scenario_plantuml,
 )
 from .emit import render_scene_svg, render_scene_drawio
-from .renderers import EXTENSIONS, render_svg_png, scene_vsdx
+from .renderers import EXTENSIONS, evidence_references, render_svg_png, scene_vsdx
 from .explorer import explorer_html
 from .inventory import dependency_inventory
 from .safety import scan_repository
@@ -109,10 +110,17 @@ def _cmd_extension(args):
                 raise ValueError("Bindings must name existing C4 containers")
         elif report["bindings"]:
             raise ValueError("Bindings require --model")
+        plan = topology_plan(report)
         files = {
             "topology.json": report,
-            "architecture-plan.md": render_plan(topology_plan(report)),
+            "architecture-plan.md": render_plan(plan),
         }
+        if report["bindings"] and "deployment" in plan:
+            # The drafted deployment for the model's own containers, to paste into its plan.
+            deployment, gaps = bound_deployment(
+                plan["deployment"], report["bindings"], plan["gaps"]
+            )
+            files["deployment-plan.md"] = render_deployment_plan(deployment, gaps)
     elif args.command == "diff":
         report = diff_models(
             _model(args.before, "--before"),
@@ -171,9 +179,9 @@ def _cmd_extension(args):
                 if fmt == "plantuml"
                 else (lambda: render_scene_svg(scene()))
                 if fmt == "svg"
-                else (lambda: render_scene_drawio(scene()))
+                else (lambda: render_scene_drawio(scene(), evidence_references(model)))
                 if fmt == "drawio"
-                else (lambda: scene_vsdx(scene()))
+                else (lambda: scene_vsdx(scene(), evidence=evidence_references(model)))
                 if fmt == "visio"
                 else None
             )

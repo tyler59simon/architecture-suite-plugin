@@ -6,11 +6,23 @@ import hashlib
 
 
 def _sections(model):
+    deployment = model.get("deployment", {})
     return {
         "elements": model.get("elements", []),
         "relationships": model.get("relationships", []),
-        "nodes": model.get("deployment", {}).get("nodes", []),
-        "placements": model.get("deployment", {}).get("placements", []),
+        "environments": deployment.get("environments", []),
+        "nodes": deployment.get("nodes", []),
+        "infrastructure_nodes": deployment.get("infrastructure_nodes", []),
+        "instances": deployment.get("instances", []),
+        "deployment_relationships": deployment.get("relationships", []),
+    }
+
+
+def _places(model):
+    """Instance id -> `element@node`. Instance ids are ordinals that shift when a plan
+    adds or reorders placements; the element and node they join do not."""
+    return {
+        i["id"]: f"{i.get('element_id')}@{i.get('node_id')}" for i in _sections(model)["instances"]
     }
 
 
@@ -25,7 +37,11 @@ def _identities(before, after, identities):
 
     def ids(model):
         sections = _sections(model)
-        return {item.get("id") for item in sections["elements"] + sections["nodes"]}
+        return {
+            item.get("id")
+            for key in ("elements", "nodes", "infrastructure_nodes")
+            for item in sections[key]
+        }
 
     # A mapping that names nothing would be silently ignored; reject it instead.
     unknown = sorted(set(aliases) - ids(before))
@@ -40,7 +56,9 @@ def _identities(before, after, identities):
 def diff_models(before, after, identities=None):
     aliases = _identities(before, after, identities)
     before = deepcopy(before)
-    for values in _sections(before).values():
+    for section, values in _sections(before).items():
+        if section == "environments":
+            continue  # their own id namespace: an element alias must not rename one
         for item in values:
             for key in (
                 "id",
@@ -54,32 +72,49 @@ def diff_models(before, after, identities=None):
                     item[key] = aliases.get(item[key], item[key])
     changes = []
     ignored = {"evidence_ids", "confidence", "flow_ids", "flows"}
+    # Generated ordinals: identity follows endpoints and places, not these.
+    ordinals = {
+        "relationships": {"id"},
+        "instances": {"id", "instance_id"},
+        "deployment_relationships": {"id", "linked_relationship_id"},
+    }
+    places_before, places_after = _places(before), _places(after)
     for section, old_items in _sections(before).items():
 
-        def index(items):
+        def index(items, places):
             result = {}
             for value in items:
-                # Arrow identity follows endpoints, not generated ordinal IDs.
+                if section == "deployment_relationships":
+                    value = {
+                        **value,
+                        "source_id": places.get(value.get("source_id"), value.get("source_id")),
+                        "destination_id": places.get(
+                            value.get("destination_id"), value.get("destination_id")
+                        ),
+                    }
                 key = (
                     f"{value.get('source_id')}->{value.get('destination_id')}"
-                    if section == "relationships"
-                    else f"{value.get('element_id')}->{value.get('node_id')}"
-                    if section == "placements"
+                    if section in {"relationships", "deployment_relationships"}
+                    else places[value["id"]]
+                    if section == "instances"
                     else value["id"]
                 )
                 clean = {
                     k: v
                     for k, v in value.items()
-                    if k not in ignored
-                    and not (section == "relationships" and k == "id")
+                    if k not in ignored and k not in ordinals.get(section, ())
                 }
+                if "deployment_groups" in clean:
+                    # Group lists keep placement order; membership is what matters.
+                    clean["deployment_groups"] = sorted(clean["deployment_groups"])
                 result.setdefault(key, []).append(clean)
             return result
 
         def payload(value):
             return json.dumps(value, sort_keys=True, default=str)
 
-        old, new = index(old_items), index(_sections(after)[section])
+        old = index(old_items, places_before)
+        new = index(_sections(after)[section], places_after)
         for key in sorted(set(old) | set(new), key=str):
             # Identical entries cancel, so reordering parallel arrows is not a change.
             removed, added = list(old.get(key, [])), list(new.get(key, []))

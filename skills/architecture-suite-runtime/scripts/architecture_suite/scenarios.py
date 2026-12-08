@@ -1,7 +1,7 @@
 """Structured scenarios independent of canonical C4 views."""
 
 from .safety import safe_text
-from .scene import Scene, Box, Edge
+from .scene import Scene, Box, Edge, place_frame_titles
 from .style import Label, TextLine, wrap_to_width
 
 GROUPS = {"alt", "opt", "loop", "par"}
@@ -306,4 +306,6 @@ def scenario_scene(scenario, model):
         )
     scene.height = y + 180
     scene.key_y = y + 50
+    # Group titles and branch conditions must not sit on a lifeline.
+    place_frame_titles(scene, roles=("frame", "panel-title"))
     return scene
