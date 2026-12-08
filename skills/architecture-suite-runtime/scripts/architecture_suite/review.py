@@ -24,9 +24,15 @@ CROWDED_VIEW = 35  # boxes; matches the layout readability advisory
 
 def deployment_placement_problem(deployment) -> str | None:
     """Why a deployment section cannot be drawn, shared by plan-review and publication."""
-    if isinstance(deployment, dict) and not deployment.get("placements"):
-        return "deployment has no placements"
+    if isinstance(deployment, dict) and not deployment.get("instances"):
+        return "deployment has no instances"
     return None
+
+
+def empty_environments(deployment: dict) -> list[dict]:
+    """Environments no instance runs in, in model order; their views are not drawn."""
+    placed = {i["environment"] for i in deployment.get("instances", [])}
+    return [e for e in deployment.get("environments", []) if e["id"] not in placed]
 
 
 def _percent(part: int, whole: int) -> int | None:
@@ -116,11 +122,20 @@ def review_plan(
         }
     if "deployment" in model:
         problem = deployment_placement_problem(model["deployment"])
-        reasons = [problem] if problem else []
+        reasons = (
+            [problem]
+            if problem
+            else [
+                f"environment {e['name']!r} has no instances, so its view is not drawn"
+                for e in empty_environments(model["deployment"])
+            ]
+        )
+        blocked = bool(problem)
         if review["levels"]["container"]["status"] != "ready":
             reasons.append("the container level must be ready first")
+            blocked = True
         review["levels"]["deployment"] = {
-            "status": "blocked" if reasons else "ready",
+            "status": "blocked" if blocked else "ready",
             "reasons": reasons,
         }
     review["ready_levels"] = [k for k, v in review["levels"].items() if v["status"] == "ready"]
@@ -173,10 +188,12 @@ def review_plan(
             )
         )
     parents = {e["id"]: e.get("parent_id") for e in model["elements"]}
+    # A flow end is an element's name or its explicit id.
+    ends = {**{i: i for i in parents}, **{e["name"]: e["id"] for e in model["elements"]}}
     touched = set()
     for flow in flows:
         for end in (flow["from"], flow["to"]):
-            node = slugify(end)
+            node = ends.get(end, slugify(end))
             while node and node not in touched:  # a flow on a part touches its parents
                 touched.add(node)
                 node = parents.get(node)
@@ -239,20 +256,36 @@ def review_plan(
                 )
             )
     if "deployment" in model:
-        placed = {p["element_id"] for p in model["deployment"].get("placements", [])}
+        deployment = model["deployment"]
+        runs_in = {}
+        for instance in deployment["instances"]:
+            runs_in.setdefault(instance["element_id"], set()).add(instance["environment"])
+        empty = empty_environments(deployment)
+        populated = [e for e in deployment["environments"] if e not in empty]
         for e in model["elements"]:
-            if (
-                e["type"] == "container"
-                and e["id"] not in placed
-                and not any(parents.get(p) == e["id"] for p in placed)
-            ):
+            if e["type"] != "container":
+                continue
+            envs = runs_in.get(e["id"], set())
+            missing = [env["name"] for env in populated if env["id"] not in envs]
+            if not envs:
                 add(
                     _finding(
                         "unplaced-container",
-                        "Container has no deployment placement",
+                        "Container has no deployment instance",
                         e["name"],
                         "deployment",
                         f"Where does {e['name']!r} run (account or project, region, network)?",
+                    )
+                )
+            elif missing:
+                names = ", ".join(missing)
+                add(
+                    _finding(
+                        "unplaced-container",
+                        f"Container has no instance in: {names}",
+                        e["name"],
+                        "deployment",
+                        f"Where does {e['name']!r} run in {names}, or does it not run there?",
                     )
                 )
     for view in model["views"]:

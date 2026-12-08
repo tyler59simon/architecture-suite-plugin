@@ -17,7 +17,9 @@ from .examples import SCENARIOS, example_model, example_plan
 from .layout_host import layout_graph
 from .model import (
     DIRECTIONS,
+    SCHEMA_VERSION,
     VIEW_TYPE_DEPTH,
+    deployment_view_id,
     format_findings,
     load_model,
     normalized_model,
@@ -51,6 +53,7 @@ from .renderers import (
 from .report import render_architecture_report
 from .review import (
     deployment_placement_problem,
+    empty_environments,
     render_review_markdown,
     review_exit_code,
     review_plan,
@@ -120,6 +123,10 @@ def _apply_direction(model, direction):
 
 
 def _selected_model(model, level, styles):
+    # A 1.x model has no deployment the projection below can find; say why first.
+    if not isinstance(model, dict) or model.get("schema_version") != SCHEMA_VERSION:
+        findings = validate_model(model, "context")
+        raise SafetyError("Invalid architecture model:\n" + format_findings(findings))
     if level == "all":
         selected = model
         profile = _deepest_profile(model)
@@ -165,7 +172,10 @@ def _selected_model(model, level, styles):
     # The rule plan-review applies: a deployment with no workloads is not drawn.
     problem = deployment_placement_problem(selected.get("deployment"))
     if problem and level == "deployment":
-        raise SafetyError(f"Deployment is blocked: {problem}; add placements")
+        raise SafetyError(
+            f"Deployment is blocked: {problem}; add placements to the plan's deployment "
+            "section, or instances to the model"
+        )
     if problem and level == "all":
         # Like a missing component or code level, an unplaced deployment is skipped.
         selected = {k: v for k, v in selected.items() if k != "deployment"}
@@ -424,8 +434,15 @@ def cmd_publish(args) -> int:
         model = load_model(input_path, "--model")
     if input_path.is_relative_to(output):
         raise SafetyError("Output must not contain its input")
-    unplaced = deployment_placement_problem(model.get("deployment")) is not None
-    model = _selected_model(_apply_direction(model, args.direction), args.level, styles)
+    source_model = _apply_direction(model, args.direction)
+    model = _selected_model(source_model, args.level, styles)
+    # An environment with no instances has no view: record it by the view id it would have.
+    # Under all and deployment, _selected_model has validated source_model's deployment.
+    empty = (
+        [deployment_view_id(e["id"]) for e in empty_environments(source_model["deployment"])]
+        if args.level in {"all", "deployment"} and source_model.get("deployment")
+        else []
+    )
     if fidelity:
         # A single C4 level publishes only that view type (renderers.diagram_specs);
         # all, overview and deployment are measured on the views they draw from.
@@ -463,7 +480,9 @@ def cmd_publish(args) -> int:
     if args.level == "all":
         summary["levels_skipped"] = [
             t for t in ("component", "code") if t not in _view_types(model)
-        ] + (["deployment"] if unplaced else [])
+        ] + empty
+    elif args.level == "deployment":
+        summary["levels_skipped"] = empty
     if args.dry_run:
         _json_print({**summary, "would_remove": changes["remove"]})
         return 0

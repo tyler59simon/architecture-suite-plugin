@@ -222,6 +222,12 @@ class Label:
 CLAIM_CUES = {"inferred": "«inferred»", "proposed": "«proposed»", "unknown": "«unknown»"}
 
 
+def instances_text(node: dict) -> str:
+    """A deployment node's instance count as frame text ("3 instances"); empty for one."""
+    count = node.get("instances")
+    return f"{count} instances" if count not in (None, "1") else ""
+
+
 def claim_cue(status: str | None) -> str:
     """Text cue for a claim that is not observed; empty when observed or not stated."""
     return CLAIM_CUES.get(status, "")

@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 from contextlib import ExitStack, contextmanager
 import io
+import json
 import math
 import os
 import re
@@ -21,7 +22,7 @@ except ImportError:
 from .scene import build_view_scene_elk, scene_collisions
 from .aws import ASSETS, icon_bytes, verify_assets
 from .emit import _claimed, render_scene_drawio, render_scene_svg, render_scene_vsdx
-from .model import VIEW_FOLDERS
+from .model import VIEW_FOLDERS, deployment_view_id
 from .overview_layout import (
     build_cloud_scene,
     build_overview_scene,
@@ -30,7 +31,7 @@ from .overview_layout import (
 )
 from .readability import layout_warnings, readability_findings, score_scene
 from .safety import SafetyError, contained_path, run_bounded, safe_text
-from .style import box_style, claim_cue, element_visual
+from .style import box_style, claim_cue, element_visual, instances_text
 
 ARTIFACT_LEVELS = (
     "all",
@@ -102,17 +103,24 @@ def diagram_specs(
             for s in normalize_overview_styles(overview_styles)
         )
     if level in {"all", "deployment"} and model.get("deployment"):
-        provider = model["deployment"].get("provider", "aws")
-        specs.append(
-            (
-                f"06-{provider}-deployment/{provider}-deployment",
-                {
-                    "type": "deployment",
-                    "id": f"{provider}-deployment",
-                    "direction": shared,
-                },
-            )
-        )
+        deployment = model["deployment"]
+        placed = {i["environment"] for i in deployment["instances"]}
+        # One view per environment with instances: 06-deployment/ for the shorthand's
+        # `default`, 06-deployment-<env>/ for a named one.
+        for env in deployment["environments"]:
+            if env["id"] in placed:
+                ident = deployment_view_id(env["id"])
+                specs.append(
+                    (
+                        f"06-{ident}/{ident}",
+                        {
+                            "type": "deployment",
+                            "id": ident,
+                            "environment": env["id"],
+                            "direction": shared,
+                        },
+                    )
+                )
     return specs
 
 
@@ -133,7 +141,7 @@ def _scene(model, view, view_scenes=None):
     if view["type"] == "overview":
         return build_overview_scene(model, view["style"], view_scenes, direction)
     if view["type"] == "deployment":
-        return build_cloud_scene(model, direction)
+        return build_cloud_scene(model, direction, view.get("environment"))
     return build_view_scene_elk(model, view)
 
 
@@ -153,13 +161,19 @@ def _built(
     return built
 
 
-def _quoted(value):
+def _escaped(value):
     # Mermaid entity codes prevent labels from becoming syntax, directives, or HTML.
-    return (
-        '"'
-        + "".join(f"#{ord(c)};" if c in '"<>&{}[]|`\\\n\r#' else c for c in str(value))
-        + '"'
-    )
+    return "".join(f"#{ord(c)};" if c in '"<>&{}[]|`\\\n\r#' else c for c in str(value))
+
+
+def _quoted(value):
+    return '"' + _escaped(value) + '"'
+
+
+def _quoted_lines(lines):
+    """A subgraph title: Mermaid draws it with white-space nowrap, so an encoded newline
+    shows as a space; each line is escaped on its own and joined with a real line break."""
+    return '"' + "<br/>".join(_escaped(line) for line in lines) + '"'
 
 
 def _direction(view: dict, scene) -> str:
@@ -175,7 +189,11 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     for b in scene.boxes:
         children.setdefault(b.parent_id, []).append(b)
     lines = [
-        "%% Architecture Suite schema 2.0; portable layout is independent of ELK",
+        # Front matter titles the diagram; a JSON string is valid YAML and stays text.
+        "---",
+        "title: " + json.dumps(scene.title, ensure_ascii=False),
+        "---",
+        "%% Architecture Suite schema 3.0; portable layout is independent of ELK",
         # The direction ELK used carries over, so the text reads like the picture.
         "flowchart TB" if _direction(view, scene) == "down" else "flowchart LR",
     ]
@@ -184,7 +202,8 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
         for b in boxes:
             if b.role == "frame":
                 lines.append(
-                    indent + f"subgraph {ids[b.id]}[{_quoted(b.label.plain())}]"
+                    indent
+                    + f"subgraph {ids[b.id]}[{_quoted_lines(ln.text for ln in b.label.lines)}]"
                 )
                 emit(children.get(b.id, []), indent + "  ")
                 # Mermaid requires a member for an otherwise empty frame.
@@ -218,9 +237,10 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     else:
         emit(children.get(None, []), "  ")
     for edge in scene.edges:
-        text = edge.label.label.plain() if edge.label else "depends on"
+        # A deployment link with no description or technology has no label: a bare arrow.
+        text = f"|{_quoted(edge.label.label.plain())}| " if edge.label else " "
         lines.append(
-            f"  {ids[edge.source_id]} -->|{_quoted(text)}| {ids[edge.destination_id]}"
+            f"  {ids[edge.source_id]} -->{text}{ids[edge.destination_id]}"
         )
     # Claims that are not observed: dotted outline/arrow plus the «status» text cue.
     claimed = [ids[b.id] for b in scene.boxes if b.role != "frame" and _claimed(b)]
@@ -283,7 +303,8 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     claims = any(_claimed(b) for b in scene.boxes) or any(_claimed(e) for e in scene.edges)
     lines = [
         "@startuml",
-        "' Architecture Suite schema 2.0; PlantUML computes its own layout",
+        "' Architecture Suite schema 3.0; PlantUML computes its own layout",
+        "title " + _puml_text(scene.title),
         f"!include <C4/{library}>",
         "LAYOUT_TOP_DOWN()"
         if _direction(view, scene) == "down"
@@ -318,7 +339,12 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 # A claim that is not observed keeps its status text and dashed tag.
                 label = " ".join(x for x in (name, claim_cue(element.get("status"))) if x)
                 if deployment:
-                    opening = f"Deployment_Node({alias}, {args(label, kind or '', tagged=tagged)})"
+                    # Deployment_Node(alias, label, type, descr): the count is the description.
+                    count = instances_text(element)
+                    opening = (
+                        f"Deployment_Node({alias}, "
+                        f"{args(label, kind or '', *([count] if count else []), tagged=tagged)})"
+                    )
                 elif kind == "software_system":
                     opening = f"System_Boundary({alias}, {args(label, tagged=tagged)})"
                 elif kind == "container":
@@ -337,7 +363,12 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 if x
             )
             tagged = _claimed(b)
-            if kind in PLANTUML_CARDS:
+            if kind == "infrastructure_node":
+                # C4_Deployment's Node(alias, label, type, description): the role is the type.
+                macro = "Node"
+                text = "\n".join(x for x in (element.get("technology"), description) if x)
+                body = args(name, element.get("kind", ""), text, tagged=tagged)
+            elif kind in PLANTUML_CARDS:
                 shape = {"cylinder": 1, "pill": 2}.get(box_style(b)[0], 0)
                 macro = PLANTUML_CARDS[kind][shape]
                 technology = element.get("technology") or element.get("kind", "")
@@ -358,7 +389,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     else:
         emit(children.get(None, []), "")
     for edge in scene.edges:
-        text = edge.label.label.plain() if edge.label else "depends on"
+        text = edge.label.label.plain() if edge.label else ""
         lines.append(
             f"Rel({ids[edge.source_id]}, {ids[edge.destination_id]}, "
             + args(text, tagged=_claimed(edge))
@@ -865,14 +896,20 @@ def rasterize_icons(scene, page) -> dict[str, bytes]:
     return icons
 
 
-def scene_vsdx(scene, *, page=None) -> bytes:
+def evidence_references(model: dict) -> dict[str, str]:
+    """Evidence id -> its reference, for exporters that carry evidence on each shape."""
+    # A reference is optional in the model; without one the id stands for itself.
+    return {e["id"]: e.get("reference") or e["id"] for e in model.get("evidence", [])}
+
+
+def scene_vsdx(scene, *, page=None, evidence=None) -> bytes:
     """Visio export; icons are rasterized offline, only when the scene has some."""
     if not any(box.label.icon for box in scene.boxes):
-        return render_scene_vsdx(scene)
+        return render_scene_vsdx(scene, evidence=evidence)
     if page is None:
         with raster_page() as active:
-            return render_scene_vsdx(scene, rasterize_icons(scene, active))
-    return render_scene_vsdx(scene, rasterize_icons(scene, page))
+            return render_scene_vsdx(scene, rasterize_icons(scene, active), evidence)
+    return render_scene_vsdx(scene, rasterize_icons(scene, page), evidence)
 
 
 def render_artifacts(
@@ -905,7 +942,9 @@ def render_artifacts(
                     # Icon-free drawings need no rasterizing; share one engine otherwise.
                     if page is None and any(b.label.icon for b in scene.boxes):
                         page = stack.enter_context(raster_page())
-                    path.write_bytes(scene_vsdx(scene, page=page))
+                    path.write_bytes(
+                        scene_vsdx(scene, page=page, evidence=evidence_references(model))
+                    )
                 elif fmt == "png":
                     render_svg_png(
                         render_scene_svg(scene),
@@ -920,7 +959,7 @@ def render_artifacts(
                         if fmt == "mermaid"
                         else render_plantuml(model, view, scene=scene)
                         if fmt == "plantuml"
-                        else render_scene_drawio(scene)
+                        else render_scene_drawio(scene, evidence_references(model))
                         if fmt == "drawio"
                         else render_scene_svg(scene)
                     )

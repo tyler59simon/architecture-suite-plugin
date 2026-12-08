@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 from dataclasses import asdict, dataclass, field
-from .style import Label, TextLine, claim_cue, element_label, wrap_to_width
+import math
+from .style import Label, TextLine, claim_cue, element_label, instances_text, wrap_to_width
 from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
 FRAME_TITLE_TOP = 8
+FRAME_TEXT_TOP = 10  # a frame's top edge to its title text
+FRAME_TITLE_INSET = 16  # side gap of a title moved to a frame's left or right
 LABEL_MAX_WIDTH = 300
 
 
@@ -21,6 +24,7 @@ class Box:
     label: Label
     parent_id: str | None = None
     element: dict | None = None
+    title_dx: float = 0  # a frame title's offset from the frame's centre line
 
 
 @dataclass
@@ -32,6 +36,7 @@ class Edge:
     label: Box | None = None
     kind: str = "dependency"
     status: str | None = None
+    element: dict | None = None  # the relationship it draws, when it draws one
 
 
 @dataclass
@@ -59,15 +64,41 @@ def build_scene(
     parents: dict[str, str] | None = None,
     frames: dict[str, dict] | None = None,
     direction: str = "auto",
+    feedback: bool = False,
+    label_ends: dict[str, str] | None = None,
 ) -> Scene:
-    parents, frames = parents or {}, frames or {}
+    args = (title, elements, relationships, parents or {}, frames or {}, (direction, feedback))
+    scene = _laid_out(*args, {}, label_ends)
+    # ELK ignores minimum sizes of nested frames, so a narrow frame can be narrower than
+    # its title, or leave the title no place beside an entering edge. Widen those frames'
+    # sides and lay out once more.
+    widen = {
+        b.id: max(
+            _title_overflow(b),
+            _title_shortfall(scene, b) if frame_title_crossings(scene, b) else 0,
+        )
+        for b in scene.boxes
+        if b.role == "frame"
+    }
+    widen = {k: v for k, v in widen.items() if v > 0}
+    return _laid_out(*args, widen, label_ends) if widen else scene
+
+
+def _laid_out(
+    title, elements, relationships, parents, frames, layout, widen, label_ends=None
+) -> Scene:
+    direction, feedback = layout
     elements_by_id = {e["id"]: e for e in elements}
     labels = {e["id"]: element_label(e) for e in elements}
     labels.update(
         {
             ident: Label(
                 [TextLine(t, 15) for t in wrap_to_width(value["name"], 260, 15)]
-                + [TextLine(c, 12) for c in [claim_cue(value.get("status"))] if c]
+                + [
+                    TextLine(c, 12)
+                    for c in (instances_text(value), claim_cue(value.get("status")))
+                    if c
+                ]
             )
             for ident, value in frames.items()
         }
@@ -83,7 +114,8 @@ def build_scene(
                 "layoutOptions": {
                     "elk.nodeSize.constraints": "MINIMUM_SIZE",
                     "elk.nodeSize.minimum": f"({max(320, label.width + 56)},{label.height + 80})",
-                    "elk.padding": f"[top={label.height + 30},left=28,bottom=28,right=28]",
+                    "elk.padding": f"[top={label.height + 30},left={28 + widen.get(ident, 0)},"
+                    f"bottom=28,right={28 + widen.get(ident, 0)}]",
                 },
             }
         else:
@@ -109,38 +141,50 @@ def build_scene(
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.randomSeed": "1",
             "elk.padding": "[top=24,left=24,bottom=24,right=24]",
+            # Cycle-closing edges routed around the nodes: a candidate in choose_scene.
+            **({"elk.layered.feedbackEdges": "true"} if feedback else {}),
         },
     }
     for ident, node in nodes.items():
         parent = parents.get(ident)
         (nodes[parent] if parent in frames else root)["children"].append(node)
     edge_labels = {}
-    statuses = {r["id"]: r.get("status") for r in relationships}
+    by_relationship = {r["id"]: r for r in relationships}
     for r in relationships:
         if r["source_id"] not in nodes or r["destination_id"] not in nodes:
             continue
-        text = r["description"] + (
-            f" [{r['technology']}]" if r.get("technology") else ""
+        # A deployment link may have no description; with nothing to say it has no label.
+        text = " ".join(
+            part
+            for part in (
+                r["description"],
+                f"[{r['technology']}]" if r.get("technology") else "",
+                claim_cue(r.get("status")),
+            )
+            if part
         )
-        if claim_cue(r.get("status")):
-            text += " " + claim_cue(r.get("status"))
-        label = Label(
-            [TextLine(t, 11) for t in wrap_to_width(text, LABEL_MAX_WIDTH, 11)]
-        )
-        edge_labels[r["id"]] = label
+        elk_labels = []
+        if text:
+            label = Label(
+                [TextLine(t, 11) for t in wrap_to_width(text, LABEL_MAX_WIDTH, 11)]
+            )
+            edge_labels[r["id"]] = label
+            elk_labels.append(
+                {
+                    "text": text,
+                    "width": label.width + 16,
+                    "height": label.height + 10,
+                    "layoutOptions": {
+                        "elk.edgeLabels.placement": (label_ends or {}).get(r["id"], "CENTER")
+                    },
+                }
+            )
         root["edges"].append(
             {
                 "id": r["id"],
                 "sources": [r["source_id"]],
                 "targets": [r["destination_id"]],
-                "labels": [
-                    {
-                        "text": text,
-                        "width": label.width + 16,
-                        "height": label.height + 10,
-                        "layoutOptions": {"elk.edgeLabels.placement": "CENTER"},
-                    }
-                ],
+                "labels": elk_labels,
             }
         )
     graph = layout_graph(root)
@@ -208,12 +252,87 @@ def build_scene(
                     edge["targets"][0],
                     points,
                     label_box,
-                    status=statuses.get(edge["id"]),
+                    status=by_relationship[edge["id"]].get("status"),
+                    element=by_relationship[edge["id"]],
                 )
             )
 
     visit(graph, PAGE_MARGIN, top)
+    place_frame_titles(scene)
     return scene
+
+
+def text_top(box: Box) -> int:
+    """Distance from a box's top edge to its first text line, as every emitter draws it."""
+    top = (FRAME_TEXT_TOP if box.role == "frame" else 16) + box.label.top_pad
+    return top + (box.label.icon_size + 8 if box.label.icon else 0)
+
+
+def _title_band(box: Box, x: float, width: float) -> Box:
+    """The strip from x to x + width at the height of a box's text, with a 4 px margin."""
+    height = sum(line.height for line in box.label.lines)
+    top = box.y + text_top(box)
+    return Box("title", "", x, top - 2, width, height + 4, Label())
+
+
+def _title_obstacles(scene: Scene, band: Box):
+    """(edge id, rectangle) for each edge segment or edge label that crosses `band`."""
+    for edge in scene.edges:
+        rects = [edge.label] if edge.label else []
+        rects += [
+            Box(
+                "segment", "", min(a[0], b[0]) - 0.5, min(a[1], b[1]) - 0.5,
+                abs(a[0] - b[0]) + 1, abs(a[1] - b[1]) + 1, Label(),
+            )
+            for a, b in zip(edge.points, edge.points[1:])
+        ]
+        for rect in rects:
+            if _overlap(rect, band, 0):
+                yield edge.id, rect
+
+
+def frame_title_crossings(scene: Scene, box: Box, dx: float | None = None) -> list[str]:
+    """Edges whose route or label crosses a frame's title, with the title at `dx`
+    (default: where it is). ELK brings edges into nested children through the frame's
+    top padding, where the title is drawn."""
+    dx = box.title_dx if dx is None else dx
+    width = box.label.width
+    band = _title_band(box, box.x + (box.width - width) / 2 + dx - 4, width + 8)
+    return list(dict.fromkeys(ident for ident, _ in _title_obstacles(scene, band)))
+
+
+def _title_overflow(box: Box) -> int:
+    """How much wider each side of a frame must be to hold its title with side gaps."""
+    return max(0, math.ceil((box.label.width + 2 * FRAME_TITLE_INSET - box.width) / 2))
+
+
+def _title_shortfall(scene: Scene, box: Box) -> float:
+    """How much wider each side of a frame must be for its title to sit, at the frame's
+    left or right, clear of the edges crossing its title strip."""
+    rects = [r for _, r in _title_obstacles(scene, _title_band(box, box.x, box.width))]
+    if not rects:
+        return 0
+    need = FRAME_TITLE_INSET + box.label.width + 8
+    left = box.x + need - min(r.x for r in rects)
+    right = max(r.x + r.width for r in rects) - (box.x + box.width - need)
+    return max(0, round(min(left, right))) + 2
+
+
+def place_frame_titles(scene: Scene, roles=("frame",)) -> None:
+    """Keep each frame title centred unless an edge crosses it; then move it to the
+    frame's left, then its right, taking the first clear place (fewest crossings if none).
+    `roles` names the boxes whose text is placed this way."""
+    for box in scene.boxes:
+        if box.role not in roles:
+            continue
+        free = (box.width - box.label.width) / 2 - FRAME_TITLE_INSET
+        if free <= 0:
+            continue
+        places = (0, -free, free)
+        box.title_dx = min(
+            places,
+            key=lambda dx: (len(frame_title_crossings(scene, box, dx)), places.index(dx)),
+        )
 
 
 def _overlap(a: Box, b: Box, tolerance: float = 0.5) -> bool:
@@ -366,19 +485,69 @@ def build_view_scene_elk(model: dict, view: dict):
     )
 
 
-def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
-    from .readability import readability_findings, score_scene  # readability imports this module
+def layout_counts(scene: Scene) -> dict:
+    """What choose_scene compares: blocking collisions and findings, non-blocking
+    warnings, crossings, and the overall score."""
+    from .readability import layout_warnings, readability_findings, score_scene  # readability imports this module
 
-    candidates = [
-        build_scene(
-            title, elements, relationships, parents=parents, frames=frames, direction=d
+    score = score_scene(scene)
+    return {
+        "collisions": len(scene_collisions(scene)),
+        "findings": len(readability_findings(scene)),
+        "warnings": len(layout_warnings(scene)),
+        "crossings": score["crossings"],
+        "score": score["score"],
+    }
+
+
+COMPARED = ("collisions", "findings", "warnings", "crossings")
+
+
+def preferred_scene(baseline, trials, measure=layout_counts):
+    """The baseline, or the trial that improves on it without being worse anywhere: no
+    more collisions, findings, warnings or crossings, and fewer of at least one. Among
+    such trials, fewer warnings win, then fewer crossings, the score, and the earlier
+    trial."""
+    base = measure(baseline)
+    eligible = []
+    for order, trial in enumerate(trials):
+        found = measure(trial)
+        if all(found[k] <= base[k] for k in COMPARED) and any(found[k] < base[k] for k in COMPARED):
+            key = (found["collisions"] + found["findings"], found["warnings"], found["crossings"],
+                   found["score"], order)
+            eligible.append((key, trial))
+    return min(eligible, key=lambda e: e[0])[1] if eligible else baseline
+
+
+def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
+    from .readability import LABEL_REACH_PX, _label_reach  # readability imports this module
+
+    def built(d, feedback=False, label_ends=None):
+        return build_scene(
+            title, elements, relationships, parents=parents, frames=frames,
+            direction=d, feedback=feedback, label_ends=label_ends,
         )
-        for d in (("right", "down") if direction == "auto" else (direction,))
-    ]
-    return min(
-        candidates,
-        key=lambda s: (
-            len(scene_collisions(s)) + len(readability_findings(s)),
-            score_scene(s)["score"],
-        ),
+
+    directions = ("right", "down") if direction == "auto" else (direction,)
+    plain = {(d, False): built(d) for d in directions}
+    counts = {key: layout_counts(s) for key, s in plain.items()}
+    fewest = min(c["collisions"] + c["findings"] for c in counts.values())
+    # The baseline is the layout chosen before LY-TUNE: fewest blocking defects, then score.
+    key = min(
+        (k for k, c in counts.items() if c["collisions"] + c["findings"] == fewest),
+        key=lambda k: counts[k]["score"],
     )
+    baseline = plain[key]
+    if all(counts[key][k] == 0 for k in COMPARED):
+        return baseline
+    # Trials: the other direction, cycle-closing edges routed around the boxes, and
+    # labels far from both of their boxes moved to the source or the target end.
+    candidates = dict(plain)
+    candidates.update({(d, True): built(d, True) for d in directions})
+    trials = [s for k, s in candidates.items() if k != key]
+    for (d, feedback), scene in candidates.items():
+        boxes = {b.id: b for b in scene.boxes}
+        far = [e.id for e in scene.edges if _label_reach(e, boxes) > LABEL_REACH_PX]
+        for end in ("TAIL", "HEAD") if far else ():
+            trials.append(built(d, feedback, {ident: end for ident in far}))
+    return preferred_scene(baseline, trials)

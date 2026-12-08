@@ -1,6 +1,7 @@
 """Evidence and uncertainty accompany the diagram package."""
 
 import json
+from .model import deployment_providers, deployment_view_id
 from .safety import safe_text
 
 
@@ -35,6 +36,21 @@ def render_architecture_report(model: dict, *, verification: dict | None = None)
                     f"- {status or 'not stated'}: {counts[0]} elements, "
                     f"{counts[1]} relationships (counted per view; a flow can appear at several levels)"
                 )
+    deployment = model.get("deployment") or {}
+    placed = {i["environment"] for i in deployment.get("instances", [])}
+    drawn = set((verification or {}).get("diagrams", {}))
+    views = [
+        (deployment_view_id(env["id"]), env)
+        for env in deployment.get("environments", [])
+        if env["id"] in placed
+    ]
+    # Only the deployment views this publication drew (all of them without a layout report).
+    views = [(v, env) for v, env in views if verification is None or f"06-{v}/{v}" in drawn]
+    if views:
+        lines.extend(["", "## Deployment views", ""])
+        for view, env in views:
+            clouds = ", ".join(deployment_providers(model, env["id"])) or "no cloud"
+            lines.append(f"- `06-{view}/`: {safe_text(env['name'])} ({clouds})")
     if verification is not None:
         lines.extend(
             [
