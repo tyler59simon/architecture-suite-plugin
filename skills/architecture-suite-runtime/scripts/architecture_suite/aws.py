@@ -31,14 +31,18 @@ def verify_assets() -> dict[str, str]:
     return manifest
 
 
-PROVIDERS = ("aws", "gcp")
+# Deployment providers: a cloud root node can be any of these.
+PROVIDERS = ("aws", "gcp", "azure")
+# Providers with a bundled icon catalogue, `<provider>_service` fields and repository
+# signals. Azure has no catalogue yet, so its nodes draw without icons.
+CATALOG_PROVIDERS = ("aws", "gcp")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
 
 
 def normalize_cloud_profile(value: str | None) -> str | None:
     if value in (None, "none", ""):
         return None
-    if value.lower() not in PROVIDERS:
+    if value.lower() not in CATALOG_PROVIDERS:
         raise ValueError("cloud profile must be none, aws or gcp")
     return value.lower()
 
@@ -80,7 +84,7 @@ def gcp_key(value: str) -> str:
 
 
 def catalog(provider: str = "aws") -> dict:
-    if provider not in PROVIDERS:
+    if provider not in CATALOG_PROVIDERS:
         raise ValueError("provider must be aws or gcp")
     return _read_json(ASSETS / f"{provider}-catalog.json")
 

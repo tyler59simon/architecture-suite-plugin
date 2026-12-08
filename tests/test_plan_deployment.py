@@ -309,7 +309,7 @@ def test_link_to_an_element_with_no_instance_in_the_environment():
 
 def test_environment_provider_must_be_known():
     plan = paystream()
-    plan["deployment"]["environments"][1]["provider"] = "azure"
+    plan["deployment"]["environments"][1]["provider"] = "oracle"
     assert "unknown-provider" in lint_codes(plan)
 
 

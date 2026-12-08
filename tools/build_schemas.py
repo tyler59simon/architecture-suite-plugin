@@ -86,7 +86,7 @@ def main():
         },
         ("id", "type", "title", "element_ids", "relationship_ids"),
     )
-    provider = {"enum": ["aws", "gcp"]}
+    provider = {"enum": ["aws", "gcp", "azure"]}
     cloud = obj({"provider": STRING, "service": STRING}, ("provider", "service"))
     # Structurizr-shaped deployment: every item names its environment.
     tracked = {"environment": STRING, "status": STATUS, "evidence_ids": STRINGS}

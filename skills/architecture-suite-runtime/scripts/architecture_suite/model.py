@@ -52,6 +52,11 @@ NODE_TYPES = frozenset(
         "availability-zone",
         "subnet",
         "cluster",
+        "tenant",
+        "management-group",
+        "subscription",
+        "resource-group",
+        "vnet",
         "device",
         "off-cloud",
         "execution-environment",
@@ -98,15 +103,31 @@ NODE_PARENT_TYPES = {
         "cluster": {"subnet", "zone", "vpc", "region", "project"},
         "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet"},
     },
+    # A resource group and a region nest either way round. Azure subnets span the zones of
+    # their region, so a zone may sit in a subnet as well as hold one.
+    "azure": {
+        "tenant": {"cloud"},
+        "management-group": {"cloud", "tenant", "management-group"},
+        "subscription": {"cloud", "tenant", "management-group"},
+        "resource-group": {"subscription", "region"},
+        "region": {"subscription", "resource-group"},
+        "vnet": {"region", "resource-group"},
+        "availability-zone": {"region", "vnet", "subnet"},
+        "subnet": {"vnet", "availability-zone"},
+        "cluster": {"subnet", "availability-zone", "vnet", "region", "resource-group"},
+        "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet"},
+    },
     None: {
         **{t: set() for t in NODE_TYPES - _RUNTIME_PARENTS - {"cloud"}},
         "execution-environment": _RUNTIME_PARENTS,
     },
 }
-# Boundaries that belong to the other provider's hierarchy.
+# Boundaries that belong to another provider's hierarchy.
+_AZURE_ONLY = {"tenant", "management-group", "subscription", "resource-group", "vnet"}
 FOREIGN_NODE_TYPES = {
-    "aws": {"organization", "folder", "project", "zone"},
-    "gcp": {"account", "availability-zone"},
+    "aws": {"organization", "folder", "project", "zone"} | _AZURE_ONLY,
+    "gcp": {"account", "availability-zone"} | _AZURE_ONLY,
+    "azure": {"organization", "folder", "project", "zone", "account", "vpc"},
 }
 # Structurizr's instance counts: "3", or a range "1..5", "0..N", "2..*".
 INSTANCES_PATTERN = re.compile(r"([1-9][0-9]*)|([0-9]+)\.\.([0-9]+|N|\*)")
@@ -143,7 +164,7 @@ def deployment_view_id(environment_id: str) -> str:
     return "deployment" + ("" if environment_id == "default" else "-" + environment_id)
 
 
-PROVIDER_NAMES = {"aws": "AWS", "gcp": "Google Cloud"}
+PROVIDER_NAMES = {"aws": "AWS", "gcp": "Google Cloud", "azure": "Azure"}
 
 
 def deployment_providers(model: dict, environment_id: str) -> list[str]:
@@ -752,11 +773,9 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
         provider = root.get("provider") if root and root["type"] == "cloud" else None
         rules = NODE_PARENT_TYPES[provider]
         if typ in FOREIGN_NODE_TYPES.get(provider, ()):
-            add(
-                "deployment-node",
-                f"{typ} nodes are not part of a {provider} deployment",
-                nid,
-            )
+            cloud = PROVIDER_NAMES[provider]
+            article = "an" if cloud[0] in "AEIOU" else "a"
+            add("deployment-node", f"{typ} nodes are not part of {article} {cloud} deployment", nid)
         elif typ in rules and nodes.get(parent_id, {}).get("type") not in rules[typ]:
             add("deployment-hierarchy", "Invalid deployment boundary parent type", nid)
         # A device or on-premises site is a root, or sits in an off-cloud site (a store

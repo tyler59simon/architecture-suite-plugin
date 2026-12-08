@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- **Azure deployments:** `provider: azure` puts a deployment, an environment or a top-level node under a `Microsoft Azure` root, and the deployment title names Azure (`PayStream — Production deployment (Azure)`, or `(Azure, AWS)` beside another cloud). Azure has its own boundaries, `tenant`, `management-group`, `subscription`, `resource-group` and `vnet`, beside `region`, `availability-zone`, `subnet` and `cluster`. A resource group and a region nest either way round, and a zone may sit in a subnet because Azure subnets span zones. A boundary of another cloud is refused by name (`vpc nodes are not part of an Azure deployment`). Azure services such as Cosmos DB, Service Bus, Event Hubs, Key Vault and Azure OpenAI get the same role-based shapes as their AWS and Google Cloud counterparts. Azure icons and `azure_service` come later; until then Azure nodes and cards draw without icons.
+
+### Changed
+
+- **Foreign-boundary findings name the cloud:** `project nodes are not part of an AWS deployment` (was `a aws deployment`), and an unknown `provider` reads `provider must be aws, gcp or azure`.
+
 ### Security
 
 - **Azure credentials are redacted:** evidence text, plan lint's `credential` finding and `import-infra` now mask Azure secrets before Azure support reads any Azure file. The scan masks storage, Service Bus, Event Hubs and Cosmos DB connection-string keys (`AccountKey=`, `SharedAccessKey=`, `SharedAccessSignature=`), the `sig=` signature of SAS URLs, Entra ID client secrets and Microsoft's identifiable keys (Storage, Cosmos DB, API Management, Service Bus, Event Hubs, Relay, Cache for Redis, IoT Hub, Event Grid, Functions, Cognitive Search, Container Registry, Batch, and Azure DevOps and AI services keys in the common annotated format), using the signatures from Microsoft's security-utilities rules. `import-infra` masks Terraform azurerm values such as `primary_access_key`, `primary_connection_string`, `primary_key` and `sas_token` by name, even in a plan without `sensitive_values`. Account names, endpoints, Key Vault references and Application Insights instrumentation keys stay readable.

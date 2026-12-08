@@ -123,7 +123,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 ## Limitations
 
 - Static analysis gives candidates to review. It does not prove deployability, ownership or runtime call graphs.
-- Deployment diagrams cover AWS and Google Cloud, plus devices and off-cloud locations beside them; other clouds have no node types or icons.
+- Deployment diagrams cover AWS and Google Cloud with icons, and Azure boundaries without icons for now, plus devices and off-cloud locations beside them; other clouds have no node types or icons.
 - Draw.io and Visio output can be edited, but edits are not read back into the plan.
 - PNGs are capped at 6,000 px wide and 24 million pixels; larger views are shrunk to half size at most, then refused. Use SVG or Draw.io for large overviews.
 - Setup needs network access. Layout needs Node.js, or Chromium, which setup downloads (about 150 MB) when Node.js is missing.

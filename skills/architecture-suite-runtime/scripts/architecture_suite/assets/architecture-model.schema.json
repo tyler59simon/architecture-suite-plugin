@@ -322,7 +322,8 @@
               "provider": {
                 "enum": [
                   "aws",
-                  "gcp"
+                  "gcp",
+                  "azure"
                 ]
               },
               "technology": {

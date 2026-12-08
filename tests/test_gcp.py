@@ -109,7 +109,7 @@ def test_ridepulse_plan_compiles_and_validates():
 
 def test_unknown_explicit_provider_is_rejected():
     plan = ridepulse_plan()
-    plan["deployment"]["provider"] = "azure"
+    plan["deployment"]["provider"] = "oracle"
     assert "unknown-provider" in codes(errors(lint_plan(plan)))
     with pytest.raises(PlanError):
         compile_plan(plan)

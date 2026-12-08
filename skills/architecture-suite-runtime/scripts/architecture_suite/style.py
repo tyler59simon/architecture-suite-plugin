@@ -41,11 +41,11 @@ KIND_STYLES = {
     "security": ("rect", "#c62828", "#fdecec"),
 }
 KIND_PATTERNS = (  # order matters: storage before database
-    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk"),
-    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
-    ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b"),
-    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|\bml\b|\bmodel\b"),
-    ("security", r"\biam\b|\bkms\b|key[-_ ]management|secret|armor|\bwaf\b|cognito|shield|identity"),
+    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|data[-_ ]lake[-_ ]storage|\badls\b"),
+    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|cosmos|synapse|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
+    ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b|service[-_ ]bus|event[-_ ]hubs?\b|event[-_ ]grid"),
+    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|openai|machine[-_ ]learning|cognitive[-_ ]services|ai[-_ ]services|ai[-_ ]foundry|\bml\b|\bmodel\b"),
+    ("security", r"\biam\b|\bkms\b|key[-_ ]management|secret|armor|\bwaf\b|cognito|shield|identity|key[-_ ]vault|\bentra\b|defender|sentinel"),
 )
 FRAME_STYLES = {  # deployment boundary nodes
     "cloud": ("#5f6368", "#f8f9fa"),
@@ -59,6 +59,11 @@ FRAME_STYLES = {  # deployment boundary nodes
     "zone": ("#9aa0a6", "#ffffff"),
     "subnet": ("#1a73e8", "#eef4fe"),
     "cluster": ("#e37400", "#fff8ee"),
+    "tenant": ("#5f6368", "#f8f9fa"),
+    "management-group": ("#80868b", "#f8f9fa"),
+    "subscription": ("#0078d4", "#f2f8fd"),
+    "resource-group": ("#80868b", "#ffffff"),
+    "vnet": ("#2e7d32", "#f2faf3"),
 }
 
 

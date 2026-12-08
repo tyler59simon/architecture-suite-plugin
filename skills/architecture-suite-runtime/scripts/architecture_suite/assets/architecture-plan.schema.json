@@ -424,7 +424,8 @@
         "provider": {
           "enum": [
             "aws",
-            "gcp"
+            "gcp",
+            "azure"
           ]
         },
         "nodes": {
@@ -550,7 +551,8 @@
               "provider": {
                 "enum": [
                   "aws",
-                  "gcp"
+                  "gcp",
+                  "azure"
                 ]
               },
               "nodes": {
@@ -711,7 +713,8 @@
         "provider": {
           "enum": [
             "aws",
-            "gcp"
+            "gcp",
+            "azure"
           ]
         },
         "instances": {

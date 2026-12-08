@@ -280,7 +280,7 @@ def test_deployment_node_types_follow_the_provider(plan):
     )
     findings = lint_plan(gcp_nodes)
     assert any(
-        f.code == "deployment-node" and "project nodes are not part of a aws" in f.message
+        f.code == "deployment-node" and "project nodes are not part of an AWS deployment" in f.message
         for f in findings
     )
     mixed = deepcopy(plan)

@@ -8,7 +8,7 @@ import json
 import re
 from typing import Any
 import yaml
-from .aws import PROVIDERS, normalize_gcp_icon_style, resolve_service
+from .aws import CATALOG_PROVIDERS, PROVIDERS, normalize_gcp_icon_style, resolve_service
 from .model import (
     CLAIM_STATUSES,
     ID_PATTERN,
@@ -37,7 +37,11 @@ SECTION_KEYS = (
 )
 ERROR, ADVISORY = "error", "advisory"
 META_KEYS = {"schema_version", "title", "gcp_icon_style"}
-CLOUD_ROOTS = {"aws": ("aws-cloud", "AWS Cloud"), "gcp": ("gcp-cloud", "Google Cloud")}
+CLOUD_ROOTS = {
+    "aws": ("aws-cloud", "AWS Cloud"),
+    "gcp": ("gcp-cloud", "Google Cloud"),
+    "azure": ("azure-cloud", "Microsoft Azure"),
+}
 OFF_CLOUD_TYPES = {"device", "off-cloud"}
 # Keys each part of a plan's deployment section may hold; any other key is a lint error.
 DEPLOYMENT_KEYS = {
@@ -308,7 +312,7 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str =
     for key in ("role", "technology", "status"):
         if key in entry:
             item[key] = safe_text(entry[key]) if key == "technology" else entry[key]
-    for provider in PROVIDERS:
+    for provider in CATALOG_PROVIDERS:
         service = entry.get(f"{provider}_service")
         if service and resolve_service(service, provider):
             item["cloud"] = {"provider": provider, "service": resolve_service(service, provider)}
@@ -490,7 +494,13 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                 ("unknown-field", f"Unknown {kind} field: " + ", ".join(sorted(map(str, extra))), where)
             )
         if "provider" in item and item["provider"] not in PROVIDERS:
-            found.append(("unknown-provider", "provider must be " + " or ".join(PROVIDERS), where))
+            found.append(
+                (
+                    "unknown-provider",
+                    "provider must be " + ", ".join(PROVIDERS[:-1]) + " or " + PROVIDERS[-1],
+                    where,
+                )
+            )
         if "status" in item and item["status"] not in CLAIM_STATUSES:
             found.append(("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), where))
         return True
@@ -523,7 +533,7 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                 if not named(entry):
                     found.append(("deployment-node-name", "Every infrastructure node needs a name", label))
                 pinned(entry, str(entry.get("name", label)))
-                for provider in PROVIDERS:
+                for provider in CATALOG_PROVIDERS:
                     service = entry.get(f"{provider}_service")
                     key = f"{provider}_service"
                     if key in entry and not (isinstance(service, str) and resolve_service(service, provider)):
