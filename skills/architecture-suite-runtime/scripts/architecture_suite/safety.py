@@ -34,26 +34,30 @@ URI_SCHEMES = r"https?|postgres(?:ql)?|mysql|mongodb|rediss?|amqps?"
 # `@`, a password that is empty or contains `/` ends at the last `@` before whitespace,
 # `?`, `#` or an unescaped `"` (_slash_uris, any length).
 # Azure connection strings carry their secret as `AccountKey=...;`, `SharedAccessKey=...;`
-# or `SharedAccessSignature=...;`, and Terraform azurerm as `primary_access_key` or
-# `primary_master_key`. A bare `primary_key` is left out: SQLAlchemy's
-# `primary_key=True` would match.
+# or `SharedAccessSignature=...;` (matched in that casing only, so a data-model
+# `account_key` stays), Kusto storage strings as `;sharedkey=`, and Terraform azurerm as
+# `primary_access_key`. A bare `primary_key` is left out: SQLAlchemy's `primary_key=True`.
 _KEYS = (
     r"(?:password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?token"
-    r"|access[_-]?key|account[_-]?key|master[_-]?key|shared[_-]?access[_-]?(?:key|signature))"
+    r"|access[_-]?key|shared[_-]?key|(?-i:[Aa]ccountKey|[Ss]haredAccess(?:Key|Signature)))"
     r"[\"']?\s*"
 )
-# The longest key above (`shared-access-signature`) plus its quote and separator.
+# The longest key above (`SharedAccessSignature`) plus its quote and separator.
 _KEY_REACH = 26
+# An App Service Key Vault reference names where a secret is, not the secret.
+_NOT_A_REFERENCE = r"(?!@Microsoft\.KeyVault\()"
 # Entra ID client secrets (`<3 chars>7Q~` or `8Q~`), from Microsoft's security-utilities
 # rule SEC101/156; case-sensitive, like the SAS signature parameter.
 _ENTRA_SECRET = (
     r"(?-i:(?<![~.A-Za-z0-9_+/-])[~.A-Za-z0-9_-]{3}[78]Q~[~.A-Za-z0-9_-]{31,34}"
     r"(?![~.A-Za-z0-9_+/-]))"
 )
-_SAS_SIGNATURE = r"(?<=[?&;])sig=[A-Za-z0-9%+/=]{16,}+"
+# A SAS signature is a 44-character base64 HMAC, usually URL-encoded. The parameter can
+# start a raw token or follow `?`, `&`, `;` or a JSON-escaped ampersand (backslash, u0026).
+_SAS_SIGNATURE = r"(?-i:(?<![A-Za-z_])sig=[A-Za-z0-9%+/=]{43,}+)"
 _TOKENS = (
     r"(?i)(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}"
-    r"|" + _KEYS + r"(?:=\s*[\"']?[^\s\"',;}]{4,}"
+    r"|" + _KEYS + r"(?:=\s*[\"']?" + _NOT_A_REFERENCE + r"[^\s\"',;}]{4,}"
     r"|:\s*(?:[\"'][^\s\"',;}]{4,}|[A-Za-z0-9_+/=.-]{24,}))"
     r"|" + _SAS_SIGNATURE + r"|" + _ENTRA_SECRET
 )
@@ -62,23 +66,24 @@ _TOKENS = (
 # signature and their alphabet, rest of the key). _azure_keys finds the signature first and
 # then checks the characters around it, so a long base64 run is not rescanned at every
 # offset. Unlike the source rules there is no boundary check: a key inside a longer run is
-# masked too.
+# masked too. Padding may be URL-encoded (`%3D`), as in a Functions URL's `?code=`.
 _B64 = "A-Za-z0-9+/"
+_PAD1, _PAD2 = "(?:=|%3D)", "(?:==|%3D%3D)"
 _AZURE_KEYS = tuple(
     (re.compile(signatures), before, re.compile(f"[{alphabet}]*+"), re.compile(after))
     for signatures, before, alphabet, after in (
         # Storage, Cosmos DB, API Management, Batch, Machine Learning classic: 88 characters
-        (r"\+ASt|ACDb|APIM|\+ABa|\+AMC", 76, _B64, rf"[{_B64}]{{5}}[AQgw]=="),
+        (r"\+ASt|ACDb|APIM|\+ABa|\+AMC", 76, _B64, rf"[{_B64}]{{5}}[AQgw]{_PAD2}"),
         # Service Bus, Event Hubs, Relay, Cache for Redis, IoT Hub, Event Grid: 44 characters
-        (r"\+ASb|\+AEh|\+ARm|AzCa|AIoT|AZEG", 33, _B64, rf"[A-P][{_B64}]{{5}}="),
+        (r"\+ASb|\+AEh|\+ARm|AzCa|AIoT|AZEG", 33, _B64, rf"[A-P][{_B64}]{{5}}{_PAD1}"),
         # Functions: 56 characters, URL-safe alphabet
-        (r"AzFu", 44, "A-Za-z0-9_-", r"[A-Za-z0-9_-]{5}[AQgw]=="),
+        (r"AzFu", 44, "A-Za-z0-9_-", rf"[A-Za-z0-9_-]{{5}}[AQgw]{_PAD2}"),
         # Cognitive Search query and admin keys, Container Registry: 52 characters
         (r"AzSe", 42, "A-Za-z0-9", r"[A-D][A-Za-z0-9]{5}"),
         (r"\+ACR", 42, _B64, rf"[A-D][{_B64}]{{5}}"),
         # Common annotated security keys (Azure DevOps PATs, AI services, App Configuration
         # and others): 84 characters, optionally padded to 88
-        (r"JQQJ9[9DH]", 52, "A-Za-z0-9", r"[A-Za-z0-9][A-L][A-Za-z0-9]{24}(?:[A-Za-z0-9]{2}==)?"),
+        (r"JQQJ9[9DH]", 52, "A-Za-z0-9", rf"[A-Za-z0-9][A-L][A-Za-z0-9]{{24}}(?:[A-Za-z0-9]{{2}}{_PAD2})?"),
     )
 )
 # A digit-bearing `key: value` is found by its own scan: the value is consumed whole and

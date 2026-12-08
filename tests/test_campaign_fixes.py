@@ -2,6 +2,7 @@
 
 import io
 import json
+import time
 import xml.etree.ElementTree as ET
 from copy import deepcopy
 
@@ -207,6 +208,77 @@ def test_azurerm_secrets_are_masked_without_sensitive_flags(tmp_path):
     assert resource["properties"]["name"] == "orders"
     assert all(resource["properties"][key] == "[REDACTED]" for key in secrets)
     assert "SYNTHETIC" not in json.dumps(resource)
+
+
+def test_resource_and_service_names_are_never_masked(tmp_path):
+    """A resource or service named like a secret keeps its name and its body is scrubbed
+    (AZR-5: `UserAccessKey` was masked whole and crashed the import)."""
+    stack = tmp_path / "stack.yaml"
+    stack.write_text(
+        "Resources:\n"
+        "  UserAccessKey:\n    Type: AWS::IAM::AccessKey\n    Properties:\n      UserName: bob\n"
+        "  DbSecret:\n    Type: AWS::SecretsManager::Secret\n"
+        "    Properties:\n      SecretString: HUNTER-SYNTHETIC\n",
+        encoding="utf-8",
+    )
+    topology = import_infrastructure([stack])
+    types = {r["id"]: r["type"] for r in topology["resources"]}
+    assert types == {
+        "input-0-useraccesskey": "AWS::IAM::AccessKey",
+        "input-0-dbsecret": "AWS::SecretsManager::Secret",
+    }
+    assert "HUNTER-SYNTHETIC" not in json.dumps(topology)
+    compose = tmp_path / "compose.yaml"
+    compose.write_text(
+        "services:\n  token-service:\n    environment:\n      - API_TOKEN=x\n  api:\n"
+        "    depends_on: [token-service]\n",
+        encoding="utf-8",
+    )
+    topology = import_infrastructure([compose])
+    assert {(e["source_id"], e["destination_id"]) for e in topology["relationships"]} == {
+        ("input-0-api", "input-0-token-service")
+    }
+
+
+def test_aks_kube_config_keys_are_masked_without_sensitive_flags(tmp_path):
+    values = {
+        "name": "aks",
+        "kube_config": [{"host": "https://aks.example", "client_key": "CLIENT-KEY-SYNTHETIC"}],
+        "kube_config_raw": "RAW-CONFIG-SYNTHETIC",
+    }
+    doc = {
+        "planned_values": {
+            "root_module": {
+                "resources": [
+                    {"address": "azurerm_kubernetes_cluster.aks", "type": "azurerm_kubernetes_cluster", "values": values}
+                ]
+            }
+        }
+    }
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(doc))
+    (resource,) = import_infrastructure([path])["resources"]
+    assert resource["properties"]["kube_config"][0]["host"] == "https://aks.example"
+    assert "SYNTHETIC" not in json.dumps(resource)
+
+
+def test_a_long_key_name_does_not_stall_the_import(tmp_path):
+    """AZR-7: the key-name pattern's gap before `key` is bounded. The YAML loader refuses
+    keys of 1,024 characters or more, so this is the longest key an input can hold."""
+    doc = {
+        "planned_values": {
+            "root_module": {
+                "resources": [
+                    {"address": "aws_s3_bucket.a", "type": "aws_s3_bucket", "values": {"primary_" * 127: "x"}}
+                ]
+            }
+        }
+    }
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(doc))
+    start = time.monotonic()
+    import_infrastructure([path])
+    assert time.monotonic() - start < 1.0
 
 
 def test_compose_and_kubernetes_import_details(tmp_path):

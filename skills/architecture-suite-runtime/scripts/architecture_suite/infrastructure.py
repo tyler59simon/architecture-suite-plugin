@@ -466,25 +466,32 @@ def import_infrastructure(paths, bindings=None):
         declared = {}  # name -> id across this file's documents
 
         def sensitive(key):
-            # Azure: `primary_access_key`, `primary_connection_string`, `sas_token` and
-            # Cosmos DB `primary_key` or `secondary_readonly_key` hold the secret with no key
-            # name in the value (Terraform plans flag them in sensitive_values; this covers
-            # input without those flags).
+            # Azure: `primary_access_key`, `primary_connection_string`, `sas_token`, Cosmos
+            # DB `primary_key` or `secondary_readonly_key`, and an AKS `kube_config`'s
+            # `client_key` hold the secret with no key name in the value (Terraform plans
+            # flag them in sensitive_values; this covers input without those flags). The
+            # gap before `key` is bounded so a long key name cannot make the search quadratic.
             return re.search(
                 r"password|secret|token|api.?key|access.?key|account.?key|shared.?access"
-                r"|connection.?string|master.?key|(?:primary|secondary).*key",
+                r"|shared.?key|connection.?string|master.?key|client.?key|private.?key"
+                r"|kube.?(?:admin.?)?config.?raw|(?:primary|secondary)\w{0,40}?key",
                 str(key),
                 re.I,
             )
 
-        def scrub(value):
+        def scrub(value, names=()):
+            """`names`: keys whose mapping is keyed by resource, service or network names
+            (`Resources`, `services`), which keep their names and have their bodies
+            scrubbed, so a resource called `UserAccessKey` is not masked whole."""
             if isinstance(value, dict):
                 # A Kubernetes env entry names the secret in `name` and holds it in `value`;
                 # an expression there keeps its references (edges) but no literal text.
                 named = "value" in value and sensitive(value.get("name", ""))
                 return {
+                    k: {name: scrub(body) for name, body in v.items()}
+                    if k in names and isinstance(v, dict)
                     # Booleans are kept: they carry Terraform sensitivity masks, not secrets.
-                    k: "[REDACTED]"
+                    else "[REDACTED]"
                     if sensitive(k) and not isinstance(v, bool)
                     else _masked(v, known)
                     if named and k == "value"
@@ -520,7 +527,7 @@ def import_infrastructure(paths, bindings=None):
                 for name in doc["Parameters"]
                 if isinstance(name, str)
             )
-            docs = [scrub(doc) for doc in raw]
+            docs = [scrub(doc, ("Resources", "services", "networks", "volumes")) for doc in raw]
         except ValueError as exc:
             raise ValueError("Malformed infrastructure document") from exc
         for doc_index, doc in enumerate(docs):

@@ -119,6 +119,24 @@ def test_an_azure_environment_compiles_under_a_microsoft_azure_root():
     assert ("production-application-gateway", "production-payments-api-2") in links
 
 
+@pytest.mark.parametrize("where", ["deployment", "environment", "environment-over-aws-default"])
+def test_azure_can_be_declared_for_the_deployment_or_an_environment(where):
+    """Unqualified nodes take the environment's provider, then the deployment's."""
+    nodes = deepcopy(AZURE_NODES)
+    del nodes[0]["provider"]
+    plan = paystream(nodes)
+    env = plan["deployment"]["environments"][0]
+    if where == "deployment":
+        plan["deployment"]["provider"] = "azure"
+    else:
+        env["provider"] = "azure"
+        if where == "environment-over-aws-default":
+            plan["deployment"]["provider"] = "aws"
+    model = model_of(plan)
+    roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
+    assert [(n["id"], n["provider"]) for n in roots] == [("production-azure-cloud", "azure")]
+
+
 def test_azure_beside_aws_names_both_clouds():
     aws = {
         "name": "Legacy account",

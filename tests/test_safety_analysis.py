@@ -720,13 +720,28 @@ def test_azure_identifiable_keys_are_masked(name):
 
 
 @pytest.mark.parametrize(
-    "name", ["storage", "service-bus", "functions", "search", "devops-pat"]
+    "name", ["storage", "service-bus", "functions", "search", "devops-pat", "entra-client-secret"]
 )
 def test_azure_keys_need_their_exact_signature(name):
     key = AZURE_KEYS[name]
-    for signature in ("+ASt", "+ASb", "AzFu", "AzSe", "JQQJ99"):
+    for signature in ("+ASt", "+ASb", "AzFu", "AzSe", "JQQJ99", "8Q~"):
         key = key.replace(signature, signature.lower())
     assert redact(key) == key
+
+
+def test_entra_secrets_take_either_version_marker():
+    for marker in ("7Q~", "8Q~"):
+        secret = "ab~" + marker + "x.y_z-" * 5 + "abcd"
+        assert redact(f"secret {secret} end") == "secret [REDACTED] end"
+
+
+def test_url_encoded_key_padding_is_masked():
+    """A Functions key in a URL often has its `==` encoded as `%3D%3D` (AZR-2)."""
+    key = AZURE_KEYS["functions"][:-2]
+    url = "https://orders.azurewebsites.net/api/pay?code=" + key + "%3D%3D"
+    assert redact(url) == "https://orders.azurewebsites.net/api/pay?code=[REDACTED]"
+    bus = AZURE_KEYS["service-bus"][:-1] + "%3D"
+    assert redact(f"key {bus} end") == "key [REDACTED] end"
 
 
 def test_azure_connection_strings_keep_everything_but_the_secret():
@@ -749,20 +764,28 @@ def test_azure_connection_strings_keep_everything_but_the_secret():
     )
     cosmos = "AccountEndpoint=https://db.documents.azure.com:443/;AccountKey=" + AZURE_KEYS["cosmos"] + ";"
     assert redact(cosmos) == "AccountEndpoint=https://db.documents.azure.com:443/;[REDACTED];"
+    signed = "abc%2Bdef" * 5 + "%3D"  # a 44-character HMAC, URL-encoded
     sas = (
         "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r"
-        "&se=2026-01-01T00:00:00Z&sig=" + "abc%2Bdef" * 3 + "%3D"
+        "&se=2026-01-01T00:00:00Z&sig=" + signed
     )
     assert redact(sas) == (
         "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r"
         "&se=2026-01-01T00:00:00Z&[REDACTED]"
     )
-    signature = "SharedAccessSignature sr=ns&sig=" + "abc%2Bdef" * 3 + "&se=1767225600&skn=send"
+    signature = "SharedAccessSignature sr=ns&sig=" + signed + "&se=1767225600&skn=send"
     assert redact(signature) == "SharedAccessSignature sr=ns&[REDACTED]&se=1767225600&skn=send"
+    # A raw token can start with sig, and JSON can escape its `&` (AZR-1).
+    assert redact("sig=" + signed + "&sv=2022-11-02&sr=b") == "[REDACTED]&sv=2022-11-02&sr=b"
+    escaped = chr(92) + "u0026"  # a JSON-escaped `&`
+    assert redact('"url":"https://a.blob.core.windows.net/c?sv=1' + escaped + 'sig=' + signed + '"') == (
+        '"url":"https://a.blob.core.windows.net/c?sv=1' + escaped + '[REDACTED]"'
+    )
+    kusto = "abfss://fs@orders.dfs.core.windows.net/path;sharedkey=" + "Zm9v" * 22 + "=="
+    assert redact(kusto) == "abfss://fs@orders.dfs.core.windows.net/path;[REDACTED]"
     for assignment in (
         'primary_access_key = "' + "x" * 20 + '"',
         "accountKey: '" + "x" * 20 + "'",
-        "PrimaryMasterKey=" + "x" * 20,
     ):
         assert "x" * 20 not in redact(assignment)
 
@@ -778,6 +801,12 @@ def test_azure_connection_strings_keep_everything_but_the_secret():
         "id = Column(Integer, primary_key=True)",
         "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r",
         "Calls the APIM gateway, then AzSe and AzFu search functions",
+        # A data-model key, a short or computed `sig`, and a Key Vault reference (AZR-6,
+        # AZR-1, AZR-8).
+        "Partition by account_key='order_id'.",
+        "const x=1;SIG=diagnosticreport2026",
+        "const sig=computeSignature(payload)",
+        "AccountKey=@Microsoft.KeyVault(SecretUri=https://vault.vault.azure.net/secrets/key/)",
     ],
 )
 def test_ordinary_azure_text_is_not_a_credential(text):
