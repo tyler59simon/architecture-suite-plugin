@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- **Azure credentials are redacted:** evidence text, plan lint's `credential` finding and `import-infra` now mask Azure secrets before Azure support reads any Azure file. The scan masks storage, Service Bus, Event Hubs and Cosmos DB connection-string keys (`AccountKey=`, `SharedAccessKey=`, `SharedAccessSignature=`), the `sig=` signature of SAS URLs, Entra ID client secrets and Microsoft's identifiable keys (Storage, Cosmos DB, API Management, Service Bus, Event Hubs, Relay, Cache for Redis, IoT Hub, Event Grid, Functions, Cognitive Search, Container Registry, Batch, and Azure DevOps and AI services keys in the common annotated format), using the signatures from Microsoft's security-utilities rules. `import-infra` masks Terraform azurerm values such as `primary_access_key`, `primary_connection_string`, `primary_key` and `sas_token` by name, even in a plan without `sensitive_values`. Account names, endpoints, Key Vault references and Application Insights instrumentation keys stay readable.
+
 ## 2.0.0 - deployment environments, C4 objects in Draw.io and Visio, and infrastructure import
 
 Deployment follows Structurizr's model: a plan can describe several environments under the organization's own names, infrastructure such as load balancers and DNS, services that run once per zone, and the links between them. Each environment gets its own diagram. This changes the model schema to 3.0, so it is a major release. Draw.io and Visio files now carry each element's C4 fields as data, `import-infra` drafts the deployment from Terraform, CloudFormation and Kubernetes, plan elements can pin their own ids, and layouts have fewer long detours and distant labels.

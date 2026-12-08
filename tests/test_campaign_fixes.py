@@ -178,6 +178,37 @@ def test_terraform_placeholders_are_not_identities(tmp_path):
     assert "AUDIT-SYNTHETIC" not in json.dumps(topology)
 
 
+def test_azurerm_secrets_are_masked_without_sensitive_flags(tmp_path):
+    """A plan without sensitive_values (hand-written or trimmed) still loses its Azure keys."""
+    secrets = {
+        "primary_access_key": "KEY-ONE-SYNTHETIC",
+        "secondary_access_key": "KEY-TWO-SYNTHETIC",
+        "primary_connection_string": "CONN-SYNTHETIC",
+        "primary_key": "COSMOS-SYNTHETIC",
+        "secondary_readonly_key": "COSMOS-RO-SYNTHETIC",
+        "sas_token": "SAS-SYNTHETIC",
+    }
+    doc = {
+        "planned_values": {
+            "root_module": {
+                "resources": [
+                    {
+                        "address": "azurerm_storage_account.orders",
+                        "type": "azurerm_storage_account",
+                        "values": {"name": "orders", **secrets},
+                    }
+                ]
+            }
+        }
+    }
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(doc))
+    (resource,) = import_infrastructure([path])["resources"]
+    assert resource["properties"]["name"] == "orders"
+    assert all(resource["properties"][key] == "[REDACTED]" for key in secrets)
+    assert "SYNTHETIC" not in json.dumps(resource)
+
+
 def test_compose_and_kubernetes_import_details(tmp_path):
     path = tmp_path / "compose.yaml"
     path.write_text(

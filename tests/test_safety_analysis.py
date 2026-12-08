@@ -691,6 +691,99 @@ def test_a_long_slash_password_is_masked_at_any_length():
     assert redact(query) == query and not contains_secret(query)
 
 
+# Fake Azure keys, built from pieces so no full key appears in the source (secret scanners
+# would flag it). Each has its signature at the offset Microsoft's security-utilities gives.
+AZURE_KEYS = {
+    "storage": "a" * 76 + "+ASt" + "b" * 5 + "A==",
+    "cosmos": "a" * 76 + "ACDb" + "b" * 5 + "Q==",
+    "apim": "a/" * 38 + "APIM" + "b" * 5 + "g==",
+    "service-bus": "a" * 33 + "+ASb" + "C" + "b" * 5 + "=",
+    "event-hubs": "a+" * 16 + "a" + "+AEh" + "P" + "b" * 5 + "=",
+    "redis": "a" * 33 + "AzCa" + "A" + "b" * 5 + "=",
+    "functions": "a-" * 22 + "AzFu" + "b_b_b" + "w==",
+    "search": "a" * 42 + "AzSe" + "D" + "b" * 5,
+    "container-registry": "a" * 42 + "+ACR" + "A" + "b" * 5,
+    "devops-pat": "a" * 52 + "JQQJ99" + "bA" + "c" * 12 + "AAAA" + "AZDO" + "d" * 4,
+    "entra-client-secret": "ab~" + "8Q~" + "x.y_z-" * 5 + "abcd",
+}
+
+
+@pytest.mark.parametrize("name", sorted(AZURE_KEYS))
+def test_azure_identifiable_keys_are_masked(name):
+    from architecture_suite.safety import contains_secret
+
+    key = AZURE_KEYS[name]
+    for text in (key, f"value {key} end", f'{{"value":"{key}"}}'):
+        assert key not in redact(text) and "[REDACTED]" in redact(text)
+        assert contains_secret(text)
+    assert redact(f"value {key} end") == "value [REDACTED] end"
+
+
+@pytest.mark.parametrize(
+    "name", ["storage", "service-bus", "functions", "search", "devops-pat"]
+)
+def test_azure_keys_need_their_exact_signature(name):
+    key = AZURE_KEYS[name]
+    for signature in ("+ASt", "+ASb", "AzFu", "AzSe", "JQQJ99"):
+        key = key.replace(signature, signature.lower())
+    assert redact(key) == key
+
+
+def test_azure_connection_strings_keep_everything_but_the_secret():
+    storage = (
+        "DefaultEndpointsProtocol=https;AccountName=orders;AccountKey="
+        + "Zm9v" * 22
+        + "==;EndpointSuffix=core.windows.net"
+    )
+    assert redact(storage) == (
+        "DefaultEndpointsProtocol=https;AccountName=orders;[REDACTED];"
+        "EndpointSuffix=core.windows.net"
+    )
+    bus = (
+        "Endpoint=sb://ns.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;"
+        "SharedAccessKey=" + "c2VjcmV0" * 5 + "="
+    )
+    assert redact(bus) == (
+        "Endpoint=sb://ns.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;"
+        "[REDACTED]"
+    )
+    cosmos = "AccountEndpoint=https://db.documents.azure.com:443/;AccountKey=" + AZURE_KEYS["cosmos"] + ";"
+    assert redact(cosmos) == "AccountEndpoint=https://db.documents.azure.com:443/;[REDACTED];"
+    sas = (
+        "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r"
+        "&se=2026-01-01T00:00:00Z&sig=" + "abc%2Bdef" * 3 + "%3D"
+    )
+    assert redact(sas) == (
+        "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r"
+        "&se=2026-01-01T00:00:00Z&[REDACTED]"
+    )
+    signature = "SharedAccessSignature sr=ns&sig=" + "abc%2Bdef" * 3 + "&se=1767225600&skn=send"
+    assert redact(signature) == "SharedAccessSignature sr=ns&[REDACTED]&se=1767225600&skn=send"
+    for assignment in (
+        'primary_access_key = "' + "x" * 20 + '"',
+        "accountKey: '" + "x" * 20 + "'",
+        "PrimaryMasterKey=" + "x" * 20,
+    ):
+        assert "x" * 20 not in redact(assignment)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "@Microsoft.KeyVault(SecretUri=https://vault.vault.azure.net/secrets/db/)",
+        "AccountName=orders;EndpointSuffix=core.windows.net",
+        "InstrumentationKey=00000000-0000-0000-0000-000000000000",
+        "SharedAccessKeyName=RootManageSharedAccessKey",
+        "constructor(accessKey: string, accountKey: string)",
+        "id = Column(Integer, primary_key=True)",
+        "https://orders.blob.core.windows.net/c/a.csv?sv=2022-11-02&sp=r",
+        "Calls the APIM gateway, then AzSe and AzFu search functions",
+    ],
+)
+def test_ordinary_azure_text_is_not_a_credential(text):
+    assert redact(text) == text
+
+
 def test_plan_credential_finding_names_the_field(plan):
     from architecture_suite.plan import lint_plan
 

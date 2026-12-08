@@ -466,7 +466,16 @@ def import_infrastructure(paths, bindings=None):
         declared = {}  # name -> id across this file's documents
 
         def sensitive(key):
-            return re.search(r"password|secret|token|api.?key", str(key), re.I)
+            # Azure: `primary_access_key`, `primary_connection_string`, `sas_token` and
+            # Cosmos DB `primary_key` or `secondary_readonly_key` hold the secret with no key
+            # name in the value (Terraform plans flag them in sensitive_values; this covers
+            # input without those flags).
+            return re.search(
+                r"password|secret|token|api.?key|access.?key|account.?key|shared.?access"
+                r"|connection.?string|master.?key|(?:primary|secondary).*key",
+                str(key),
+                re.I,
+            )
 
         def scrub(value):
             if isinstance(value, dict):
