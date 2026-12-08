@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 - deployment environments, C4 objects in Draw.io and Visio, and infrastructure import
 
-Deployment follows Structurizr's model: a plan can describe several environments under the organization's own names, infrastructure such as load balancers and DNS, services that run once per zone, and the links between them. Each environment gets its own diagram. This changes the model schema to 3.0, so it is a major release.
+Deployment follows Structurizr's model: a plan can describe several environments under the organization's own names, infrastructure such as load balancers and DNS, services that run once per zone, and the links between them. Each environment gets its own diagram. This changes the model schema to 3.0, so it is a major release. Draw.io and Visio files now carry each element's C4 fields as data, `import-infra` drafts the deployment from Terraform, CloudFormation and Kubernetes, plan elements can pin their own ids, and layouts have fewer long detours and distant labels.
 
 ### Breaking changes
 
