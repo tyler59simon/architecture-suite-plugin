@@ -134,3 +134,24 @@ def test_deployment_cards_carry_their_own_evidence():
                                                      "lb-ev": "terraform/alb.tf"}))
     assert cells[instance["id"]][0]["c4Evidence"] == "terraform/ecs.tf"
     assert cells[infra["id"]][0]["c4Evidence"] == "terraform/alb.tf"
+
+
+def test_label_midpoint_does_not_depend_on_the_python_version():
+    # Python 3.12 made sum() of floats compensated, so 3.11 placed an arrow label in the
+    # payments deployment view one last digit apart (seen in the 2.0.0 release run).
+    import functools
+    import math
+    import operator
+
+    from architecture_suite.emit import _midpoint
+
+    points = [(0.1 * (i % 2), 0.0) for i in range(11)]  # ten segments of exactly 0.1
+    lengths = [0.1] * 10
+    assert functools.reduce(operator.add, lengths) != math.fsum(lengths)  # the fixture bites
+    remaining = math.fsum(lengths) / 2
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        if remaining <= 0.1:
+            expected = (ax + (bx - ax) * (remaining / 0.1), ay)
+            break
+        remaining -= 0.1
+    assert _midpoint(points) == expected

@@ -161,7 +161,7 @@ def _midpoint(points) -> tuple[float, float]:
     """The point halfway along a polyline by length, where draw.io anchors an edge label."""
     segments = list(zip(points, points[1:]))
     lengths = [math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in segments]
-    remaining = sum(lengths) / 2
+    remaining = math.fsum(lengths) / 2  # correctly rounded: sum() changed in Python 3.12
     for ((ax, ay), (bx, by)), length in zip(segments, lengths):
         if length and remaining <= length:
             t = remaining / length
