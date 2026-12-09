@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- **An empty service field fails lint:** `aws_service`, `gcp_service` or `azure_service` with no name (YAML `aws_service:`, `false`, a list) was ignored and the element drew without an icon; plan-lint now reports it as `unknown-<provider>-service`. An infrastructure node that names services of several clouds takes the first of AWS, Google Cloud and Azure, as elements do (Google Cloud used to win over AWS there).
+
 - **`import-infra` no longer fails on a CloudFormation resource or Compose service named like a secret:** a resource called `DbSecret` was masked whole and the import stopped with an internal error. Resource, service, network and volume names are kept and only their bodies are scrubbed.
 
 ## 2.0.0 - deployment environments, C4 objects in Draw.io and Visio, and infrastructure import

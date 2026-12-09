@@ -129,9 +129,13 @@ AZURE_ALIASES = {
 }
 
 
+def _azure_text(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.lower()).removeprefix("microsoft").removeprefix("azure")
+
+
 def azure_key(value: str) -> str:
     """Canonical service id: lowercase alphanumerics, no 'microsoft' or 'azure' prefix, aliases applied."""
-    text = re.sub(r"[^a-z0-9]", "", value.lower()).removeprefix("microsoft").removeprefix("azure")
+    text = _azure_text(value)
     return AZURE_ALIASES.get(text, text)
 
 
@@ -206,15 +210,22 @@ def resolve_gcp_service(value: str, style: str = "auto") -> str | None:
 
 
 def resolve_azure_service(value: str) -> str | None:
-    """Return the catalogue key for an Azure service: its key, or its name with or without a plural."""
+    """Return the catalogue key for an Azure service: its key, its official name, or a common
+    name, alias or plural of it. Two icons can share a service id; the official name picks its own."""
     entries = catalog("azure")
     lowered = {k.lower(): k for k in entries}
     if value.lower() in lowered:
         return lowered[value.lower()]
-    wanted = azure_key(value)
-    candidates = [wanted, wanted + "s", wanted.removesuffix("s")]
-    if wanted.endswith("y"):
-        candidates.append(wanted[:-1] + "ies")
+    def words(text):
+        return re.sub(r"[\s_-]+", " ", text.lower()).strip()
+    for key in sorted(entries):
+        if words(entries[key]["label"]) == words(value):
+            return key
+    text = _azure_text(value)
+    forms = [text, text + "s", text.removesuffix("s")]
+    if text.endswith("y"):
+        forms.append(text[:-1] + "ies")
+    candidates = list(dict.fromkeys(AZURE_ALIASES.get(form, form) for form in forms))
     for candidate in candidates:
         for key in sorted(entries):
             if entries[key]["service_id"] == candidate:

@@ -41,7 +41,7 @@ KIND_STYLES = {
     "security": ("rect", "#c62828", "#fdecec"),
 }
 KIND_PATTERNS = (  # order matters: storage before database
-    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|storage[-_ ]accounts?|data[-_ ]lake[-_ ]storage|\badls\b"),
+    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|azure-storage-accounts|data[-_ ]lake[-_ ]storage|\badls\b"),
     ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|cosmos|synapse|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
     ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b|service[-_ ]bus|event[-_ ]hubs?\b|event[-_ ]grid"),
     ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|openai|machine[-_ ]learning|cognitive[-_ ]services|ai[-_ ]services|ai[-_ ]foundry|\bml\b|\bmodel\b"),

@@ -310,9 +310,9 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str =
     for key in ("role", "technology", "status"):
         if key in entry:
             item[key] = safe_text(entry[key]) if key == "technology" else entry[key]
-    for provider in CATALOG_PROVIDERS:
+    for provider in CATALOG_PROVIDERS:  # the first provider named wins, as on elements
         service = entry.get(f"{provider}_service")
-        if service and resolve_service(service, provider):
+        if "cloud" not in item and service and resolve_service(service, provider):
             item["cloud"] = {"provider": provider, "service": resolve_service(service, provider)}
             # The plan's gcp_icon_style applies here as on elements: no artwork, no icon.
             if provider == "gcp":
@@ -729,13 +729,15 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), name)
         for provider in ("aws", "azure"):
             service = item.get(f"{provider}_service")
-            if service and not (isinstance(service, str) and resolve_service(service, provider)):
+            if f"{provider}_service" in item and not (
+                isinstance(service, str) and resolve_service(service, provider)
+            ):
                 add(
                     f"unknown-{provider}-service",
                     f"No matching official {provider_label(provider)} service",
                     name,
                 )
-        if item.get("gcp_service"):
+        if "gcp_service" in item:
             if not isinstance(item["gcp_service"], str) or not resolve_service(
                 item["gcp_service"], "gcp"
             ):

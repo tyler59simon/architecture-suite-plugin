@@ -9,9 +9,9 @@ from architecture_suite import aws
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
 from architecture_suite.model import validate_model
 from architecture_suite.overview_layout import build_cloud_scene
-from architecture_suite.plan import compile_plan, errors, lint_plan, plan_provider
+from architecture_suite.plan import _infrastructure, compile_plan, errors, lint_plan, plan_provider
 from architecture_suite.safety import SafetyError
-from architecture_suite.style import element_label
+from architecture_suite.style import element_label, element_visual
 from test_azure import paystream
 
 
@@ -35,6 +35,8 @@ def test_every_azure_icon_is_bundled_and_safe():
         assert key.startswith("Azure-") and not key.startswith("Azure-Azure-")
         assert aws.icon_provider(key) == "azure" and aws.icon_available(key)
         assert aws.icon_bytes(key) == aws.icon_bytes(key, "azure")
+        assert entries[key]["service_id"] == aws.azure_key(entries[key]["label"])
+    assert aws.azure_key("Microsoft Azure Cosmos DB") == "cosmosdb"
 
 
 @pytest.mark.parametrize(
@@ -54,6 +56,13 @@ def test_every_azure_icon_is_bundled_and_safe():
         ("Service Bus", "Azure-Service-Bus"),
         ("Azure Database for PostgreSQL", "Azure-Database-PostgreSQL-Server"),
         ("Data Factory", "Azure-Data-Factories"),
+        ("Azure Static Web Apps", "Azure-Static-Apps"),
+        ("Azure Static Web App", "Azure-Static-Apps"),  # aliases apply to the singular too
+        # Two icons share a service id; the official name picks its own drawing.
+        ("Azure Load Testing", "Azure-Load-Testing-0695ec94"),
+        ("Load Testing", "Azure-Load-Testing"),
+        ("Multifactor Authentication", "Azure-Multifactor-Authentication"),
+        ("Multi-Factor Authentication", "Azure-Multi-Factor-Authentication"),
         ("Microsoft Entra ID", None),  # V25 has no plain Entra ID icon
         ("Amazon ECS", None),
     ],
@@ -95,6 +104,44 @@ def test_unknown_and_misplaced_azure_services_are_reported():
     plan["containers"][0]["aws_service"] = "Amazon ECS"
     (finding,) = [f for f in lint_plan(plan) if f.code == "provider-service"]
     assert finding.message.startswith("Uses an AWS service but is placed in Azure")
+
+
+def test_an_azure_service_on_infrastructure_alone_sets_the_provider():
+    plan = azure_paystream()
+    for container in plan["containers"]:
+        del container["azure_service"]
+    del plan["deployment"]["environments"][0]["nodes"][0]["provider"]
+    assert plan_provider(plan) == "azure"
+    model, _ = compile_plan(plan)
+    assert validate_model(model, "container") == []
+    roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
+    assert [(n["name"], n["provider"]) for n in roots] == [("Microsoft Azure", "azure")]
+
+
+def test_the_first_named_provider_wins_on_infrastructure():
+    entry = {"name": "Gateway", "role": "load-balancer", "aws_service": "Elastic Load Balancing",
+             "gcp_service": "Cloud Load Balancing", "azure_service": "Application Gateway"}
+    assert _infrastructure(entry, "gw", "default", "vnet")["cloud"]["provider"] == "aws"
+    del entry["aws_service"]
+    assert _infrastructure(entry, "gw", "default", "vnet")["cloud"]["provider"] == "gcp"
+
+
+@pytest.mark.parametrize("provider", ["aws", "gcp", "azure"])
+@pytest.mark.parametrize("value", [False, None, 0, []])
+def test_a_service_field_that_is_not_a_name_fails_lint(provider, value):
+    plan = azure_paystream()
+    del plan["containers"][0]["azure_service"]
+    plan["containers"][0][f"{provider}_service"] = value
+    assert f"unknown-{provider}-service" in {f.code for f in errors(lint_plan(plan))}
+
+
+def test_storage_account_shape_comes_from_the_azure_service_only():
+    def kind(name, cloud):
+        visual = element_visual({"name": name, "type": "container", "cloud": cloud})
+        return visual.kind if visual else None
+
+    assert kind("Storage Account Inventory API", {"provider": "aws", "service": "Elastic-Container-Service"}) is None
+    assert kind("Files", {"provider": "azure", "service": "Azure-Storage-Accounts"}) == "storage"
 
 
 def test_model_rejects_a_service_outside_the_azure_catalogue():
