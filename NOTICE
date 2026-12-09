@@ -27,3 +27,10 @@ and manifest.json.
   bundled unmodified for creating architecture diagrams; no license file was
   supplied with them. Google Cloud and its product names and icons are
   trademarks of Google LLC. See assets/licenses/GCP-USAGE.md.
+
+- Azure architecture icons, release V25 retrieved 2026-12-09 (assets/azure/,
+  azure-catalog.json). Official download from
+  https://learn.microsoft.com/en-us/azure/architecture/icons/, bundled
+  unmodified for creating architecture diagrams, which Microsoft's terms permit.
+  Microsoft, Azure and the Azure product names and icons are trademarks of the
+  Microsoft group of companies. See assets/licenses/AZURE-USAGE.md.

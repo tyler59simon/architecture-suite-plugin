@@ -58,6 +58,7 @@ npm audit --audit-level=moderate
 | `tools/build_extension_schemas.py` | Generates the versioned extension document schemas. |
 | `tools/setup_assets.py` | Downloads and vendors ELK, Mermaid and other bundled assets (network), then builds `assets/font-embed.woff`, the unhinted subset embedded in SVG. `--font-only` rebuilds only the subset from `font.ttf` (needs `fonttools`, offline). |
 | `tools/setup_gcp_assets.py` | Vendors the Google Cloud icon sets from user-supplied downloads. |
+| `tools/setup_azure_assets.py` | Downloads and vendors the Azure architecture icons (network), or reads a downloaded copy with `--zip`. |
 | `tools/generate_samples.py` | Regenerates `examples/starter-systems`. |
 | `tools/generate_payments_samples.py` | Regenerates `examples/payments`. |
 | `tools/generate_gcp_samples.py` | Regenerates `examples/ride-dispatch`. |
@@ -114,6 +115,16 @@ python tools/generate_gcp_samples.py
 ```
 
 It writes `assets/gcp/modern/` and `assets/gcp/legacy/` (SVG only, unmodified, each named by the first 12 hex characters of its SHA-256, from `tools/asset_names.py`; `setup_assets.py` names AWS icons the same way), `gcp-catalog.json`, `manifest-gcp.json`, `provenance.json` and `manifest.json`. No license file ships with the downloads; see `assets/licenses/GCP-USAGE.md` and re-check the terms before updating.
+
+## Azure icons
+
+The official Azure architecture icons (https://learn.microsoft.com/en-us/azure/architecture/icons/) are vendored by their own script, pinned to one release (`AZURE_RELEASE`):
+
+```bash
+python tools/setup_azure_assets.py [--zip <Azure_Public_Service_Icons_V25.zip>]
+```
+
+It writes `assets/azure/` (SVG only, unmodified, named like the other icons), `azure-catalog.json` (one key per icon name, `Azure-<name>`; a name drawn twice gets a `-<8 hex>` suffix on its second key), the `azure` entry of `provenance.json`, and `manifest.json`. Common names and abbreviations that differ from the icon names are in `AZURE_ALIASES` in `aws.py`. Re-read Microsoft's terms and update `assets/licenses/AZURE-USAGE.md` when changing the release.
 
 ## Documentation site
 

@@ -43,7 +43,7 @@ def test_both_icon_styles_are_vendored_and_safe():
         aws.validate_svg(data)
         assert data == aws.icon_bytes(key, "gcp")
     with pytest.raises(ValueError):
-        aws.catalog("azure")
+        aws.catalog("oracle")
     with pytest.raises(SafetyError):
         aws.icon_bytes("GCP-missing")
 
@@ -206,6 +206,9 @@ def test_gcp_deployment_hierarchy_and_service_validation():
     assert "gcp-service" in {f["code"] for f in validate_model(model)}
     model = ridepulse_model()
     next(e for e in model["elements"] if e.get("cloud"))["cloud"]["provider"] = "azure"
+    assert "azure-service" in {f["code"] for f in validate_model(model)}
+    model = ridepulse_model()
+    next(e for e in model["elements"] if e.get("cloud"))["cloud"]["provider"] = "oracle"
     assert "aws-service" in {f["code"] for f in validate_model(model)}
 
 

@@ -118,12 +118,12 @@ def main():
         },
     }
     previous = ASSETS / "provenance.json"
-    if previous.exists():  # keep the offline-vendored GCP entry
+    if previous.exists():  # keep the GCP and Azure entries their own scripts wrote
         provenance.update(
             {
                 k: v
                 for k, v in json.loads(previous.read_text(encoding="utf-8")).items()
-                if k == "gcp"
+                if k not in provenance
             }
         )
     previous.write_text(json.dumps(provenance, indent=2), encoding="utf-8")

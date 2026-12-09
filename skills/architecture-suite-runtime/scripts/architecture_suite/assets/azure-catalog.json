@@ -1,0 +1,4517 @@
+{
+  "Azure-A": {
+    "category": "other",
+    "file": "dcc1d690bc18.svg",
+    "label": "Azure A",
+    "service_id": "a",
+    "source": "Azure_Public_Service_Icons/Icons/other/10018-icon-service-Azure-A.svg"
+  },
+  "Azure-ABS-Member": {
+    "category": "blockchain",
+    "file": "8743e6dcc451.svg",
+    "label": "ABS Member",
+    "service_id": "absmember",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10374-icon-service-ABS-Member.svg"
+  },
+  "Azure-ACA-Sandboxes": {
+    "category": "new icons",
+    "file": "8607e4337033.svg",
+    "label": "ACA Sandboxes",
+    "service_id": "acasandboxes",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/038647133-icon-service-ACA-Sandboxes.svg"
+  },
+  "Azure-AD-B2C": {
+    "category": "identity",
+    "file": "17491b472303.svg",
+    "label": "Azure AD B2C",
+    "service_id": "adb2c",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10228-icon-service-Azure-AD-B2C.svg"
+  },
+  "Azure-AI-Foundry": {
+    "category": "ai + machine learning",
+    "file": "fab039a771f7.svg",
+    "label": "AI Foundry",
+    "service_id": "aifoundry",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/035746832-icon-service-AI-Foundry.svg"
+  },
+  "Azure-AI-Foundry-IQ": {
+    "category": "ai + machine learning",
+    "file": "245e33416ecc.svg",
+    "label": "Azure AI Foundry IQ",
+    "service_id": "aifoundryiq",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470497-icon-service-Azure-AI-Foundry-IQ.svg"
+  },
+  "Azure-AI-Gateway": {
+    "category": "new icons",
+    "file": "d5177fe8fb6f.svg",
+    "label": "AI Gateway",
+    "service_id": "aigateway",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/037838045-icon-service-AI-Gateway.svg"
+  },
+  "Azure-AI-Manager": {
+    "category": "new icons",
+    "file": "1155627873d0.svg",
+    "label": "AI Manager",
+    "service_id": "aimanager",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/039209793-icon-service-AI-Manager.svg"
+  },
+  "Azure-AI-Studio": {
+    "category": "ai + machine learning",
+    "file": "d8c441accab0.svg",
+    "label": "AI Studio",
+    "service_id": "aistudio",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03513-icon-service-AI-Studio.svg"
+  },
+  "Azure-AI-at-Edge": {
+    "category": "hybrid + multicloud",
+    "file": "7b9a6082ae45.svg",
+    "label": "AI at Edge",
+    "service_id": "aiatedge",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03687-icon-service-AI-at-Edge.svg"
+  },
+  "Azure-AKS-Automatic": {
+    "category": "compute",
+    "file": "c42ebdd48e10.svg",
+    "label": "AKS Automatic",
+    "service_id": "aksautomatic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/03543-icon-service-AKS-Automatic.svg"
+  },
+  "Azure-AKS-Istio": {
+    "category": "other",
+    "file": "08778f14db7d.svg",
+    "label": "AKS Istio",
+    "service_id": "aksistio",
+    "source": "Azure_Public_Service_Icons/Icons/other/03399-icon-service-AKS-Istio.svg"
+  },
+  "Azure-AKS-Network-Policy": {
+    "category": "containers",
+    "file": "e24e5d882b5f.svg",
+    "label": "AKS Network Policy",
+    "service_id": "aksnetworkpolicy",
+    "source": "Azure_Public_Service_Icons/Icons/containers/032487601-icon-service-AKS-Network-Policy.svg"
+  },
+  "Azure-API-Center": {
+    "category": "web",
+    "file": "3a14d20c47cf.svg",
+    "label": "API Center",
+    "service_id": "apicenter",
+    "source": "Azure_Public_Service_Icons/Icons/web/03291-icon-service-API-Center.svg"
+  },
+  "Azure-API-Connections": {
+    "category": "devops",
+    "file": "1b9fd9c3d3c8.svg",
+    "label": "API Connections",
+    "service_id": "apiconnections",
+    "source": "Azure_Public_Service_Icons/Icons/devops/10048-icon-service-API-Connections.svg"
+  },
+  "Azure-API-Management-Services": {
+    "category": "devops",
+    "file": "cf794288575f.svg",
+    "label": "API Management Services",
+    "service_id": "apimanagementservices",
+    "source": "Azure_Public_Service_Icons/Icons/devops/10042-icon-service-API-Management-Services.svg"
+  },
+  "Azure-API-Proxy": {
+    "category": "identity",
+    "file": "714397edcf66.svg",
+    "label": "API Proxy",
+    "service_id": "apiproxy",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02386-icon-service-API-Proxy.svg"
+  },
+  "Azure-API-for-FHIR": {
+    "category": "integration",
+    "file": "d93a0c147f92.svg",
+    "label": "Azure API for FHIR",
+    "service_id": "apiforfhir",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10212-icon-service-Azure-API-for-FHIR.svg"
+  },
+  "Azure-ATM-Multistack": {
+    "category": "networking",
+    "file": "00a65e9f3b3d.svg",
+    "label": "ATM Multistack",
+    "service_id": "atmmultistack",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03460-icon-service-ATM-Multistack.svg"
+  },
+  "Azure-AVS-VM": {
+    "category": "other",
+    "file": "8cc0a9f10830.svg",
+    "label": "AVS VM",
+    "service_id": "avsvm",
+    "source": "Azure_Public_Service_Icons/Icons/other/01846-icon-service-AVS-VM.svg"
+  },
+  "Azure-Access-Point": {
+    "category": "new icons",
+    "file": "7af32e97b31f.svg",
+    "label": "Azure Access Point",
+    "service_id": "accesspoint",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/031193085-icon-service-Azure-Access-Point.svg"
+  },
+  "Azure-Active-Directory-Connect-Health": {
+    "category": "identity",
+    "file": "4b9a592f8d3c.svg",
+    "label": "Active Directory Connect Health",
+    "service_id": "activedirectoryconnecthealth",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10224-icon-service-Active-Directory-Connect-Health.svg"
+  },
+  "Azure-Activity-Log": {
+    "category": "management + governance",
+    "file": "f287313f4d30.svg",
+    "label": "Activity Log",
+    "service_id": "activitylog",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00007-icon-service-Activity-Log.svg"
+  },
+  "Azure-Administrative-Units": {
+    "category": "identity",
+    "file": "2634e1d40383.svg",
+    "label": "Administrative Units",
+    "service_id": "administrativeunits",
+    "source": "Azure_Public_Service_Icons/Icons/identity/00919-icon-service-Administrative-Units.svg"
+  },
+  "Azure-Advisor": {
+    "category": "management + governance",
+    "file": "f2a97cf6149f.svg",
+    "label": "Advisor",
+    "service_id": "advisor",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00003-icon-service-Advisor.svg"
+  },
+  "Azure-Agentic-Web-Apps": {
+    "category": "new icons",
+    "file": "15aa1ed6a936.svg",
+    "label": "Agentic Web Apps",
+    "service_id": "agenticwebapps",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/034296882-icon-service-Agentic-Web-Apps.svg"
+  },
+  "Azure-Alerts": {
+    "category": "management + governance",
+    "file": "7aef6aec8edc.svg",
+    "label": "Alerts",
+    "service_id": "alerts",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00002-icon-service-Alerts.svg"
+  },
+  "Azure-All-Resources": {
+    "category": "general",
+    "file": "c65bddf44068.svg",
+    "label": "All Resources",
+    "service_id": "allresources",
+    "source": "Azure_Public_Service_Icons/Icons/general/10001-icon-service-All-Resources.svg"
+  },
+  "Azure-Analysis-Services": {
+    "category": "analytics",
+    "file": "9525d56f58ef.svg",
+    "label": "Analysis Services",
+    "service_id": "analysisservices",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10148-icon-service-Analysis-Services.svg"
+  },
+  "Azure-Anomaly-Detector": {
+    "category": "ai + machine learning",
+    "file": "cb193d5fcecd.svg",
+    "label": "Anomaly Detector",
+    "service_id": "anomalydetector",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00814-icon-service-Anomaly-Detector.svg"
+  },
+  "Azure-App-Compliance-Automation": {
+    "category": "other",
+    "file": "416183d21e9f.svg",
+    "label": "App Compliance Automation",
+    "service_id": "appcomplianceautomation",
+    "source": "Azure_Public_Service_Icons/Icons/other/03071-icon-service-App-Compliance-Automation.svg"
+  },
+  "Azure-App-Configuration": {
+    "category": "integration",
+    "file": "d39322382b98.svg",
+    "label": "App Configuration",
+    "service_id": "appconfiguration",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10219-icon-service-App-Configuration.svg"
+  },
+  "Azure-App-Registrations": {
+    "category": "identity",
+    "file": "bad6673e7610.svg",
+    "label": "App Registrations",
+    "service_id": "appregistrations",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10232-icon-service-App-Registrations.svg"
+  },
+  "Azure-App-Service-Builder": {
+    "category": "new icons",
+    "file": "8c763d3e1443.svg",
+    "label": "App Service Builder",
+    "service_id": "appservicebuilder",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/039717636-icon-service-App-Service-Builder.svg"
+  },
+  "Azure-App-Service-Certificates": {
+    "category": "app services",
+    "file": "b90934a8b965.svg",
+    "label": "App Service Certificates",
+    "service_id": "appservicecertificates",
+    "source": "Azure_Public_Service_Icons/Icons/app services/00049-icon-service-App-Service-Certificates.svg"
+  },
+  "Azure-App-Service-Domains": {
+    "category": "app services",
+    "file": "76a3bc6f73f4.svg",
+    "label": "App Service Domains",
+    "service_id": "appservicedomains",
+    "source": "Azure_Public_Service_Icons/Icons/app services/00050-icon-service-App-Service-Domains.svg"
+  },
+  "Azure-App-Service-Environments": {
+    "category": "app services",
+    "file": "638fa4da0a1c.svg",
+    "label": "App Service Environments",
+    "service_id": "appserviceenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/app services/10047-icon-service-App-Service-Environments.svg"
+  },
+  "Azure-App-Service-Plans": {
+    "category": "app services",
+    "file": "76763e2d29dc.svg",
+    "label": "App Service Plans",
+    "service_id": "appserviceplans",
+    "source": "Azure_Public_Service_Icons/Icons/app services/00046-icon-service-App-Service-Plans.svg"
+  },
+  "Azure-App-Services": {
+    "category": "app services",
+    "file": "529d83fc8063.svg",
+    "label": "App Services",
+    "service_id": "appservices",
+    "source": "Azure_Public_Service_Icons/Icons/app services/10035-icon-service-App-Services.svg"
+  },
+  "Azure-App-Space": {
+    "category": "web",
+    "file": "b281d177ead4.svg",
+    "label": "App Space",
+    "service_id": "appspace",
+    "source": "Azure_Public_Service_Icons/Icons/web/03397-icon-service-App-Space.svg"
+  },
+  "Azure-App-Space-Component": {
+    "category": "web",
+    "file": "4ee9fc1d7910.svg",
+    "label": "App Space Component",
+    "service_id": "appspacecomponent",
+    "source": "Azure_Public_Service_Icons/Icons/web/03595-icon-service-App-Space-Component.svg"
+  },
+  "Azure-App-Testing": {
+    "category": "developer tools",
+    "file": "1bfdee74c9d7.svg",
+    "label": "Azure App Testing",
+    "service_id": "apptesting",
+    "source": "Azure_Public_Service_Icons/Icons/developer tools/033805167-icon-service-Azure-App-Testing.svg"
+  },
+  "Azure-Applens": {
+    "category": "azure ecosystem",
+    "file": "d59025e44c64.svg",
+    "label": "Applens",
+    "service_id": "applens",
+    "source": "Azure_Public_Service_Icons/Icons/azure ecosystem/02354-icon-service-Applens.svg"
+  },
+  "Azure-Application-Gateway-Containers": {
+    "category": "networking",
+    "file": "46e64663cfc7.svg",
+    "label": "Application Gateway Containers",
+    "service_id": "applicationgatewaycontainers",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03328-icon-service-Application-Gateway-Containers.svg"
+  },
+  "Azure-Application-Gateways": {
+    "category": "networking",
+    "file": "531e668e47cf.svg",
+    "label": "Application Gateways",
+    "service_id": "applicationgateways",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10076-icon-service-Application-Gateways.svg"
+  },
+  "Azure-Application-Group": {
+    "category": "compute",
+    "file": "194da0a9c336.svg",
+    "label": "Application Group",
+    "service_id": "applicationgroup",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00329-icon-service-Application-Group.svg"
+  },
+  "Azure-Application-Insights": {
+    "category": "devops",
+    "file": "36c73dea8b15.svg",
+    "label": "Application Insights",
+    "service_id": "applicationinsights",
+    "source": "Azure_Public_Service_Icons/Icons/devops/00012-icon-service-Application-Insights.svg"
+  },
+  "Azure-Application-Security-Groups": {
+    "category": "security",
+    "file": "006bd4e287d6.svg",
+    "label": "Application Security Groups",
+    "service_id": "applicationsecuritygroups",
+    "source": "Azure_Public_Service_Icons/Icons/security/10244-icon-service-Application-Security-Groups.svg"
+  },
+  "Azure-Applied-AI-Services": {
+    "category": "ai + machine learning",
+    "file": "22d618b352fd.svg",
+    "label": "Azure Applied AI Services",
+    "service_id": "appliedaiservices",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/02749-icon-service-Azure-Applied-AI-Services.svg"
+  },
+  "Azure-Aquila": {
+    "category": "other",
+    "file": "35f098ad3486.svg",
+    "label": "Aquila",
+    "service_id": "aquila",
+    "source": "Azure_Public_Service_Icons/Icons/other/02625-icon-service-Aquila.svg"
+  },
+  "Azure-Arc": {
+    "category": "management + governance",
+    "file": "00f4a57d6e03.svg",
+    "label": "Azure Arc",
+    "service_id": "arc",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00756-icon-service-Azure-Arc.svg"
+  },
+  "Azure-Arc-Data-services": {
+    "category": "other",
+    "file": "63ecf810efdf.svg",
+    "label": "Arc Data services",
+    "service_id": "arcdataservices",
+    "source": "Azure_Public_Service_Icons/Icons/other/02356-icon-service-Arc-Data-services.svg"
+  },
+  "Azure-Arc-Kubernetes": {
+    "category": "hybrid + multicloud",
+    "file": "8bc9a1df41b2.svg",
+    "label": "Arc Kubernetes",
+    "service_id": "arckubernetes",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/01088-icon-service-Arc-Kubernetes.svg"
+  },
+  "Azure-Arc-Machines": {
+    "category": "management + governance",
+    "file": "36eb636c190e.svg",
+    "label": "Arc Machines",
+    "service_id": "arcmachines",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/01710-icon-service-Arc-Machines.svg"
+  },
+  "Azure-Arc-PostgreSQL": {
+    "category": "other",
+    "file": "5beac4ec3add.svg",
+    "label": "Arc PostgreSQL",
+    "service_id": "arcpostgresql",
+    "source": "Azure_Public_Service_Icons/Icons/other/01848-icon-service-Arc-PostgreSQL .svg"
+  },
+  "Azure-Arc-SQL-Managed-Instance": {
+    "category": "other",
+    "file": "28eaa7e25418.svg",
+    "label": "Arc SQL Managed Instance",
+    "service_id": "arcsqlmanagedinstance",
+    "source": "Azure_Public_Service_Icons/Icons/other/01849-icon-service-Arc-SQL-Managed-Instance.svg"
+  },
+  "Azure-Arc-SQL-Server": {
+    "category": "other",
+    "file": "11b53cdfac65.svg",
+    "label": "Arc SQL Server",
+    "service_id": "arcsqlserver",
+    "source": "Azure_Public_Service_Icons/Icons/other/01850-icon-service-Arc-SQL-Server.svg"
+  },
+  "Azure-Auto-Scale": {
+    "category": "monitor",
+    "file": "1b417405c140.svg",
+    "label": "Auto Scale",
+    "service_id": "autoscale",
+    "source": "Azure_Public_Service_Icons/Icons/monitor/10832-icon-service-Auto-Scale.svg"
+  },
+  "Azure-Automanaged-VM": {
+    "category": "compute",
+    "file": "8c4b6da95a91.svg",
+    "label": "Automanaged VM",
+    "service_id": "automanagedvm",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02112-icon-service-Automanaged-VM.svg"
+  },
+  "Azure-Automation-Accounts": {
+    "category": "management + governance",
+    "file": "4ad2825c0248.svg",
+    "label": "Automation Accounts",
+    "service_id": "automationaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00022-icon-service-Automation-Accounts.svg"
+  },
+  "Azure-Availability-Sets": {
+    "category": "compute",
+    "file": "9c2a26c99984.svg",
+    "label": "Availability Sets",
+    "service_id": "availabilitysets",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10025-icon-service-Availability-Sets.svg"
+  },
+  "Azure-AzureAttestation": {
+    "category": "other",
+    "file": "19e38898700c.svg",
+    "label": "AzureAttestation",
+    "service_id": "attestation",
+    "source": "Azure_Public_Service_Icons/Icons/other/10422-icon-service-AzureAttestation.svg"
+  },
+  "Azure-Azurite": {
+    "category": "other",
+    "file": "bb8aaa1f77e7.svg",
+    "label": "Azurite",
+    "service_id": "azurite",
+    "source": "Azure_Public_Service_Icons/Icons/other/02842-icon-service-Azurite.svg"
+  },
+  "Azure-Backlog": {
+    "category": "general",
+    "file": "3cbfa83a364c.svg",
+    "label": "Backlog",
+    "service_id": "backlog",
+    "source": "Azure_Public_Service_Icons/Icons/general/10853-icon-service-Backlog.svg"
+  },
+  "Azure-Backup-Center": {
+    "category": "other",
+    "file": "359d04ca375e.svg",
+    "label": "Azure Backup Center",
+    "service_id": "backupcenter",
+    "source": "Azure_Public_Service_Icons/Icons/other/02360-icon-service-Azure-Backup-Center.svg"
+  },
+  "Azure-Backup-Vault": {
+    "category": "other",
+    "file": "932c4eba9a66.svg",
+    "label": "Backup Vault",
+    "service_id": "backupvault",
+    "source": "Azure_Public_Service_Icons/Icons/other/02361-icon-service-Backup-Vault.svg"
+  },
+  "Azure-Bare-Metal-Infrastructure": {
+    "category": "other",
+    "file": "c5dac049f536.svg",
+    "label": "Bare Metal Infrastructure",
+    "service_id": "baremetalinfrastructure",
+    "source": "Azure_Public_Service_Icons/Icons/other/02561-icon-service-Bare-Metal-Infrastructure.svg"
+  },
+  "Azure-Bastions": {
+    "category": "networking",
+    "file": "7d3c33e355b9.svg",
+    "label": "Bastions",
+    "service_id": "bastions",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02422-icon-service-Bastions.svg"
+  },
+  "Azure-Batch-AI": {
+    "category": "ai + machine learning",
+    "file": "b5b06cf2d778.svg",
+    "label": "Batch AI",
+    "service_id": "batchai",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00028-icon-service-Batch-AI.svg"
+  },
+  "Azure-Batch-Accounts": {
+    "category": "compute",
+    "file": "1868b4c6597d.svg",
+    "label": "Batch Accounts",
+    "service_id": "batchaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10031-icon-service-Batch-Accounts.svg"
+  },
+  "Azure-Biz-Talk": {
+    "category": "general",
+    "file": "99b305a3956d.svg",
+    "label": "Biz Talk",
+    "service_id": "biztalk",
+    "source": "Azure_Public_Service_Icons/Icons/general/10779-icon-service-Biz-Talk.svg"
+  },
+  "Azure-Blob-Block": {
+    "category": "general",
+    "file": "649cdb593d0c.svg",
+    "label": "Blob Block",
+    "service_id": "blobblock",
+    "source": "Azure_Public_Service_Icons/Icons/general/10780-icon-service-Blob-Block.svg"
+  },
+  "Azure-Blob-Page": {
+    "category": "general",
+    "file": "a3d472f9874a.svg",
+    "label": "Blob Page",
+    "service_id": "blobpage",
+    "source": "Azure_Public_Service_Icons/Icons/general/10781-icon-service-Blob-Page.svg"
+  },
+  "Azure-Blockchain-Applications": {
+    "category": "blockchain",
+    "file": "027428c879ce.svg",
+    "label": "Blockchain Applications",
+    "service_id": "blockchainapplications",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10210-icon-service-Blockchain-Applications.svg"
+  },
+  "Azure-Blockchain-Service": {
+    "category": "blockchain",
+    "file": "1c58be04de65.svg",
+    "label": "Azure Blockchain Service",
+    "service_id": "blockchainservice",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10366-icon-service-Azure-Blockchain-Service.svg"
+  },
+  "Azure-Blueprints": {
+    "category": "management + governance",
+    "file": "a33b5e301b93.svg",
+    "label": "Blueprints",
+    "service_id": "blueprints",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00006-icon-service-Blueprints.svg"
+  },
+  "Azure-Bonsai": {
+    "category": "ai + machine learning",
+    "file": "e9e954c90575.svg",
+    "label": "Bonsai",
+    "service_id": "bonsai",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03337-icon-service-Bonsai.svg"
+  },
+  "Azure-Bot-Services": {
+    "category": "ai + machine learning",
+    "file": "df1d3d5d84d2.svg",
+    "label": "Bot Services",
+    "service_id": "botservices",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10165-icon-service-Bot-Services.svg"
+  },
+  "Azure-Branch": {
+    "category": "general",
+    "file": "e7a7abca6ffc.svg",
+    "label": "Branch",
+    "service_id": "branch",
+    "source": "Azure_Public_Service_Icons/Icons/general/10782-icon-service-Branch.svg"
+  },
+  "Azure-Breeze": {
+    "category": "other",
+    "file": "13778daa736f.svg",
+    "label": "Breeze",
+    "service_id": "breeze",
+    "source": "Azure_Public_Service_Icons/Icons/other/03633-icon-service-Breeze.svg"
+  },
+  "Azure-Browser": {
+    "category": "general",
+    "file": "d08afad9e64b.svg",
+    "label": "Browser",
+    "service_id": "browser",
+    "source": "Azure_Public_Service_Icons/Icons/general/10783-icon-service-Browser.svg"
+  },
+  "Azure-Bug": {
+    "category": "general",
+    "file": "9496e9187243.svg",
+    "label": "Bug",
+    "service_id": "bug",
+    "source": "Azure_Public_Service_Icons/Icons/general/10784-icon-service-Bug.svg"
+  },
+  "Azure-Builds": {
+    "category": "general",
+    "file": "2c4b96fed767.svg",
+    "label": "Builds",
+    "service_id": "builds",
+    "source": "Azure_Public_Service_Icons/Icons/general/10785-icon-service-Builds.svg"
+  },
+  "Azure-Business-Process-Tracking": {
+    "category": "integration",
+    "file": "52b728635453.svg",
+    "label": "Business Process Tracking",
+    "service_id": "businessprocesstracking",
+    "source": "Azure_Public_Service_Icons/Icons/integration/03637-icon-service-Business-Process-Tracking.svg"
+  },
+  "Azure-CDN-Profiles": {
+    "category": "app services",
+    "file": "ca24db4a41eb.svg",
+    "label": "CDN Profiles",
+    "service_id": "cdnprofiles",
+    "source": "Azure_Public_Service_Icons/Icons/app services/00056-icon-service-CDN-Profiles.svg"
+  },
+  "Azure-Cache": {
+    "category": "general",
+    "file": "4c6ffb398bd5.svg",
+    "label": "Cache",
+    "service_id": "cache",
+    "source": "Azure_Public_Service_Icons/Icons/general/10786-icon-service-Cache.svg"
+  },
+  "Azure-Cache-Redis": {
+    "category": "databases",
+    "file": "39a62e5d2c57.svg",
+    "label": "Cache Redis",
+    "service_id": "cacheredis",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10137-icon-service-Cache-Redis.svg"
+  },
+  "Azure-Capacity-Reservation-Groups": {
+    "category": "other",
+    "file": "d8e1b872c983.svg",
+    "label": "Capacity Reservation Groups",
+    "service_id": "capacityreservationgroups",
+    "source": "Azure_Public_Service_Icons/Icons/other/02732-icon-service-Capacity-Reservation-Groups.svg"
+  },
+  "Azure-Center-for-SAP": {
+    "category": "other",
+    "file": "7861acd7288a.svg",
+    "label": "Azure Center for SAP",
+    "service_id": "centerforsap",
+    "source": "Azure_Public_Service_Icons/Icons/other/03090-icon-service-Azure-Center-for-SAP.svg"
+  },
+  "Azure-Central-Service-Instance-For-SAP": {
+    "category": "other",
+    "file": "d6ac52d7ccb4.svg",
+    "label": "Central Service Instance For SAP",
+    "service_id": "centralserviceinstanceforsap",
+    "source": "Azure_Public_Service_Icons/Icons/other/03092-icon-service-Central-Service-Instance-For-SAP.svg"
+  },
+  "Azure-Ceres": {
+    "category": "other",
+    "file": "05280c9ce5f4.svg",
+    "label": "Ceres",
+    "service_id": "ceres",
+    "source": "Azure_Public_Service_Icons/Icons/other/02828-icon-service-Ceres.svg"
+  },
+  "Azure-Change-Analysis": {
+    "category": "devops",
+    "file": "12d44337d096.svg",
+    "label": "Change Analysis",
+    "service_id": "changeanalysis",
+    "source": "Azure_Public_Service_Icons/Icons/devops/00563-icon-service-Change-Analysis.svg"
+  },
+  "Azure-Chaos-Studio": {
+    "category": "other",
+    "file": "55e343f15b23.svg",
+    "label": "Azure Chaos Studio",
+    "service_id": "chaosstudio",
+    "source": "Azure_Public_Service_Icons/Icons/other/02223-icon-service-Azure-Chaos-Studio.svg"
+  },
+  "Azure-Client-Apps": {
+    "category": "intune",
+    "file": "b9f0ba5746b3.svg",
+    "label": "Client Apps",
+    "service_id": "clientapps",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10331-icon-service-Client-Apps.svg"
+  },
+  "Azure-Cloud-Services-(Classic)": {
+    "category": "compute",
+    "file": "e3e3e9516022.svg",
+    "label": "Cloud Services (Classic)",
+    "service_id": "cloudservicesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10030-icon-service-Cloud-Services-(Classic).svg"
+  },
+  "Azure-Cloud-Services-(extended-support)": {
+    "category": "other",
+    "file": "ed0c581a2f42.svg",
+    "label": "Cloud Services (extended support)",
+    "service_id": "cloudservicesextendedsupport",
+    "source": "Azure_Public_Service_Icons/Icons/other/02505-icon-service-Cloud-Services-(extended-support).svg"
+  },
+  "Azure-Cloud-Shell": {
+    "category": "other",
+    "file": "88fab60bd377.svg",
+    "label": "Azure Cloud Shell",
+    "service_id": "cloudshell",
+    "source": "Azure_Public_Service_Icons/Icons/other/00559-icon-service-Azure-Cloud-Shell.svg"
+  },
+  "Azure-CloudTest": {
+    "category": "devops",
+    "file": "e300d3171cd0.svg",
+    "label": "CloudTest",
+    "service_id": "cloudtest",
+    "source": "Azure_Public_Service_Icons/Icons/devops/02373-icon-service-CloudTest.svg"
+  },
+  "Azure-Code": {
+    "category": "general",
+    "file": "a64b839802f7.svg",
+    "label": "Code",
+    "service_id": "code",
+    "source": "Azure_Public_Service_Icons/Icons/general/10787-icon-service-Code.svg"
+  },
+  "Azure-Code-Optimization": {
+    "category": "devops",
+    "file": "27dd2586d586.svg",
+    "label": "Code Optimization",
+    "service_id": "codeoptimization",
+    "source": "Azure_Public_Service_Icons/Icons/devops/03455-icon-service-Code-Optimization.svg"
+  },
+  "Azure-Cognitive-Search": {
+    "category": "ai + machine learning",
+    "file": "f7af1213ce08.svg",
+    "label": "Cognitive Search",
+    "service_id": "cognitivesearch",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10044-icon-service-Cognitive-Search.svg"
+  },
+  "Azure-Cognitive-Services": {
+    "category": "ai + machine learning",
+    "file": "7f1d2831085f.svg",
+    "label": "Cognitive Services",
+    "service_id": "cognitiveservices",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10162-icon-service-Cognitive-Services.svg"
+  },
+  "Azure-Cognitive-Services-Decisions": {
+    "category": "ai + machine learning",
+    "file": "00b200e6f12d.svg",
+    "label": "Cognitive Services Decisions",
+    "service_id": "cognitiveservicesdecisions",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03173-icon-service-Cognitive-Services-Decisions.svg"
+  },
+  "Azure-Collaborative-Service": {
+    "category": "azure ecosystem",
+    "file": "d1e8b3b8f8e2.svg",
+    "label": "Collaborative Service",
+    "service_id": "collaborativeservice",
+    "source": "Azure_Public_Service_Icons/Icons/azure ecosystem/01038-icon-service-Collaborative-Service.svg"
+  },
+  "Azure-Commit": {
+    "category": "general",
+    "file": "b265758c3e5c.svg",
+    "label": "Commit",
+    "service_id": "commit",
+    "source": "Azure_Public_Service_Icons/Icons/general/10788-icon-service-Commit.svg"
+  },
+  "Azure-Communication-Services": {
+    "category": "other",
+    "file": "ce7efbd63d45.svg",
+    "label": "Azure Communication Services",
+    "service_id": "communicationservices",
+    "source": "Azure_Public_Service_Icons/Icons/other/00968-icon-service-Azure-Communication-Services.svg"
+  },
+  "Azure-Communications-Gateway": {
+    "category": "networking",
+    "file": "6562d42be003.svg",
+    "label": "Azure Communications Gateway",
+    "service_id": "communicationsgateway",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03311-icon-service-Azure-Communications-Gateway.svg"
+  },
+  "Azure-Community-Images": {
+    "category": "other",
+    "file": "b904ad56833c.svg",
+    "label": "Community Images",
+    "service_id": "communityimages",
+    "source": "Azure_Public_Service_Icons/Icons/other/02865-icon-service-Community-Images.svg"
+  },
+  "Azure-Compliance": {
+    "category": "management + governance",
+    "file": "761466138e3c.svg",
+    "label": "Compliance",
+    "service_id": "compliance",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00011-icon-service-Compliance.svg"
+  },
+  "Azure-Compliance-Center": {
+    "category": "other",
+    "file": "fc321deb9f37.svg",
+    "label": "Compliance Center",
+    "service_id": "compliancecenter",
+    "source": "Azure_Public_Service_Icons/Icons/other/02931-icon-service-Compliance-Center.svg"
+  },
+  "Azure-Compute-Fleet": {
+    "category": "compute",
+    "file": "440f40f5b40d.svg",
+    "label": "Compute Fleet",
+    "service_id": "computefleet",
+    "source": "Azure_Public_Service_Icons/Icons/compute/03487-icon-service-Compute-Fleet.svg"
+  },
+  "Azure-Compute-Galleries": {
+    "category": "compute",
+    "file": "4d7b7c107b92.svg",
+    "label": "Azure Compute Galleries",
+    "service_id": "computegalleries",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02864-icon-service-Azure-Compute-Galleries.svg"
+  },
+  "Azure-Computer-Vision": {
+    "category": "ai + machine learning",
+    "file": "e8c8ac48a0b5.svg",
+    "label": "Computer Vision",
+    "service_id": "computervision",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00792-icon-service-Computer-Vision.svg"
+  },
+  "Azure-Conditional-Access": {
+    "category": "security",
+    "file": "a2b134ba1ea7.svg",
+    "label": "Conditional Access",
+    "service_id": "conditionalaccess",
+    "source": "Azure_Public_Service_Icons/Icons/security/10233-icon-service-Conditional-Access.svg"
+  },
+  "Azure-Confidential-Clean-Rooms": {
+    "category": "new icons",
+    "file": "4cba42b3160c.svg",
+    "label": "Azure Confidential Clean Rooms",
+    "service_id": "confidentialcleanrooms",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/036687350-icon-service-Azure-Confidential-Clean-Rooms.svg"
+  },
+  "Azure-Confidential-Ledgers": {
+    "category": "other",
+    "file": "2e619bc49bb4.svg",
+    "label": "Confidential Ledgers",
+    "service_id": "confidentialledgers",
+    "source": "Azure_Public_Service_Icons/Icons/other/02668-icon-service-Confidential-Ledgers.svg"
+  },
+  "Azure-Connected-Cache": {
+    "category": "networking",
+    "file": "c50cd1d63afa.svg",
+    "label": "Connected Cache",
+    "service_id": "connectedcache",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02509-icon-service-Connected-Cache.svg"
+  },
+  "Azure-Connected-Vehicle-Platform": {
+    "category": "other",
+    "file": "72219b78f1c3.svg",
+    "label": "Connected Vehicle Platform",
+    "service_id": "connectedvehicleplatform",
+    "source": "Azure_Public_Service_Icons/Icons/other/02573-icon-service-Connected-Vehicle-Platform.svg"
+  },
+  "Azure-Connections": {
+    "category": "networking",
+    "file": "5a6783188564.svg",
+    "label": "Connections",
+    "service_id": "connections",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10081-icon-service-Connections.svg"
+  },
+  "Azure-Consortium": {
+    "category": "blockchain",
+    "file": "7dea1f957673.svg",
+    "label": "Consortium",
+    "service_id": "consortium",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10375-icon-service-Consortium.svg"
+  },
+  "Azure-Consumption-Commitment": {
+    "category": "other",
+    "file": "495eb778565d.svg",
+    "label": "Azure Consumption Commitment",
+    "service_id": "consumptioncommitment",
+    "source": "Azure_Public_Service_Icons/Icons/other/03495-icon-service-Azure-Consumption-Commitment.svg"
+  },
+  "Azure-Container-Apps-Environments": {
+    "category": "other",
+    "file": "3cf4ba9242e3.svg",
+    "label": "Container Apps Environments",
+    "service_id": "containerappsenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/other/02989-icon-service-Container-Apps-Environments.svg"
+  },
+  "Azure-Container-Instances": {
+    "category": "compute",
+    "file": "7d8c8ebd6a29.svg",
+    "label": "Container Instances",
+    "service_id": "containerinstances",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10104-icon-service-Container-Instances.svg"
+  },
+  "Azure-Container-Registries": {
+    "category": "containers",
+    "file": "c134b0a442f2.svg",
+    "label": "Container Registries",
+    "service_id": "containerregistries",
+    "source": "Azure_Public_Service_Icons/Icons/containers/10105-icon-service-Container-Registries.svg"
+  },
+  "Azure-Container-Services-(Deprecated)": {
+    "category": "compute",
+    "file": "81954a481503.svg",
+    "label": "Container Services (Deprecated)",
+    "service_id": "containerservicesdeprecated",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10049-icon-service-Container-Services-(Deprecated).svg"
+  },
+  "Azure-Container-Storage": {
+    "category": "containers",
+    "file": "f51f92281a2b.svg",
+    "label": "Azure Container Storage",
+    "service_id": "containerstorage",
+    "source": "Azure_Public_Service_Icons/Icons/containers/03401-icon-service-Azure-Container-Storage.svg"
+  },
+  "Azure-Content-Moderators": {
+    "category": "ai + machine learning",
+    "file": "180d3833772f.svg",
+    "label": "Content Moderators",
+    "service_id": "contentmoderators",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00795-icon-service-Content-Moderators.svg"
+  },
+  "Azure-Content-Safety": {
+    "category": "ai + machine learning",
+    "file": "b684188aefa0.svg",
+    "label": "Content Safety",
+    "service_id": "contentsafety",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03390-icon-service-Content-Safety.svg"
+  },
+  "Azure-Controls": {
+    "category": "general",
+    "file": "a19a023025d8.svg",
+    "label": "Controls",
+    "service_id": "controls",
+    "source": "Azure_Public_Service_Icons/Icons/general/10789-icon-service-Controls.svg"
+  },
+  "Azure-Controls-Horizontal": {
+    "category": "general",
+    "file": "fb11fad4d944.svg",
+    "label": "Controls Horizontal",
+    "service_id": "controlshorizontal",
+    "source": "Azure_Public_Service_Icons/Icons/general/10790-icon-service-Controls-Horizontal.svg"
+  },
+  "Azure-Cosmos-DB": {
+    "category": "databases",
+    "file": "b6f1f2afac15.svg",
+    "label": "Azure Cosmos DB",
+    "service_id": "cosmosdb",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10121-icon-service-Azure-Cosmos-DB.svg"
+  },
+  "Azure-Cost-Alerts": {
+    "category": "general",
+    "file": "44df8da2c3dc.svg",
+    "label": "Cost Alerts",
+    "service_id": "costalerts",
+    "source": "Azure_Public_Service_Icons/Icons/general/10791-icon-service-Cost-Alerts.svg"
+  },
+  "Azure-Cost-Analysis": {
+    "category": "general",
+    "file": "ee4fde704da0.svg",
+    "label": "Cost Analysis",
+    "service_id": "costanalysis",
+    "source": "Azure_Public_Service_Icons/Icons/general/10792-icon-service-Cost-Analysis.svg"
+  },
+  "Azure-Cost-Budgets": {
+    "category": "general",
+    "file": "6a008c26c892.svg",
+    "label": "Cost Budgets",
+    "service_id": "costbudgets",
+    "source": "Azure_Public_Service_Icons/Icons/general/10793-icon-service-Cost-Budgets.svg"
+  },
+  "Azure-Cost-Export": {
+    "category": "other",
+    "file": "fd968998c3c3.svg",
+    "label": "Cost Export",
+    "service_id": "costexport",
+    "source": "Azure_Public_Service_Icons/Icons/other/00913-icon-service-Cost-Export.svg"
+  },
+  "Azure-Cost-Management": {
+    "category": "general",
+    "file": "2eea56741367.svg",
+    "label": "Cost Management",
+    "service_id": "costmanagement",
+    "source": "Azure_Public_Service_Icons/Icons/general/10019-icon-service-Cost-Management.svg"
+  },
+  "Azure-Cost-Management-and-Billing": {
+    "category": "general",
+    "file": "b44611f260bf.svg",
+    "label": "Cost Management and Billing",
+    "service_id": "costmanagementandbilling",
+    "source": "Azure_Public_Service_Icons/Icons/general/00004-icon-service-Cost-Management-and-Billing.svg"
+  },
+  "Azure-Counter": {
+    "category": "general",
+    "file": "e910ec12be9f.svg",
+    "label": "Counter",
+    "service_id": "counter",
+    "source": "Azure_Public_Service_Icons/Icons/general/10794-icon-service-Counter.svg"
+  },
+  "Azure-Cubes": {
+    "category": "general",
+    "file": "efea6c2d4c1c.svg",
+    "label": "Cubes",
+    "service_id": "cubes",
+    "source": "Azure_Public_Service_Icons/Icons/general/10795-icon-service-Cubes.svg"
+  },
+  "Azure-Custom-IP-Prefix": {
+    "category": "other",
+    "file": "0a220aa12c5e.svg",
+    "label": "Custom IP Prefix",
+    "service_id": "customipprefix",
+    "source": "Azure_Public_Service_Icons/Icons/other/02654-icon-service-Custom-IP-Prefix.svg"
+  },
+  "Azure-Custom-Vision": {
+    "category": "ai + machine learning",
+    "file": "de7d40451f25.svg",
+    "label": "Custom Vision",
+    "service_id": "customvision",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00793-icon-service-Custom-Vision.svg"
+  },
+  "Azure-Customer-Lockbox-for-Microsoft-Azure": {
+    "category": "management + governance",
+    "file": "c9a8ce5ea2b3.svg",
+    "label": "Customer Lockbox for Microsoft Azure",
+    "service_id": "customerlockboxformicrosoftazure",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10314-icon-service-Customer-Lockbox-for-Microsoft-Azure.svg"
+  },
+  "Azure-DDoS-Custom-Policy": {
+    "category": "new icons",
+    "file": "0ad1adc2d470.svg",
+    "label": "DDoS Custom Policy",
+    "service_id": "ddoscustompolicy",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/035556610-icon-service-DDoS-Custom-Policy.svg"
+  },
+  "Azure-DDoS-Protection-Plans": {
+    "category": "networking",
+    "file": "6ac2a54b00df.svg",
+    "label": "DDoS Protection Plans",
+    "service_id": "ddosprotectionplans",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10072-icon-service-DDoS-Protection-Plans.svg"
+  },
+  "Azure-DNS-Multistack": {
+    "category": "networking",
+    "file": "853c34df6656.svg",
+    "label": "DNS Multistack",
+    "service_id": "dnsmultistack",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03459-icon-service-DNS-Multistack.svg"
+  },
+  "Azure-DNS-Private-Resolver": {
+    "category": "networking",
+    "file": "990d109df8ba.svg",
+    "label": "DNS Private Resolver",
+    "service_id": "dnsprivateresolver",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02882-icon-service-DNS-Private-Resolver.svg"
+  },
+  "Azure-DNS-Security-Policy": {
+    "category": "networking",
+    "file": "3d942b738485.svg",
+    "label": "DNS Security Policy",
+    "service_id": "dnssecuritypolicy",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03368-icon-service-DNS-Security-Policy.svg"
+  },
+  "Azure-DNS-Zones": {
+    "category": "networking",
+    "file": "e6aaa1380e97.svg",
+    "label": "DNS Zones",
+    "service_id": "dnszones",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10064-icon-service-DNS-Zones.svg"
+  },
+  "Azure-Dashboard": {
+    "category": "general",
+    "file": "02d8bbfea856.svg",
+    "label": "Dashboard",
+    "service_id": "dashboard",
+    "source": "Azure_Public_Service_Icons/Icons/general/10015-icon-service-Dashboard.svg"
+  },
+  "Azure-Dashboard-Hub": {
+    "category": "other",
+    "file": "5f7a6ce41e1e.svg",
+    "label": "Dashboard Hub",
+    "service_id": "dashboardhub",
+    "source": "Azure_Public_Service_Icons/Icons/other/01757-icon-service-Dashboard-Hub.svg"
+  },
+  "Azure-Data-Box": {
+    "category": "migrate",
+    "file": "ce556a00f862.svg",
+    "label": "Data Box",
+    "service_id": "databox",
+    "source": "Azure_Public_Service_Icons/Icons/migrate/10094-icon-service-Data-Box.svg"
+  },
+  "Azure-Data-Catalog": {
+    "category": "integration",
+    "file": "6c65d56c007e.svg",
+    "label": "Azure Data Catalog",
+    "service_id": "datacatalog",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10216-icon-service-Azure-Data-Catalog.svg"
+  },
+  "Azure-Data-Collection-Rules": {
+    "category": "other",
+    "file": "aaa1540f3c07.svg",
+    "label": "Data Collection Rules",
+    "service_id": "datacollectionrules",
+    "source": "Azure_Public_Service_Icons/Icons/other/01857-icon-service-Data-Collection-Rules.svg"
+  },
+  "Azure-Data-Explorer-Clusters": {
+    "category": "analytics",
+    "file": "9095fd99f805.svg",
+    "label": "Azure Data Explorer Clusters",
+    "service_id": "dataexplorerclusters",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10145-icon-service-Azure-Data-Explorer-Clusters.svg"
+  },
+  "Azure-Data-Factories": {
+    "category": "analytics",
+    "file": "a16a9c345c72.svg",
+    "label": "Data Factories",
+    "service_id": "datafactories",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10126-icon-service-Data-Factories.svg"
+  },
+  "Azure-Data-Lake-Analytics": {
+    "category": "analytics",
+    "file": "3253d64b9cc9.svg",
+    "label": "Data Lake Analytics",
+    "service_id": "datalakeanalytics",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10143-icon-service-Data-Lake-Analytics.svg"
+  },
+  "Azure-Data-Lake-Storage-Gen1": {
+    "category": "storage",
+    "file": "cee7e200b3a6.svg",
+    "label": "Data Lake Storage Gen1",
+    "service_id": "datalakestoragegen1",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10090-icon-service-Data-Lake-Storage-Gen1.svg"
+  },
+  "Azure-Data-Lake-Store-Gen1": {
+    "category": "analytics",
+    "file": "49ee2df4b142.svg",
+    "label": "Data Lake Store Gen1",
+    "service_id": "datalakestoregen1",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10150-icon-service-Data-Lake-Store-Gen1.svg"
+  },
+  "Azure-Data-Share-Invitations": {
+    "category": "storage",
+    "file": "77fc01d5f509.svg",
+    "label": "Data Share Invitations",
+    "service_id": "datashareinvitations",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10097-icon-service-Data-Share-Invitations.svg"
+  },
+  "Azure-Data-Shares": {
+    "category": "storage",
+    "file": "2e67fc8ee370.svg",
+    "label": "Data Shares",
+    "service_id": "datashares",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10098-icon-service-Data-Shares.svg"
+  },
+  "Azure-Data-Sharing": {
+    "category": "new icons",
+    "file": "e386a907ebef.svg",
+    "label": "Azure Data Sharing",
+    "service_id": "datasharing",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/035824068-icon-service-Azure-Data-Sharing.svg"
+  },
+  "Azure-Data-Transfer": {
+    "category": "new icons",
+    "file": "7dc706bbdba8.svg",
+    "label": "Azure Data Transfer",
+    "service_id": "datatransfer",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/033740592-icon-service-Azure-Data-Transfer.svg"
+  },
+  "Azure-Data-Virtualization": {
+    "category": "storage",
+    "file": "b672bc031d73.svg",
+    "label": "Data Virtualization",
+    "service_id": "datavirtualization",
+    "source": "Azure_Public_Service_Icons/Icons/storage/029203566-icon-service-Data-Virtualization.svg"
+  },
+  "Azure-Database-Instance-For-SAP": {
+    "category": "other",
+    "file": "a001f9ec7c2c.svg",
+    "label": "Database Instance For SAP",
+    "service_id": "databaseinstanceforsap",
+    "source": "Azure_Public_Service_Icons/Icons/other/03175-icon-service-Database-Instance-For-SAP.svg"
+  },
+  "Azure-Database-MariaDB-Server": {
+    "category": "databases",
+    "file": "a2c81a54e0ae.svg",
+    "label": "Azure Database MariaDB Server",
+    "service_id": "databasemariadbserver",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10123-icon-service-Azure-Database-MariaDB-Server.svg"
+  },
+  "Azure-Database-Migration-Services": {
+    "category": "databases",
+    "file": "b1bdd74c9806.svg",
+    "label": "Azure Database Migration Services",
+    "service_id": "databasemigrationservices",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10133-icon-service-Azure-Database-Migration-Services.svg"
+  },
+  "Azure-Database-MySQL-Server": {
+    "category": "databases",
+    "file": "c04e7d46a45d.svg",
+    "label": "Azure Database MySQL Server",
+    "service_id": "databasemysqlserver",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10122-icon-service-Azure-Database-MySQL-Server.svg"
+  },
+  "Azure-Database-PostgreSQL-Server": {
+    "category": "databases",
+    "file": "8232e8ecfbd6.svg",
+    "label": "Azure Database PostgreSQL Server",
+    "service_id": "databasepostgresqlserver",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10131-icon-service-Azure-Database-PostgreSQL-Server.svg"
+  },
+  "Azure-Database-PostgreSQL-Server-Group": {
+    "category": "databases",
+    "file": "f8a66f5ef6e0.svg",
+    "label": "Azure Database PostgreSQL Server Group",
+    "service_id": "databasepostgresqlservergroup",
+    "source": "Azure_Public_Service_Icons/Icons/databases/02827-icon-service-Azure-Database-PostgreSQL-Server-Group.svg"
+  },
+  "Azure-Databox-Gateway": {
+    "category": "integration",
+    "file": "e028ce34e1eb.svg",
+    "label": "Azure Databox Gateway",
+    "service_id": "databoxgateway",
+    "source": "Azure_Public_Service_Icons/Icons/integration/00691-icon-service-Azure-Databox-Gateway.svg"
+  },
+  "Azure-Databricks": {
+    "category": "analytics",
+    "file": "ea499005b9f8.svg",
+    "label": "Azure Databricks",
+    "service_id": "databricks",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10787-icon-service-Azure-Databricks.svg"
+  },
+  "Azure-Dedicated-HSM": {
+    "category": "other",
+    "file": "3b54fedd8354.svg",
+    "label": "Dedicated HSM",
+    "service_id": "dedicatedhsm",
+    "source": "Azure_Public_Service_Icons/Icons/other/02322-icon-service-Dedicated-HSM.svg"
+  },
+  "Azure-Defender-CM-Local-Manager": {
+    "category": "other",
+    "file": "1f58274af760.svg",
+    "label": "Defender CM Local Manager",
+    "service_id": "defendercmlocalmanager",
+    "source": "Azure_Public_Service_Icons/Icons/other/03402-icon-service-Defender-CM-Local-Manager.svg"
+  },
+  "Azure-Defender-DCS-Controller": {
+    "category": "other",
+    "file": "4a7712358ae7.svg",
+    "label": "Defender DCS Controller",
+    "service_id": "defenderdcscontroller",
+    "source": "Azure_Public_Service_Icons/Icons/other/03412-icon-service-Defender-DCS-Controller.svg"
+  },
+  "Azure-Defender-Distributer-Control-System": {
+    "category": "other",
+    "file": "1845c834e518.svg",
+    "label": "Defender Distributer Control System",
+    "service_id": "defenderdistributercontrolsystem",
+    "source": "Azure_Public_Service_Icons/Icons/other/03413-icon-service-Defender-Distributer-Control-System.svg"
+  },
+  "Azure-Defender-Engineering-Station": {
+    "category": "other",
+    "file": "fdd69bcb7635.svg",
+    "label": "Defender Engineering Station",
+    "service_id": "defenderengineeringstation",
+    "source": "Azure_Public_Service_Icons/Icons/other/03414-icon-service-Defender-Engineering-Station.svg"
+  },
+  "Azure-Defender-External-Management": {
+    "category": "other",
+    "file": "2948f11cab24.svg",
+    "label": "Defender External Management",
+    "service_id": "defenderexternalmanagement",
+    "source": "Azure_Public_Service_Icons/Icons/other/03403-icon-service-Defender-External-Management.svg"
+  },
+  "Azure-Defender-Freezer-Monitor": {
+    "category": "other",
+    "file": "8ca6cca43a24.svg",
+    "label": "Defender Freezer Monitor",
+    "service_id": "defenderfreezermonitor",
+    "source": "Azure_Public_Service_Icons/Icons/other/03404-icon-service-Defender-Freezer-Monitor.svg"
+  },
+  "Azure-Defender-HMI": {
+    "category": "other",
+    "file": "f7706e44d51e.svg",
+    "label": "Defender HMI",
+    "service_id": "defenderhmi",
+    "source": "Azure_Public_Service_Icons/Icons/other/03406-icon-service-Defender-HMI.svg"
+  },
+  "Azure-Defender-Historian": {
+    "category": "other",
+    "file": "9155f435aa35.svg",
+    "label": "Defender Historian",
+    "service_id": "defenderhistorian",
+    "source": "Azure_Public_Service_Icons/Icons/other/03405-icon-service-Defender-Historian.svg"
+  },
+  "Azure-Defender-Industrial-Packaging-System": {
+    "category": "other",
+    "file": "e98d68296a8a.svg",
+    "label": "Defender Industrial Packaging System",
+    "service_id": "defenderindustrialpackagingsystem",
+    "source": "Azure_Public_Service_Icons/Icons/other/03415-icon-service-Defender-Industrial-Packaging-System.svg"
+  },
+  "Azure-Defender-Industrial-Printer": {
+    "category": "other",
+    "file": "3ac6060db848.svg",
+    "label": "Defender Industrial Printer",
+    "service_id": "defenderindustrialprinter",
+    "source": "Azure_Public_Service_Icons/Icons/other/03416-icon-service-Defender-Industrial-Printer.svg"
+  },
+  "Azure-Defender-Industrial-Robot": {
+    "category": "other",
+    "file": "601ccf5478f7.svg",
+    "label": "Defender Industrial Robot",
+    "service_id": "defenderindustrialrobot",
+    "source": "Azure_Public_Service_Icons/Icons/other/03418-icon-service-Defender-Industrial-Robot.svg"
+  },
+  "Azure-Defender-Industrial-Scale-System": {
+    "category": "other",
+    "file": "040b426dd973.svg",
+    "label": "Defender Industrial Scale System",
+    "service_id": "defenderindustrialscalesystem",
+    "source": "Azure_Public_Service_Icons/Icons/other/03417-icon-service-Defender-Industrial-Scale-System.svg"
+  },
+  "Azure-Defender-Marquee": {
+    "category": "other",
+    "file": "083141dbb24e.svg",
+    "label": "Defender Marquee",
+    "service_id": "defendermarquee",
+    "source": "Azure_Public_Service_Icons/Icons/other/03407-icon-service-Defender-Marquee.svg"
+  },
+  "Azure-Defender-Meter": {
+    "category": "other",
+    "file": "4d6e162e1d60.svg",
+    "label": "Defender Meter",
+    "service_id": "defendermeter",
+    "source": "Azure_Public_Service_Icons/Icons/other/03419-icon-service-Defender-Meter.svg"
+  },
+  "Azure-Defender-PLC": {
+    "category": "other",
+    "file": "fe1a74179ef5.svg",
+    "label": "Defender PLC",
+    "service_id": "defenderplc",
+    "source": "Azure_Public_Service_Icons/Icons/other/03420-icon-service-Defender-PLC.svg"
+  },
+  "Azure-Defender-Pneumatic-Device": {
+    "category": "other",
+    "file": "49932919f528.svg",
+    "label": "Defender Pneumatic Device",
+    "service_id": "defenderpneumaticdevice",
+    "source": "Azure_Public_Service_Icons/Icons/other/03421-icon-service-Defender-Pneumatic-Device.svg"
+  },
+  "Azure-Defender-Programable-Board": {
+    "category": "other",
+    "file": "eb1105bd4730.svg",
+    "label": "Defender Programable Board",
+    "service_id": "defenderprogramableboard",
+    "source": "Azure_Public_Service_Icons/Icons/other/03422-icon-service-Defender-Programable-Board.svg"
+  },
+  "Azure-Defender-RTU": {
+    "category": "other",
+    "file": "44f459b60c4f.svg",
+    "label": "Defender RTU",
+    "service_id": "defenderrtu",
+    "source": "Azure_Public_Service_Icons/Icons/other/03424-icon-service-Defender-RTU.svg"
+  },
+  "Azure-Defender-Relay": {
+    "category": "other",
+    "file": "c3f06f244539.svg",
+    "label": "Defender Relay",
+    "service_id": "defenderrelay",
+    "source": "Azure_Public_Service_Icons/Icons/other/03423-icon-service-Defender-Relay.svg"
+  },
+  "Azure-Defender-Robot-Controller": {
+    "category": "other",
+    "file": "3ffc9510f4ef.svg",
+    "label": "Defender Robot Controller",
+    "service_id": "defenderrobotcontroller",
+    "source": "Azure_Public_Service_Icons/Icons/other/03408-icon-service-Defender-Robot-Controller.svg"
+  },
+  "Azure-Defender-Sensor": {
+    "category": "other",
+    "file": "3241324861f4.svg",
+    "label": "Defender Sensor",
+    "service_id": "defendersensor",
+    "source": "Azure_Public_Service_Icons/Icons/other/03409-icon-service-Defender-Sensor.svg"
+  },
+  "Azure-Defender-Slot": {
+    "category": "other",
+    "file": "7e475c7a6d3a.svg",
+    "label": "Defender Slot",
+    "service_id": "defenderslot",
+    "source": "Azure_Public_Service_Icons/Icons/other/03410-icon-service-Defender-Slot.svg"
+  },
+  "Azure-Defender-Web-Guiding-System": {
+    "category": "other",
+    "file": "cfdc39e4394f.svg",
+    "label": "Defender Web Guiding System",
+    "service_id": "defenderwebguidingsystem",
+    "source": "Azure_Public_Service_Icons/Icons/other/03411-icon-service-Defender-Web-Guiding-System.svg"
+  },
+  "Azure-Deployment-Environments": {
+    "category": "other",
+    "file": "e504c1f7ccc4.svg",
+    "label": "Azure Deployment Environments",
+    "service_id": "deploymentenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/other/03251-icon-service-Azure-Deployment-Environments.svg"
+  },
+  "Azure-Detonation": {
+    "category": "security",
+    "file": "ff091e162279.svg",
+    "label": "Detonation",
+    "service_id": "detonation",
+    "source": "Azure_Public_Service_Icons/Icons/security/00378-icon-service-Detonation.svg"
+  },
+  "Azure-Dev-Console": {
+    "category": "general",
+    "file": "a217459d309e.svg",
+    "label": "Dev Console",
+    "service_id": "devconsole",
+    "source": "Azure_Public_Service_Icons/Icons/general/10796-icon-service-Dev-Console.svg"
+  },
+  "Azure-Dev-Tunnels": {
+    "category": "other",
+    "file": "c5dba687043c.svg",
+    "label": "Azure Dev Tunnels",
+    "service_id": "devtunnels",
+    "source": "Azure_Public_Service_Icons/Icons/other/03308-icon-service-Azure-Dev-Tunnels.svg"
+  },
+  "Azure-DevOps": {
+    "category": "devops",
+    "file": "15b5068ceeb2.svg",
+    "label": "Azure DevOps",
+    "service_id": "devops",
+    "source": "Azure_Public_Service_Icons/Icons/devops/10261-icon-service-Azure-DevOps.svg"
+  },
+  "Azure-DevOps-Starter": {
+    "category": "devops",
+    "file": "51b83f1f3f90.svg",
+    "label": "DevOps Starter",
+    "service_id": "devopsstarter",
+    "source": "Azure_Public_Service_Icons/Icons/devops/03339-icon-service-DevOps-Starter.svg"
+  },
+  "Azure-DevTest-Labs": {
+    "category": "devops",
+    "file": "802b053a09d2.svg",
+    "label": "DevTest Labs",
+    "service_id": "devtestlabs",
+    "source": "Azure_Public_Service_Icons/Icons/devops/10264-icon-service-DevTest-Labs.svg"
+  },
+  "Azure-Device-Compliance": {
+    "category": "intune",
+    "file": "c669a2358e38.svg",
+    "label": "Device Compliance",
+    "service_id": "devicecompliance",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10333-icon-service-Device-Compliance.svg"
+  },
+  "Azure-Device-Configuration": {
+    "category": "intune",
+    "file": "4d4bf355ac2c.svg",
+    "label": "Device Configuration",
+    "service_id": "deviceconfiguration",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10338-icon-service-Device-Configuration.svg"
+  },
+  "Azure-Device-Enrollment": {
+    "category": "intune",
+    "file": "07a57dac5067.svg",
+    "label": "Device Enrollment",
+    "service_id": "deviceenrollment",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10337-icon-service-Device-Enrollment.svg"
+  },
+  "Azure-Device-Provisioning-Services": {
+    "category": "iot",
+    "file": "830289414574.svg",
+    "label": "Device Provisioning Services",
+    "service_id": "deviceprovisioningservices",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10369-icon-service-Device-Provisioning-Services.svg"
+  },
+  "Azure-Device-Registry": {
+    "category": "new icons",
+    "file": "d02755e513f7.svg",
+    "label": "Azure Device Registry",
+    "service_id": "deviceregistry",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/039729786-icon-service-Azure-Device-Registry.svg"
+  },
+  "Azure-Device-Security-Apple": {
+    "category": "intune",
+    "file": "d9187484889d.svg",
+    "label": "Device Security Apple",
+    "service_id": "devicesecurityapple",
+    "source": "Azure_Public_Service_Icons/Icons/intune/00399-icon-service-Device-Security-Apple.svg"
+  },
+  "Azure-Device-Security-Google": {
+    "category": "intune",
+    "file": "5855ea077f00.svg",
+    "label": "Device Security Google",
+    "service_id": "devicesecuritygoogle",
+    "source": "Azure_Public_Service_Icons/Icons/intune/00399-icon-service-Device-Security-Google.svg"
+  },
+  "Azure-Device-Security-Windows": {
+    "category": "intune",
+    "file": "908c6806ce0d.svg",
+    "label": "Device Security Windows",
+    "service_id": "devicesecuritywindows",
+    "source": "Azure_Public_Service_Icons/Icons/intune/00399-icon-service-Device-Security-Windows.svg"
+  },
+  "Azure-Device-Update-IoT-Hub": {
+    "category": "other",
+    "file": "322a31a89e63.svg",
+    "label": "Device Update IoT Hub",
+    "service_id": "deviceupdateiothub",
+    "source": "Azure_Public_Service_Icons/Icons/other/02475-icon-service-Device-Update-IoT-Hub.svg"
+  },
+  "Azure-Devices": {
+    "category": "intune",
+    "file": "b62d93b39a01.svg",
+    "label": "Devices",
+    "service_id": "devices",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10332-icon-service-Devices.svg"
+  },
+  "Azure-Diagnostics-Settings": {
+    "category": "management + governance",
+    "file": "139e635c9acb.svg",
+    "label": "Diagnostics Settings",
+    "service_id": "diagnosticssettings",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00008-icon-service-Diagnostics-Settings.svg"
+  },
+  "Azure-Digital-Twins": {
+    "category": "iot",
+    "file": "8c2a83a86465.svg",
+    "label": "Digital Twins",
+    "service_id": "digitaltwins",
+    "source": "Azure_Public_Service_Icons/Icons/iot/01030-icon-service-Digital-Twins.svg"
+  },
+  "Azure-Disconnected-Operations": {
+    "category": "new icons",
+    "file": "b8ff8f6fa594.svg",
+    "label": "Disconnected Operations",
+    "service_id": "disconnectedoperations",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/035712231-icon-service-Disconnected-Operations.svg"
+  },
+  "Azure-Disk-Encryption-Sets": {
+    "category": "compute",
+    "file": "21b32ff79d83.svg",
+    "label": "Disk Encryption Sets",
+    "service_id": "diskencryptionsets",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00398-icon-service-Disk-Encryption-Sets.svg"
+  },
+  "Azure-Disk-Pool": {
+    "category": "other",
+    "file": "d7d0820bff0d.svg",
+    "label": "Disk Pool",
+    "service_id": "diskpool",
+    "source": "Azure_Public_Service_Icons/Icons/other/02560-icon-service-Disk-Pool.svg"
+  },
+  "Azure-Disks": {
+    "category": "compute",
+    "file": "7ab5cc684d99.svg",
+    "label": "Disks",
+    "service_id": "disks",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10032-icon-service-Disks.svg"
+  },
+  "Azure-Disks-(Classic)": {
+    "category": "compute",
+    "file": "7ab5cc684d99.svg",
+    "label": "Disks (Classic)",
+    "service_id": "disksclassic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10041-icon-service-Disks-(Classic).svg"
+  },
+  "Azure-Disks-Snapshots": {
+    "category": "compute",
+    "file": "45faaba277e3.svg",
+    "label": "Disks Snapshots",
+    "service_id": "diskssnapshots",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10026-icon-service-Disks-Snapshots.svg"
+  },
+  "Azure-DocumentDB": {
+    "category": "databases",
+    "file": "e25d3fdee496.svg",
+    "label": "Azure DocumentDB",
+    "service_id": "documentdb",
+    "source": "Azure_Public_Service_Icons/Icons/databases/035656437-icon-service-Azure-DocumentDB.svg"
+  },
+  "Azure-Download": {
+    "category": "general",
+    "file": "61550eca23ff.svg",
+    "label": "Download",
+    "service_id": "download",
+    "source": "Azure_Public_Service_Icons/Icons/general/10797-icon-service-Download.svg"
+  },
+  "Azure-Edge-Actions": {
+    "category": "networking",
+    "file": "d5230ec3b906.svg",
+    "label": "Edge Actions",
+    "service_id": "edgeactions",
+    "source": "Azure_Public_Service_Icons/Icons/networking/029273094-icon-service-Edge-Actions.svg"
+  },
+  "Azure-Edge-Hardware-Center": {
+    "category": "other",
+    "file": "5c2afb81f176.svg",
+    "label": "Azure Edge Hardware Center",
+    "service_id": "edgehardwarecenter",
+    "source": "Azure_Public_Service_Icons/Icons/other/02810-icon-service-Azure-Edge-Hardware-Center.svg"
+  },
+  "Azure-Edge-Management": {
+    "category": "other",
+    "file": "9e28a6770b0e.svg",
+    "label": "Edge Management",
+    "service_id": "edgemanagement",
+    "source": "Azure_Public_Service_Icons/Icons/other/10117-icon-service-Edge-Management.svg"
+  },
+  "Azure-Edge-Storage-Accelerator": {
+    "category": "hybrid + multicloud",
+    "file": "db2765135a9b.svg",
+    "label": "Edge Storage Accelerator",
+    "service_id": "edgestorageaccelerator",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03521-icon-service-Edge-Storage-Accelerator.svg"
+  },
+  "Azure-Education": {
+    "category": "management + governance",
+    "file": "8b90e23618ee.svg",
+    "label": "Education",
+    "service_id": "education",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00026-icon-service-Education.svg"
+  },
+  "Azure-Elastic-Job-Agents": {
+    "category": "databases",
+    "file": "29ba844f0960.svg",
+    "label": "Elastic Job Agents",
+    "service_id": "elasticjobagents",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10128-icon-service-Elastic-Job-Agents.svg"
+  },
+  "Azure-Elastic-SAN": {
+    "category": "other",
+    "file": "48bbb63fc096.svg",
+    "label": "Elastic SAN",
+    "service_id": "elasticsan",
+    "source": "Azure_Public_Service_Icons/Icons/other/03190-icon-service-Elastic-SAN.svg"
+  },
+  "Azure-Enclaves": {
+    "category": "other",
+    "file": "ce468aa23df9.svg",
+    "label": "Azure Enclaves",
+    "service_id": "enclaves",
+    "source": "Azure_Public_Service_Icons/Icons/other/03394-icon-service-Azure-Enclaves.svg"
+  },
+  "Azure-Encrypted-Transport": {
+    "category": "new icons",
+    "file": "7d9d79bb535a.svg",
+    "label": "Azure Encrypted Transport",
+    "service_id": "encryptedtransport",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/038806325-icon-service-Azure-Encrypted-Transport.svg"
+  },
+  "Azure-Endpoint-Analytics": {
+    "category": "analytics",
+    "file": "1226066a3dc3.svg",
+    "label": "Endpoint Analytics",
+    "service_id": "endpointanalytics",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/00562-icon-service-Endpoint-Analytics.svg"
+  },
+  "Azure-Engage-Center-Connect": {
+    "category": "intune",
+    "file": "f06f42de6c6d.svg",
+    "label": "Engage Center Connect",
+    "service_id": "engagecenterconnect",
+    "source": "Azure_Public_Service_Icons/Icons/intune/029797391-icon-service-Engage-Center-Connect.svg"
+  },
+  "Azure-Enterprise-Applications": {
+    "category": "identity",
+    "file": "4588ec82b09e.svg",
+    "label": "Enterprise Applications",
+    "service_id": "enterpriseapplications",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10225-icon-service-Enterprise-Applications.svg"
+  },
+  "Azure-Entra-Connect": {
+    "category": "identity",
+    "file": "a0c2b96d2e96.svg",
+    "label": "Entra Connect",
+    "service_id": "entraconnect",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02854-icon-service-Entra-Connect.svg"
+  },
+  "Azure-Entra-Connect-Health": {
+    "category": "identity",
+    "file": "4b9a592f8d3c.svg",
+    "label": "Entra Connect Health",
+    "service_id": "entraconnecthealth",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10224-icon-service-Entra-Connect-Health.svg"
+  },
+  "Azure-Entra-Connect-Sync": {
+    "category": "identity",
+    "file": "59a0b7411451.svg",
+    "label": "Entra Connect Sync",
+    "service_id": "entraconnectsync",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03533-icon-service-Entra-Connect-Sync.svg"
+  },
+  "Azure-Entra-Domain-Services": {
+    "category": "identity",
+    "file": "8b606d30fecf.svg",
+    "label": "Entra Domain Services",
+    "service_id": "entradomainservices",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10222-icon-service-Entra-Domain-Services.svg"
+  },
+  "Azure-Entra-Global-Secure-Access": {
+    "category": "identity",
+    "file": "8581a3f11997.svg",
+    "label": "Entra Global Secure Access",
+    "service_id": "entraglobalsecureaccess",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03309-icon-service-Entra-Global-Secure-Access.svg"
+  },
+  "Azure-Entra-ID-Protection": {
+    "category": "identity",
+    "file": "e623ef595ae2.svg",
+    "label": "Entra ID Protection",
+    "service_id": "entraidprotection",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10231-icon-service-Entra-ID-Protection.svg"
+  },
+  "Azure-Entra-Identity-Custom-Roles": {
+    "category": "identity",
+    "file": "1bb724e8c103.svg",
+    "label": "Entra Identity Custom Roles",
+    "service_id": "entraidentitycustomroles",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02680-icon-service-Entra-Identity-Custom-Roles.svg"
+  },
+  "Azure-Entra-Identity-Licenses": {
+    "category": "identity",
+    "file": "2158ebd59456.svg",
+    "label": "Entra Identity Licenses",
+    "service_id": "entraidentitylicenses",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02681-icon-service-Entra-Identity-Licenses.svg"
+  },
+  "Azure-Entra-Identity-Risky-Signins": {
+    "category": "security",
+    "file": "0ff65162fc19.svg",
+    "label": "Entra Identity Risky Signins",
+    "service_id": "entraidentityriskysignins",
+    "source": "Azure_Public_Service_Icons/Icons/security/03341-icon-service-Entra-Identity-Risky-Signins.svg"
+  },
+  "Azure-Entra-Identity-Risky-Users": {
+    "category": "security",
+    "file": "828465ca734b.svg",
+    "label": "Entra Identity Risky Users",
+    "service_id": "entraidentityriskyusers",
+    "source": "Azure_Public_Service_Icons/Icons/security/03342-icon-service-Entra-Identity-Risky-Users.svg"
+  },
+  "Azure-Entra-Identity-Roles-and-Administrators": {
+    "category": "identity",
+    "file": "5e88e5217077.svg",
+    "label": "Entra Identity Roles and Administrators",
+    "service_id": "entraidentityrolesandadministrators",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10340-icon-service-Entra-Identity-Roles-and-Administrators.svg"
+  },
+  "Azure-Entra-Internet-Access": {
+    "category": "identity",
+    "file": "307d30e178e3.svg",
+    "label": "Entra Internet Access",
+    "service_id": "entrainternetaccess",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03383-icon-service-Entra-Internet-Access.svg"
+  },
+  "Azure-Entra-Managed-Identities": {
+    "category": "identity",
+    "file": "2100bf636095.svg",
+    "label": "Entra Managed Identities",
+    "service_id": "entramanagedidentities",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Entra-Managed-Identities.svg"
+  },
+  "Azure-Entra-Private-Access": {
+    "category": "identity",
+    "file": "f30b25765b36.svg",
+    "label": "Entra Private Access",
+    "service_id": "entraprivateaccess",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03382-icon-service-Entra-Private-Access.svg"
+  },
+  "Azure-Entra-Privleged-Identity-Management": {
+    "category": "identity",
+    "file": "dc24256babf9.svg",
+    "label": "Entra Privleged Identity Management",
+    "service_id": "entraprivlegedidentitymanagement",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02251-icon-service-Entra-Privleged-Identity-Management.svg"
+  },
+  "Azure-Entra-Verified-ID": {
+    "category": "identity",
+    "file": "6630e91bc4f6.svg",
+    "label": "Entra Verified ID",
+    "service_id": "entraverifiedid",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03143-icon-service-Entra-Verified-ID.svg"
+  },
+  "Azure-Error": {
+    "category": "general",
+    "file": "90cbc41655ad.svg",
+    "label": "Error",
+    "service_id": "error",
+    "source": "Azure_Public_Service_Icons/Icons/general/10798-icon-service-Error.svg"
+  },
+  "Azure-Event-Grid-Domains": {
+    "category": "integration",
+    "file": "f13dccc7d121.svg",
+    "label": "Event Grid Domains",
+    "service_id": "eventgriddomains",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10215-icon-service-Event-Grid-Domains.svg"
+  },
+  "Azure-Event-Grid-Subscriptions": {
+    "category": "integration",
+    "file": "d685b65f3951.svg",
+    "label": "Event Grid Subscriptions",
+    "service_id": "eventgridsubscriptions",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10221-icon-service-Event-Grid-Subscriptions.svg"
+  },
+  "Azure-Event-Grid-Topics": {
+    "category": "integration",
+    "file": "106cc8427fde.svg",
+    "label": "Event Grid Topics",
+    "service_id": "eventgridtopics",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10206-icon-service-Event-Grid-Topics.svg"
+  },
+  "Azure-Event-Hub-Clusters": {
+    "category": "analytics",
+    "file": "7f1365272db1.svg",
+    "label": "Event Hub Clusters",
+    "service_id": "eventhubclusters",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10149-icon-service-Event-Hub-Clusters.svg"
+  },
+  "Azure-Event-Hubs": {
+    "category": "analytics",
+    "file": "55187fecea1d.svg",
+    "label": "Event Hubs",
+    "service_id": "eventhubs",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/00039-icon-service-Event-Hubs.svg"
+  },
+  "Azure-Exchange-Access": {
+    "category": "intune",
+    "file": "d0e9ff16cdeb.svg",
+    "label": "Exchange Access",
+    "service_id": "exchangeaccess",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10339-icon-service-Exchange-Access.svg"
+  },
+  "Azure-Exchange-On-Premises-Access": {
+    "category": "other",
+    "file": "0e3e05425a00.svg",
+    "label": "Exchange On Premises Access",
+    "service_id": "exchangeonpremisesaccess",
+    "source": "Azure_Public_Service_Icons/Icons/other/10334-icon-service-Exchange-On-Premises-Access.svg"
+  },
+  "Azure-Experimentation-Studio": {
+    "category": "ai + machine learning",
+    "file": "7e8b57497cea.svg",
+    "label": "Azure Experimentation Studio",
+    "service_id": "experimentationstudio",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/01239-icon-service-Azure-Experimentation-Studio.svg"
+  },
+  "Azure-Express-Route-Traffic-Collector": {
+    "category": "other",
+    "file": "691cac7938fb.svg",
+    "label": "Express Route Traffic Collector",
+    "service_id": "expressroutetrafficcollector",
+    "source": "Azure_Public_Service_Icons/Icons/other/03137-icon-service-Express-Route-Traffic-Collector.svg"
+  },
+  "Azure-ExpressRoute-Circuits": {
+    "category": "networking",
+    "file": "0087cb8e3027.svg",
+    "label": "ExpressRoute Circuits",
+    "service_id": "expressroutecircuits",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10079-icon-service-ExpressRoute-Circuits.svg"
+  },
+  "Azure-ExpressRoute-Direct": {
+    "category": "other",
+    "file": "b63e2d789a6f.svg",
+    "label": "ExpressRoute Direct",
+    "service_id": "expressroutedirect",
+    "source": "Azure_Public_Service_Icons/Icons/other/00903-icon-service-ExpressRoute-Direct.svg"
+  },
+  "Azure-ExtendedSecurityUpdates": {
+    "category": "security",
+    "file": "ba00912df115.svg",
+    "label": "ExtendedSecurityUpdates",
+    "service_id": "extendedsecurityupdates",
+    "source": "Azure_Public_Service_Icons/Icons/security/10572-icon-service-ExtendedSecurityUpdates.svg"
+  },
+  "Azure-Extensions": {
+    "category": "general",
+    "file": "6b4f8e96555d.svg",
+    "label": "Extensions",
+    "service_id": "extensions",
+    "source": "Azure_Public_Service_Icons/Icons/general/10799-icon-service-Extensions.svg"
+  },
+  "Azure-External-Identities": {
+    "category": "identity",
+    "file": "b47a8e122b84.svg",
+    "label": "External Identities",
+    "service_id": "externalidentities",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03338-icon-service-External-Identities.svg"
+  },
+  "Azure-FHIR-Service": {
+    "category": "other",
+    "file": "d948e243d40b.svg",
+    "label": "FHIR Service",
+    "service_id": "fhirservice",
+    "source": "Azure_Public_Service_Icons/Icons/other/02658-icon-service-FHIR-Service.svg"
+  },
+  "Azure-FRD-QA": {
+    "category": "ai + machine learning",
+    "file": "6b581e7d2d0b.svg",
+    "label": "FRD QA",
+    "service_id": "frdqa",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/029455661-icon-service-FRD-QA.svg"
+  },
+  "Azure-FTP": {
+    "category": "general",
+    "file": "545a6eed8a23.svg",
+    "label": "FTP",
+    "service_id": "ftp",
+    "source": "Azure_Public_Service_Icons/Icons/general/10804-icon-service-FTP.svg"
+  },
+  "Azure-Face-APIs": {
+    "category": "ai + machine learning",
+    "file": "ff69c438cd80.svg",
+    "label": "Face APIs",
+    "service_id": "faceapis",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00794-icon-service-Face-APIs.svg"
+  },
+  "Azure-Feature-Previews": {
+    "category": "general",
+    "file": "6e45bd83b48f.svg",
+    "label": "Feature Previews",
+    "service_id": "featurepreviews",
+    "source": "Azure_Public_Service_Icons/Icons/general/10827-icon-service-Feature-Previews.svg"
+  },
+  "Azure-Fiji": {
+    "category": "other",
+    "file": "fe4518a1c381.svg",
+    "label": "Fiji",
+    "service_id": "fiji",
+    "source": "Azure_Public_Service_Icons/Icons/other/02486-icon-service-Fiji.svg"
+  },
+  "Azure-File": {
+    "category": "general",
+    "file": "89c56bc2a1b0.svg",
+    "label": "File",
+    "service_id": "file",
+    "source": "Azure_Public_Service_Icons/Icons/general/10800-icon-service-File.svg"
+  },
+  "Azure-Files": {
+    "category": "general",
+    "file": "99a34ce0bd1b.svg",
+    "label": "Files",
+    "service_id": "files",
+    "source": "Azure_Public_Service_Icons/Icons/general/10801-icon-service-Files.svg"
+  },
+  "Azure-Fileshares": {
+    "category": "storage",
+    "file": "663097915add.svg",
+    "label": "Azure Fileshares",
+    "service_id": "fileshares",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10400-icon-service-Azure-Fileshares.svg"
+  },
+  "Azure-Firewall-Manager": {
+    "category": "networking",
+    "file": "175ddcc10120.svg",
+    "label": "Azure Firewall Manager",
+    "service_id": "firewallmanager",
+    "source": "Azure_Public_Service_Icons/Icons/networking/00271-icon-service-Azure-Firewall-Manager.svg"
+  },
+  "Azure-Firewall-Policy": {
+    "category": "networking",
+    "file": "6a42c15570ee.svg",
+    "label": "Azure Firewall Policy",
+    "service_id": "firewallpolicy",
+    "source": "Azure_Public_Service_Icons/Icons/networking/00272-icon-service-Azure-Firewall-Policy.svg"
+  },
+  "Azure-Firewalls": {
+    "category": "networking",
+    "file": "154c416cc15b.svg",
+    "label": "Firewalls",
+    "service_id": "firewalls",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10084-icon-service-Firewalls.svg"
+  },
+  "Azure-Folder-Blank": {
+    "category": "general",
+    "file": "c86586cfe143.svg",
+    "label": "Folder Blank",
+    "service_id": "folderblank",
+    "source": "Azure_Public_Service_Icons/Icons/general/10802-icon-service-Folder-Blank.svg"
+  },
+  "Azure-Folder-Website": {
+    "category": "general",
+    "file": "1abce89735af.svg",
+    "label": "Folder Website",
+    "service_id": "folderwebsite",
+    "source": "Azure_Public_Service_Icons/Icons/general/10803-icon-service-Folder-Website.svg"
+  },
+  "Azure-Form-Recognizers": {
+    "category": "ai + machine learning",
+    "file": "196e5db33e32.svg",
+    "label": "Form Recognizers",
+    "service_id": "formrecognizers",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00819-icon-service-Form-Recognizers.svg"
+  },
+  "Azure-Foundry-Agent-Service": {
+    "category": "ai + machine learning",
+    "file": "aedb65eeb06c.svg",
+    "label": "Foundry Agent Service",
+    "service_id": "foundryagentservice",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470523-icon-service-Foundry-Agent-Service.svg"
+  },
+  "Azure-Foundry-Application": {
+    "category": "ai + machine learning",
+    "file": "84f6ad43556a.svg",
+    "label": "Foundry Application",
+    "service_id": "foundryapplication",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/036509374-icon-service-Foundry-Application.svg"
+  },
+  "Azure-Foundry-Control-Plane": {
+    "category": "ai + machine learning",
+    "file": "948f257427b2.svg",
+    "label": "Foundry Control Plane",
+    "service_id": "foundrycontrolplane",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470534-icon-service-Foundry-Control-Plane.svg"
+  },
+  "Azure-Foundry-Labs": {
+    "category": "ai + machine learning",
+    "file": "50468946f83c.svg",
+    "label": "Foundry Labs",
+    "service_id": "foundrylabs",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470555-icon-service-Foundry-Labs.svg"
+  },
+  "Azure-Foundry-Local": {
+    "category": "ai + machine learning",
+    "file": "6c482b70f5dd.svg",
+    "label": "Foundry Local",
+    "service_id": "foundrylocal",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470593-icon-service-Foundry-Local.svg"
+  },
+  "Azure-Foundry-Models": {
+    "category": "ai + machine learning",
+    "file": "9c671f141cb0.svg",
+    "label": "Foundry Models",
+    "service_id": "foundrymodels",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470614-icon-service-Foundry-Models.svg"
+  },
+  "Azure-Foundry-Project": {
+    "category": "ai + machine learning",
+    "file": "152187174d7d.svg",
+    "label": "Foundry Project",
+    "service_id": "foundryproject",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/036509415-icon-service-Foundry-Project.svg"
+  },
+  "Azure-Free-Services": {
+    "category": "general",
+    "file": "174d23c90b5c.svg",
+    "label": "Free Services",
+    "service_id": "freeservices",
+    "source": "Azure_Public_Service_Icons/Icons/general/10016-icon-service-Free-Services.svg"
+  },
+  "Azure-Front-Door-and-CDN-Profiles": {
+    "category": "networking",
+    "file": "b2e9c9a8b091.svg",
+    "label": "Front Door and CDN Profiles",
+    "service_id": "frontdoorandcdnprofiles",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10073-icon-service-Front-Door-and-CDN-Profiles.svg"
+  },
+  "Azure-Function-Apps": {
+    "category": "compute",
+    "file": "1a6c9c108d5f.svg",
+    "label": "Function Apps",
+    "service_id": "functionapps",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10029-icon-service-Function-Apps.svg"
+  },
+  "Azure-Gear": {
+    "category": "general",
+    "file": "cfc08d474277.svg",
+    "label": "Gear",
+    "service_id": "gear",
+    "source": "Azure_Public_Service_Icons/Icons/general/10805-icon-service-Gear.svg"
+  },
+  "Azure-Genomics": {
+    "category": "ai + machine learning",
+    "file": "87bcd25a5ea0.svg",
+    "label": "Genomics",
+    "service_id": "genomics",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00031-icon-service-Genomics.svg"
+  },
+  "Azure-Genomics-Accounts": {
+    "category": "ai + machine learning",
+    "file": "87bcd25a5ea0.svg",
+    "label": "Genomics Accounts",
+    "service_id": "genomicsaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10164-icon-service-Genomics-Accounts.svg"
+  },
+  "Azure-Globe-Error": {
+    "category": "general",
+    "file": "4410a53f1a1f.svg",
+    "label": "Globe Error",
+    "service_id": "globeerror",
+    "source": "Azure_Public_Service_Icons/Icons/general/10807-icon-service-Globe-Error.svg"
+  },
+  "Azure-Globe-Success": {
+    "category": "general",
+    "file": "1880fe3035f5.svg",
+    "label": "Globe Success",
+    "service_id": "globesuccess",
+    "source": "Azure_Public_Service_Icons/Icons/general/10808-icon-service-Globe-Success.svg"
+  },
+  "Azure-Globe-Warning": {
+    "category": "general",
+    "file": "dbb136f6d361.svg",
+    "label": "Globe Warning",
+    "service_id": "globewarning",
+    "source": "Azure_Public_Service_Icons/Icons/general/10809-icon-service-Globe-Warning.svg"
+  },
+  "Azure-Groups": {
+    "category": "identity",
+    "file": "e9a41be8418d.svg",
+    "label": "Groups",
+    "service_id": "groups",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10223-icon-service-Groups.svg"
+  },
+  "Azure-Guide": {
+    "category": "general",
+    "file": "0a9972369b7b.svg",
+    "label": "Guide",
+    "service_id": "guide",
+    "source": "Azure_Public_Service_Icons/Icons/general/10810-icon-service-Guide.svg"
+  },
+  "Azure-HCP-Cache": {
+    "category": "storage",
+    "file": "42127e96df43.svg",
+    "label": "Azure HCP Cache",
+    "service_id": "hcpcache",
+    "source": "Azure_Public_Service_Icons/Icons/storage/00776-icon-service-Azure-HCP-Cache.svg"
+  },
+  "Azure-HD-Insight-Clusters": {
+    "category": "analytics",
+    "file": "9b0e904e3970.svg",
+    "label": "HD Insight Clusters",
+    "service_id": "hdinsightclusters",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/10142-icon-service-HD-Insight-Clusters.svg"
+  },
+  "Azure-HDI-AKS-Cluster": {
+    "category": "other",
+    "file": "3de79869612b.svg",
+    "label": "HDI AKS Cluster",
+    "service_id": "hdiakscluster",
+    "source": "Azure_Public_Service_Icons/Icons/other/03468-icon-service-HDI-AKS-Cluster.svg"
+  },
+  "Azure-HPC-Workbenches": {
+    "category": "other",
+    "file": "c763d582d682.svg",
+    "label": "Azure HPC Workbenches",
+    "service_id": "hpcworkbenches",
+    "source": "Azure_Public_Service_Icons/Icons/other/02518-icon-service-Azure-HPC-Workbenches.svg"
+  },
+  "Azure-Heart": {
+    "category": "general",
+    "file": "0f9845207cc9.svg",
+    "label": "Heart",
+    "service_id": "heart",
+    "source": "Azure_Public_Service_Icons/Icons/general/10811-icon-service-Heart.svg"
+  },
+  "Azure-Help-and-Support": {
+    "category": "general",
+    "file": "1cdfcd5f65a2.svg",
+    "label": "Help and Support",
+    "service_id": "helpandsupport",
+    "source": "Azure_Public_Service_Icons/Icons/general/10013-icon-service-Help-and-Support.svg"
+  },
+  "Azure-HorizonDB": {
+    "category": "new icons",
+    "file": "5dea976f11f8.svg",
+    "label": "Azure HorizonDB",
+    "service_id": "horizondb",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/038749693-icon-service-Azure-HorizonDB.svg"
+  },
+  "Azure-Host-Groups": {
+    "category": "compute",
+    "file": "a9c57b960249.svg",
+    "label": "Host Groups",
+    "service_id": "hostgroups",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10346-icon-service-Host-Groups.svg"
+  },
+  "Azure-Host-Pools": {
+    "category": "compute",
+    "file": "8802401b16a2.svg",
+    "label": "Host Pools",
+    "service_id": "hostpools",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00328-icon-service-Host-Pools.svg"
+  },
+  "Azure-Hosts": {
+    "category": "compute",
+    "file": "2596d46579dd.svg",
+    "label": "Hosts",
+    "service_id": "hosts",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10347-icon-service-Hosts.svg"
+  },
+  "Azure-Hybrid-Center": {
+    "category": "azure ecosystem",
+    "file": "e72445fc5e11.svg",
+    "label": "Azure Hybrid Center",
+    "service_id": "hybridcenter",
+    "source": "Azure_Public_Service_Icons/Icons/azure ecosystem/02573-icon-service-Azure-Hybrid-Center.svg"
+  },
+  "Azure-Hybrid-Connectivity-Hub": {
+    "category": "iot",
+    "file": "e6b81d1bd14d.svg",
+    "label": "Hybrid Connectivity Hub",
+    "service_id": "hybridconnectivityhub",
+    "source": "Azure_Public_Service_Icons/Icons/iot/03656-icon-service-Hybrid-Connectivity-Hub.svg"
+  },
+  "Azure-IP-Address-manager": {
+    "category": "networking",
+    "file": "46fb45f433cf.svg",
+    "label": "IP Address manager",
+    "service_id": "ipaddressmanager",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03461-icon-service-IP-Address-manager.svg"
+  },
+  "Azure-IP-Groups": {
+    "category": "networking",
+    "file": "790cd0856152.svg",
+    "label": "IP Groups",
+    "service_id": "ipgroups",
+    "source": "Azure_Public_Service_Icons/Icons/networking/00701-icon-service-IP-Groups.svg"
+  },
+  "Azure-IcM-Troubleshooting": {
+    "category": "other",
+    "file": "0c437bb76280.svg",
+    "label": "IcM Troubleshooting",
+    "service_id": "icmtroubleshooting",
+    "source": "Azure_Public_Service_Icons/Icons/other/03361-icon-service-IcM-Troubleshooting.svg"
+  },
+  "Azure-Identity-Governance": {
+    "category": "identity",
+    "file": "d10d483115ba.svg",
+    "label": "Identity Governance",
+    "service_id": "identitygovernance",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10235-icon-service-Identity-Governance.svg"
+  },
+  "Azure-Identity-Secure-Score": {
+    "category": "security",
+    "file": "052e483074df.svg",
+    "label": "Identity Secure Score",
+    "service_id": "identitysecurescore",
+    "source": "Azure_Public_Service_Icons/Icons/security/03340-icon-service-Identity-Secure-Score.svg"
+  },
+  "Azure-Image": {
+    "category": "general",
+    "file": "356e7d4ef1da.svg",
+    "label": "Image",
+    "service_id": "image",
+    "source": "Azure_Public_Service_Icons/Icons/general/10812-icon-service-Image.svg"
+  },
+  "Azure-Image-Definitions": {
+    "category": "compute",
+    "file": "de6e71cae727.svg",
+    "label": "Image Definitions",
+    "service_id": "imagedefinitions",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10037-icon-service-Image-Definitions.svg"
+  },
+  "Azure-Image-Templates": {
+    "category": "compute",
+    "file": "92cf6ee7a443.svg",
+    "label": "Image Templates",
+    "service_id": "imagetemplates",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02634-icon-service-Image-Templates.svg"
+  },
+  "Azure-Image-Versions": {
+    "category": "compute",
+    "file": "24be90e1ed6f.svg",
+    "label": "Image Versions",
+    "service_id": "imageversions",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10038-icon-service-Image-Versions.svg"
+  },
+  "Azure-Images": {
+    "category": "compute",
+    "file": "0186fc7e9b57.svg",
+    "label": "Images",
+    "service_id": "images",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10033-icon-service-Images.svg"
+  },
+  "Azure-Immersive-Readers": {
+    "category": "ai + machine learning",
+    "file": "60e1afe9b52c.svg",
+    "label": "Immersive Readers",
+    "service_id": "immersivereaders",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00812-icon-service-Immersive-Readers.svg"
+  },
+  "Azure-Import-Export-Jobs": {
+    "category": "storage",
+    "file": "c329813699dd.svg",
+    "label": "Import Export Jobs",
+    "service_id": "importexportjobs",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10100-icon-service-Import-Export-Jobs.svg"
+  },
+  "Azure-Industrial-IoT": {
+    "category": "iot",
+    "file": "885598c87fd0.svg",
+    "label": "Industrial IoT",
+    "service_id": "industrialiot",
+    "source": "Azure_Public_Service_Icons/Icons/iot/02359-icon-service-Industrial-IoT.svg"
+  },
+  "Azure-Information": {
+    "category": "general",
+    "file": "e8ee4f179ce5.svg",
+    "label": "Information",
+    "service_id": "information",
+    "source": "Azure_Public_Service_Icons/Icons/general/10005-icon-service-Information.svg"
+  },
+  "Azure-Information-Protection": {
+    "category": "identity",
+    "file": "8fafc3edf57c.svg",
+    "label": "Azure Information Protection",
+    "service_id": "informationprotection",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10229-icon-service-Azure-Information-Protection.svg"
+  },
+  "Azure-Input-Output": {
+    "category": "general",
+    "file": "36f3807c1d7f.svg",
+    "label": "Input Output",
+    "service_id": "inputoutput",
+    "source": "Azure_Public_Service_Icons/Icons/general/10813-icon-service-Input-Output.svg"
+  },
+  "Azure-Instance-Pools": {
+    "category": "databases",
+    "file": "916e8ef3f7e0.svg",
+    "label": "Instance Pools",
+    "service_id": "instancepools",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10139-icon-service-Instance-Pools.svg"
+  },
+  "Azure-Integration-Accounts": {
+    "category": "integration",
+    "file": "912338000e40.svg",
+    "label": "Integration Accounts",
+    "service_id": "integrationaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10218-icon-service-Integration-Accounts.svg"
+  },
+  "Azure-Integration-Environments": {
+    "category": "integration",
+    "file": "4e56c1aff9cf.svg",
+    "label": "Integration Environments",
+    "service_id": "integrationenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/integration/03345-icon-service-Integration-Environments.svg"
+  },
+  "Azure-Integration-Service-Environments": {
+    "category": "integration",
+    "file": "476876a68700.svg",
+    "label": "Integration Service Environments",
+    "service_id": "integrationserviceenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/integration/00555-icon-service-Integration-Service-Environments.svg"
+  },
+  "Azure-Internet-Analyzer-Profiles": {
+    "category": "other",
+    "file": "99b113d171fa.svg",
+    "label": "Internet Analyzer Profiles",
+    "service_id": "internetanalyzerprofiles",
+    "source": "Azure_Public_Service_Icons/Icons/other/00469-icon-service-Internet-Analyzer-Profiles.svg"
+  },
+  "Azure-Intune": {
+    "category": "intune",
+    "file": "a90c553f5703.svg",
+    "label": "Intune",
+    "service_id": "intune",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10329-icon-service-Intune.svg"
+  },
+  "Azure-Intune-App-Protection": {
+    "category": "intune",
+    "file": "a90c553f5703.svg",
+    "label": "Intune App Protection",
+    "service_id": "intuneappprotection",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10344-icon-service-Intune-App-Protection.svg"
+  },
+  "Azure-Intune-For-Education": {
+    "category": "intune",
+    "file": "a90c553f5703.svg",
+    "label": "Intune For Education",
+    "service_id": "intuneforeducation",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10343-icon-service-Intune-For-Education.svg"
+  },
+  "Azure-Intune-Trends": {
+    "category": "management + governance",
+    "file": "d23146126ece.svg",
+    "label": "Intune Trends",
+    "service_id": "intunetrends",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00408-icon-service-Intune-Trends.svg"
+  },
+  "Azure-IoT-Central-Applications": {
+    "category": "iot",
+    "file": "6d9d45bdd8ed.svg",
+    "label": "IoT Central Applications",
+    "service_id": "iotcentralapplications",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10184-icon-service-IoT-Central-Applications.svg"
+  },
+  "Azure-IoT-Edge": {
+    "category": "iot",
+    "file": "9549ccdc0836.svg",
+    "label": "IoT Edge",
+    "service_id": "iotedge",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10186-icon-service-IoT-Edge.svg"
+  },
+  "Azure-IoT-Hub": {
+    "category": "iot",
+    "file": "919f07454d56.svg",
+    "label": "IoT Hub",
+    "service_id": "iothub",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10182-icon-service-IoT-Hub.svg"
+  },
+  "Azure-IoT-Operations": {
+    "category": "iot",
+    "file": "457f60cced34.svg",
+    "label": "Azure IoT Operations",
+    "service_id": "iotoperations",
+    "source": "Azure_Public_Service_Icons/Icons/iot/03485-icon-service-Azure-IoT-Operations.svg"
+  },
+  "Azure-Journey-Hub": {
+    "category": "general",
+    "file": "49528e588f44.svg",
+    "label": "Journey Hub",
+    "service_id": "journeyhub",
+    "source": "Azure_Public_Service_Icons/Icons/general/10814-icon-service-Journey-Hub.svg"
+  },
+  "Azure-Key-Vaults": {
+    "category": "security",
+    "file": "712b426f54f0.svg",
+    "label": "Key Vaults",
+    "service_id": "keyvaults",
+    "source": "Azure_Public_Service_Icons/Icons/security/10245-icon-service-Key-Vaults.svg"
+  },
+  "Azure-Keys": {
+    "category": "menu",
+    "file": "2d1c2fdd71b7.svg",
+    "label": "Keys",
+    "service_id": "keys",
+    "source": "Azure_Public_Service_Icons/Icons/menu/00787-icon-service-Keys.svg"
+  },
+  "Azure-Kubernetes-Fleet-Manager": {
+    "category": "other",
+    "file": "ce12ef376b83.svg",
+    "label": "Kubernetes Fleet Manager",
+    "service_id": "kubernetesfleetmanager",
+    "source": "Azure_Public_Service_Icons/Icons/other/03134-icon-service-Kubernetes-Fleet-Manager.svg"
+  },
+  "Azure-Kubernetes-Hub": {
+    "category": "containers",
+    "file": "2ce293055c93.svg",
+    "label": "Kubernetes Hub",
+    "service_id": "kuberneteshub",
+    "source": "Azure_Public_Service_Icons/Icons/containers/033545113-icon-service-Kubernetes-Hub.svg"
+  },
+  "Azure-Kubernetes-Services": {
+    "category": "compute",
+    "file": "81954a481503.svg",
+    "label": "Kubernetes Services",
+    "service_id": "kubernetesservices",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10023-icon-service-Kubernetes-Services.svg"
+  },
+  "Azure-Lab-Accounts": {
+    "category": "devops",
+    "file": "d3f821756357.svg",
+    "label": "Lab Accounts",
+    "service_id": "labaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/devops/02761-icon-service-Lab-Accounts.svg"
+  },
+  "Azure-Lab-Services": {
+    "category": "devops",
+    "file": "dc595714f922.svg",
+    "label": "Lab Services",
+    "service_id": "labservices",
+    "source": "Azure_Public_Service_Icons/Icons/devops/10265-icon-service-Lab-Services.svg"
+  },
+  "Azure-Landing-Zone": {
+    "category": "new icons",
+    "file": "9ecf73f37406.svg",
+    "label": "Landing Zone",
+    "service_id": "landingzone",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/029636048-icon-service-Landing-Zone.svg"
+  },
+  "Azure-Language": {
+    "category": "ai + machine learning",
+    "file": "f12b76e62d2d.svg",
+    "label": "Language",
+    "service_id": "language",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/02876-icon-service-Language.svg"
+  },
+  "Azure-Language-Understanding": {
+    "category": "ai + machine learning",
+    "file": "c623f31b9061.svg",
+    "label": "Language Understanding",
+    "service_id": "languageunderstanding",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00801-icon-service-Language-Understanding.svg"
+  },
+  "Azure-Launch-Portal": {
+    "category": "general",
+    "file": "62e98bfdbe87.svg",
+    "label": "Launch Portal",
+    "service_id": "launchportal",
+    "source": "Azure_Public_Service_Icons/Icons/general/10815-icon-service-Launch-Portal.svg"
+  },
+  "Azure-Learn": {
+    "category": "general",
+    "file": "d62e05813c84.svg",
+    "label": "Learn",
+    "service_id": "learn",
+    "source": "Azure_Public_Service_Icons/Icons/general/10816-icon-service-Learn.svg"
+  },
+  "Azure-Lighthouse": {
+    "category": "management + governance",
+    "file": "5f4a1a4b6bda.svg",
+    "label": "Azure Lighthouse",
+    "service_id": "lighthouse",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00471-icon-service-Azure-Lighthouse.svg"
+  },
+  "Azure-Linux": {
+    "category": "compute",
+    "file": "abfd7030c8ed.svg",
+    "label": "Azure Linux",
+    "service_id": "linux",
+    "source": "Azure_Public_Service_Icons/Icons/compute/03645-icon-service-Azure-Linux.svg"
+  },
+  "Azure-Load-Balancer-Hub": {
+    "category": "networking",
+    "file": "8fafc5cc5b57.svg",
+    "label": "Load Balancer Hub",
+    "service_id": "loadbalancerhub",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02302-icon-service-Load-Balancer-Hub.svg"
+  },
+  "Azure-Load-Balancer-Hub-ba2ebe9f": {
+    "category": "networking",
+    "file": "ba2ebe9f8e59.svg",
+    "label": "Load Balancer Hub",
+    "service_id": "loadbalancerhub",
+    "source": "Azure_Public_Service_Icons/Icons/networking/029029174-icon-service-Load-Balancer-Hub.svg"
+  },
+  "Azure-Load-Balancers": {
+    "category": "networking",
+    "file": "169edfa4edbc.svg",
+    "label": "Load Balancers",
+    "service_id": "loadbalancers",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10062-icon-service-Load-Balancers.svg"
+  },
+  "Azure-Load-Test": {
+    "category": "general",
+    "file": "3401feacd28a.svg",
+    "label": "Load Test",
+    "service_id": "loadtest",
+    "source": "Azure_Public_Service_Icons/Icons/general/10817-icon-service-Load-Test.svg"
+  },
+  "Azure-Load-Testing": {
+    "category": "devops",
+    "file": "694b2e8d0d94.svg",
+    "label": "Load Testing",
+    "service_id": "loadtesting",
+    "source": "Azure_Public_Service_Icons/Icons/devops/02423-icon-service-Load-Testing.svg"
+  },
+  "Azure-Load-Testing-0695ec94": {
+    "category": "other",
+    "file": "0695ec94282b.svg",
+    "label": "Azure Load Testing",
+    "service_id": "loadtesting",
+    "source": "Azure_Public_Service_Icons/Icons/other/02944-icon-service-Azure-Load-Testing.svg"
+  },
+  "Azure-Local": {
+    "category": "hybrid + multicloud",
+    "file": "dfce1fa962f0.svg",
+    "label": "Azure Local",
+    "service_id": "local",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/033745116-icon-service-Azure-Local.svg"
+  },
+  "Azure-Local-Network-Gateways": {
+    "category": "networking",
+    "file": "b11a95d1fef7.svg",
+    "label": "Local Network Gateways",
+    "service_id": "localnetworkgateways",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10077-icon-service-Local-Network-Gateways.svg"
+  },
+  "Azure-Location": {
+    "category": "general",
+    "file": "6ed17f8cca78.svg",
+    "label": "Location",
+    "service_id": "location",
+    "source": "Azure_Public_Service_Icons/Icons/general/10818-icon-service-Location.svg"
+  },
+  "Azure-Log-Analytics-Query-Pack": {
+    "category": "other",
+    "file": "9fed1069fd90.svg",
+    "label": "Log Analytics Query Pack",
+    "service_id": "loganalyticsquerypack",
+    "source": "Azure_Public_Service_Icons/Icons/other/01085-icon-service-Log-Analytics-Query-Pack.svg"
+  },
+  "Azure-Log-Analytics-Workspaces": {
+    "category": "analytics",
+    "file": "7a244a8d7260.svg",
+    "label": "Log Analytics Workspaces",
+    "service_id": "loganalyticsworkspaces",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/00009-icon-service-Log-Analytics-Workspaces.svg"
+  },
+  "Azure-Log-Streaming": {
+    "category": "general",
+    "file": "763098ebaee7.svg",
+    "label": "Log Streaming",
+    "service_id": "logstreaming",
+    "source": "Azure_Public_Service_Icons/Icons/general/10819-icon-service-Log-Streaming.svg"
+  },
+  "Azure-Logic-Apps": {
+    "category": "integration",
+    "file": "3390e6337469.svg",
+    "label": "Logic Apps",
+    "service_id": "logicapps",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02631-icon-service-Logic-Apps.svg"
+  },
+  "Azure-Logic-Apps-Custom-Connector": {
+    "category": "integration",
+    "file": "7078d93249cd.svg",
+    "label": "Logic Apps Custom Connector",
+    "service_id": "logicappscustomconnector",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10363-icon-service-Logic-Apps-Custom-Connector.svg"
+  },
+  "Azure-Logic-Apps-Template": {
+    "category": "integration",
+    "file": "0b67f33acb61.svg",
+    "label": "Logic Apps Template",
+    "service_id": "logicappstemplate",
+    "source": "Azure_Public_Service_Icons/Icons/integration/032130874-icon-service-Logic-Apps-Template.svg"
+  },
+  "Azure-Machine-Learning": {
+    "category": "ai + machine learning",
+    "file": "66af628f9dd7.svg",
+    "label": "Azure Machine Learning",
+    "service_id": "machinelearning",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/038470510-icon-service-Azure-Machine-Learning.svg"
+  },
+  "Azure-Machine-Learning-29c77a32": {
+    "category": "ai + machine learning",
+    "file": "29c77a32bff6.svg",
+    "label": "Machine Learning",
+    "service_id": "machinelearning",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10166-icon-service-Machine-Learning.svg"
+  },
+  "Azure-Machine-Learning-Studio-(Classic)-Web-Services": {
+    "category": "ai + machine learning",
+    "file": "0cbac3bbad56.svg",
+    "label": "Machine Learning Studio (Classic) Web Services",
+    "service_id": "machinelearningstudioclassicwebservices",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00030-icon-service-Machine-Learning-Studio-(Classic)-Web-Services.svg"
+  },
+  "Azure-Machine-Learning-Studio-Web-Service-Plans": {
+    "category": "ai + machine learning",
+    "file": "e27f2d34f604.svg",
+    "label": "Machine Learning Studio Web Service Plans",
+    "service_id": "machinelearningstudiowebserviceplans",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10168-icon-service-Machine-Learning-Studio-Web-Service-Plans.svg"
+  },
+  "Azure-Machine-Learning-Studio-Workspaces": {
+    "category": "ai + machine learning",
+    "file": "482c5ff281a7.svg",
+    "label": "Machine Learning Studio Workspaces",
+    "service_id": "machinelearningstudioworkspaces",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/10167-icon-service-Machine-Learning-Studio-Workspaces.svg"
+  },
+  "Azure-MachinesAzureArc": {
+    "category": "management + governance",
+    "file": "bce92e5cdd89.svg",
+    "label": "MachinesAzureArc",
+    "service_id": "machinesazurearc",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10450-icon-service-MachinesAzureArc.svg"
+  },
+  "Azure-Maintenance-Configuration": {
+    "category": "compute",
+    "file": "52f2f4cba9d9.svg",
+    "label": "Maintenance Configuration",
+    "service_id": "maintenanceconfiguration",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00195-icon-service-Maintenance-Configuration.svg"
+  },
+  "Azure-Managed-Applications-Center": {
+    "category": "management + governance",
+    "file": "06aa1f43422a.svg",
+    "label": "Managed Applications Center",
+    "service_id": "managedapplicationscenter",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10313-icon-service-Managed-Applications-Center.svg"
+  },
+  "Azure-Managed-Database": {
+    "category": "databases",
+    "file": "1f67ea0ccbf4.svg",
+    "label": "Managed Database",
+    "service_id": "manageddatabase",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10135-icon-service-Managed-Database.svg"
+  },
+  "Azure-Managed-Desktop": {
+    "category": "management + governance",
+    "file": "d51ac7ebee9c.svg",
+    "label": "Managed Desktop",
+    "service_id": "manageddesktop",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10311-icon-service-Managed-Desktop.svg"
+  },
+  "Azure-Managed-DevOps-Pools": {
+    "category": "devops",
+    "file": "959a0ae7b7a7.svg",
+    "label": "Managed DevOps Pools",
+    "service_id": "manageddevopspools",
+    "source": "Azure_Public_Service_Icons/Icons/devops/03393-icon-service-Managed-DevOps-Pools.svg"
+  },
+  "Azure-Managed-File-Shares": {
+    "category": "storage",
+    "file": "bbd9f565d900.svg",
+    "label": "Managed File Shares",
+    "service_id": "managedfileshares",
+    "source": "Azure_Public_Service_Icons/Icons/storage/03549-icon-service-Managed-File-Shares.svg"
+  },
+  "Azure-Managed-Grafana": {
+    "category": "other",
+    "file": "0a6c8a31178b.svg",
+    "label": "Azure Managed Grafana",
+    "service_id": "managedgrafana",
+    "source": "Azure_Public_Service_Icons/Icons/other/02905-icon-service-Azure-Managed-Grafana.svg"
+  },
+  "Azure-Managed-Identities": {
+    "category": "identity",
+    "file": "fa2e0fb863e8.svg",
+    "label": "Managed Identities",
+    "service_id": "managedidentities",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10227-icon-service-Managed-Identities.svg"
+  },
+  "Azure-Managed-Instance-Apache-Cassandra": {
+    "category": "other",
+    "file": "efb7956ac1b6.svg",
+    "label": "Managed Instance Apache Cassandra",
+    "service_id": "managedinstanceapachecassandra",
+    "source": "Azure_Public_Service_Icons/Icons/other/02663-icon-service-Managed-Instance-Apache-Cassandra.svg"
+  },
+  "Azure-Managed-Redis": {
+    "category": "databases",
+    "file": "fa4b65d59461.svg",
+    "label": "Azure Managed Redis",
+    "service_id": "managedredis",
+    "source": "Azure_Public_Service_Icons/Icons/databases/03675-icon-service-Azure-Managed-Redis.svg"
+  },
+  "Azure-Managed-Service-Fabric": {
+    "category": "compute",
+    "file": "26157bc3c79a.svg",
+    "label": "Managed Service Fabric",
+    "service_id": "managedservicefabric",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02370-icon-service-Managed-Service-Fabric.svg"
+  },
+  "Azure-Management-Groups": {
+    "category": "general",
+    "file": "d8371735319f.svg",
+    "label": "Management Groups",
+    "service_id": "managementgroups",
+    "source": "Azure_Public_Service_Icons/Icons/general/10011-icon-service-Management-Groups.svg"
+  },
+  "Azure-Management-Portal": {
+    "category": "general",
+    "file": "da4f4acfaab5.svg",
+    "label": "Management Portal",
+    "service_id": "managementportal",
+    "source": "Azure_Public_Service_Icons/Icons/general/10820-icon-service-Management-Portal.svg"
+  },
+  "Azure-Maps-Accounts": {
+    "category": "iot",
+    "file": "d99cc697685c.svg",
+    "label": "Azure Maps Accounts",
+    "service_id": "mapsaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10185-icon-service-Azure-Maps-Accounts.svg"
+  },
+  "Azure-Marketplace": {
+    "category": "general",
+    "file": "b8c5b538cf74.svg",
+    "label": "Marketplace",
+    "service_id": "marketplace",
+    "source": "Azure_Public_Service_Icons/Icons/general/10008-icon-service-Marketplace.svg"
+  },
+  "Azure-Marketplace-Management": {
+    "category": "general",
+    "file": "e53a8171e3f0.svg",
+    "label": "Marketplace Management",
+    "service_id": "marketplacemanagement",
+    "source": "Azure_Public_Service_Icons/Icons/general/10112-icon-service-Marketplace-Management.svg"
+  },
+  "Azure-MedTech-Service": {
+    "category": "other",
+    "file": "707b5fc859d0.svg",
+    "label": "MedTech Service",
+    "service_id": "medtechservice",
+    "source": "Azure_Public_Service_Icons/Icons/other/02660-icon-service-MedTech-Service.svg"
+  },
+  "Azure-Media": {
+    "category": "general",
+    "file": "dce2584942e9.svg",
+    "label": "Media",
+    "service_id": "media",
+    "source": "Azure_Public_Service_Icons/Icons/general/10854-icon-service-Media.svg"
+  },
+  "Azure-Media-File": {
+    "category": "general",
+    "file": "56a3c71672ed.svg",
+    "label": "Media File",
+    "service_id": "mediafile",
+    "source": "Azure_Public_Service_Icons/Icons/general/10821-icon-service-Media-File.svg"
+  },
+  "Azure-Media-Service": {
+    "category": "web",
+    "file": "1e8eb139bc16.svg",
+    "label": "Azure Media Service",
+    "service_id": "mediaservice",
+    "source": "Azure_Public_Service_Icons/Icons/web/10309-icon-service-Azure-Media-Service.svg"
+  },
+  "Azure-Mesh-Applications": {
+    "category": "compute",
+    "file": "0dad6e53ba3a.svg",
+    "label": "Mesh Applications",
+    "service_id": "meshapplications",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10024-icon-service-Mesh-Applications.svg"
+  },
+  "Azure-Metrics": {
+    "category": "management + governance",
+    "file": "6e02b7c9aa43.svg",
+    "label": "Metrics",
+    "service_id": "metrics",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00020-icon-service-Metrics.svg"
+  },
+  "Azure-Metrics-Advisor": {
+    "category": "ai + machine learning",
+    "file": "103eb1ce425a.svg",
+    "label": "Metrics Advisor",
+    "service_id": "metricsadvisor",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/02409-icon-service-Metrics-Advisor.svg"
+  },
+  "Azure-Microsoft-Defender-EASM": {
+    "category": "security",
+    "file": "395d649669d9.svg",
+    "label": "Microsoft Defender EASM",
+    "service_id": "defendereasm",
+    "source": "Azure_Public_Service_Icons/Icons/security/03336-icon-service-Microsoft-Defender-EASM.svg"
+  },
+  "Azure-Microsoft-Defender-for-Cloud": {
+    "category": "security",
+    "file": "23ab6fbba1cd.svg",
+    "label": "Microsoft Defender for Cloud",
+    "service_id": "defenderforcloud",
+    "source": "Azure_Public_Service_Icons/Icons/security/10241-icon-service-Microsoft-Defender-for-Cloud.svg"
+  },
+  "Azure-Microsoft-Defender-for-IoT": {
+    "category": "security",
+    "file": "343dd79a31e1.svg",
+    "label": "Microsoft Defender for IoT",
+    "service_id": "defenderforiot",
+    "source": "Azure_Public_Service_Icons/Icons/security/02247-icon-service-Microsoft-Defender-for-IoT.svg"
+  },
+  "Azure-Microsoft-Dev-Box": {
+    "category": "other",
+    "file": "3af5528b2f68.svg",
+    "label": "Microsoft Dev Box",
+    "service_id": "devbox",
+    "source": "Azure_Public_Service_Icons/Icons/other/03250-icon-service-Microsoft-Dev-Box.svg"
+  },
+  "Azure-Microsoft-Discovery": {
+    "category": "new icons",
+    "file": "ebfbf7f82348.svg",
+    "label": "Microsoft Discovery",
+    "service_id": "discovery",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/032869111-icon-service-Microsoft-Discovery.svg"
+  },
+  "Azure-Migrate": {
+    "category": "migrate",
+    "file": "8298e248913f.svg",
+    "label": "Azure Migrate",
+    "service_id": "migrate",
+    "source": "Azure_Public_Service_Icons/Icons/migrate/10281-icon-service-Azure-Migrate.svg"
+  },
+  "Azure-Mindaro": {
+    "category": "intune",
+    "file": "e48656d9725f.svg",
+    "label": "Mindaro",
+    "service_id": "mindaro",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10350-icon-service-Mindaro.svg"
+  },
+  "Azure-Mission-Landing-Zone": {
+    "category": "other",
+    "file": "48e89f34e755.svg",
+    "label": "Mission Landing Zone",
+    "service_id": "missionlandingzone",
+    "source": "Azure_Public_Service_Icons/Icons/other/02793-icon-service-Mission-Landing-Zone.svg"
+  },
+  "Azure-Mobile": {
+    "category": "general",
+    "file": "130832a02730.svg",
+    "label": "Mobile",
+    "service_id": "mobile",
+    "source": "Azure_Public_Service_Icons/Icons/general/10822-icon-service-Mobile.svg"
+  },
+  "Azure-Mobile-Engagement": {
+    "category": "general",
+    "file": "d7dddfa779c5.svg",
+    "label": "Mobile Engagement",
+    "service_id": "mobileengagement",
+    "source": "Azure_Public_Service_Icons/Icons/general/10823-icon-service-Mobile-Engagement.svg"
+  },
+  "Azure-Mobile-Networks": {
+    "category": "other",
+    "file": "658ab55596c3.svg",
+    "label": "Mobile Networks",
+    "service_id": "mobilenetworks",
+    "source": "Azure_Public_Service_Icons/Icons/other/02794-icon-service-Mobile-Networks.svg"
+  },
+  "Azure-Modular-Data-Center": {
+    "category": "other",
+    "file": "aa2b9e46e2e8.svg",
+    "label": "Modular Data Center",
+    "service_id": "modulardatacenter",
+    "source": "Azure_Public_Service_Icons/Icons/other/02323-icon-service-Modular-Data-Center.svg"
+  },
+  "Azure-Module": {
+    "category": "general",
+    "file": "fc69c752d088.svg",
+    "label": "Module",
+    "service_id": "module",
+    "source": "Azure_Public_Service_Icons/Icons/general/10855-icon-service-Module.svg"
+  },
+  "Azure-Monitor": {
+    "category": "management + governance",
+    "file": "1396f59a7d8f.svg",
+    "label": "Monitor",
+    "service_id": "monitor",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00001-icon-service-Monitor.svg"
+  },
+  "Azure-Monitor-Dashboard": {
+    "category": "other",
+    "file": "629a9c3e067a.svg",
+    "label": "Azure Monitor Dashboard",
+    "service_id": "monitordashboard",
+    "source": "Azure_Public_Service_Icons/Icons/other/02488-icon-service-Azure-Monitor-Dashboard.svg"
+  },
+  "Azure-Monitor-Health-Models": {
+    "category": "other",
+    "file": "c26abc89bfb0.svg",
+    "label": "Monitor Health Models",
+    "service_id": "monitorhealthmodels",
+    "source": "Azure_Public_Service_Icons/Icons/other/03528-icon-service-Monitor-Health-Models.svg"
+  },
+  "Azure-Monitor-Pipeline": {
+    "category": "hybrid + multicloud",
+    "file": "3dd848e0ca03.svg",
+    "label": "Azure Monitor Pipeline",
+    "service_id": "monitorpipeline",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03585-icon-service-Azure-Monitor-Pipeline.svg"
+  },
+  "Azure-Monitors-for-SAP-Solutions": {
+    "category": "monitor",
+    "file": "c4397ff0688a.svg",
+    "label": "Azure Monitors for SAP Solutions",
+    "service_id": "monitorsforsapsolutions",
+    "source": "Azure_Public_Service_Icons/Icons/monitor/00438-icon-service-Azure-Monitors-for-SAP-Solutions.svg"
+  },
+  "Azure-Multi-Factor-Authentication": {
+    "category": "identity",
+    "file": "b7ee3e3b80f9.svg",
+    "label": "Multi Factor Authentication",
+    "service_id": "multifactorauthentication",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03256-icon-service-Multi-Factor-Authentication.svg"
+  },
+  "Azure-Multi-Tenancy": {
+    "category": "identity",
+    "file": "07d93ea6cd53.svg",
+    "label": "Multi Tenancy",
+    "service_id": "multitenancy",
+    "source": "Azure_Public_Service_Icons/Icons/identity/00965-icon-service-Multi-Tenancy.svg"
+  },
+  "Azure-Multifactor-Authentication": {
+    "category": "security",
+    "file": "906fc16ec81d.svg",
+    "label": "Multifactor Authentication",
+    "service_id": "multifactorauthentication",
+    "source": "Azure_Public_Service_Icons/Icons/security/03344-icon-service-Multifactor-Authentication.svg"
+  },
+  "Azure-My-Customers": {
+    "category": "management + governance",
+    "file": "e9a41be8418d.svg",
+    "label": "My Customers",
+    "service_id": "mycustomers",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00014-icon-service-My-Customers.svg"
+  },
+  "Azure-NAT": {
+    "category": "networking",
+    "file": "0cd798c39a99.svg",
+    "label": "NAT",
+    "service_id": "nat",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10310-icon-service-NAT.svg"
+  },
+  "Azure-NetApp-Files": {
+    "category": "storage",
+    "file": "7602c24ecbce.svg",
+    "label": "Azure NetApp Files",
+    "service_id": "netappfiles",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10096-icon-service-Azure-NetApp-Files.svg"
+  },
+  "Azure-Network-Foundation-Hub": {
+    "category": "networking",
+    "file": "baaa8efd75f3.svg",
+    "label": "Network Foundation Hub",
+    "service_id": "networkfoundationhub",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03643-icon-service-Network-Foundation-Hub.svg"
+  },
+  "Azure-Network-Function-Manager": {
+    "category": "other",
+    "file": "c69b9ce86802.svg",
+    "label": "Azure Network Function Manager",
+    "service_id": "networkfunctionmanager",
+    "source": "Azure_Public_Service_Icons/Icons/other/02740-icon-service-Azure-Network-Function-Manager.svg"
+  },
+  "Azure-Network-Function-Manager-Functions": {
+    "category": "other",
+    "file": "32db8fde554b.svg",
+    "label": "Azure Network Function Manager Functions",
+    "service_id": "networkfunctionmanagerfunctions",
+    "source": "Azure_Public_Service_Icons/Icons/other/01001-icon-service-Azure-Network-Function-Manager-Functions.svg"
+  },
+  "Azure-Network-Interfaces": {
+    "category": "networking",
+    "file": "285737fc53f9.svg",
+    "label": "Network Interfaces",
+    "service_id": "networkinterfaces",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10080-icon-service-Network-Interfaces.svg"
+  },
+  "Azure-Network-Managers": {
+    "category": "other",
+    "file": "78235d74c45a.svg",
+    "label": "Network Managers",
+    "service_id": "networkmanagers",
+    "source": "Azure_Public_Service_Icons/Icons/other/02237-icon-service-Network-Managers.svg"
+  },
+  "Azure-Network-Security-Groups": {
+    "category": "networking",
+    "file": "cf4023ddaa11.svg",
+    "label": "Network Security Groups",
+    "service_id": "networksecuritygroups",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10067-icon-service-Network-Security-Groups.svg"
+  },
+  "Azure-Network-Security-Hub": {
+    "category": "networking",
+    "file": "beb737899069.svg",
+    "label": "Network Security Hub",
+    "service_id": "networksecurityhub",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03650-icon-service-Network-Security-Hub.svg"
+  },
+  "Azure-Network-Security-Perimeters": {
+    "category": "other",
+    "file": "836511590861.svg",
+    "label": "Network Security Perimeters",
+    "service_id": "networksecurityperimeters",
+    "source": "Azure_Public_Service_Icons/Icons/other/02939-icon-service-Network-Security-Perimeters.svg"
+  },
+  "Azure-Network-Watcher": {
+    "category": "monitor",
+    "file": "1e4b0ae52845.svg",
+    "label": "Network Watcher",
+    "service_id": "networkwatcher",
+    "source": "Azure_Public_Service_Icons/Icons/monitor/10066-icon-service-Network-Watcher.svg"
+  },
+  "Azure-Notification-Hub-Namespaces": {
+    "category": "iot",
+    "file": "05059acff55a.svg",
+    "label": "Notification Hub Namespaces",
+    "service_id": "notificationhubnamespaces",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10053-icon-service-Notification-Hub-Namespaces.svg"
+  },
+  "Azure-Notification-Hubs": {
+    "category": "app services",
+    "file": "29337b155746.svg",
+    "label": "Notification Hubs",
+    "service_id": "notificationhubs",
+    "source": "Azure_Public_Service_Icons/Icons/app services/10045-icon-service-Notification-Hubs.svg"
+  },
+  "Azure-OS-Images-(Classic)": {
+    "category": "compute",
+    "file": "85e1660984b3.svg",
+    "label": "OS Images (Classic)",
+    "service_id": "osimagesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10027-icon-service-OS-Images-(Classic).svg"
+  },
+  "Azure-OSConfig": {
+    "category": "other",
+    "file": "c80e83bf52c6.svg",
+    "label": "OSConfig",
+    "service_id": "osconfig",
+    "source": "Azure_Public_Service_Icons/Icons/other/03365-icon-service-OSConfig.svg"
+  },
+  "Azure-Object-Understanding": {
+    "category": "ai + machine learning",
+    "file": "a56770b89d7c.svg",
+    "label": "Azure Object Understanding",
+    "service_id": "objectunderstanding",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/01688-icon-service-Azure-Object-Understanding.svg"
+  },
+  "Azure-On-Premises-Data-Gateways": {
+    "category": "networking",
+    "file": "d2a67b9b54c7.svg",
+    "label": "On Premises Data Gateways",
+    "service_id": "onpremisesdatagateways",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10070-icon-service-On-Premises-Data-Gateways.svg"
+  },
+  "Azure-Open-Supply-Chain-Platform": {
+    "category": "other",
+    "file": "4db3dfb0a7f4.svg",
+    "label": "Open Supply Chain Platform",
+    "service_id": "opensupplychainplatform",
+    "source": "Azure_Public_Service_Icons/Icons/other/02602-icon-service-Open-Supply-Chain-Platform.svg"
+  },
+  "Azure-OpenAI": {
+    "category": "ai + machine learning",
+    "file": "4859f2c78b6b.svg",
+    "label": "Azure OpenAI",
+    "service_id": "openai",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03438-icon-service-Azure-OpenAI.svg"
+  },
+  "Azure-Operation-Log-(Classic)": {
+    "category": "management + governance",
+    "file": "283fa8c151a4.svg",
+    "label": "Operation Log (Classic)",
+    "service_id": "operationlogclassic",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00024-icon-service-Operation-Log-(Classic).svg"
+  },
+  "Azure-Operator-5G-Core": {
+    "category": "hybrid + multicloud",
+    "file": "8bb1c85d42ca.svg",
+    "label": "Azure Operator 5G Core",
+    "service_id": "operator5gcore",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03248-icon-service-Azure-Operator-5G-Core.svg"
+  },
+  "Azure-Operator-Insights": {
+    "category": "hybrid + multicloud",
+    "file": "e2e2672308a2.svg",
+    "label": "Azure Operator Insights",
+    "service_id": "operatorinsights",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03333-icon-service-Azure-Operator-Insights.svg"
+  },
+  "Azure-Operator-Nexus": {
+    "category": "hybrid + multicloud",
+    "file": "2f52711db0e9.svg",
+    "label": "Azure Operator Nexus",
+    "service_id": "operatornexus",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03324-icon-service-Azure-Operator-Nexus.svg"
+  },
+  "Azure-Operator-Service-Manager": {
+    "category": "hybrid + multicloud",
+    "file": "e554a702e9e9.svg",
+    "label": "Azure Operator Service Manager",
+    "service_id": "operatorservicemanager",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03334-icon-service-Azure-Operator-Service-Manager.svg"
+  },
+  "Azure-Oracle-Database": {
+    "category": "databases",
+    "file": "f5216b8e4f0b.svg",
+    "label": "Oracle Database",
+    "service_id": "oracledatabase",
+    "source": "Azure_Public_Service_Icons/Icons/databases/03490-icon-service-Oracle-Database.svg"
+  },
+  "Azure-Orbital": {
+    "category": "other",
+    "file": "42f930d8820e.svg",
+    "label": "Azure Orbital",
+    "service_id": "orbital",
+    "source": "Azure_Public_Service_Icons/Icons/other/02697-icon-service-Azure-Orbital.svg"
+  },
+  "Azure-Outbound-Connection": {
+    "category": "blockchain",
+    "file": "70c4b597a76a.svg",
+    "label": "Outbound Connection",
+    "service_id": "outboundconnection",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10364-icon-service-Outbound-Connection.svg"
+  },
+  "Azure-Partner-Namespace": {
+    "category": "integration",
+    "file": "9162c2e2bd7a.svg",
+    "label": "Partner Namespace",
+    "service_id": "partnernamespace",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02266-icon-service-Partner-Namespace.svg"
+  },
+  "Azure-Partner-Registration": {
+    "category": "integration",
+    "file": "0b76ba0d8f15.svg",
+    "label": "Partner Registration",
+    "service_id": "partnerregistration",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02265-icon-service-Partner-Registration.svg"
+  },
+  "Azure-Partner-Topic": {
+    "category": "integration",
+    "file": "1fa971366fd5.svg",
+    "label": "Partner Topic",
+    "service_id": "partnertopic",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02072-icon-service-Partner-Topic.svg"
+  },
+  "Azure-Peering-Service": {
+    "category": "other",
+    "file": "0d853b6d5c8d.svg",
+    "label": "Peering Service",
+    "service_id": "peeringservice",
+    "source": "Azure_Public_Service_Icons/Icons/other/00970-icon-service-Peering-Service.svg"
+  },
+  "Azure-Peerings": {
+    "category": "other",
+    "file": "e3ce70101ff5.svg",
+    "label": "Peerings",
+    "service_id": "peerings",
+    "source": "Azure_Public_Service_Icons/Icons/other/01285-icon-service-Peerings.svg"
+  },
+  "Azure-Personalizers": {
+    "category": "ai + machine learning",
+    "file": "0b80842060c4.svg",
+    "label": "Personalizers",
+    "service_id": "personalizers",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00796-icon-service-Personalizers.svg"
+  },
+  "Azure-Planetary-Computer-Pro": {
+    "category": "ai + machine learning",
+    "file": "7983104a8ba8.svg",
+    "label": "Planetary Computer Pro",
+    "service_id": "planetarycomputerpro",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03755-icon-service-Planetary-Computer-Pro.svg"
+  },
+  "Azure-Policy": {
+    "category": "management + governance",
+    "file": "c3dc70003e79.svg",
+    "label": "Policy",
+    "service_id": "policy",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10316-icon-service-Policy.svg"
+  },
+  "Azure-Power": {
+    "category": "general",
+    "file": "e34da84fbf9c.svg",
+    "label": "Power",
+    "service_id": "power",
+    "source": "Azure_Public_Service_Icons/Icons/general/10824-icon-service-Power.svg"
+  },
+  "Azure-Power-BI-Embedded": {
+    "category": "analytics",
+    "file": "1b7f6c76e299.svg",
+    "label": "Power BI Embedded",
+    "service_id": "powerbiembedded",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/03332-icon-service-Power-BI-Embedded.svg"
+  },
+  "Azure-Power-Platform": {
+    "category": "analytics",
+    "file": "b2ff39a709d7.svg",
+    "label": "Power Platform",
+    "service_id": "powerplatform",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/03335-icon-service-Power-Platform.svg"
+  },
+  "Azure-Power-Up": {
+    "category": "general",
+    "file": "4f1c926cc2ca.svg",
+    "label": "Power Up",
+    "service_id": "powerup",
+    "source": "Azure_Public_Service_Icons/Icons/general/10826-icon-service-Power-Up.svg"
+  },
+  "Azure-Powershell": {
+    "category": "general",
+    "file": "5d9b105bc43a.svg",
+    "label": "Powershell",
+    "service_id": "powershell",
+    "source": "Azure_Public_Service_Icons/Icons/general/10825-icon-service-Powershell.svg"
+  },
+  "Azure-Preview-Features": {
+    "category": "general",
+    "file": "2a7aeba2385b.svg",
+    "label": "Preview Features",
+    "service_id": "previewfeatures",
+    "source": "Azure_Public_Service_Icons/Icons/general/00456-icon-service-Preview-Features.svg"
+  },
+  "Azure-Private-Endpoints": {
+    "category": "other",
+    "file": "96de0bb7f0ae.svg",
+    "label": "Private Endpoints",
+    "service_id": "privateendpoints",
+    "source": "Azure_Public_Service_Icons/Icons/other/02579-icon-service-Private-Endpoints.svg"
+  },
+  "Azure-Private-Link": {
+    "category": "networking",
+    "file": "9990bbce78fc.svg",
+    "label": "Private Link",
+    "service_id": "privatelink",
+    "source": "Azure_Public_Service_Icons/Icons/networking/00427-icon-service-Private-Link.svg"
+  },
+  "Azure-Private-Link-Service": {
+    "category": "networking",
+    "file": "99d9a16f6222.svg",
+    "label": "Private Link Service",
+    "service_id": "privatelinkservice",
+    "source": "Azure_Public_Service_Icons/Icons/networking/01105-icon-service-Private-Link-Service.svg"
+  },
+  "Azure-Private-Link-Services": {
+    "category": "analytics",
+    "file": "b0d285ae9850.svg",
+    "label": "Private Link Services",
+    "service_id": "privatelinkservices",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/02209-icon-service-Private-Link-Services.svg"
+  },
+  "Azure-Process-Explorer": {
+    "category": "general",
+    "file": "d8c9dad437bf.svg",
+    "label": "Process Explorer",
+    "service_id": "processexplorer",
+    "source": "Azure_Public_Service_Icons/Icons/general/10828-icon-service-Process-Explorer.svg"
+  },
+  "Azure-Production-Ready-Database": {
+    "category": "general",
+    "file": "47fc274cb11f.svg",
+    "label": "Production Ready Database",
+    "service_id": "productionreadydatabase",
+    "source": "Azure_Public_Service_Icons/Icons/general/10829-icon-service-Production-Ready-Database.svg"
+  },
+  "Azure-Programmable-Connectivity": {
+    "category": "hybrid + multicloud",
+    "file": "5fa7a93d7e81.svg",
+    "label": "Azure Programmable Connectivity",
+    "service_id": "programmableconnectivity",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/03347-icon-service-Azure-Programmable-Connectivity.svg"
+  },
+  "Azure-Proximity-Placement-Groups": {
+    "category": "networking",
+    "file": "b2ff0931c486.svg",
+    "label": "Proximity Placement Groups",
+    "service_id": "proximityplacementgroups",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10365-icon-service-Proximity-Placement-Groups.svg"
+  },
+  "Azure-Public-IP-Addresses": {
+    "category": "networking",
+    "file": "549fbcf64312.svg",
+    "label": "Public IP Addresses",
+    "service_id": "publicipaddresses",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10069-icon-service-Public-IP-Addresses.svg"
+  },
+  "Azure-Public-IP-Addresses-(Classic)": {
+    "category": "networking",
+    "file": "0e1df49370d1.svg",
+    "label": "Public IP Addresses (Classic)",
+    "service_id": "publicipaddressesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10068-icon-service-Public-IP-Addresses-(Classic).svg"
+  },
+  "Azure-Public-IP-Prefixes": {
+    "category": "networking",
+    "file": "0679e1130ca8.svg",
+    "label": "Public IP Prefixes",
+    "service_id": "publicipprefixes",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10372-icon-service-Public-IP-Prefixes.svg"
+  },
+  "Azure-QnA-Makers": {
+    "category": "ai + machine learning",
+    "file": "6af64eb784e3.svg",
+    "label": "QnA Makers",
+    "service_id": "qnamakers",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00799-icon-service-QnA-Makers.svg"
+  },
+  "Azure-Quickstart-Center": {
+    "category": "general",
+    "file": "6f582d76474a.svg",
+    "label": "Quickstart Center",
+    "service_id": "quickstartcenter",
+    "source": "Azure_Public_Service_Icons/Icons/general/10010-icon-service-Quickstart-Center.svg"
+  },
+  "Azure-Quotas": {
+    "category": "other",
+    "file": "4975270fde49.svg",
+    "label": "Azure Quotas",
+    "service_id": "quotas",
+    "source": "Azure_Public_Service_Icons/Icons/other/02951-icon-service-Azure-Quotas.svg"
+  },
+  "Azure-RTOS": {
+    "category": "other",
+    "file": "5345b0ec4df5.svg",
+    "label": "RTOS",
+    "service_id": "rtos",
+    "source": "Azure_Public_Service_Icons/Icons/other/10778-icon-service-RTOS.svg"
+  },
+  "Azure-Recent": {
+    "category": "general",
+    "file": "6a24e207c036.svg",
+    "label": "Recent",
+    "service_id": "recent",
+    "source": "Azure_Public_Service_Icons/Icons/general/10006-icon-service-Recent.svg"
+  },
+  "Azure-Recovery-Services-Vaults": {
+    "category": "management + governance",
+    "file": "f086695b1a1a.svg",
+    "label": "Recovery Services Vaults",
+    "service_id": "recoveryservicesvaults",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00017-icon-service-Recovery-Services-Vaults.svg"
+  },
+  "Azure-Red-Hat-OpenShift": {
+    "category": "containers",
+    "file": "c905492c8573.svg",
+    "label": "Azure Red Hat OpenShift",
+    "service_id": "redhatopenshift",
+    "source": "Azure_Public_Service_Icons/Icons/containers/03331-icon-service-Azure-Red-Hat-OpenShift.svg"
+  },
+  "Azure-Region-Management": {
+    "category": "general",
+    "file": "a31366e62a99.svg",
+    "label": "Region Management",
+    "service_id": "regionmanagement",
+    "source": "Azure_Public_Service_Icons/Icons/general/10116-icon-service-Region-Management.svg"
+  },
+  "Azure-Relays": {
+    "category": "integration",
+    "file": "2df98b60bbd1.svg",
+    "label": "Relays",
+    "service_id": "relays",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10209-icon-service-Relays.svg"
+  },
+  "Azure-Remote-Rendering": {
+    "category": "mixed reality",
+    "file": "4a142a4b2e6d.svg",
+    "label": "Remote Rendering",
+    "service_id": "remoterendering",
+    "source": "Azure_Public_Service_Icons/Icons/mixed reality/00698-icon-service-Remote-Rendering.svg"
+  },
+  "Azure-Reservations": {
+    "category": "general",
+    "file": "7639a1c8583d.svg",
+    "label": "Reservations",
+    "service_id": "reservations",
+    "source": "Azure_Public_Service_Icons/Icons/general/10003-icon-service-Reservations.svg"
+  },
+  "Azure-Reserved-Capacity": {
+    "category": "other",
+    "file": "17a07231cec9.svg",
+    "label": "Reserved Capacity",
+    "service_id": "reservedcapacity",
+    "source": "Azure_Public_Service_Icons/Icons/other/02638-icon-service-Reserved-Capacity.svg"
+  },
+  "Azure-Reserved-IP-Addresses-(Classic)": {
+    "category": "networking",
+    "file": "4ba2c575c9ea.svg",
+    "label": "Reserved IP Addresses (Classic)",
+    "service_id": "reservedipaddressesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10371-icon-service-Reserved-IP-Addresses-(Classic).svg"
+  },
+  "Azure-Resiliency": {
+    "category": "new icons",
+    "file": "7583d70f8bb9.svg",
+    "label": "Resiliency",
+    "service_id": "resiliency",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/034923704-icon-service-Resiliency.svg"
+  },
+  "Azure-Resource-Explorer": {
+    "category": "general",
+    "file": "5ed826ce46ea.svg",
+    "label": "Resource Explorer",
+    "service_id": "resourceexplorer",
+    "source": "Azure_Public_Service_Icons/Icons/general/10349-icon-service-Resource-Explorer.svg"
+  },
+  "Azure-Resource-Graph-Explorer": {
+    "category": "management + governance",
+    "file": "6e9262653086.svg",
+    "label": "Resource Graph Explorer",
+    "service_id": "resourcegraphexplorer",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10318-icon-service-Resource-Graph-Explorer.svg"
+  },
+  "Azure-Resource-Group-List": {
+    "category": "general",
+    "file": "faef3c4e9db9.svg",
+    "label": "Resource Group List",
+    "service_id": "resourcegrouplist",
+    "source": "Azure_Public_Service_Icons/Icons/general/10830-icon-service-Resource-Group-List.svg"
+  },
+  "Azure-Resource-Groups": {
+    "category": "general",
+    "file": "4d2b2eacb377.svg",
+    "label": "Resource Groups",
+    "service_id": "resourcegroups",
+    "source": "Azure_Public_Service_Icons/Icons/general/10007-icon-service-Resource-Groups.svg"
+  },
+  "Azure-Resource-Guard": {
+    "category": "other",
+    "file": "5c30f79ec475.svg",
+    "label": "Resource Guard",
+    "service_id": "resourceguard",
+    "source": "Azure_Public_Service_Icons/Icons/other/02819-icon-service-Resource-Guard.svg"
+  },
+  "Azure-Resource-Linked": {
+    "category": "general",
+    "file": "747d7206c87b.svg",
+    "label": "Resource Linked",
+    "service_id": "resourcelinked",
+    "source": "Azure_Public_Service_Icons/Icons/general/10831-icon-service-Resource-Linked.svg"
+  },
+  "Azure-Resource-Management-Private-Link": {
+    "category": "networking",
+    "file": "7c28d2d1ec37.svg",
+    "label": "Resource Management Private Link",
+    "service_id": "resourcemanagementprivatelink",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02145-icon-service-Resource-Management-Private-Link.svg"
+  },
+  "Azure-Resource-Mover": {
+    "category": "other",
+    "file": "821b4ac078f5.svg",
+    "label": "Resource Mover",
+    "service_id": "resourcemover",
+    "source": "Azure_Public_Service_Icons/Icons/other/02200-icon-service-Resource-Mover.svg"
+  },
+  "Azure-Resources-Provider": {
+    "category": "management + governance",
+    "file": "8c508de25e43.svg",
+    "label": "Resources Provider",
+    "service_id": "resourcesprovider",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/03366-icon-service-Resources-Provider.svg"
+  },
+  "Azure-Restore-Points": {
+    "category": "compute",
+    "file": "e7d0ab6048b6.svg",
+    "label": "Restore Points",
+    "service_id": "restorepoints",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02817-icon-service-Restore-Points.svg"
+  },
+  "Azure-Restore-Points-Collections": {
+    "category": "compute",
+    "file": "c426334f739e.svg",
+    "label": "Restore Points Collections",
+    "service_id": "restorepointscollections",
+    "source": "Azure_Public_Service_Icons/Icons/compute/02818-icon-service-Restore-Points-Collections.svg"
+  },
+  "Azure-Route-Filters": {
+    "category": "networking",
+    "file": "cca129d060c8.svg",
+    "label": "Route Filters",
+    "service_id": "routefilters",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10071-icon-service-Route-Filters.svg"
+  },
+  "Azure-Route-Tables": {
+    "category": "networking",
+    "file": "17ba16b418d7.svg",
+    "label": "Route Tables",
+    "service_id": "routetables",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10082-icon-service-Route-Tables.svg"
+  },
+  "Azure-SCVMM-Management-Servers": {
+    "category": "other",
+    "file": "56e159ba655f.svg",
+    "label": "SCVMM Management Servers",
+    "service_id": "scvmmmanagementservers",
+    "source": "Azure_Public_Service_Icons/Icons/other/02503-icon-service-SCVMM-Management-Servers.svg"
+  },
+  "Azure-SQL": {
+    "category": "databases",
+    "file": "c2c81766a697.svg",
+    "label": "Azure SQL",
+    "service_id": "sql",
+    "source": "Azure_Public_Service_Icons/Icons/databases/02390-icon-service-Azure-SQL.svg"
+  },
+  "Azure-SQL-Data-Warehouses": {
+    "category": "databases",
+    "file": "cc9bc01d8cbe.svg",
+    "label": "SQL Data Warehouses",
+    "service_id": "sqldatawarehouses",
+    "source": "Azure_Public_Service_Icons/Icons/databases/00036-icon-service-SQL-Data-Warehouses.svg"
+  },
+  "Azure-SQL-Database": {
+    "category": "databases",
+    "file": "a26124a2b188.svg",
+    "label": "SQL Database",
+    "service_id": "sqldatabase",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10130-icon-service-SQL-Database.svg"
+  },
+  "Azure-SQL-Database-Fleet-Manager": {
+    "category": "databases",
+    "file": "21e764fff7e5.svg",
+    "label": "SQL Database Fleet Manager",
+    "service_id": "sqldatabasefleetmanager",
+    "source": "Azure_Public_Service_Icons/Icons/databases/03565-icon-service-SQL-Database-Fleet-Manager.svg"
+  },
+  "Azure-SQL-Edge": {
+    "category": "databases",
+    "file": "361f283c123f.svg",
+    "label": "Azure SQL Edge",
+    "service_id": "sqledge",
+    "source": "Azure_Public_Service_Icons/Icons/databases/02750-icon-service-Azure-SQL-Edge.svg"
+  },
+  "Azure-SQL-Elastic-Pools": {
+    "category": "databases",
+    "file": "2822df77f050.svg",
+    "label": "SQL Elastic Pools",
+    "service_id": "sqlelasticpools",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10134-icon-service-SQL-Elastic-Pools.svg"
+  },
+  "Azure-SQL-Managed-Instance": {
+    "category": "databases",
+    "file": "ecf79797b7a8.svg",
+    "label": "SQL Managed Instance",
+    "service_id": "sqlmanagedinstance",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10136-icon-service-SQL-Managed-Instance.svg"
+  },
+  "Azure-SQL-Server": {
+    "category": "databases",
+    "file": "72c6104c5f21.svg",
+    "label": "SQL Server",
+    "service_id": "sqlserver",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10132-icon-service-SQL-Server.svg"
+  },
+  "Azure-SQL-Server-Registries": {
+    "category": "databases",
+    "file": "9cab865d41f2.svg",
+    "label": "SQL Server Registries",
+    "service_id": "sqlserverregistries",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10351-icon-service-SQL-Server-Registries.svg"
+  },
+  "Azure-SQL-Server-Stretch-Databases": {
+    "category": "databases",
+    "file": "cc9bc01d8cbe.svg",
+    "label": "Azure SQL Server Stretch Databases",
+    "service_id": "sqlserverstretchdatabases",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10137-icon-service-Azure-SQL-Server-Stretch-Databases.svg"
+  },
+  "Azure-SQL-VM": {
+    "category": "databases",
+    "file": "baf8ac6b0bde.svg",
+    "label": "Azure SQL VM",
+    "service_id": "sqlvm",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10124-icon-service-Azure-SQL-VM.svg"
+  },
+  "Azure-SSD": {
+    "category": "general",
+    "file": "29f359855eb3.svg",
+    "label": "SSD",
+    "service_id": "ssd",
+    "source": "Azure_Public_Service_Icons/Icons/general/10837-icon-service-SSD.svg"
+  },
+  "Azure-SSH-Keys": {
+    "category": "other",
+    "file": "4a83c1223bae.svg",
+    "label": "SSH Keys",
+    "service_id": "sshkeys",
+    "source": "Azure_Public_Service_Icons/Icons/other/00412-icon-service-SSH-Keys.svg"
+  },
+  "Azure-SSIS-Lift-And-Shift-IR": {
+    "category": "databases",
+    "file": "7641daec5742.svg",
+    "label": "SSIS Lift And Shift IR",
+    "service_id": "ssisliftandshiftir",
+    "source": "Azure_Public_Service_Icons/Icons/databases/02392-icon-service-SSIS-Lift-And-Shift-IR.svg"
+  },
+  "Azure-Savings-Plans": {
+    "category": "other",
+    "file": "5a4b3f2a1ce6.svg",
+    "label": "Savings Plans",
+    "service_id": "savingsplans",
+    "source": "Azure_Public_Service_Icons/Icons/other/02880-icon-service-Savings-Plans.svg"
+  },
+  "Azure-Scheduled-Actions": {
+    "category": "compute",
+    "file": "d80cf4660cb5.svg",
+    "label": "Scheduled Actions",
+    "service_id": "scheduledactions",
+    "source": "Azure_Public_Service_Icons/Icons/compute/033049334-icon-service-Scheduled-Actions.svg"
+  },
+  "Azure-Scheduler": {
+    "category": "general",
+    "file": "1799c5e9dcc1.svg",
+    "label": "Scheduler",
+    "service_id": "scheduler",
+    "source": "Azure_Public_Service_Icons/Icons/general/10833-icon-service-Scheduler.svg"
+  },
+  "Azure-Scheduler-Job-Collections": {
+    "category": "management + governance",
+    "file": "e52a7acd9719.svg",
+    "label": "Scheduler Job Collections",
+    "service_id": "schedulerjobcollections",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00010-icon-service-Scheduler-Job-Collections.svg"
+  },
+  "Azure-Search": {
+    "category": "general",
+    "file": "694ee70fea9e.svg",
+    "label": "Search",
+    "service_id": "search",
+    "source": "Azure_Public_Service_Icons/Icons/general/10834-icon-service-Search.svg"
+  },
+  "Azure-Search-Grid": {
+    "category": "general",
+    "file": "faef3c4e9db9.svg",
+    "label": "Search Grid",
+    "service_id": "searchgrid",
+    "source": "Azure_Public_Service_Icons/Icons/general/10856-icon-service-Search-Grid.svg"
+  },
+  "Azure-Security": {
+    "category": "identity",
+    "file": "b7af2a276558.svg",
+    "label": "Security",
+    "service_id": "security",
+    "source": "Azure_Public_Service_Icons/Icons/identity/00321-icon-service-Security.svg"
+  },
+  "Azure-Security-Baselines": {
+    "category": "intune",
+    "file": "24528546e82d.svg",
+    "label": "Security Baselines",
+    "service_id": "securitybaselines",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10336-icon-service-Security-Baselines.svg"
+  },
+  "Azure-SendGrid-Accounts": {
+    "category": "integration",
+    "file": "377085985ae0.svg",
+    "label": "SendGrid Accounts",
+    "service_id": "sendgridaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10220-icon-service-SendGrid-Accounts.svg"
+  },
+  "Azure-Sentinel": {
+    "category": "security",
+    "file": "754537541da4.svg",
+    "label": "Azure Sentinel",
+    "service_id": "sentinel",
+    "source": "Azure_Public_Service_Icons/Icons/security/10248-icon-service-Azure-Sentinel.svg"
+  },
+  "Azure-Server-Farm": {
+    "category": "general",
+    "file": "09c8686d71d5.svg",
+    "label": "Server Farm",
+    "service_id": "serverfarm",
+    "source": "Azure_Public_Service_Icons/Icons/general/10835-icon-service-Server-Farm.svg"
+  },
+  "Azure-Serverless-Search": {
+    "category": "ai + machine learning",
+    "file": "9948a3dad9f0.svg",
+    "label": "Serverless Search",
+    "service_id": "serverlesssearch",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/03321-icon-service-Serverless-Search.svg"
+  },
+  "Azure-Service-Bus": {
+    "category": "integration",
+    "file": "eaf42cb87aed.svg",
+    "label": "Azure Service Bus",
+    "service_id": "servicebus",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10836-icon-service-Azure-Service-Bus.svg"
+  },
+  "Azure-Service-Catalog-MAD": {
+    "category": "management + governance",
+    "file": "bec7a3e3920c.svg",
+    "label": "Service Catalog MAD",
+    "service_id": "servicecatalogmad",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00027-icon-service-Service-Catalog-MAD.svg"
+  },
+  "Azure-Service-Endpoint-Policies": {
+    "category": "networking",
+    "file": "3e94ad31b2a6.svg",
+    "label": "Service Endpoint Policies",
+    "service_id": "serviceendpointpolicies",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10085-icon-service-Service-Endpoint-Policies.svg"
+  },
+  "Azure-Service-Fabric-Clusters": {
+    "category": "compute",
+    "file": "2142871284ec.svg",
+    "label": "Service Fabric Clusters",
+    "service_id": "servicefabricclusters",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10036-icon-service-Service-Fabric-Clusters.svg"
+  },
+  "Azure-Service-Group-Relationships": {
+    "category": "management + governance",
+    "file": "0a5c58469c13.svg",
+    "label": "Service Group Relationships",
+    "service_id": "servicegrouprelationships",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/030777508-icon-service-Service-Group-Relationships.svg"
+  },
+  "Azure-Service-Groups": {
+    "category": "containers",
+    "file": "7c889a3b15a0.svg",
+    "label": "Service Groups",
+    "service_id": "servicegroups",
+    "source": "Azure_Public_Service_Icons/Icons/containers/029637767-icon-service-Service-Groups.svg"
+  },
+  "Azure-Service-Health": {
+    "category": "general",
+    "file": "52dd1e99f2d7.svg",
+    "label": "Service Health",
+    "service_id": "servicehealth",
+    "source": "Azure_Public_Service_Icons/Icons/general/10004-icon-service-Service-Health.svg"
+  },
+  "Azure-Service-Providers": {
+    "category": "management + governance",
+    "file": "2f7a5a83b5d6.svg",
+    "label": "Service Providers",
+    "service_id": "serviceproviders",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00025-icon-service-Service-Providers.svg"
+  },
+  "Azure-Shared-Image-Galleries": {
+    "category": "compute",
+    "file": "78ec8a87d920.svg",
+    "label": "Shared Image Galleries",
+    "service_id": "sharedimagegalleries",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10039-icon-service-Shared-Image-Galleries.svg"
+  },
+  "Azure-SignalR": {
+    "category": "web",
+    "file": "ccacc371b982.svg",
+    "label": "SignalR",
+    "service_id": "signalr",
+    "source": "Azure_Public_Service_Icons/Icons/web/10052-icon-service-SignalR.svg"
+  },
+  "Azure-Software-Updates": {
+    "category": "intune",
+    "file": "2328f526abff.svg",
+    "label": "Software Updates",
+    "service_id": "softwareupdates",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10335-icon-service-Software-Updates.svg"
+  },
+  "Azure-Software-as-a-Service": {
+    "category": "integration",
+    "file": "b1cae9b45060.svg",
+    "label": "Software as a Service",
+    "service_id": "softwareasaservice",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10213-icon-service-Software-as-a-Service.svg"
+  },
+  "Azure-Solutions": {
+    "category": "management + governance",
+    "file": "94561524ddfb.svg",
+    "label": "Solutions",
+    "service_id": "solutions",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00021-icon-service-Solutions.svg"
+  },
+  "Azure-Sonic-Dash": {
+    "category": "other",
+    "file": "eaa4d0ea9efc.svg",
+    "label": "Sonic Dash",
+    "service_id": "sonicdash",
+    "source": "Azure_Public_Service_Icons/Icons/other/02922-icon-service-Sonic-Dash.svg"
+  },
+  "Azure-Spatial-Anchor-Accounts": {
+    "category": "mixed reality",
+    "file": "3df3ad700548.svg",
+    "label": "Spatial Anchor Accounts",
+    "service_id": "spatialanchoraccounts",
+    "source": "Azure_Public_Service_Icons/Icons/mixed reality/10352-icon-service-Spatial-Anchor-Accounts.svg"
+  },
+  "Azure-Speech-Services": {
+    "category": "ai + machine learning",
+    "file": "3f758eccdf37.svg",
+    "label": "Speech Services",
+    "service_id": "speechservices",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00797-icon-service-Speech-Services.svg"
+  },
+  "Azure-Sphere": {
+    "category": "other",
+    "file": "bb75b82081c7.svg",
+    "label": "Azure Sphere",
+    "service_id": "sphere",
+    "source": "Azure_Public_Service_Icons/Icons/other/10190-icon-service-Azure-Sphere.svg"
+  },
+  "Azure-Spot-VM": {
+    "category": "networking",
+    "file": "cfcb8ebb01d4.svg",
+    "label": "Spot VM",
+    "service_id": "spotvm",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02695-icon-service-Spot-VM.svg"
+  },
+  "Azure-Spot-VMSS": {
+    "category": "networking",
+    "file": "50382bcbea29.svg",
+    "label": "Spot VMSS",
+    "service_id": "spotvmss",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02692-icon-service-Spot-VMSS.svg"
+  },
+  "Azure-Spring-Apps": {
+    "category": "compute",
+    "file": "02b171babb06.svg",
+    "label": "Azure Spring Apps",
+    "service_id": "springapps",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10370-icon-service-Azure-Spring-Apps.svg"
+  },
+  "Azure-Stack-HCI-Premium": {
+    "category": "iot",
+    "file": "e4d80cb3b9fb.svg",
+    "label": "Stack HCI Premium",
+    "service_id": "stackhcipremium",
+    "source": "Azure_Public_Service_Icons/Icons/iot/03466-icon-service-Stack-HCI-Premium.svg"
+  },
+  "Azure-Stack-HCI-Sizer": {
+    "category": "iot",
+    "file": "23f3a7502ab5.svg",
+    "label": "Azure Stack HCI Sizer",
+    "service_id": "stackhcisizer",
+    "source": "Azure_Public_Service_Icons/Icons/iot/03293-icon-service-Azure-Stack-HCI-Sizer.svg"
+  },
+  "Azure-Stage-Maps": {
+    "category": "compute",
+    "file": "eb776ad9b857.svg",
+    "label": "Stage Maps",
+    "service_id": "stagemaps",
+    "source": "Azure_Public_Service_Icons/Icons/compute/030868929-icon-service-Stage-Maps.svg"
+  },
+  "Azure-Static-Apps": {
+    "category": "web",
+    "file": "c3075406ba25.svg",
+    "label": "Static Apps",
+    "service_id": "staticapps",
+    "source": "Azure_Public_Service_Icons/Icons/web/01007-icon-service-Static-Apps.svg"
+  },
+  "Azure-StorSimple-Data-Managers": {
+    "category": "storage",
+    "file": "4d23ae5ebdc7.svg",
+    "label": "StorSimple Data Managers",
+    "service_id": "storsimpledatamanagers",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10092-icon-service-StorSimple-Data-Managers.svg"
+  },
+  "Azure-StorSimple-Device-Managers": {
+    "category": "integration",
+    "file": "8a742ae08d77.svg",
+    "label": "StorSimple Device Managers",
+    "service_id": "storsimpledevicemanagers",
+    "source": "Azure_Public_Service_Icons/Icons/integration/10089-icon-service-StorSimple-Device-Managers.svg"
+  },
+  "Azure-Storage-Accounts": {
+    "category": "storage",
+    "file": "7190d3bb14ce.svg",
+    "label": "Storage Accounts",
+    "service_id": "storageaccounts",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10086-icon-service-Storage-Accounts.svg"
+  },
+  "Azure-Storage-Accounts-(Classic)": {
+    "category": "storage",
+    "file": "763182792f98.svg",
+    "label": "Storage Accounts (Classic)",
+    "service_id": "storageaccountsclassic",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10087-icon-service-Storage-Accounts-(Classic).svg"
+  },
+  "Azure-Storage-Actions": {
+    "category": "storage",
+    "file": "d13d45bc5bae.svg",
+    "label": "Storage Actions",
+    "service_id": "storageactions",
+    "source": "Azure_Public_Service_Icons/Icons/storage/03502-icon-service-Storage-Actions.svg"
+  },
+  "Azure-Storage-Azure-Files": {
+    "category": "general",
+    "file": "3984789ed792.svg",
+    "label": "Storage Azure Files",
+    "service_id": "storageazurefiles",
+    "source": "Azure_Public_Service_Icons/Icons/general/10838-icon-service-Storage-Azure-Files.svg"
+  },
+  "Azure-Storage-Container": {
+    "category": "general",
+    "file": "cc50afdf3d93.svg",
+    "label": "Storage Container",
+    "service_id": "storagecontainer",
+    "source": "Azure_Public_Service_Icons/Icons/general/10839-icon-service-Storage-Container.svg"
+  },
+  "Azure-Storage-Explorer": {
+    "category": "storage",
+    "file": "c70599dcf76a.svg",
+    "label": "Storage Explorer",
+    "service_id": "storageexplorer",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10091-icon-service-Storage-Explorer.svg"
+  },
+  "Azure-Storage-Functions": {
+    "category": "other",
+    "file": "d60c419bd869.svg",
+    "label": "Storage Functions",
+    "service_id": "storagefunctions",
+    "source": "Azure_Public_Service_Icons/Icons/other/02909-icon-service-Storage-Functions.svg"
+  },
+  "Azure-Storage-Hubs": {
+    "category": "storage",
+    "file": "cec97d047891.svg",
+    "label": "Storage Hubs",
+    "service_id": "storagehubs",
+    "source": "Azure_Public_Service_Icons/Icons/storage/030486388-icon-service-Storage-Hubs.svg"
+  },
+  "Azure-Storage-Mover": {
+    "category": "other",
+    "file": "030a900606f1.svg",
+    "label": "Azure Storage Mover",
+    "service_id": "storagemover",
+    "source": "Azure_Public_Service_Icons/Icons/other/03091-icon-service-Azure-Storage-Mover.svg"
+  },
+  "Azure-Storage-Queue": {
+    "category": "general",
+    "file": "1f37dad74544.svg",
+    "label": "Storage Queue",
+    "service_id": "storagequeue",
+    "source": "Azure_Public_Service_Icons/Icons/general/10840-icon-service-Storage-Queue.svg"
+  },
+  "Azure-Storage-Sync-Services": {
+    "category": "storage",
+    "file": "520f26b73e53.svg",
+    "label": "Storage Sync Services",
+    "service_id": "storagesyncservices",
+    "source": "Azure_Public_Service_Icons/Icons/storage/10093-icon-service-Storage-Sync-Services.svg"
+  },
+  "Azure-Stream-Analytics-Jobs": {
+    "category": "analytics",
+    "file": "4a3377b4e410.svg",
+    "label": "Stream Analytics Jobs",
+    "service_id": "streamanalyticsjobs",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/00042-icon-service-Stream-Analytics-Jobs.svg"
+  },
+  "Azure-Subnet": {
+    "category": "networking",
+    "file": "f36f20495639.svg",
+    "label": "Subnet",
+    "service_id": "subnet",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02742-icon-service-Subnet.svg"
+  },
+  "Azure-Subscriptions": {
+    "category": "general",
+    "file": "d69843a70bd3.svg",
+    "label": "Subscriptions",
+    "service_id": "subscriptions",
+    "source": "Azure_Public_Service_Icons/Icons/general/10002-icon-service-Subscriptions.svg"
+  },
+  "Azure-Support-Center-Blue": {
+    "category": "other",
+    "file": "9c6116455d89.svg",
+    "label": "Azure Support Center Blue",
+    "service_id": "supportcenterblue",
+    "source": "Azure_Public_Service_Icons/Icons/other/02507-icon-service-Azure-Support-Center-Blue.svg"
+  },
+  "Azure-Sustainability": {
+    "category": "other",
+    "file": "93333e6e0087.svg",
+    "label": "Azure Sustainability",
+    "service_id": "sustainability",
+    "source": "Azure_Public_Service_Icons/Icons/other/03314-icon-service-Azure-Sustainability.svg"
+  },
+  "Azure-Synapse-Analytics": {
+    "category": "analytics",
+    "file": "7eacb3ab0ffd.svg",
+    "label": "Azure Synapse Analytics",
+    "service_id": "synapseanalytics",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/00606-icon-service-Azure-Synapse-Analytics.svg"
+  },
+  "Azure-System-Topic": {
+    "category": "integration",
+    "file": "5a6e9cee136d.svg",
+    "label": "System Topic",
+    "service_id": "systemtopic",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02073-icon-service-System-Topic.svg"
+  },
+  "Azure-TFS-VC-Repository": {
+    "category": "general",
+    "file": "a52a7ee4e78f.svg",
+    "label": "TFS VC Repository",
+    "service_id": "tfsvcrepository",
+    "source": "Azure_Public_Service_Icons/Icons/general/10843-icon-service-TFS-VC-Repository.svg"
+  },
+  "Azure-Table": {
+    "category": "general",
+    "file": "67c1049da14e.svg",
+    "label": "Table",
+    "service_id": "table",
+    "source": "Azure_Public_Service_Icons/Icons/general/10841-icon-service-Table.svg"
+  },
+  "Azure-Tag": {
+    "category": "general",
+    "file": "fbf9c6a8da34.svg",
+    "label": "Tag",
+    "service_id": "tag",
+    "source": "Azure_Public_Service_Icons/Icons/general/10014-icon-service-Tag.svg"
+  },
+  "Azure-Tags": {
+    "category": "general",
+    "file": "5fd5a15a2073.svg",
+    "label": "Tags",
+    "service_id": "tags",
+    "source": "Azure_Public_Service_Icons/Icons/general/10842-icon-service-Tags.svg"
+  },
+  "Azure-Targets-Management": {
+    "category": "other",
+    "file": "93454360e2fe.svg",
+    "label": "Targets Management",
+    "service_id": "targetsmanagement",
+    "source": "Azure_Public_Service_Icons/Icons/other/02908-icon-service-Targets-Management.svg"
+  },
+  "Azure-Template-Specs": {
+    "category": "other",
+    "file": "0092046eaa6f.svg",
+    "label": "Template Specs",
+    "service_id": "templatespecs",
+    "source": "Azure_Public_Service_Icons/Icons/other/02340-icon-service-Template-Specs.svg"
+  },
+  "Azure-Templates": {
+    "category": "general",
+    "file": "0954b8e97393.svg",
+    "label": "Templates",
+    "service_id": "templates",
+    "source": "Azure_Public_Service_Icons/Icons/general/10009-icon-service-Templates.svg"
+  },
+  "Azure-Tenant-Properties": {
+    "category": "identity",
+    "file": "2ed1a99b5c30.svg",
+    "label": "Tenant Properties",
+    "service_id": "tenantproperties",
+    "source": "Azure_Public_Service_Icons/Icons/identity/02679-icon-service-Tenant-Properties.svg"
+  },
+  "Azure-Tenant-Status": {
+    "category": "intune",
+    "file": "eb0cd84e5712.svg",
+    "label": "Tenant Status",
+    "service_id": "tenantstatus",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10342-icon-service-Tenant-Status.svg"
+  },
+  "Azure-Test-Base": {
+    "category": "other",
+    "file": "25ee7028fa9c.svg",
+    "label": "Test Base",
+    "service_id": "testbase",
+    "source": "Azure_Public_Service_Icons/Icons/other/02691-icon-service-Test-Base.svg"
+  },
+  "Azure-Time-Series-Data-Sets": {
+    "category": "iot",
+    "file": "e548d03a7448.svg",
+    "label": "Time Series Data Sets",
+    "service_id": "timeseriesdatasets",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10198-icon-service-Time-Series-Data-Sets.svg"
+  },
+  "Azure-Time-Series-Insights-Access-Policies": {
+    "category": "iot",
+    "file": "d6dad17c6088.svg",
+    "label": "Time Series Insights Access Policies",
+    "service_id": "timeseriesinsightsaccesspolicies",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10192-icon-service-Time-Series-Insights-Access-Policies.svg"
+  },
+  "Azure-Time-Series-Insights-Environments": {
+    "category": "iot",
+    "file": "d0dd0613e1d1.svg",
+    "label": "Time Series Insights Environments",
+    "service_id": "timeseriesinsightsenvironments",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10181-icon-service-Time-Series-Insights-Environments.svg"
+  },
+  "Azure-Time-Series-Insights-Event-Sources": {
+    "category": "iot",
+    "file": "ef9aecacca3e.svg",
+    "label": "Time Series Insights Event Sources",
+    "service_id": "timeseriesinsightseventsources",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10188-icon-service-Time-Series-Insights-Event-Sources.svg"
+  },
+  "Azure-Token-Service": {
+    "category": "blockchain",
+    "file": "1c299a229a67.svg",
+    "label": "Azure Token Service",
+    "service_id": "tokenservice",
+    "source": "Azure_Public_Service_Icons/Icons/blockchain/10367-icon-service-Azure-Token-Service.svg"
+  },
+  "Azure-Toolbox": {
+    "category": "general",
+    "file": "c56ef74a842e.svg",
+    "label": "Toolbox",
+    "service_id": "toolbox",
+    "source": "Azure_Public_Service_Icons/Icons/general/10844-icon-service-Toolbox.svg"
+  },
+  "Azure-Toolchain-Orchestrator": {
+    "category": "new icons",
+    "file": "801b552e1b3c.svg",
+    "label": "Toolchain Orchestrator",
+    "service_id": "toolchainorchestrator",
+    "source": "Azure_Public_Service_Icons/Icons/new icons/029109619-icon-service-Toolchain-Orchestrator.svg"
+  },
+  "Azure-Traffic-Manager-Profiles": {
+    "category": "networking",
+    "file": "b4305970b3d6.svg",
+    "label": "Traffic Manager Profiles",
+    "service_id": "trafficmanagerprofiles",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10065-icon-service-Traffic-Manager-Profiles.svg"
+  },
+  "Azure-Translator-Text": {
+    "category": "ai + machine learning",
+    "file": "0b78d8d8cce8.svg",
+    "label": "Translator Text",
+    "service_id": "translatortext",
+    "source": "Azure_Public_Service_Icons/Icons/ai + machine learning/00800-icon-service-Translator-Text.svg"
+  },
+  "Azure-Troubleshoot": {
+    "category": "general",
+    "file": "f13406120a35.svg",
+    "label": "Troubleshoot",
+    "service_id": "troubleshoot",
+    "source": "Azure_Public_Service_Icons/Icons/general/10341-icon-service-Troubleshoot.svg"
+  },
+  "Azure-Universal-Print": {
+    "category": "management + governance",
+    "file": "7f18520db79b.svg",
+    "label": "Universal Print",
+    "service_id": "universalprint",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/00571-icon-service-Universal-Print.svg"
+  },
+  "Azure-Update-Management-Center": {
+    "category": "other",
+    "file": "58009b5092ef.svg",
+    "label": "Update Management Center",
+    "service_id": "updatemanagementcenter",
+    "source": "Azure_Public_Service_Icons/Icons/other/02846-icon-service-Update-Management-Center.svg"
+  },
+  "Azure-User-Privacy": {
+    "category": "management + governance",
+    "file": "06a7ac3cc191.svg",
+    "label": "User Privacy",
+    "service_id": "userprivacy",
+    "source": "Azure_Public_Service_Icons/Icons/management + governance/10303-icon-service-User-Privacy.svg"
+  },
+  "Azure-User-Settings": {
+    "category": "identity",
+    "file": "89010df2346f.svg",
+    "label": "User Settings",
+    "service_id": "usersettings",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10433-icon-service-User-Settings.svg"
+  },
+  "Azure-User-Subscriptions": {
+    "category": "identity",
+    "file": "1b38a7df6e46.svg",
+    "label": "User Subscriptions",
+    "service_id": "usersubscriptions",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10111-icon-service-User-Subscriptions.svg"
+  },
+  "Azure-Users": {
+    "category": "identity",
+    "file": "7c08aa6365b4.svg",
+    "label": "Users",
+    "service_id": "users",
+    "source": "Azure_Public_Service_Icons/Icons/identity/10230-icon-service-Users.svg"
+  },
+  "Azure-VM-App-Definitions": {
+    "category": "other",
+    "file": "0283d4b8e9fd.svg",
+    "label": "VM App Definitions",
+    "service_id": "vmappdefinitions",
+    "source": "Azure_Public_Service_Icons/Icons/other/02805-icon-service-VM-App-Definitions.svg"
+  },
+  "Azure-VM-App-Versions": {
+    "category": "other",
+    "file": "d9967e6aeaaa.svg",
+    "label": "VM App Versions",
+    "service_id": "vmappversions",
+    "source": "Azure_Public_Service_Icons/Icons/other/02806-icon-service-VM-App-Versions.svg"
+  },
+  "Azure-VM-Image-Version": {
+    "category": "other",
+    "file": "0962c6d495a5.svg",
+    "label": "VM Image Version",
+    "service_id": "vmimageversion",
+    "source": "Azure_Public_Service_Icons/Icons/other/02866-icon-service-VM-Image-Version.svg"
+  },
+  "Azure-VM-Images-(Classic)": {
+    "category": "compute",
+    "file": "85e1660984b3.svg",
+    "label": "VM Images (Classic)",
+    "service_id": "vmimagesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10040-icon-service-VM-Images-(Classic).svg"
+  },
+  "Azure-VM-Scale-Sets": {
+    "category": "compute",
+    "file": "a53772c07fe8.svg",
+    "label": "VM Scale Sets",
+    "service_id": "vmscalesets",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10034-icon-service-VM-Scale-Sets.svg"
+  },
+  "Azure-VMware-Solution": {
+    "category": "other",
+    "file": "d1ed36fccc46.svg",
+    "label": "Azure VMware Solution",
+    "service_id": "vmwaresolution",
+    "source": "Azure_Public_Service_Icons/Icons/other/01219-icon-service-Azure-VMware-Solution.svg"
+  },
+  "Azure-VNet-Appliance": {
+    "category": "networking",
+    "file": "4c8925dc7eba.svg",
+    "label": "VNet Appliance",
+    "service_id": "vnetappliance",
+    "source": "Azure_Public_Service_Icons/Icons/networking/034412066-icon-service-VNet-Appliance.svg"
+  },
+  "Azure-VPNClientWindows": {
+    "category": "networking",
+    "file": "3826454f4bbd.svg",
+    "label": "VPNClientWindows",
+    "service_id": "vpnclientwindows",
+    "source": "Azure_Public_Service_Icons/Icons/networking/03694-icon-service-VPNClientWindows.svg"
+  },
+  "Azure-Verifiable-Credentials": {
+    "category": "identity",
+    "file": "f5930de714a3.svg",
+    "label": "Verifiable Credentials",
+    "service_id": "verifiablecredentials",
+    "source": "Azure_Public_Service_Icons/Icons/identity/01084-icon-service-Verifiable-Credentials.svg"
+  },
+  "Azure-Verification-As-A-Service": {
+    "category": "identity",
+    "file": "29e708a84c1d.svg",
+    "label": "Verification As A Service",
+    "service_id": "verificationasaservice",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03225-icon-service-Verification-As-A-Service.svg"
+  },
+  "Azure-Versions": {
+    "category": "general",
+    "file": "e0558a6de1dd.svg",
+    "label": "Versions",
+    "service_id": "versions",
+    "source": "Azure_Public_Service_Icons/Icons/general/10845-icon-service-Versions.svg"
+  },
+  "Azure-Video-Analyzers": {
+    "category": "other",
+    "file": "a55f83b13c0e.svg",
+    "label": "Video Analyzers",
+    "service_id": "videoanalyzers",
+    "source": "Azure_Public_Service_Icons/Icons/other/00712-icon-service-Video-Analyzers.svg"
+  },
+  "Azure-Video-Indexer": {
+    "category": "other",
+    "file": "3ecdd40015f5.svg",
+    "label": "Azure Video Indexer",
+    "service_id": "videoindexer",
+    "source": "Azure_Public_Service_Icons/Icons/other/01800-icon-service-Azure-Video-Indexer.svg"
+  },
+  "Azure-Virtual-Clusters": {
+    "category": "databases",
+    "file": "104816af219c.svg",
+    "label": "Virtual Clusters",
+    "service_id": "virtualclusters",
+    "source": "Azure_Public_Service_Icons/Icons/databases/10127-icon-service-Virtual-Clusters.svg"
+  },
+  "Azure-Virtual-Desktop": {
+    "category": "other",
+    "file": "34e8873ecd21.svg",
+    "label": "Azure Virtual Desktop",
+    "service_id": "virtualdesktop",
+    "source": "Azure_Public_Service_Icons/Icons/other/00327-icon-service-Azure-Virtual-Desktop.svg"
+  },
+  "Azure-Virtual-Instance-for-SAP": {
+    "category": "other",
+    "file": "ab242068f3af.svg",
+    "label": "Virtual Instance for SAP",
+    "service_id": "virtualinstanceforsap",
+    "source": "Azure_Public_Service_Icons/Icons/other/03089-icon-service-Virtual-Instance-for-SAP.svg"
+  },
+  "Azure-Virtual-Machine": {
+    "category": "compute",
+    "file": "092d18ffadec.svg",
+    "label": "Virtual Machine",
+    "service_id": "virtualmachine",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10021-icon-service-Virtual-Machine.svg"
+  },
+  "Azure-Virtual-Machines-(Classic)": {
+    "category": "compute",
+    "file": "8714c40cf227.svg",
+    "label": "Virtual Machines (Classic)",
+    "service_id": "virtualmachinesclassic",
+    "source": "Azure_Public_Service_Icons/Icons/compute/10028-icon-service-Virtual-Machines-(Classic).svg"
+  },
+  "Azure-Virtual-Network-Gateways": {
+    "category": "networking",
+    "file": "5ed14416daff.svg",
+    "label": "Virtual Network Gateways",
+    "service_id": "virtualnetworkgateways",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10063-icon-service-Virtual-Network-Gateways.svg"
+  },
+  "Azure-Virtual-Networks": {
+    "category": "networking",
+    "file": "64a5e75ecef2.svg",
+    "label": "Virtual Networks",
+    "service_id": "virtualnetworks",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10061-icon-service-Virtual-Networks.svg"
+  },
+  "Azure-Virtual-Networks-(Classic)": {
+    "category": "networking",
+    "file": "eb6d4f0808ef.svg",
+    "label": "Virtual Networks (Classic)",
+    "service_id": "virtualnetworksclassic",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10075-icon-service-Virtual-Networks-(Classic).svg"
+  },
+  "Azure-Virtual-Router": {
+    "category": "networking",
+    "file": "35e8c944c421.svg",
+    "label": "Virtual Router",
+    "service_id": "virtualrouter",
+    "source": "Azure_Public_Service_Icons/Icons/networking/02496-icon-service-Virtual-Router.svg"
+  },
+  "Azure-Virtual-Visits-Builder": {
+    "category": "other",
+    "file": "5376a142356f.svg",
+    "label": "Virtual Visits Builder",
+    "service_id": "virtualvisitsbuilder",
+    "source": "Azure_Public_Service_Icons/Icons/other/02949-icon-service-Virtual-Visits-Builder.svg"
+  },
+  "Azure-Virtual-WAN-Hub": {
+    "category": "networking",
+    "file": "537959ec4773.svg",
+    "label": "Virtual WAN Hub",
+    "service_id": "virtualwanhub",
+    "source": "Azure_Public_Service_Icons/Icons/networking/00860-icon-service-Virtual-WAN-Hub.svg"
+  },
+  "Azure-Virtual-WANs": {
+    "category": "networking",
+    "file": "c0d0f5fe0d2c.svg",
+    "label": "Virtual WANs",
+    "service_id": "virtualwans",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10353-icon-service-Virtual-WANs.svg"
+  },
+  "Azure-WAC": {
+    "category": "other",
+    "file": "2f671c0315d7.svg",
+    "label": "WAC",
+    "service_id": "wac",
+    "source": "Azure_Public_Service_Icons/Icons/other/10355-icon-service-WAC.svg"
+  },
+  "Azure-WAC-Installer": {
+    "category": "other",
+    "file": "c1a9f09282cd.svg",
+    "label": "WAC Installer",
+    "service_id": "wacinstaller",
+    "source": "Azure_Public_Service_Icons/Icons/other/03563-icon-service-WAC-Installer.svg"
+  },
+  "Azure-Web-App-+-Database": {
+    "category": "other",
+    "file": "1d4cb31077c4.svg",
+    "label": "Web App + Database",
+    "service_id": "webappdatabase",
+    "source": "Azure_Public_Service_Icons/Icons/other/02515-icon-service-Web-App-+-Database.svg"
+  },
+  "Azure-Web-Application-Firewall-Policies(WAF)": {
+    "category": "networking",
+    "file": "b790e4e7b761.svg",
+    "label": "Web Application Firewall Policies (WAF)",
+    "service_id": "webapplicationfirewallpolicieswaf",
+    "source": "Azure_Public_Service_Icons/Icons/networking/10362-icon-service-Web-Application-Firewall-Policies(WAF).svg"
+  },
+  "Azure-Web-Jobs": {
+    "category": "other",
+    "file": "da6c9c7cb21b.svg",
+    "label": "Web Jobs",
+    "service_id": "webjobs",
+    "source": "Azure_Public_Service_Icons/Icons/other/10846-icon-service-Web-Jobs.svg"
+  },
+  "Azure-Web-Slots": {
+    "category": "general",
+    "file": "2c145450b7a3.svg",
+    "label": "Web Slots",
+    "service_id": "webslots",
+    "source": "Azure_Public_Service_Icons/Icons/general/10849-icon-service-Web-Slots.svg"
+  },
+  "Azure-Web-Test": {
+    "category": "general",
+    "file": "12916524e25e.svg",
+    "label": "Web Test",
+    "service_id": "webtest",
+    "source": "Azure_Public_Service_Icons/Icons/general/10850-icon-service-Web-Test.svg"
+  },
+  "Azure-Website-Power": {
+    "category": "general",
+    "file": "5ef03fd85449.svg",
+    "label": "Website Power",
+    "service_id": "websitepower",
+    "source": "Azure_Public_Service_Icons/Icons/general/10847-icon-service-Website-Power.svg"
+  },
+  "Azure-Website-Staging": {
+    "category": "general",
+    "file": "4f26e1c6bb12.svg",
+    "label": "Website Staging",
+    "service_id": "websitestaging",
+    "source": "Azure_Public_Service_Icons/Icons/general/10848-icon-service-Website-Staging.svg"
+  },
+  "Azure-Windows-Notification-Services": {
+    "category": "other",
+    "file": "995a0f22a272.svg",
+    "label": "Windows Notification Services",
+    "service_id": "windowsnotificationservices",
+    "source": "Azure_Public_Service_Icons/Icons/other/02733-icon-service-Windows-Notification-Services.svg"
+  },
+  "Azure-Windows10-Core-Services": {
+    "category": "iot",
+    "file": "44c780229828.svg",
+    "label": "Windows10 Core Services",
+    "service_id": "windows10coreservices",
+    "source": "Azure_Public_Service_Icons/Icons/iot/10203-icon-service-Windows10-Core-Services.svg"
+  },
+  "Azure-Workbooks": {
+    "category": "analytics",
+    "file": "20b3064d62ff.svg",
+    "label": "Azure Workbooks",
+    "service_id": "workbooks",
+    "source": "Azure_Public_Service_Icons/Icons/analytics/02189-icon-service-Azure-Workbooks.svg"
+  },
+  "Azure-Workbooks-31b5b225": {
+    "category": "general",
+    "file": "31b5b2259821.svg",
+    "label": "Workbooks",
+    "service_id": "workbooks",
+    "source": "Azure_Public_Service_Icons/Icons/general/10851-icon-service-Workbooks.svg"
+  },
+  "Azure-Worker-Container-App": {
+    "category": "other",
+    "file": "b53c7e6b7af7.svg",
+    "label": "Worker Container App",
+    "service_id": "workercontainerapp",
+    "source": "Azure_Public_Service_Icons/Icons/other/02884-icon-service-Worker-Container-App.svg"
+  },
+  "Azure-Workflow": {
+    "category": "general",
+    "file": "f6a1e2458f90.svg",
+    "label": "Workflow",
+    "service_id": "workflow",
+    "source": "Azure_Public_Service_Icons/Icons/general/10852-icon-service-Workflow.svg"
+  },
+  "Azure-Workload-Orchestration": {
+    "category": "hybrid + multicloud",
+    "file": "801b552e1b3c.svg",
+    "label": "Workload Orchestration",
+    "service_id": "workloadorchestration",
+    "source": "Azure_Public_Service_Icons/Icons/hybrid + multicloud/029109619-icon-service-Workload-Orchestration.svg"
+  },
+  "Azure-Workspace-Gateway": {
+    "category": "devops",
+    "file": "458190043061.svg",
+    "label": "Workspace Gateway",
+    "service_id": "workspacegateway",
+    "source": "Azure_Public_Service_Icons/Icons/devops/03623-icon-service-Workspace-Gateway.svg"
+  },
+  "Azure-Workspaces": {
+    "category": "compute",
+    "file": "4717e568ecfd.svg",
+    "label": "Workspaces",
+    "service_id": "workspaces",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00330-icon-service-Workspaces.svg"
+  },
+  "Azure-Workspaces-3eae842f": {
+    "category": "compute",
+    "file": "3eae842fc2e7.svg",
+    "label": "Workspaces",
+    "service_id": "workspaces",
+    "source": "Azure_Public_Service_Icons/Icons/compute/00400-icon-service-Workspaces.svg"
+  },
+  "Azure-eBooks": {
+    "category": "intune",
+    "file": "c8a7f589ecdb.svg",
+    "label": "eBooks",
+    "service_id": "ebooks",
+    "source": "Azure_Public_Service_Icons/Icons/intune/10330-icon-service-eBooks.svg"
+  },
+  "Azure-external-id": {
+    "category": "identity",
+    "file": "d7060db76766.svg",
+    "label": "external id",
+    "service_id": "externalid",
+    "source": "Azure_Public_Service_Icons/Icons/identity/03425-icon-service-external-id.svg"
+  },
+  "Azure-external-id-modified": {
+    "category": "identity",
+    "file": "ccf7e63edc05.svg",
+    "label": "external id modified",
+    "service_id": "externalidmodified",
+    "source": "Azure_Public_Service_Icons/Icons/identity/034251-icon-service-external-id-modified.svg"
+  },
+  "Azure-promethus": {
+    "category": "other",
+    "file": "22d60885fa36.svg",
+    "label": "promethus",
+    "service_id": "promethus",
+    "source": "Azure_Public_Service_Icons/Icons/other/033112809-icon-service-promethus.svg"
+  },
+  "Azure-pubsub": {
+    "category": "integration",
+    "file": "2e8206f95810.svg",
+    "label": "pubsub",
+    "service_id": "pubsub",
+    "source": "Azure_Public_Service_Icons/Icons/integration/02987-icon-service-pubsub.svg"
+  }
+}

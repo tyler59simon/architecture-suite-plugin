@@ -123,7 +123,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 ## Limitations
 
 - Static analysis gives candidates to review. It does not prove deployability, ownership or runtime call graphs.
-- Deployment diagrams cover AWS and Google Cloud with icons, and Azure boundaries without icons for now, plus devices and off-cloud locations beside them; other clouds have no node types or icons.
+- Deployment diagrams cover AWS, Google Cloud and Azure with icons, plus devices and off-cloud locations beside them; other clouds have no node types or icons.
 - Draw.io and Visio output can be edited, but edits are not read back into the plan.
 - PNGs are capped at 6,000 px wide and 24 million pixels; larger views are shrunk to half size at most, then refused. Use SVG or Draw.io for large overviews.
 - Setup needs network access. Layout needs Node.js, or Chromium, which setup downloads (about 150 MB) when Node.js is missing.
@@ -149,4 +149,4 @@ Analysis never executes repository code, never calls cloud APIs and never downlo
 
 ## License
 
-Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Roboto, AWS and Google Cloud icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Roboto, AWS, Google Cloud and Azure icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).

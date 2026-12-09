@@ -1,6 +1,6 @@
 """Azure as a deployment provider (AZ-PROVIDER): hierarchy, cloud root, titles and shapes.
 
-Azure has no icon catalogue yet (AZ-ICONS), so these plans use no `azure_service`.
+These plans use no `azure_service`; test_azure_icons.py covers the icons (AZ-ICONS).
 """
 
 from copy import deepcopy

@@ -44,7 +44,7 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 **Deployment**
 - Which environments do you run, and what do you call them (for example QA, UAT, Staging, Production, DR)? Use the organization's own names.
 - Which cloud (AWS, Google Cloud or Azure) and which accounts, projects or subscriptions, regions, networks (VPC or VNet), subnets or clusters, in each environment?
-- Where does each container run, and which managed service is it (`aws_service` / `gcp_service`)? Which run once per availability zone, and which talk only to the copy in their own zone (deployment groups)?
+- Where does each container run, and which managed service is it (`aws_service` / `gcp_service` / `azure_service`)? Which run once per availability zone, and which talk only to the copy in their own zone (deployment groups)?
 - How does traffic get in: DNS, CDN, WAF, load balancer or API gateway, and where does each sit?
 - Are there devices or on-premises locations outside the cloud?
 

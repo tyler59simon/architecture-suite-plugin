@@ -674,14 +674,12 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
 
 def _cloud_problem(cloud) -> tuple[str, str] | None:
     """The finding code and message for cloud metadata outside the bundled catalog."""
-    from .aws import catalog
+    from .aws import CATALOG_PROVIDERS, catalog, provider_label
 
     provider = cloud.get("provider") if isinstance(cloud, dict) else None
-    if provider not in ("aws", "gcp") or cloud.get("service") not in catalog(provider):
-        return (
-            "gcp-service" if provider == "gcp" else "aws-service",
-            f"Invalid {(provider or 'AWS').upper()} service metadata",
-        )
+    if provider not in CATALOG_PROVIDERS or cloud.get("service") not in catalog(provider):
+        provider = provider if provider in CATALOG_PROVIDERS else "aws"
+        return f"{provider}-service", f"Invalid {provider_label(provider)} service metadata"
     return None
 
 

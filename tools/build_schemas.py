@@ -200,10 +200,10 @@ def main():
         ("name", "members"),
     )
     component = obj(
-        {**base, "aws_service": STRING, "gcp_service": STRING, "code": array(code)}, ("name", "description")
+        {**base, "aws_service": STRING, "gcp_service": STRING, "azure_service": STRING, "code": array(code)}, ("name", "description")
     )
     container = obj(
-        {**base, "aws_service": STRING, "gcp_service": STRING, "components": array(component)},
+        {**base, "aws_service": STRING, "gcp_service": STRING, "azure_service": STRING, "components": array(component)},
         ("name", "description"),
     )
     for item in (code, component, container):
@@ -226,6 +226,7 @@ def main():
                         "technology": STRING,
                         "aws_service": STRING,
                         "gcp_service": STRING,
+                        "azure_service": STRING,
                         "status": STATUS,
                     },
                     ("name", "role"),
