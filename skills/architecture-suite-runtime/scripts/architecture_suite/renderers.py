@@ -381,7 +381,9 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
             else:
                 macro = "Person" if kind == "person" else "System"
                 macro += "_Ext" if element.get("external") else ""
-                body = args(name, description, tagged=tagged)
+                # These macros take no technology, so the product leads the description.
+                text = "\n".join(x for x in (caption, description) if x)
+                body = args(name, text, tagged=tagged)
             lines.append(indent + f"{macro}({alias}, {body})")
 
     panels = panel_groups(scene)

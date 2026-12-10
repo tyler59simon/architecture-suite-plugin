@@ -12,7 +12,7 @@ from architecture_suite import renderers
 from architecture_suite.cli import main
 from architecture_suite.emit import render_scene_vsdx
 from architecture_suite.plan import compile_plan
-from architecture_suite.style import box_style
+from architecture_suite.style import box_style, service_name
 
 NS = {"v": "http://schemas.microsoft.com/office/visio/2012/main"}
 
@@ -314,8 +314,9 @@ def test_vsdx_deployment_cards_name_their_element_and_infrastructure_layer():
         rows = _data(shapes[box.id])
         if box.id in instances:
             assert rows["ElementId"] == instances[box.id]["element_id"]
-        # The service named under the icon is also a Shape Data row.
-        assert rows["CloudService"] == (box.label.lines[0].text if box.label.icon else "")
+        # The product of the box's service is a Shape Data row, whether or not it is printed.
+        expected = "" if box.role == "frame" else service_name(box.element)
+        assert rows["CloudService"] == expected
         if box.id in infrastructure:
             assert rows["C4Type"] == "Infrastructure Node"
             assert "2" in _layer_member(shapes[box.id]).split(";")

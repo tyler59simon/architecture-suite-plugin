@@ -19,6 +19,7 @@ from .style import (
     claim_cue,
     instances_text,
     service_caption,
+    service_name,
 )
 
 KEY = (
@@ -235,9 +236,12 @@ def _box_object(box, evidence) -> tuple[dict, str]:
         "c4Technology": _data(element.get("technology", "")),
         "c4Description": _data(element.get("description", "")),
     }
-    caption = service_caption(element) if box.role != "frame" else ""
-    if caption:
-        attributes["c4Service"] = _data(caption)
+    # The product stays in c4Service even when the name or technology already says it,
+    # so the visible line is the only thing the repetition rule removes.
+    service = service_name(element) if box.role != "frame" else ""
+    caption = service_caption(element) if service else ""
+    if service:
+        attributes["c4Service"] = _data(service)
     if ident and element.get("type") != "group":
         attributes["c4Id"] = ident
     attributes |= _claim_attributes(element, evidence)
@@ -879,7 +883,7 @@ def render_scene_vsdx(
                 evidence,
                 C4Name=element.get("name", ""),
                 C4Type=_c4_type(box) or "",
-                CloudService="" if box.role == "frame" else service_caption(element),
+                CloudService="" if box.role == "frame" else service_name(element),
                 # An instance card's id is the instance's; ElementId is the element's.
                 ElementId=""
                 if element.get("type") == "group"

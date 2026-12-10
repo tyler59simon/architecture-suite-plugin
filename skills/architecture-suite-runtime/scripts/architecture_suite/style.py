@@ -245,13 +245,18 @@ def _icon_service(element: dict, code_icons: bool = False) -> str | None:
     return element.get("cloud", {}).get("service")
 
 
+def service_name(element: dict, *, code_icons: bool = False) -> str:
+    """The product name of the service whose icon a box draws; empty without one."""
+    service = _icon_service(element, code_icons)
+    return service_label(service) if service else ""
+
+
 def service_caption(element: dict, *, code_icons: bool = False) -> str:
     """The product name printed under a provider icon, as Microsoft's icon terms ask for Azure
     and the suite does for every cloud; empty when the name or technology already says it."""
-    service = _icon_service(element, code_icons)
-    if not service:
+    caption = service_name(element, code_icons=code_icons)
+    if not caption:
         return ""
-    caption = service_label(service)
     said = (element.get("name", ""), element.get("technology", ""))
     return "" if any(caption.casefold() in text.casefold() for text in said) else caption
 

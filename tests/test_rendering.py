@@ -838,3 +838,31 @@ def test_service_caption_names_the_product_under_the_icon():
     assert missing.icon is None and missing.lines[0].text == "Cloud SQL"
     # Code boxes draw no icon by default, so no caption either.
     assert service_caption({"name": "T", "type": "code", "cloud": {"service": "AWS-Lambda"}}) == ""
+
+
+def test_service_name_reaches_systems_and_editable_data_when_the_caption_is_left_out(model):
+    """PlantUML's Person and System macros take no technology, so the product leads the
+    description; Draw.io and Visio keep the product as data even when the visible line is
+    left out because the technology already says it."""
+    model = deepcopy(model)
+    provider = next(e for e in model["elements"] if e["id"] == "payment-provider")
+    provider["cloud"] = {"provider": "azure", "service": "Azure-Cosmos-DB"}
+    context = next(v for v in model["views"] if v["type"] == "context")
+    line = next(
+        ln for ln in renderers.render_plantuml(model, context).splitlines()
+        if ln.startswith("System_Ext(")
+    )
+    assert "Azure Cosmos DB" in line
+    container = next(e for e in model["elements"] if e["type"] == "container")
+    container["cloud"] = {"provider": "azure", "service": "Azure-Cosmos-DB"}
+    container["technology"] = "Azure Cosmos DB for NoSQL"
+    view = next(v for v in model["views"] if v["type"] == "container")
+    scene = build_view_scene_elk(model, view)
+    box = next(b for b in scene.boxes if b.id == container["id"])
+    assert "Azure Cosmos DB" not in box.label.lines[0].text  # no repeated caption
+    data, _ = drawio_cells(render_scene_drawio(scene))[box.id]
+    assert data["c4Service"] == "Azure Cosmos DB" and "%c4Service%" not in data["label"]
+    from test_visio import _data, _page, _shapes
+
+    rows = _data(_shapes(_page(emit.render_scene_vsdx(scene)))[box.id])
+    assert rows["CloudService"] == "Azure Cosmos DB"
