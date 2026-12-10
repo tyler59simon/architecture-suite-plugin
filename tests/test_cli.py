@@ -41,7 +41,7 @@ def test_defaults_and_invalid_arguments():
         [],
         ["unknown"],
         ["render", "--model", "x", "--output", "y", "--format", "pdf"],
-        ["analyze", "--repo", "x", "--output", "y", "--cloud-profile", "azure"],
+        ["analyze", "--repo", "x", "--output", "y", "--cloud-profile", "oracle"],
         ["verify", "--model", "x", "--direction", "diagonal"],
         ["plan-draft", "--repo", "x", "--output", "y", "--direction", "right"],
     ):

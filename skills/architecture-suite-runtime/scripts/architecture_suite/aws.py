@@ -36,7 +36,7 @@ PROVIDERS = ("aws", "gcp", "azure")
 # Providers with a bundled icon catalogue and `<provider>_service` fields.
 CATALOG_PROVIDERS = ("aws", "gcp", "azure")
 # Providers with repository signals, so `--cloud-profile` can name them.
-PROFILE_PROVIDERS = ("aws", "gcp")
+PROFILE_PROVIDERS = ("aws", "gcp", "azure")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
 
 
@@ -49,7 +49,7 @@ def normalize_cloud_profile(value: str | None) -> str | None:
     if value in (None, "none", ""):
         return None
     if value.lower() not in PROFILE_PROVIDERS:
-        raise ValueError(f"cloud profile must be none, {' or '.join(PROFILE_PROVIDERS)}")
+        raise ValueError(f"cloud profile must be none, {', '.join(PROFILE_PROVIDERS)}")
     return value.lower()
 
 

@@ -71,11 +71,6 @@ def test_azure_names_resolve_to_catalogue_keys(name, key):
     assert aws.resolve_service(name, "azure") == key
 
 
-def test_cloud_profile_stays_aws_or_gcp_until_azure_signals():
-    with pytest.raises(ValueError, match="none, aws or gcp"):
-        aws.normalize_cloud_profile("azure")
-
-
 def test_azure_services_compile_validate_and_label():
     plan = azure_paystream()
     assert not errors(lint_plan(plan))

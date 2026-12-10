@@ -50,7 +50,7 @@ architecture-suite plan-lint --plan <plan.md> [--strict]
 architecture-suite plan-review --plan <plan.md> [--strict] [--output <plan-review.md> --dry-run|--confirm-write]
 architecture-suite plan-render --plan <plan.md> --output <out> --overview-style progressive --dry-run
 architecture-suite plan-render --plan <plan.md> --output <out> --overview-style progressive --confirm-write
-architecture-suite analyze --repo <repo> --output <out> --cloud-profile aws --level container --confirm-write
+architecture-suite analyze --repo <repo> --output <out> --cloud-profile aws|gcp|azure --level container --confirm-write
 architecture-suite render --model <model.json> --output <out> --format mermaid,drawio,png,svg --level code --confirm-write
 architecture-suite verify --model <model.json> --overview-style all
 architecture-suite examples --output <out> --overview-style all --confirm-write

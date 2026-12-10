@@ -1,4 +1,5 @@
-"""Conservative static AWS and GCP signals; SDK usage never establishes deployment topology."""
+"""Conservative static AWS, GCP and Azure signals; SDK usage and endpoints never establish
+deployment topology."""
 
 from __future__ import annotations
 import re
@@ -63,17 +64,21 @@ AWS_PATTERNS = {
 }
 
 
+SIGNAL_KINDS = ("infrastructure", "sdk", "endpoint")
+
+
 def signals_in(files: dict[str, str], patterns: dict, provider: str = "aws") -> list[dict]:
-    """One signal per declaration (kind infrastructure) or SDK use (kind sdk), in file order."""
+    """One signal per declaration (kind infrastructure), SDK use (kind sdk) or service
+    endpoint (kind endpoint), in file order. Patterns are (declaration, sdk[, endpoint])."""
     signals = []
     for path, text in sorted(files.items()):
-        for service, (declaration, sdk) in patterns.items():
+        for service, kinds in patterns.items():
             service_id = resolve_service(service, provider)
             if not service_id:
                 continue
             matches = sorted(
                 (match.start(), kind)
-                for kind, pattern in (("infrastructure", declaration), ("sdk", sdk))
+                for kind, pattern in zip(SIGNAL_KINDS, kinds)
                 if pattern is not None
                 for match in pattern.finditer(text)
             )
@@ -147,3 +152,107 @@ GCP_PATTERNS = {
 
 def detect_gcp(files: dict[str, str]) -> list[dict]:
     return signals_in(files, GCP_PATTERNS, "gcp")
+
+
+# Service label -> (Terraform resource types, ARM and Bicep resource types, SDK pattern,
+# endpoint pattern). Declarations are Terraform `resource "azurerm_x" "y"`, ARM
+# `"type": "Microsoft.X/y"` and Bicep `resource y 'Microsoft.X/y@version'`; child types
+# (`Microsoft.Storage/storageAccounts/blobServices`), Bicep `existing` resources and
+# references (`azurerm_storage_account.x.id`) do not count. SDK patterns cover the Python,
+# .NET, Java, JavaScript and Go client libraries. `*.servicebus.windows.net` is shared by
+# Service Bus and Event Hubs namespaces, so it is not an endpoint signal.
+AZURE_SERVICES = {
+    "Storage Accounts": (
+        ["azurerm_storage_account"],
+        ["Microsoft.Storage/storageAccounts"],
+        r"azure\.storage\.(?:blob|queue|file)|@azure/storage-(?:blob|queue|file)|sdk/storage/az(?:blob|queue|file|datalake)",
+        r"[\w-]+\.(?:blob|queue|file|dfs|table)\.core\.windows\.net\b|DefaultEndpointsProtocol=https?;AccountName=",
+    ),
+    "Service Bus": (
+        ["azurerm_servicebus_namespace", "azurerm_servicebus_queue", "azurerm_servicebus_topic"],
+        ["Microsoft.ServiceBus/namespaces"],
+        r"azure\.(?:messaging\.)?servicebus|@azure/service-bus|sdk/messaging/azservicebus",
+        None,
+    ),
+    "Event Hubs": (
+        ["azurerm_eventhub_namespace", "azurerm_eventhub"],
+        ["Microsoft.EventHub/namespaces"],
+        r"azure\.(?:messaging\.)?eventhubs?|@azure/event-hubs|sdk/messaging/azeventhubs",
+        None,
+    ),
+    "Azure Cosmos DB": (
+        ["azurerm_cosmosdb_account"],
+        ["Microsoft.DocumentDB/databaseAccounts"],
+        r"azure\.cosmos|@azure/cosmos|sdk/data/azcosmos",
+        r"[\w-]+\.documents\.azure\.com\b",
+    ),
+    "Key Vault": (
+        ["azurerm_key_vault"],
+        ["Microsoft.KeyVault/vaults"],
+        r"azure\.(?:security\.)?keyvault|@azure/keyvault-|sdk/security/keyvault/",
+        r"[\w-]+\.vault\.azure\.net\b",
+    ),
+    "Function Apps": (["azurerm_linux_function_app", "azurerm_windows_function_app"], [], None, None),
+    "App Services": (
+        ["azurerm_linux_web_app", "azurerm_windows_web_app", "azurerm_app_service"],
+        ["Microsoft.Web/sites"],
+        None,
+        None,
+    ),
+    "Kubernetes Services": (
+        ["azurerm_kubernetes_cluster"],
+        ["Microsoft.ContainerService/managedClusters"],
+        None,
+        None,
+    ),
+    "Container Apps": (["azurerm_container_app"], ["Microsoft.App/containerApps"], None, None),
+    "SQL Database": (
+        ["azurerm_mssql_database"],
+        ["Microsoft.Sql/servers/databases"],
+        None,
+        r"[\w-]+\.database\.windows\.net\b",
+    ),
+    "Azure Cache for Redis": (
+        ["azurerm_redis_cache"],
+        ["Microsoft.Cache/redis"],
+        None,
+        r"[\w-]+\.redis\.cache\.windows\.net\b",
+    ),
+    "Azure Database for PostgreSQL": (
+        ["azurerm_postgresql_flexible_server"],
+        ["Microsoft.DBforPostgreSQL/flexibleServers"],
+        None,
+        r"[\w-]+\.postgres\.database\.azure\.com\b",
+    ),
+    "Virtual Machine": (
+        ["azurerm_linux_virtual_machine", "azurerm_windows_virtual_machine"],
+        ["Microsoft.Compute/virtualMachines"],
+        None,
+        None,
+    ),
+}
+
+
+def _azure_declaration(terraform: list[str], resource_types: list[str]) -> re.Pattern:
+    pattern = declaration_pattern(terraform, "Azure", []).pattern
+    if resource_types:
+        types = "|".join(re.escape(t) for t in resource_types)
+        pattern += (
+            rf"|\"type\"\s*:\s*\"(?i:{types})\""
+            rf"|\bresource\s+\w+\s+'(?i:{types})@[^']*'(?!\s+existing\b)"
+        )
+    return re.compile(pattern)
+
+
+AZURE_PATTERNS = {
+    service: (
+        _azure_declaration(terraform, resource_types),
+        re.compile(sdk, re.I) if sdk else None,
+        re.compile(endpoint, re.I) if endpoint else None,
+    )
+    for service, (terraform, resource_types, sdk, endpoint) in AZURE_SERVICES.items()
+}
+
+
+def detect_azure(files: dict[str, str]) -> list[dict]:
+    return signals_in(files, AZURE_PATTERNS, "azure")

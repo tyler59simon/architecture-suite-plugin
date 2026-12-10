@@ -1,0 +1,126 @@
+"""Azure repository signals (AZ-SIGNALS): declarations, SDK use and service endpoints."""
+
+import pytest
+
+from architecture_suite.analyzer import analyze_repository
+from architecture_suite.aws import normalize_cloud_profile, resolve_azure_service
+from architecture_suite.cli import build_parser
+from architecture_suite.cloud_signals import AZURE_SERVICES, detect_azure
+from architecture_suite.safety import scan_repository
+
+
+def found(files, kind=None):
+    return [
+        (s["reference"], s["line"], s["service"], s["kind"])
+        for s in detect_azure(files)
+        if kind in (None, s["kind"])
+    ]
+
+
+def test_every_azure_label_resolves_to_a_bundled_icon():
+    for label in AZURE_SERVICES:
+        assert resolve_azure_service(label), label
+
+
+def test_terraform_arm_and_bicep_declarations():
+    files = {
+        "main.tf": 'resource "azurerm_storage_account" "logs" {}\n'
+        "output \"id\" { value = azurerm_storage_account.logs.id }\n"
+        'resource "azurerm_storage_container" "c" {}\n',
+        "main.tf.json": '{"resource": {"azurerm_key_vault": {"kv": {}}}}\n',
+        "azuredeploy.json": '{"resources": [\n'
+        '  {"type": "Microsoft.DocumentDB/databaseAccounts", "name": "db"},\n'
+        '  {"type": "Microsoft.Storage/storageAccounts/blobServices", "name": "x"},\n'
+        '  {"type": "microsoft.web/sites", "name": "web"}\n'
+        "]}\n",
+        "main.bicep": "resource bus 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' = {\n"
+        "}\n"
+        "resource old 'Microsoft.KeyVault/vaults@2023-07-01' existing = {\n"
+        "}\n"
+        "resource q 'Microsoft.ServiceBus/namespaces/queues@2022-10-01-preview' = {\n"
+        "}\n",
+    }
+    assert found(files) == [
+        ("azuredeploy.json", 2, "Azure-Cosmos-DB", "infrastructure"),
+        ("azuredeploy.json", 4, "Azure-App-Services", "infrastructure"),
+        ("main.bicep", 1, "Azure-Service-Bus", "infrastructure"),
+        ("main.tf", 1, "Azure-Storage-Accounts", "infrastructure"),
+        ("main.tf.json", 1, "Azure-Key-Vaults", "infrastructure"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "path, text, service",
+    [
+        ("app.py", "from azure.servicebus import ServiceBusClient", "Azure-Service-Bus"),
+        ("Program.cs", "using Azure.Messaging.EventHubs;", "Azure-Event-Hubs"),
+        ("Main.java", "import com.azure.cosmos.CosmosClient;", "Azure-Cosmos-DB"),
+        ("Repo.cs", "using Microsoft.Azure.Cosmos;", "Azure-Cosmos-DB"),
+        ("index.ts", 'import { BlobServiceClient } from "@azure/storage-blob";', "Azure-Storage-Accounts"),
+        ("main.go", '"github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets"', "Azure-Key-Vaults"),
+        ("worker.py", "from azure.eventhub import EventHubProducerClient", "Azure-Event-Hubs"),
+    ],
+)
+def test_sdk_imports(path, text, service):
+    assert found({path: text + "\n"}) == [(path, 1, service, "sdk")]
+
+
+def test_endpoints_are_their_own_kind():
+    files = {
+        "settings.py": "VAULT = 'https://payments-kv.vault.azure.net/'\n"
+        "DB = 'orders.database.windows.net'\n"
+        "BUS = 'sb://payments.servicebus.windows.net/'\n"
+        "DOCS = 'see *.documents.azure.com'\n"
+    }
+    assert found(files) == [
+        ("settings.py", 1, "Azure-Key-Vaults", "endpoint"),
+        ("settings.py", 2, "Azure-SQL-Database", "endpoint"),
+    ]
+
+
+def test_redacted_connection_string_keeps_its_endpoint(tmp_path):
+    key = "QUJD" + "REVG" * 21 + "Rw=="
+    (tmp_path / "settings.py").write_text(
+        "CONN = 'DefaultEndpointsProtocol=https;AccountName=paylogs;"
+        f"AccountKey={key};EndpointSuffix=core.windows.net'\n"
+        "BLOB = 'https://paylogs.blob.core.windows.net/archive'\n"
+    )
+    texts = scan_repository(tmp_path).texts
+    assert key not in texts["settings.py"]
+    assert found(texts, "endpoint") == [
+        ("settings.py", 1, "Azure-Storage-Accounts", "endpoint"),
+        ("settings.py", 2, "Azure-Storage-Accounts", "endpoint"),
+    ]
+
+
+def test_cloud_profile_azure_drafts_azure_resources(tmp_path):
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra/main.bicep").write_text(
+        "resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {\n}\n"
+    )
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app/pyproject.toml").write_text('[project]\nname="app"\n')
+    (tmp_path / "app/main.py").write_text(
+        "from azure.servicebus import ServiceBusClient\nHOST = 'orders.documents.azure.com'\n"
+    )
+    model, _ = analyze_repository(tmp_path, cloud_profile="azure", profile="container")
+    clouds = [e["cloud"] for e in model["elements"] if e.get("cloud")]
+    assert [(c["provider"], c["service"]) for c in clouds] == [("azure", "Azure-Key-Vaults")]
+    assert any(
+        e["name"].startswith("Azure resource infra/main.bicep line 1")
+        for e in model["elements"]
+    )
+    gaps = model["gaps"]
+    assert any("SDK usage of Azure-Service-Bus" in g for g in gaps)
+    assert any("Azure-Cosmos-DB endpoint reference" in g for g in gaps)
+    assert any(g.startswith("Azure subscription, region, VNet") for g in gaps)
+    assert "deployment" not in model
+
+
+def test_cli_accepts_the_azure_profile():
+    args = build_parser().parse_args(
+        ["analyze", "--repo", "x", "--output", "y", "--cloud-profile", "azure"]
+    )
+    assert normalize_cloud_profile(args.cloud_profile) == "azure"
+    with pytest.raises(ValueError, match="none, aws, gcp, azure"):
+        normalize_cloud_profile("oracle")

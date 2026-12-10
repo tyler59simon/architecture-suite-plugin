@@ -463,7 +463,7 @@ def test_aws_assets_and_rejection(tmp_path, monkeypatch):
     assert aws.normalize_cloud_profile("AWS") == "aws"
     assert aws.normalize_cloud_profile("none") is None
     with pytest.raises(ValueError):
-        aws.normalize_cloud_profile("azure")
+        aws.normalize_cloud_profile("oracle")
     assert aws.icon_bytes("AWS-Lambda").startswith(b"<")
     with pytest.raises(SafetyError):
         aws.icon_bytes("missing")

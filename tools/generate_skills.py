@@ -88,7 +88,7 @@ Static analysis gives candidates, not truth. `plan-draft` makes each packaging m
 5. Render with the level skills (`c4-system`, `c4-container`, `c4-component`, `c4-code`, `c4-overview`) or `plan-render --level all --overview-style executive --dry-run`, then `--confirm-write`. The `progressive` and `complete` overview styles can exceed PNG size limits on large plans.
 6. Report what was verified versus assumed, and that deployability, ownership and runtime call graphs are not proven by static analysis.
 
-Use `architecture-suite analyze --repo <repo> --output <out> --cloud-profile aws|gcp --level container --confirm-write` only for a quick direct report.
+Use `architecture-suite analyze --repo <repo> --output <out> --cloud-profile aws|gcp|azure --level container --confirm-write` only for a quick direct report.
 """,
         "template": True,
     },

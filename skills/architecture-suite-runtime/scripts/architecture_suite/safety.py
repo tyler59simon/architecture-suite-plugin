@@ -137,6 +137,7 @@ EXTENSIONS = {
     ".yaml",
     ".yml",
     ".tf",
+    ".bicep",
     ".toml",
     ".txt",
     ".md",

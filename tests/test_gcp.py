@@ -68,7 +68,7 @@ def test_resolution_aliases_and_styles():
         aws.normalize_gcp_icon_style("neon")
     assert aws.normalize_cloud_profile("GCP") == "gcp"
     with pytest.raises(ValueError):
-        aws.normalize_cloud_profile("azure")
+        aws.normalize_cloud_profile("oracle")
 
 
 def test_ridepulse_plan_compiles_and_validates():
