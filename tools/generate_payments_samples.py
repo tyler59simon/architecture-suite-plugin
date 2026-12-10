@@ -1,9 +1,9 @@
-"""Generate the fictional PayStream online payments example on AWS and on Google Cloud.
+"""Generate the fictional PayStream online payments example on AWS, Google Cloud and Azure.
 
     python tools/generate_payments_samples.py   (needs `architecture-suite` next to this Python)
 
 One logical architecture (people, external systems, containers, components, code and flows)
-is bound twice, once to AWS services and once to Google Cloud services, and each binding is
+is bound three times, to AWS, Google Cloud and Azure services, and each binding is
 rendered as a complete package:
 
   examples/payments/plans/<cloud>-architecture-plan.md   checked-in, editable input
@@ -16,10 +16,10 @@ rendered as a complete package:
   examples/payments/left-to-right/                 the AWS plan with --direction right
                                                    (levels 1-3, executive overview, deployment)
 
-Levels 1-4 are identical in both packages apart from cloud icons and the service names under them. The deployment uses
-schema 3.0 in full: a Production environment (two zones on AWS, regional on Google Cloud), with DNS, CDN, WAF and
+Levels 1-4 are identical in all packages apart from cloud icons and the service names under them. The deployment uses
+schema 3.0 in full: a Production environment (two zones on AWS and Azure, regional on Google Cloud), with DNS, CDN, WAF and
 load-balancer infrastructure nodes and declared links, and a small DR environment.
-A Google Cloud file that is byte-identical to its AWS counterpart is not kept. Every fact here
+A Google Cloud or Azure file that is byte-identical to its AWS counterpart is not kept. Every fact here
 is fictional.
 """
 
@@ -42,7 +42,8 @@ CLI = Path(sysconfig.get_path("scripts")) / (
     "architecture-suite.exe" if sys.platform == "win32" else "architecture-suite"
 )
 BRIEF = "fictional brief"
-CLOUDS = ("aws", "gcp")
+CLOUDS = ("aws", "gcp", "azure")
+CLOUD_NAMES = {"aws": "AWS", "gcp": "Google Cloud", "azure": "Azure"}
 
 
 def code(name, kind, *members):
@@ -70,9 +71,10 @@ CONTAINERS = [
     ("Checkout Web SDK", "Hosted payment fields embedded in merchant checkout pages",
      "TypeScript in the shopper's browser", {}, []),
     ("Merchant Dashboard", "Payments, refunds, disputes and payouts for merchants",
-     "React single-page app", {"aws": "Amazon CloudFront", "gcp": "Cloud CDN"}, []),
+     "React single-page app", {"aws": "Amazon CloudFront", "gcp": "Cloud CDN",
+                                "azure": "Azure Static Web Apps"}, []),
     ("Payments API", "Public REST API for payment intents, captures and refunds",
-     "Go", {"aws": "Amazon ECS", "gcp": "Cloud Run"}, [
+     "Go", {"aws": "Amazon ECS", "gcp": "Cloud Run", "azure": "Azure Container Apps"}, [
          component("Merchant Authenticator", "Validates secret API keys and scopes", "Go",
                    code("ApiKeyAuthenticator", "class",
                         "+authenticate(apiKey): Merchant", "+requireScope(merchant, scope)")),
@@ -85,7 +87,8 @@ CONTAINERS = [
                         "+refund(id, amount): Refund")),
      ]),
     ("Card Vault", "Tokenizes card numbers inside the cardholder data environment",
-     "Rust", {"aws": "Amazon ECS", "gcp": "Google Kubernetes Engine"}, [
+     "Rust", {"aws": "Amazon ECS", "gcp": "Google Kubernetes Engine",
+              "azure": "Azure Kubernetes Service"}, [
          component("Card Tokenizer", "Swaps card numbers for single-purpose tokens", "Rust",
                    code("CardTokenizer", "class",
                         "+tokenize(pan, expiry): CardToken", "+detokenize(token): CardData")),
@@ -94,7 +97,8 @@ CONTAINERS = [
                         "+encrypt(plaintext, keyId): Ciphertext", "+decrypt(ciphertext): Bytes")),
      ]),
     ("Payment Orchestrator", "Drives each payment through authorization, capture and refund",
-     "Java", {"aws": "Amazon EKS", "gcp": "Google Kubernetes Engine"}, [
+     "Java", {"aws": "Amazon EKS", "gcp": "Google Kubernetes Engine",
+              "azure": "Azure Kubernetes Service"}, [
          component("Payment State Machine", "Owns payment state transitions and retries", "Java",
                    code("PaymentStateMachine", "class",
                         "+authorize(payment): Authorization", "+capture(payment, amount): Capture",
@@ -107,37 +111,39 @@ CONTAINERS = [
                         "+authenticate(payment): AuthenticationResult")),
      ]),
     ("Fraud Scoring", "Scores each payment for fraud risk before authorization",
-     "Python ML model", {"aws": "Amazon SageMaker", "gcp": "Vertex AI"}, [
+     "Python ML model", {"aws": "Amazon SageMaker", "gcp": "Vertex AI",
+                         "azure": "Azure Machine Learning"}, [
          component("Risk Scorer", "Returns a risk score from the hosted model", "Python",
                    code("RiskScorer", "class", "+score(payment): RiskScore")),
          component("Rules Engine", "Applies merchant and platform block rules", "Python",
                    code("RuleSet", "class", "+evaluate(payment, score): Decision")),
      ]),
     ("Ledger Service", "Double-entry ledger of balances, fees and payouts",
-     "Kotlin", {"aws": "Amazon ECS", "gcp": "Cloud Run"}, [
+     "Kotlin", {"aws": "Amazon ECS", "gcp": "Cloud Run", "azure": "Azure Container Apps"}, [
          component("Journal Writer", "Posts balanced journal entries for money movements", "Kotlin",
                    code("JournalWriter", "class", "+post(entries): JournalId")),
          component("Balance Calculator", "Computes available and pending merchant balances", "Kotlin",
                    code("BalanceCalculator", "class", "+balance(merchantId, currency): Balance")),
      ]),
     ("Webhook Dispatcher", "Signs and delivers payment events to merchants, with retries",
-     "Node.js", {"aws": "AWS Lambda", "gcp": "Cloud Functions"}, []),
+     "Node.js", {"aws": "AWS Lambda", "gcp": "Cloud Functions", "azure": "Azure Functions"}, []),
     ("Settlement Worker", "Reconciles acquirer settlement files and initiates payouts",
-     "Python batch jobs", {"aws": "AWS Batch", "gcp": "Batch"}, []),
+     "Python batch jobs", {"aws": "AWS Batch", "gcp": "Batch", "azure": "Batch Accounts"}, []),
     ("Payments Database", "Payment intents, merchants and API keys", "PostgreSQL",
-     {"aws": "Amazon Aurora", "gcp": "Cloud SQL"}, []),
+     {"aws": "Amazon Aurora", "gcp": "Cloud SQL", "azure": "Azure Database for PostgreSQL"}, []),
     ("Ledger Store", "Strongly consistent journal and balance records", "Distributed SQL",
-     {"aws": "Amazon Aurora", "gcp": "Cloud Spanner"}, []),
+     {"aws": "Amazon Aurora", "gcp": "Cloud Spanner", "azure": "Azure Cosmos DB"}, []),
     ("Idempotency Cache", "Short-lived idempotency keys and responses", "Redis",
-     {"aws": "Amazon ElastiCache", "gcp": "Memorystore"}, []),
+     {"aws": "Amazon ElastiCache", "gcp": "Memorystore", "azure": "Azure Cache for Redis"}, []),
     ("Payment Event Stream", "Ordered payment lifecycle events", "Event bus",
-     {"aws": "Amazon EventBridge", "gcp": "Pub/Sub"}, []),
+     {"aws": "Amazon EventBridge", "gcp": "Pub/Sub", "azure": "Event Grid Topics"}, []),
     ("Vault Key Store", "Key-encryption keys for the card vault", "Managed KMS",
-     {"aws": "AWS Key Management Service", "gcp": "Key Management Service"}, []),
+     {"aws": "AWS Key Management Service", "gcp": "Key Management Service",
+      "azure": "Key Vaults"}, []),
     ("Reporting Warehouse", "Reconciliation and finance analytics", "Columnar warehouse",
-     {"aws": "Amazon Redshift", "gcp": "BigQuery"}, []),
+     {"aws": "Amazon Redshift", "gcp": "BigQuery", "azure": "Azure Synapse Analytics"}, []),
     ("Settlement Archive", "Raw acquirer settlement files", "Object storage",
-     {"aws": "Amazon S3", "gcp": "Cloud Storage"}, []),
+     {"aws": "Amazon S3", "gcp": "Cloud Storage", "azure": "Storage Accounts"}, []),
 ]
 
 FLOWS = [
@@ -205,8 +211,22 @@ GCP_PLACED = {
     "Payment Orchestrator": "orchestrator-cluster",
     "Card Vault": "vault-cluster",
 }
+# On Azure, a subnet spans the zones of its region, so each subnet holds the two zones
+# (subnet > zone) and Production runs these containers once per zone (groups zone-1 and
+# zone-2), on the node named here plus the zone number. Azure Database for PostgreSQL
+# (zone-redundant HA) and Azure Cache for Redis keep one writer in zone 1 and a standby in
+# zone 2, placed as on AWS.
+AZURE_ZONAL = {
+    "Payments API": "app-subnet-zone",
+    "Payment Orchestrator": "orchestrator-cluster",
+    "Ledger Service": "app-subnet-zone",
+    "Card Vault": "cde-subnet-zone",
+}
+AZURE_ZONES = ("zone-1", "zone-2")
 # role: (name, service, the node that holds it). Cloud CDN and Cloud Armor work on a global
-# external Application Load Balancer, so the Google Cloud edge sits at project scope.
+# external Application Load Balancer, so the Google Cloud edge sits at project scope. Azure
+# Front Door and its WAF policy are global, so they sit at subscription scope ("account"),
+# with the regional Application Gateway in the virtual network as Front Door's origin.
 EDGE = {
     "aws": {"dns": ("Route 53", "Amazon Route 53", "account"),
             "cdn": ("CloudFront", "Amazon CloudFront", "account"),
@@ -216,6 +236,10 @@ EDGE = {
             "cdn": ("Cloud CDN", "Cloud CDN", "account"),
             "waf": ("Cloud Armor", "Cloud Armor", "account"),
             "load-balancer": ("Global external load balancer", "Cloud Load Balancing", "account")},
+    "azure": {"dns": ("Azure DNS", "Azure DNS", "account"),
+              "cdn": ("Front Door", "Azure Front Door", "account"),
+              "waf": ("Front Door WAF", "Web Application Firewall Policies(WAF)", "account"),
+              "load-balancer": ("Application Gateway", "Application Gateways", "vnet")},
 }
 
 
@@ -250,6 +274,18 @@ def gcp_vpc(region):
     ]}
 
 
+def azure_subnet(ident, name, cluster=False):
+    """An Azure subnet holding zones 1 and 2, each with an AKS node pool if cluster is set."""
+    zones = []
+    for number in (1, 2):
+        children = ([{"id": f"orchestrator-cluster-{number}",
+                      "name": f"orchestrator-cluster (zone {number} pool)", "type": "cluster"}]
+                    if cluster else [])
+        zones.append({"id": f"{ident}-zone-{number}", "name": f"zone {number}",
+                      "type": "availability-zone", "children": children})
+    return {"id": ident, "name": name, "type": "subnet", "children": zones}
+
+
 def production(cloud):
     if cloud == "aws":
         groups = [g for g, _ in ZONES]
@@ -265,6 +301,25 @@ def production(cloud):
                   for g in groups for e, node in ZONAL.items()]
         placed += [{"element": e, "node": "data-subnet-a", "groups": list(groups)} for e in STORES]
         placed += [{"element": e, "node": "data-subnet-b"} for e in STORES]
+    elif cloud == "azure":
+        groups = list(AZURE_ZONES)
+        vnet = {"id": "payments-vnet", "name": "payments-vnet", "type": "vnet",
+                "infrastructure": infrastructure(cloud, "vnet"),
+                "children": [azure_subnet("app-subnet", "app-subnet", cluster=True),
+                             azure_subnet("cde-subnet", "cde-subnet (cardholder data)"),
+                             azure_subnet("data-subnet", "data-subnet")]}
+        owner = {"id": "paystream-prod", "name": "PayStream production subscription",
+                 "type": "subscription", "provider": cloud,
+                 "infrastructure": infrastructure(cloud, "account"),
+                 "children": [{"id": "rg-paystream-prod", "name": "rg-paystream-prod",
+                               "type": "resource-group", "children": [
+                                   {"id": "primary-region", "name": "northeurope", "type": "region",
+                                    "children": [vnet]}]}]}
+        placed = [{"element": e, "node": f"{node}-{g.rsplit('-', 1)[1]}", "groups": [g]}
+                  for g in groups for e, node in AZURE_ZONAL.items()]
+        placed += [{"element": e, "node": "data-subnet-zone-1", "groups": list(groups)}
+                   for e in STORES]
+        placed += [{"element": e, "node": "data-subnet-zone-2"} for e in STORES]
     else:
         # One group: everything runs in the region, and the browser's flows still go
         # through the declared CDN and load balancer links, not straight to the API.
@@ -305,12 +360,31 @@ def production(cloud):
         links.append({"from": "data-subnet-a", "to": "data-subnet-b",
                       "description": "Managed replication to the failover replicas",
                       "technology": "Aurora cluster storage, ElastiCache replication"})
+    elif cloud == "azure":
+        links.append({"from": "data-subnet-zone-1", "to": "data-subnet-zone-2",
+                      "description": "Managed replication to the zone 2 standbys",
+                      "technology": "PostgreSQL zone-redundant HA, Redis replication"})
     return {"name": "Production", "id": "production", "nodes": [owner, browser],
             "placements": placements, "links": links}
 
 
 def disaster_recovery(cloud):
-    region = "eu-central-1" if cloud == "aws" else "europe-west4"
+    region = {"aws": "eu-central-1", "gcp": "europe-west4", "azure": "westeurope"}[cloud]
+    if cloud == "azure":
+        # West Europe is North Europe's paired region.
+        vnet = {"id": "dr-vnet", "name": "dr-vnet", "type": "vnet", "children": [
+            {"id": "dr-app-subnet", "name": "dr-app-subnet", "type": "subnet"},
+            {"id": "dr-data-subnet", "name": "dr-data-subnet", "type": "subnet"},
+        ]}
+        owner = {"id": "paystream-dr", "name": "PayStream DR subscription", "type": "subscription",
+                 "provider": cloud, "children": [{
+                     "id": "rg-paystream-dr", "name": "rg-paystream-dr", "type": "resource-group",
+                     "children": [{"id": "dr-region", "name": region, "type": "region",
+                                   "children": [vnet]}]}]}
+        return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
+            {"element": "Payments API", "node": "dr-app-subnet"},
+            {"element": "Payments Database", "node": "dr-data-subnet"},
+        ]}
     if cloud == "gcp":
         # Cloud Run and a regional Cloud SQL instance: nothing here is zonal or in a subnet.
         owner = {"id": "paystream-dr", "name": "paystream-dr", "type": "project", "provider": cloud,
@@ -354,7 +428,7 @@ def payments_plan(cloud):
             "name": "PayStream",
             "description": "Online payments platform: checkout, card processing, ledger and payouts",
             "classification": "Synthetic, non-production example",
-            "scope": f"Illustrative owned services running on {'AWS' if cloud == 'aws' else 'Google Cloud'}",
+            "scope": f"Illustrative owned services running on {CLOUD_NAMES[cloud]}",
         },
         "people": [
             {"name": "Shopper", "description": "Pays for orders at merchant checkouts", "evidence": BRIEF},
@@ -432,33 +506,39 @@ def run(*args, label):
 
 README = """# PayStream: online payments example (fictional)
 
-One payments architecture, rendered twice: once on AWS and once on Google Cloud. The editable
+One payments architecture, rendered three times: on AWS, on Google Cloud and on Azure. The editable
 plans are in `plans/`. `aws/` is a complete package with C4 levels 1-4, overviews, the cloud
 deployment diagrams, a card-payment sequence (`c4-dynamic.mmd`) and the fidelity and architecture
-reports. `gcp/` holds only the files that differ from `aws/`: the views that use cloud service
-icons and the deployment diagrams. Where a `gcp/` path is missing, the AWS file at the same path is
-byte-identical.
+reports. `gcp/` and `azure/` hold only the files that differ from `aws/`: the views that use cloud
+service icons and the deployment diagrams. Where a `gcp/` or `azure/` path is missing, the AWS file
+at the same path is byte-identical.
 
-| | AWS | Google Cloud |
-| --- | --- | --- |
-| Plan | [plans/aws-architecture-plan.md](plans/aws-architecture-plan.md) | [plans/gcp-architecture-plan.md](plans/gcp-architecture-plan.md) |
-| L1 system context | [aws/01-system-context](aws/01-system-context) | [gcp/01-system-context](gcp/01-system-context) |
-| L2 containers | [aws/02-containers](aws/02-containers) | [gcp/02-containers](gcp/02-containers) |
-| L3 components | [aws/03-components](aws/03-components) | [gcp/03-components](gcp/03-components) |
-| L4 code | [aws/04-code](aws/04-code) | [gcp/04-code](gcp/04-code) |
-| Overviews | [aws/05-overview](aws/05-overview) | [gcp/05-overview](gcp/05-overview) |
-| Production deployment (see below) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) |
-| DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) |
-| Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) |
+| | AWS | Google Cloud | Azure |
+| --- | --- | --- | --- |
+| Plan | [plans/aws-architecture-plan.md](plans/aws-architecture-plan.md) | [plans/gcp-architecture-plan.md](plans/gcp-architecture-plan.md) | [plans/azure-architecture-plan.md](plans/azure-architecture-plan.md) |
+| L1 system context | [aws/01-system-context](aws/01-system-context) | [gcp/01-system-context](gcp/01-system-context) | [azure/01-system-context](azure/01-system-context) |
+| L2 containers | [aws/02-containers](aws/02-containers) | [gcp/02-containers](gcp/02-containers) | [azure/02-containers](azure/02-containers) |
+| L3 components | [aws/03-components](aws/03-components) | [gcp/03-components](gcp/03-components) | [azure/03-components](azure/03-components) |
+| L4 code | [aws/04-code](aws/04-code) | [gcp/04-code](gcp/04-code) | [azure/04-code](azure/04-code) |
+| Overviews | [aws/05-overview](aws/05-overview) | [gcp/05-overview](gcp/05-overview) | [azure/05-overview](azure/05-overview) |
+| Production deployment (see below) | [aws/06-deployment-production](aws/06-deployment-production) | [gcp/06-deployment-production](gcp/06-deployment-production) | [azure/06-deployment-production](azure/06-deployment-production) |
+| DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) | [azure/06-deployment-dr](azure/06-deployment-dr) |
+| Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) | [azure/large-overviews](azure/large-overviews) |
 
-The two clouds place Production differently. The AWS plan runs the API and the services once in
+The three clouds place Production differently. The AWS plan runs the API and the services once in
 each of two availability zones. The database and cache each have one writer in zone a that both
 zones use through the cluster's primary endpoint, and a replica in zone b that takes over on
 failover. Aurora keeps the data in cluster storage shared across zones, and ElastiCache copies
 from the primary to the replica; the one link between the data subnets stands for both. The Google Cloud
 plan follows Google Cloud's regional products: a global VPC with regional subnets holding regional
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
-each, and the CDN, Cloud Armor and the global external load balancer at project scope.
+each, and the CDN, Cloud Armor and the global external load balancer at project scope. The Azure
+plan nests subscription, resource group, North Europe region and virtual network. Azure subnets
+span the zones of their region, so each subnet holds zones 1 and 2, and the API, services and AKS
+node pools run once per zone. Azure Database for PostgreSQL (zone-redundant HA) and Azure Cache for
+Redis keep one writer in zone 1 and a standby in zone 2. Front Door, its WAF policy and Azure DNS
+sit at subscription scope, with an Application Gateway in the virtual network as Front Door's
+origin, and DR runs in the paired West Europe region.
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks
@@ -474,14 +554,16 @@ LEFT_TO_RIGHT_KEEP = {"01-system-context", "02-containers", "03-components", "05
 
 
 def readme():
-    """The README, with a plain "same as AWS" where no Google Cloud folder remains."""
+    """The README, with a plain "same as AWS" where no Google Cloud or Azure folder remains."""
     lines = []
     for line in README.splitlines():
-        cells = line.split(" | ")
-        if len(cells) == 3 and cells[2].startswith("[gcp/"):
-            link = cells[2].removeprefix("[").split("]")[0]
-            if not (OUT / link).is_dir():
-                line = " | ".join([cells[0], cells[1], SAME + " |"])
+        cells = line.removesuffix(" |").split(" | ")
+        if len(cells) == 4 and cells[2].startswith("[gcp/"):
+            for i in (2, 3):
+                link = cells[i].removeprefix("[").split("]")[0]
+                if not (OUT / link).is_dir():
+                    cells[i] = SAME
+            line = " | ".join(cells) + " |"
         lines.append(line)
     return chr(10).join(lines) + chr(10)
 

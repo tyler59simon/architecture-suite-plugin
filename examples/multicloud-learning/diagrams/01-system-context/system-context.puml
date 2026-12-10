@@ -1,0 +1,16 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Quillmoor Learning — Context
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+System(n0, "Quillmoor Learning", "Online courses with personalised recommendations and learning analytics")
+Person(n1, "Learner", "Takes courses and watches lessons")
+Person(n2, "Instructor", "Writes and publishes courses")
+Person(n3, "Data Analyst", "Studies engagement and course completion")
+System_Ext(n4, "Payment Provider", "Charges learner subscriptions")
+Rel(n1, n0, "Takes courses and watches lessons [HTTPS]")
+Rel(n2, n0, "Publishes courses and lessons [HTTPS]")
+Rel(n0, n4, "Charges subscriptions [HTTPS]")
+Rel(n3, n0, "Runs engagement and completion reports [SQL]")
+SHOW_LEGEND()
+@enduml

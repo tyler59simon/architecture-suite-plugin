@@ -1,0 +1,38 @@
+---
+title: "Quillmoor Learning — Container"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  n0["Learner#10;«person»#10;Takes courses and watches lessons"]
+  n1["Instructor#10;«person»#10;Writes and publishes courses"]
+  n2["Data Analyst#10;«person»#10;Studies engagement and course#10;completion"]
+  n3["Payment Provider#10;«software_system»#10;Charges learner subscriptions"]
+  subgraph n4["Quillmoor Learning"]
+    n5["Amazon CloudFront#10;Course Web App#10;«container»#10;React single-page app#10;Course catalogue, lesson player and#10;instructor tools"]
+    n6["Amazon Elastic Container Service#10;Course API#10;«container»#10;Go#10;Courses, enrolments, progress and#10;subscriptions"]
+    n7[("Amazon Aurora#10;Course Database#10;«container»#10;PostgreSQL#10;Courses, learners and progress")]
+    style n7 fill:#eaf6ec,stroke:#2e7d32
+    n8[("Amazon Simple Storage Service#10;Video Library#10;«container»#10;Object storage#10;Lesson videos and course files")]
+    style n8 fill:#e4f5f7,stroke:#00838f
+    n9["Cloud Run#10;Recommendation Service#10;«container»#10;Python#10;Suggests the next course and lesson for#10;each learner"]
+    n10["Vertex AI#10;Recommendation Model#10;«container»#10;Python ML model#10;Ranks courses for a learner"]
+    style n10 fill:#f5eafa,stroke:#7b1fa2
+    n11(["Pubsub#10;Activity Events#10;«container»#10;Event bus#10;Lesson, quiz and enrolment events"])
+    style n11 fill:#fff3e6,stroke:#e65100
+    n12[("BigQuery#10;Learning Analytics#10;«container»#10;Columnar warehouse#10;Activity history, learner features and#10;reports")]
+    style n12 fill:#eaf6ec,stroke:#2e7d32
+  end
+  n0 -->|"Takes courses and watches lessons #91;HTTPS#93;"| n5
+  n11 -->|"Writes activity to tables #91;BigQuery subscription#93;"| n12
+  n9 -->|"Gets course rankings #91;Vertex AI API#93;"| n10
+  n9 -->|"Reads learner features #91;SQL#93;"| n12
+  n2 -->|"Runs engagement and completion reports #91;SQL#93;"| n12
+  n1 -->|"Publishes courses and lessons #91;HTTPS#93;"| n5
+  n5 -->|"Loads courses, progress and recommendations #91;HTTPS#93;"| n6
+  n5 -->|"Streams lesson videos through signed URLs #91;HTTPS#93;"| n8
+  n6 -->|"Reads and writes courses and progress #91;SQL#93;"| n7
+  n6 -->|"Signs lesson video URLs #91;S3 API#93;"| n8
+  n6 -->|"Charges subscriptions #91;HTTPS#93;"| n3
+  n6 -->|"Requests next-course recommendations #91;gRPC#93;"| n9
+  n6 -->|"Publishes lesson and quiz activity #91;Pub/Sub API#93;"| n11
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

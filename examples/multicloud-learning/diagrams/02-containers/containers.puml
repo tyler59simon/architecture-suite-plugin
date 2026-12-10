@@ -1,0 +1,34 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Quillmoor Learning — Container
+!include <C4/C4_Container>
+LAYOUT_LEFT_RIGHT()
+Person(n0, "Learner", "Takes courses and watches lessons")
+Person(n1, "Instructor", "Writes and publishes courses")
+Person(n2, "Data Analyst", "Studies engagement and course completion")
+System_Ext(n3, "Payment Provider", "Charges learner subscriptions")
+System_Boundary(n4, "Quillmoor Learning") {
+  Container(n5, "Course Web App", "React single-page app, Amazon CloudFront", "Course catalogue, lesson player and instructor tools")
+  Container(n6, "Course API", "Go, Amazon Elastic Container Service", "Courses, enrolments, progress and subscriptions")
+  ContainerDb(n7, "Course Database", "PostgreSQL, Amazon Aurora", "Courses, learners and progress")
+  ContainerDb(n8, "Video Library", "Object storage, Amazon Simple Storage Service", "Lesson videos and course files")
+  Container(n9, "Recommendation Service", "Python, Cloud Run", "Suggests the next course and lesson for each learner")
+  Container(n10, "Recommendation Model", "Python ML model, Vertex AI", "Ranks courses for a learner")
+  ContainerQueue(n11, "Activity Events", "Event bus, Pubsub", "Lesson, quiz and enrolment events")
+  ContainerDb(n12, "Learning Analytics", "Columnar warehouse, BigQuery", "Activity history, learner features and reports")
+}
+Rel(n0, n5, "Takes courses and watches lessons [HTTPS]")
+Rel(n11, n12, "Writes activity to tables [BigQuery subscription]")
+Rel(n9, n10, "Gets course rankings [Vertex AI API]")
+Rel(n9, n12, "Reads learner features [SQL]")
+Rel(n2, n12, "Runs engagement and completion reports [SQL]")
+Rel(n1, n5, "Publishes courses and lessons [HTTPS]")
+Rel(n5, n6, "Loads courses, progress and recommendations [HTTPS]")
+Rel(n5, n8, "Streams lesson videos through signed URLs [HTTPS]")
+Rel(n6, n7, "Reads and writes courses and progress [SQL]")
+Rel(n6, n8, "Signs lesson video URLs [S3 API]")
+Rel(n6, n3, "Charges subscriptions [HTTPS]")
+Rel(n6, n9, "Requests next-course recommendations [gRPC]")
+Rel(n6, n11, "Publishes lesson and quiz activity [Pub/Sub API]")
+SHOW_LEGEND()
+@enduml

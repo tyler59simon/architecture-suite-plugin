@@ -1,0 +1,50 @@
+@startuml
+' Architecture Suite schema 3.0; PlantUML computes its own layout
+title Quillmoor Learning — deployment (AWS, Google Cloud)
+!include <C4/C4_Deployment>
+LAYOUT_LEFT_RIGHT()
+Deployment_Node(n0, "AWS Cloud", "cloud") {
+  Deployment_Node(n1, "Quillmoor AWS account", "account") {
+    Container(n2, "Course Web App", "React single-page app, Amazon CloudFront", "Course catalogue, lesson player and instructor tools")
+    Deployment_Node(n3, "eu-west-2", "region") {
+      ContainerDb(n4, "Video Library", "Object storage, Amazon Simple Storage Service", "Lesson videos and course files")
+      Deployment_Node(n5, "courses-vpc", "vpc") {
+        Node(n6, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
+        Deployment_Node(n7, "app-subnet", "subnet") {
+          Container(n8, "Course API", "Go, Amazon Elastic Container Service", "Courses, enrolments, progress and subscriptions")
+        }
+        Deployment_Node(n9, "data-subnet", "subnet") {
+          ContainerDb(n10, "Course Database", "PostgreSQL, Amazon Aurora", "Courses, learners and progress")
+        }
+      }
+    }
+  }
+}
+Deployment_Node(n11, "Google Cloud", "cloud") {
+  Deployment_Node(n12, "quillmoor-insights", "project") {
+    ContainerQueue(n13, "Activity Events", "Event bus, Pubsub", "Lesson, quiz and enrolment events")
+    Deployment_Node(n14, "europe-west2", "region") {
+      ContainerDb(n15, "Learning Analytics", "Columnar warehouse, BigQuery", "Activity history, learner features and reports")
+      Container(n16, "Recommendation Model", "Python ML model, Vertex AI", "Ranks courses for a learner")
+      Container(n17, "Recommendation Service", "Python, Cloud Run", "Suggests the next course and lesson for each learner")
+    }
+    Deployment_Node(n18, "insights-vpc", "vpc") {
+      Node(n19, "Cloud VPN gateway", "vpn-gateway", "")
+      Node(n20, "Internal load balancer", "load-balancer", "Cloud Load Balancing")
+    }
+  }
+}
+Rel(n6, n19, "Site-to-site tunnels [IPsec]")
+Rel(n17, n15, "Reads learner features [SQL]")
+Rel(n17, n16, "Gets course rankings [Vertex AI API]")
+Rel(n20, n17, "Forwards recommendation requests [gRPC]")
+Rel(n19, n13, "Forwards activity events over Private Service Connect [Pub/\nSub API]")
+Rel(n19, n20, "Forwards recommendation requests [gRPC]")
+Rel(n13, n15, "Writes activity to tables [BigQuery subscription]")
+Rel(n8, n6, "Sends recommendation requests and activity events\n[HTTPS]")
+Rel(n8, n10, "Reads and writes courses and progress [SQL]")
+Rel(n8, n4, "Signs lesson video URLs [S3 API]")
+Rel(n2, n8, "Loads courses, progress and recommendations [HTTPS]")
+Rel(n2, n4, "Streams lesson videos through signed URLs [HTTPS]")
+SHOW_LEGEND()
+@enduml

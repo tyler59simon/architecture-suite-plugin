@@ -1,0 +1,54 @@
+---
+title: "Quillmoor Learning — deployment (AWS, Google Cloud)"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["AWS Cloud"]
+    subgraph n1["Quillmoor AWS account"]
+      n2["Amazon CloudFront#10;Course Web App#10;«container»#10;React single-page app#10;Course catalogue, lesson player and#10;instructor tools"]
+      subgraph n3["eu-west-2"]
+        n4[("Amazon Simple Storage Service#10;Video Library#10;«container»#10;Object storage#10;Lesson videos and course files")]
+        style n4 fill:#e4f5f7,stroke:#00838f
+        subgraph n5["courses-vpc"]
+          n6["AWS Site to Site VPN#10;AWS VPN gateway#10;«vpn-gateway»"]
+          subgraph n7["app-subnet"]
+            n8["Amazon Elastic Container Service#10;Course API#10;«container»#10;Go#10;Courses, enrolments, progress and#10;subscriptions"]
+          end
+          subgraph n9["data-subnet"]
+            n10[("Amazon Aurora#10;Course Database#10;«container»#10;PostgreSQL#10;Courses, learners and progress")]
+            style n10 fill:#eaf6ec,stroke:#2e7d32
+          end
+        end
+      end
+    end
+  end
+  subgraph n11["Google Cloud"]
+    subgraph n12["quillmoor-insights"]
+      n13(["Pubsub#10;Activity Events#10;«container»#10;Event bus#10;Lesson, quiz and enrolment events"])
+      style n13 fill:#fff3e6,stroke:#e65100
+      subgraph n14["europe-west2"]
+        n15[("BigQuery#10;Learning Analytics#10;«container»#10;Columnar warehouse#10;Activity history, learner features and#10;reports")]
+        style n15 fill:#eaf6ec,stroke:#2e7d32
+        n16["Vertex AI#10;Recommendation Model#10;«container»#10;Python ML model#10;Ranks courses for a learner"]
+        style n16 fill:#f5eafa,stroke:#7b1fa2
+        n17["Cloud Run#10;Recommendation Service#10;«container»#10;Python#10;Suggests the next course and lesson for#10;each learner"]
+      end
+      subgraph n18["insights-vpc"]
+        n19["Cloud VPN gateway#10;«vpn-gateway»"]
+        n20["Cloud Load Balancing#10;Internal load balancer#10;«load-balancer»"]
+      end
+    end
+  end
+  n6 -->|"Site-to-site tunnels #91;IPsec#93;"| n19
+  n17 -->|"Reads learner features #91;SQL#93;"| n15
+  n17 -->|"Gets course rankings #91;Vertex AI API#93;"| n16
+  n20 -->|"Forwards recommendation requests #91;gRPC#93;"| n17
+  n19 -->|"Forwards activity events over Private Service Connect #91;Pub/#10;Sub API#93;"| n13
+  n19 -->|"Forwards recommendation requests #91;gRPC#93;"| n20
+  n13 -->|"Writes activity to tables #91;BigQuery subscription#93;"| n15
+  n8 -->|"Sends recommendation requests and activity events#10;#91;HTTPS#93;"| n6
+  n8 -->|"Reads and writes courses and progress #91;SQL#93;"| n10
+  n8 -->|"Signs lesson video URLs #91;S3 API#93;"| n4
+  n2 -->|"Loads courses, progress and recommendations #91;HTTPS#93;"| n8
+  n2 -->|"Streams lesson videos through signed URLs #91;HTTPS#93;"| n4
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

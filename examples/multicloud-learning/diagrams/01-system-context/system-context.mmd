@@ -1,0 +1,15 @@
+---
+title: "Quillmoor Learning — Context"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart TB
+  n0["Quillmoor Learning#10;«software_system»#10;Online courses with personalised#10;recommendations and learning analytics"]
+  n1["Learner#10;«person»#10;Takes courses and watches lessons"]
+  n2["Instructor#10;«person»#10;Writes and publishes courses"]
+  n3["Data Analyst#10;«person»#10;Studies engagement and course#10;completion"]
+  n4["Payment Provider#10;«software_system»#10;Charges learner subscriptions"]
+  n1 -->|"Takes courses and watches lessons #91;HTTPS#93;"| n0
+  n2 -->|"Publishes courses and lessons #91;HTTPS#93;"| n0
+  n0 -->|"Charges subscriptions #91;HTTPS#93;"| n4
+  n3 -->|"Runs engagement and completion reports #91;SQL#93;"| n0
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

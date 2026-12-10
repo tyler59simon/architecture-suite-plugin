@@ -1,0 +1,24 @@
+---
+title: "PayStream — DR deployment (Azure)"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["Microsoft Azure"]
+    subgraph n1["PayStream DR subscription"]
+      subgraph n2["rg-paystream-dr"]
+        subgraph n3["westeurope"]
+          subgraph n4["dr-vnet"]
+            subgraph n5["dr-app-subnet"]
+              n6["Container Apps Environments#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
+            end
+            subgraph n7["dr-data-subnet"]
+              n8[("Azure Database PostgreSQL Server#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
+              style n8 fill:#eaf6ec,stroke:#2e7d32
+            end
+          end
+        end
+      end
+    end
+  end
+  n6 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n8
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

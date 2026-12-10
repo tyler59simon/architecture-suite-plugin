@@ -1,4 +1,4 @@
-"""The checked-in PayStream payments example stays valid on both clouds."""
+"""The checked-in PayStream payments example stays valid on all three clouds."""
 
 import importlib.util
 from pathlib import Path
@@ -21,7 +21,7 @@ def load_generator():
     return module
 
 
-@pytest.mark.parametrize("cloud", ["aws", "gcp"])
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
 def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     text = (PLANS / f"{cloud}-architecture-plan.md").read_text(encoding="utf-8")
     plan = parse_plan_document(text)
@@ -34,11 +34,12 @@ def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
     assert {n["provider"] for n in roots} == {cloud}
     # The full schema 3.0 shape: two environments, groups and infrastructure nodes. AWS has
-    # a group per availability zone; Google Cloud runs everything regionally, in one group.
+    # a group per availability zone, Azure one per zone; Google Cloud runs everything
+    # regionally, in one group.
     deployment = model["deployment"]
     assert [e["id"] for e in deployment["environments"]] == ["production", "dr"]
     production = next(e for e in deployment["environments"] if e["id"] == "production")
-    assert len(production["deployment_groups"]) == (2 if cloud == "aws" else 1)
+    assert len(production["deployment_groups"]) == (1 if cloud == "gcp" else 2)
     assert {i["role"] for i in deployment["infrastructure_nodes"]} == {
         "dns", "cdn", "waf", "load-balancer"
     }
@@ -47,26 +48,31 @@ def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     assert services == {cloud}
 
 
-def test_both_clouds_share_one_logical_architecture():
+def test_all_clouds_share_one_logical_architecture():
     generator = load_generator()
-    aws, gcp = generator.payments_plan("aws"), generator.payments_plan("gcp")
-    for key in ("people", "external_systems", "flows"):
-        assert aws[key] == gcp[key]
+    aws = generator.payments_plan("aws")
     strip = [
         {k: v for k, v in c.items() if not k.endswith("_service")} for c in aws["containers"]
     ]
-    assert strip == [
-        {k: v for k, v in c.items() if not k.endswith("_service")} for c in gcp["containers"]
-    ]
+    for cloud in ("gcp", "azure"):
+        other = generator.payments_plan(cloud)
+        for key in ("people", "external_systems", "flows"):
+            assert aws[key] == other[key]
+        assert strip == [
+            {k: v for k, v in c.items() if not k.endswith("_service")} for c in other["containers"]
+        ]
     rendered = ROOT / "examples/payments"
     for folder in ("01-system-context", "02-containers", "03-components", "04-code",
                    "05-overview", "06-deployment-production", "06-deployment-dr"):
         assert any((rendered / "aws" / folder).glob("*.png")), folder
-    # The Google Cloud package keeps only what differs from AWS (see tools/sample_dedupe.py).
-    for folder in ("02-containers", "05-overview", "06-deployment-production", "06-deployment-dr"):
-        assert any((rendered / "gcp" / folder).glob("*.png")), folder
-    for folder in ("01-system-context", "04-code"):
-        assert not (rendered / "gcp" / folder).exists(), folder
+    # The Google Cloud and Azure packages keep only what differs from AWS (see
+    # tools/sample_dedupe.py).
+    for cloud in ("gcp", "azure"):
+        for folder in ("02-containers", "05-overview", "06-deployment-production",
+                       "06-deployment-dr"):
+            assert any((rendered / cloud / folder).glob("*.png")), (cloud, folder)
+        for folder in ("01-system-context", "04-code"):
+            assert not (rendered / cloud / folder).exists(), (cloud, folder)
 
 
 @pytest.mark.browser
@@ -110,7 +116,7 @@ def test_checked_in_payments_views_reproduce_byte_for_byte():
             ), f"{base}.{ext} differs from the checked-in example"
 
 
-@pytest.mark.parametrize("cloud", ["aws", "gcp"])
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
 def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
     model = compile_plan(load_generator().payments_plan(cloud))[0]
     deployment = model["deployment"]
@@ -128,21 +134,28 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
         if r["environment"] == "production"
     ]
     generator = load_generator()
-    zonal = generator.ZONAL if cloud == "aws" else {}
+    zonal = {"aws": generator.ZONAL, "azure": generator.AZURE_ZONAL}.get(cloud, {})
     for (source, s_groups), (target, t_groups), implied in links:
         if implied and source in zonal and target in zonal:
             assert s_groups == t_groups, (source, target)  # never across zones
     balancer = generator.EDGE[cloud]["load-balancer"][0]
     cdn = generator.EDGE[cloud]["cdn"][0]
-    # AWS runs the API, the vault and the orchestrator once per zone; Google Cloud once per region.
-    copies = 2 if cloud == "aws" else 1
+    # AWS and Azure run the API, the vault and the orchestrator once per zone; Google Cloud
+    # once per region.
+    copies = 1 if cloud == "gcp" else 2
     assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == copies
     assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == copies
     # Every orchestrator reaches the regional fraud scorer.
     assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == copies
-    if cloud == "aws":
-        # One writer per store: both zones' APIs use the primary in zone a; the standby in
-        # zone b takes no implied link, and the data subnets carry the replication link.
+    if cloud in ("aws", "azure"):
+        # One writer per store: both zones' APIs use the primary in the first zone; the
+        # standby in the second takes no implied link, and a node link carries the replication.
+        primary, standby_node = {
+            "aws": ("data-subnet-a", "data-subnet-b"),
+            "azure": ("data-subnet-zone-1", "data-subnet-zone-2"),
+        }[cloud]
+        api_nodes = {"aws": ["app-subnet-a", "app-subnet-b"],
+                     "azure": ["app-subnet-zone-1", "app-subnet-zone-2"]}[cloud]
         def placed(ref):
             return names[instances[ref]["element_id"]], instances[ref]["node_id"]
 
@@ -154,17 +167,17 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
             and names[instances[r["destination_id"]]["element_id"]] in generator.STORES
         )
         assert writes == sorted(
-            (("Payments API", f"app-subnet-{zone}"), (store, "data-subnet-a"))
-            for zone in ("a", "b") for store in generator.STORES
+            (("Payments API", node), (store, primary))
+            for node in api_nodes for store in generator.STORES
         )
         standby = {i["id"] for i in instances.values()
-                   if names[i["element_id"]] in generator.STORES and i["node_id"] == "data-subnet-b"}
+                   if names[i["element_id"]] in generator.STORES and i["node_id"] == standby_node}
         assert len(standby) == 2
         assert not [r for r in deployment["relationships"]
                     if standby & {r["source_id"], r["destination_id"]}]
         node_links = [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
                       if r["source_id"].startswith("data-subnet")]
-        assert node_links == [("data-subnet-a", "data-subnet-b")]
+        assert node_links == [(primary, standby_node)]
     if cloud == "gcp":
         nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
         infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}
@@ -190,5 +203,16 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
         # The CDN, Cloud Armor and the global load balancer sit at project scope.
         for name in (cdn, generator.EDGE[cloud]["waf"][0], balancer):
             assert nodes[infra[name]["parent_id"]]["name"] == "paystream-prod", name
+    if cloud == "azure":
+        nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
+        infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}
+        # Subnets span zones on Azure: each subnet holds zones 1 and 2.
+        zones = [n for n in nodes.values() if n["type"] == "availability-zone"]
+        assert len(zones) == 6
+        assert {nodes[z["parent_id"]]["type"] for z in zones} == {"subnet"}
+        # Front Door, its WAF policy and Azure DNS are global; the Application Gateway is in the VNet.
+        for name in (cdn, generator.EDGE[cloud]["waf"][0], generator.EDGE[cloud]["dns"][0]):
+            assert nodes[infra[name]["parent_id"]]["type"] == "subscription", name
+        assert nodes[infra[balancer]["parent_id"]]["type"] == "vnet"
     # The merchant dashboard reaches the API through the CDN, WAF and load balancer.
     assert any(s == "Merchant Dashboard" and t == cdn for (s, _), (t, _), _ in links)

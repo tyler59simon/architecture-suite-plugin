@@ -30,6 +30,7 @@ METRICS = ("crossings", "bends", "detour_excess_max", "label_reach_max", "findin
 PAYMENTS = "examples/payments/plans/{}-architecture-plan.md"
 RIDE = "examples/ride-dispatch/plans/architecture-plan.md"
 HYBRID = "examples/hybrid-retail/plans/architecture-plan.md"
+MULTICLOUD = "examples/multicloud-learning/plans/architecture-plan.md"
 RIDE_REPO = "examples/ride-dispatch/from-source-code/ridepulse-repo"
 LARGE = ("progressive", "small-multiples", "complete")
 
@@ -45,7 +46,7 @@ def _case(source, level, styles, direction=None, icon_style=None):
 
 
 # What the example generators render (tools/generate_payments_samples.py,
-# generate_hybrid_samples.py, generate_gcp_samples.py, generate_samples.py and generate_extensions.py). A source is a plan path, a starter
+# generate_hybrid_samples.py, generate_multicloud_samples.py, generate_gcp_samples.py, generate_samples.py and generate_extensions.py). A source is a plan path, a starter
 # system index for example_model(), or ("repo", path) for `analyze --cloud-profile gcp`.
 CASES = {
     "payments-aws": _case(PAYMENTS.format("aws"), "all", ("executive", "hierarchy")),
@@ -53,7 +54,10 @@ CASES = {
     "payments-aws-left-to-right": _case(PAYMENTS.format("aws"), "all", ("executive",), "right"),
     "payments-gcp": _case(PAYMENTS.format("gcp"), "all", ("executive", "hierarchy")),
     "payments-gcp-large-overviews": _case(PAYMENTS.format("gcp"), "overview", LARGE),
+    "payments-azure": _case(PAYMENTS.format("azure"), "all", ("executive", "hierarchy")),
+    "payments-azure-large-overviews": _case(PAYMENTS.format("azure"), "overview", LARGE),
     "hybrid-retail": _case(HYBRID, "all", ("executive",)),
+    "multicloud-learning": _case(MULTICLOUD, "all", ("executive",)),
     "ride-dispatch": _case(RIDE, "all", ("executive", "progressive", "hierarchy")),
     "ride-dispatch-large-overviews": _case(RIDE, "overview", ("small-multiples", "complete")),
     "ride-dispatch-modern-icons": _case(RIDE, "all", ("executive",), icon_style="modern"),
