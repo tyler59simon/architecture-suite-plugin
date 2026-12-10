@@ -7,7 +7,7 @@ import re
 import yaml
 from .plan import _Loader, _mapping as _unique_mapping
 from .safety import canonical_existing_file, redact
-from . import arm
+from . import arm, bicep
 from .deployment_import import azure_type, draft_deployment
 from .model import slugify
 
@@ -562,9 +562,15 @@ def import_infrastructure(paths, bindings=None):
                 return redact(value)
             return value
 
+        bicep_findings = []
         try:
-            # CloudFormation short tags are converted to data, never evaluated.
-            raw = _documents(text)
+            if path.suffix.lower() == ".bicep":
+                # Written as the ARM template it compiles to; the ARM branch reads it.
+                template, bicep_findings = bicep.read(text)
+                raw = [template]
+            else:
+                # CloudFormation short tags are converted to data, never evaluated.
+                raw = _documents(text)
             # CloudFormation logical IDs a sensitive GetAtt may keep (see _getatt_masked).
             known = _Declared(
                 name
@@ -691,11 +697,12 @@ def import_infrastructure(paths, bindings=None):
                 # References and dependsOn are resolved by arm.py without evaluating
                 # any expression; they arrive here as entry keys.
                 arm_entries, arm_refs, arm_depends, arm_findings = arm.read_template(doc, azure_type)
+                arm_findings = [(None, message) for message in bicep_findings] + arm_findings
                 entries.extend(arm_entries)
                 depends.update(arm_depends)
             else:
                 raise ValueError(
-                    "Expected Terraform plan, CloudFormation/CDK template, ARM template, "
+                    "Expected Terraform plan, CloudFormation/CDK template, ARM template, Bicep (.bicep), "
                     "Kubernetes/rendered Helm or Compose"
                 )
             names = {}

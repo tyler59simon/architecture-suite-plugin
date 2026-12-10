@@ -480,9 +480,9 @@ def test_arm_unknown_references_copy_condition_and_nested_deployments_are_findin
     ]
     topology = import_infrastructure([arm_template(tmp_path, resources=resources)])
     messages = {f["message"] for f in topology["findings"]}
-    assert "ARM copy loop: drawn once; the number of copies is not stated" in messages
-    assert "ARM condition: drawn as if deployed" in messages
-    assert "Nested deployment: its template is not followed" in messages
+    assert "Loop (ARM `copy`, Bicep `for`): drawn once; the number of copies is not stated" in messages
+    assert "Condition: drawn as if deployed" in messages
+    assert "Nested deployment or Bicep module: its template is not followed" in messages
     assert "Refers to Microsoft.Insights/components ai, not in the template; no edge" in messages
 
 
@@ -636,3 +636,187 @@ def test_a_long_accessor_chain_is_a_finding_not_a_crash(tmp_path):
     resources = [{"type": "Microsoft.Network/virtualNetworks", "name": name, "location": "westeurope"}]
     topology = import_infrastructure([arm_template(tmp_path, resources=resources)])
     assert any("not parsed" in f["message"] for f in topology["findings"])
+
+
+# --- Stage 3: Bicep -----------------------------------------------------------------
+
+BICEP = INPUTS / "azure.bicep"
+
+
+def bicep_file(tmp_path, text, name="main.bicep"):
+    path = tmp_path / name
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def edge_set(topology):
+    return {(e["source_id"], e["destination_id"], e["kind"]) for e in topology["relationships"]}
+
+
+def test_bicep_drafts_the_same_deployment_as_the_arm_template():
+    bicep_plan, _ = drafted(BICEP)
+    arm_plan, _ = drafted(ARM)
+    assert bicep_plan["deployment"] == arm_plan["deployment"]
+    assert bicep_plan["gaps"] == arm_plan["gaps"]
+    bicep_ids = sorted(r["id"] for r in import_infrastructure([BICEP])["resources"])
+    assert bicep_ids == sorted(r["id"] for r in import_infrastructure([ARM])["resources"])
+
+
+def test_bicep_secure_parameters_and_module_params_never_leak(tmp_path):
+    path = bicep_file(tmp_path, """
+@secure()
+param dbLogin string = 'hunter2-not-real'
+resource vm 'Microsoft.Compute/virtualMachines@2024-03-01' = {
+  name: 'vm'
+  location: 'westeurope'
+  properties: { osProfile: { customData: dbLogin } }
+}
+module db './db.bicep' = {
+  name: 'db'
+  params: { login: 'also-not-real-1' }
+}
+""")
+    topology = import_infrastructure([path])
+    text = json.dumps(topology)
+    assert "hunter2-not-real" not in text and "also-not-real-1" not in text
+    assert "Nested deployment or Bicep module: its template is not followed" in {
+        f["message"] for f in topology["findings"]}
+
+
+def test_bicep_nested_and_parent_children_take_their_parents_names(tmp_path):
+    path = bicep_file(tmp_path, """
+param vnetName string = 'vnet'
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: vnetName
+  location: 'westeurope'
+  resource app 'subnets' = { name: 'app' }
+}
+resource data 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' = {
+  parent: vnet
+  name: 'data'
+}
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: vnet::app.id } } }] }
+}
+""")
+    topology = import_infrastructure([path])
+    ids = {r["id"] for r in topology["resources"]}
+    assert {P + "subnets-vnet-app", P + "subnets-vnet-data"} <= ids
+    edges = edge_set(topology)
+    assert (P + "subnets-vnet-data", P + "virtualnetworks-vnet", "explicit-reference") in edges
+    assert (P + "networkinterfaces-nic", P + "subnets-vnet-app", "explicit-reference") in edges
+
+
+def test_bicep_loops_conditions_existing_scope_and_target_scope_are_findings(tmp_path):
+    path = bicep_file(tmp_path, """
+targetScope = 'subscription'
+param deploy bool = true
+resource hub 'Microsoft.Network/virtualNetworks@2023-09-01' existing = {
+  name: 'hub'
+  scope: resourceGroup('rg-hub')
+}
+resource vms 'Microsoft.Compute/virtualMachines@2024-03-01' = [for i in range(0, 3): {
+  name: 'vm${i}'
+  location: 'westeurope'
+}]
+resource maybe 'Microsoft.Compute/virtualMachines@2024-03-01' = if (deploy) {
+  name: 'vm-maybe'
+  location: 'westeurope'
+}
+""")
+    messages = {f["message"] for f in import_infrastructure([path])["findings"]}
+    assert "Loop (ARM `copy`, Bicep `for`): drawn once; the number of copies is not stated" in messages
+    assert "Condition: drawn as if deployed" in messages
+    assert "Existing resource: declared elsewhere; drawn so what it holds can be placed" in messages
+    assert "Bicep line 4: `hub` sets a scope; drawn in the template's resource group" in messages
+    assert "targetScope subscription: drawn as one resource group" in messages
+
+
+def test_bicep_parse_error_skips_only_that_declaration(tmp_path):
+    path = bicep_file(tmp_path, """
+resource broken 'Microsoft.Web/sites@2023-12-01' = {
+  name: 'one' 'two'
+}
+resource fine 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv'
+  location: 'westeurope'
+}
+""")
+    topology = import_infrastructure([path])
+    assert [r["id"] for r in topology["resources"]] == [P + "vaults-kv"]
+    assert "Bicep line 2: not parsed; skipped" in {f["message"] for f in topology["findings"]}
+
+
+def test_bicep_expressions_translate_without_evaluation(tmp_path):
+    path = bicep_file(tmp_path, r"""
+param env string = 'prod'
+var prefix = 'pay-${env}'
+var subnetIds = {
+  app: resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet', 'app')
+  data: resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet', 'data')
+}
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: 'vnet'
+  location: 'westeurope'
+  properties: { subnets: [{ name: 'app' }, { name: 'data' }] }
+}
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: '${prefix}-kv'
+  location: 'westeurope'
+  properties: { note: 'it\'s', label: '[not an expression]' }
+}
+resource site 'Microsoft.Web/sites@2023-12-01' = {
+  name: 'site'
+  location: 'westeurope'
+  properties: { keyVaultReferenceIdentity: length(env) > 2 ? kv.id : vnet.id }
+}
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: subnetIds.app } } }] }
+}
+""")
+    topology = import_infrastructure([path])
+    [vault] = [r for r in topology["resources"] if r["type"] == "Microsoft.KeyVault/vaults"]
+    assert vault["id"] == P + "vaults-pay-prod-kv"  # `${...}` joined from literal values
+    assert vault["properties"]["note"] == "it's"
+    # A literal starting with `[` is escaped as ARM does, so it never reads as an expression.
+    assert vault["properties"]["label"] == "[[not an expression]"
+    assert not [f for f in topology["findings"] if "not parsed" in f["message"]]
+    edges = edge_set(topology)
+    # An expression with no ARM spelling keeps the resources it names.
+    assert (P + "sites-site", P + "vaults-pay-prod-kv", "explicit-reference") in edges
+    assert (P + "sites-site", P + "virtualnetworks-vnet", "explicit-reference") in edges
+    nic_targets = {d for s, d, _ in edges if s == P + "networkinterfaces-nic"}
+    assert nic_targets == {P + "subnets-vnet-app"}
+
+
+def test_bicep_size_cap(tmp_path):
+    path = bicep_file(tmp_path, "// " + "x" * 2_000_001)
+    try:
+        import_infrastructure([path])
+    except ValueError as exc:
+        assert "2 MB" in str(exc.__cause__ or exc)
+    else:
+        raise AssertionError("expected a ValueError")
+
+
+def test_bicep_variable_may_name_a_later_variable(tmp_path):
+    path = bicep_file(tmp_path, """
+var subnetId = ids.app
+var ids = { app: resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet', 'app') }
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: 'vnet'
+  location: 'westeurope'
+  properties: { subnets: [{ name: 'app' }] }
+}
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: subnetId } } }] }
+}
+""")
+    edges = edge_set(import_infrastructure([path]))
+    assert (P + "networkinterfaces-nic", P + "subnets-vnet-app", "explicit-reference") in edges

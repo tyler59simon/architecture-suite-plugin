@@ -186,7 +186,11 @@ class Template:
         return str(value) if value is not None else "[" + canonical(node) + "]"
 
     def name_segments(self, raw) -> list[str]:
-        """`paystream-vnet/app` -> two segments; an unresolved expression is one segment."""
+        """`paystream-vnet/app` -> two segments; an unresolved expression is one segment.
+        A list (what bicep.py writes for a child: its parent's name, then its own) is
+        the segments of each item in turn."""
+        if isinstance(raw, list):
+            return [s for item in raw for s in self.name_segments(item)]
         node = self.tree(raw)
         if node is None:
             return str(raw).split("/") if isinstance(raw, str) else [str(raw)]
@@ -401,11 +405,11 @@ def read_template(doc: dict, canonical_type) -> tuple[list, dict, dict, list]:
                 props["capacity"] = capacity
         entries.append((key, kind, props, None))
         if "copy" in resource:
-            template.findings.append((key, "ARM copy loop: drawn once; the number of copies is not stated"))
+            template.findings.append((key, "Loop (ARM `copy`, Bicep `for`): drawn once; the number of copies is not stated"))
         if "condition" in resource:
-            template.findings.append((key, "ARM condition: drawn as if deployed"))
+            template.findings.append((key, "Condition: drawn as if deployed"))
         if nested:
-            template.findings.append((key, "Nested deployment: its template is not followed"))
+            template.findings.append((key, "Nested deployment or Bicep module: its template is not followed"))
         if resource.get("existing") is True:
             template.findings.append(
                 (key, "Existing resource: declared elsewhere; drawn so what it holds can be placed")
