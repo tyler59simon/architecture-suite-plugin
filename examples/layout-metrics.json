@@ -67,6 +67,16 @@
       "warnings": 0
     }
   },
+  "infrastructure-azure": {
+    "06-deployment/deployment": {
+      "bends": 8,
+      "crossings": 0,
+      "detour_excess_max": 0,
+      "findings": 0,
+      "label_reach_max": 109,
+      "warnings": 0
+    }
+  },
   "payments-aws": {
     "01-system-context/system-context": {
       "bends": 14,

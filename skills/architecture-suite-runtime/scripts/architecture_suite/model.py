@@ -115,7 +115,8 @@ NODE_PARENT_TYPES = {
         "availability-zone": {"region", "vnet", "subnet"},
         "subnet": {"vnet", "availability-zone"},
         "cluster": {"subnet", "availability-zone", "vnet", "region", "resource-group"},
-        "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet"},
+        # A zonal scale set's instances in one zone of a subnet: subnet > zone > instances.
+        "execution-environment": _RUNTIME_PARENTS | {"cluster", "subnet", "availability-zone"},
     },
     None: {
         **{t: set() for t in NODE_TYPES - _RUNTIME_PARENTS - {"cloud"}},

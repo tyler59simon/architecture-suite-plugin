@@ -64,6 +64,9 @@ CASES = {
     "infrastructure-aws": _case(
         "examples/cli-features/infrastructure-aws/architecture-plan.md", "all", parse_overview_styles(None)
     ),
+    "infrastructure-azure": _case(
+        "examples/cli-features/infrastructure-azure/architecture-plan.md", "deployment", ()
+    ),
     "starter-order-platform": _case(0, "all", ("all",)),
     "starter-research-portal": _case(1, "all", ("all",)),
     "starter-telemetry-platform": _case(2, "all", ("all",)),

@@ -1,0 +1,637 @@
+{
+  "schema_version": "architecture-topology/v1",
+  "resources": [
+    {
+      "id": "input-0-azurerm-resource-group-main",
+      "type": "azurerm_resource_group",
+      "properties": {
+        "name": "rg-paystream",
+        "location": "westeurope"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-virtual-network-main",
+      "type": "azurerm_virtual_network",
+      "properties": {
+        "name": "paystream-vnet",
+        "resource_group_name": "rg-paystream",
+        "location": "West Europe",
+        "address_space": [
+          "10.30.0.0/16"
+        ]
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-subnet-gateway",
+      "type": "azurerm_subnet",
+      "properties": {
+        "name": "snet-gateway",
+        "resource_group_name": "rg-paystream",
+        "address_prefixes": [
+          "10.30.0.0/24"
+        ]
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": "input-0-azurerm-virtual-network-main"
+    },
+    {
+      "id": "input-0-azurerm-subnet-app",
+      "type": "azurerm_subnet",
+      "properties": {
+        "name": "snet-app",
+        "resource_group_name": "rg-paystream",
+        "address_prefixes": [
+          "10.30.1.0/24"
+        ]
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": "input-0-azurerm-virtual-network-main"
+    },
+    {
+      "id": "input-0-azurerm-subnet-aks",
+      "type": "azurerm_subnet",
+      "properties": {
+        "name": "snet-aks",
+        "resource_group_name": "rg-paystream",
+        "address_prefixes": [
+          "10.30.2.0/23"
+        ]
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": "input-0-azurerm-virtual-network-main"
+    },
+    {
+      "id": "input-0-azurerm-public-ip-gateway",
+      "type": "azurerm_public_ip",
+      "properties": {
+        "name": "pip-gateway",
+        "allocation_method": "Static",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-web-application-firewall-policy-main",
+      "type": "azurerm_web_application_firewall_policy",
+      "properties": {
+        "name": "waf-paystream",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-application-gateway-main",
+      "type": "azurerm_application_gateway",
+      "properties": {
+        "name": "agw-paystream",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "backend_address_pool": [
+          {
+            "name": "api"
+          }
+        ]
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-linux-virtual-machine-scale-set-api",
+      "type": "azurerm_linux_virtual_machine_scale_set",
+      "properties": {
+        "name": "vmss-payments-api",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "instances": 6,
+        "zones": [
+          "1",
+          "2",
+          "3"
+        ],
+        "admin_password": "[REDACTED]"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-network-interface-worker",
+      "type": "azurerm_network_interface",
+      "properties": {
+        "name": "nic-worker",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-linux-virtual-machine-worker",
+      "type": "azurerm_linux_virtual_machine",
+      "properties": {
+        "name": "vm-settlement-worker",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "zone": "1"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-kubernetes-cluster-main",
+      "type": "azurerm_kubernetes_cluster",
+      "properties": {
+        "name": "aks-paystream",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "dns_prefix": "paystream"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-service-plan-portal",
+      "type": "azurerm_service_plan",
+      "properties": {
+        "name": "asp-portal",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "os_type": "Linux",
+        "sku_name": "P1v3"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-linux-web-app-portal",
+      "type": "azurerm_linux_web_app",
+      "properties": {
+        "name": "app-merchant-portal",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cdn-frontdoor-profile-main",
+      "type": "azurerm_cdn_frontdoor_profile",
+      "properties": {
+        "name": "afd-paystream",
+        "resource_group_name": "rg-paystream",
+        "sku_name": "Premium_AzureFrontDoor"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cdn-frontdoor-endpoint-main",
+      "type": "azurerm_cdn_frontdoor_endpoint",
+      "properties": {
+        "name": "paystream"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cdn-frontdoor-origin-group-portal",
+      "type": "azurerm_cdn_frontdoor_origin_group",
+      "properties": {
+        "name": "portal"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cdn-frontdoor-origin-portal",
+      "type": "azurerm_cdn_frontdoor_origin",
+      "properties": {
+        "name": "portal"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cdn-frontdoor-route-portal",
+      "type": "azurerm_cdn_frontdoor_route",
+      "properties": {
+        "name": "portal"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-cosmosdb-account-ledger",
+      "type": "azurerm_cosmosdb_account",
+      "properties": {
+        "name": "cosmos-ledger",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "offer_type": "Standard"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    },
+    {
+      "id": "input-0-azurerm-key-vault-main",
+      "type": "azurerm_key_vault",
+      "properties": {
+        "name": "kv-paystream",
+        "resource_group_name": "rg-paystream",
+        "location": "westeurope",
+        "sku_name": "standard"
+      },
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      },
+      "parent_id": null
+    }
+  ],
+  "relationships": [
+    {
+      "source_id": "input-0-azurerm-virtual-network-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-gateway",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-gateway",
+      "destination_id": "input-0-azurerm-virtual-network-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-app",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-app",
+      "destination_id": "input-0-azurerm-virtual-network-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-aks",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-subnet-aks",
+      "destination_id": "input-0-azurerm-virtual-network-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-public-ip-gateway",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-web-application-firewall-policy-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-application-gateway-main",
+      "destination_id": "input-0-azurerm-public-ip-gateway",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-application-gateway-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-application-gateway-main",
+      "destination_id": "input-0-azurerm-subnet-gateway",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-application-gateway-main",
+      "destination_id": "input-0-azurerm-web-application-firewall-policy-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-virtual-machine-scale-set-api",
+      "destination_id": "input-0-azurerm-application-gateway-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-virtual-machine-scale-set-api",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-virtual-machine-scale-set-api",
+      "destination_id": "input-0-azurerm-subnet-app",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-network-interface-worker",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-network-interface-worker",
+      "destination_id": "input-0-azurerm-subnet-app",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-virtual-machine-worker",
+      "destination_id": "input-0-azurerm-network-interface-worker",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-virtual-machine-worker",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-kubernetes-cluster-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-kubernetes-cluster-main",
+      "destination_id": "input-0-azurerm-subnet-aks",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-service-plan-portal",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-web-app-portal",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-linux-web-app-portal",
+      "destination_id": "input-0-azurerm-service-plan-portal",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-profile-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-endpoint-main",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-profile-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-origin-group-portal",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-profile-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-origin-portal",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-origin-group-portal",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-origin-portal",
+      "destination_id": "input-0-azurerm-linux-web-app-portal",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-route-portal",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-endpoint-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-route-portal",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-origin-group-portal",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cdn-frontdoor-route-portal",
+      "destination_id": "input-0-azurerm-cdn-frontdoor-origin-portal",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-cosmosdb-account-ledger",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    },
+    {
+      "source_id": "input-0-azurerm-key-vault-main",
+      "destination_id": "input-0-azurerm-resource-group-main",
+      "kind": "explicit-reference",
+      "evidence": {
+        "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
+        "document": 1
+      }
+    }
+  ],
+  "bindings": {},
+  "findings": []
+}

@@ -1,0 +1,54 @@
+---
+title: "Imported Infrastructure — deployment (Azure)"
+---
+%% Architecture Suite schema 3.0; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["Microsoft Azure"]
+    subgraph n1["Azure subscription"]
+      subgraph n2["rg-paystream"]
+        n3["input-0-azurerm-cdn-frontdoor-#10;profile-main#10;«cdn» «inferred»"]
+        subgraph n4["westeurope"]
+          n5["input-0-azurerm-web-application-#10;firewall-policy-main#10;«waf» «inferred»"]
+          style n5 fill:#fdecec,stroke:#c62828
+          n6["input-0-azurerm-linux-web-app-#10;portal#10;«container» «inferred»#10;azurerm_linux_web_app#10;azurerm_linux_web_app"]
+          subgraph n7["input-0-azurerm-virtual-network-main"]
+            n8["input-0-azurerm-application-#10;gateway-main#10;«load-balancer» «inferred»"]
+            subgraph n9["input-0-azurerm-subnet-aks"]
+              subgraph n10["input-0-azurerm-kubernetes-cluster-<br/>main"]
+                n10_empty["No established contents"]
+              end
+            end
+            subgraph n11["input-0-azurerm-subnet-app"]
+              subgraph n12["Zone 1"]
+                n13["input-0-azurerm-linux-virtual-#10;machine-worker#10;«container» «inferred»#10;azurerm_linux_virtual_machine#10;azurerm_linux_virtual_machine"]
+                subgraph n14["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
+                  n15["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
+                end
+              end
+              subgraph n16["Zone 2"]
+                subgraph n17["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
+                  n18["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
+                end
+              end
+              subgraph n19["Zone 3"]
+                subgraph n20["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
+                  n21["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
+                end
+              end
+            end
+            subgraph n22["input-0-azurerm-subnet-gateway"]
+              n22_empty["No established contents"]
+            end
+          end
+        end
+      end
+    end
+  end
+  n8 -->|"Routes requests"| n15
+  n8 -->|"Routes requests"| n18
+  n8 -->|"Routes requests"| n21
+  n3 -->|"Routes requests"| n6
+  n5 -->|"Filters requests"| n8
+  classDef claim stroke-dasharray:3 3
+  class n3,n5,n6,n8,n13,n15,n18,n21 claim
+  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]

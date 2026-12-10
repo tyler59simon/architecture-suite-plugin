@@ -185,6 +185,16 @@ def _module_instance(address: str) -> str:
     return MODULE_INSTANCE.match(address).group()
 
 
+# Terraform providers whose resolved `id` values are matched between resources.
+TERRAFORM_PROVIDERS = ("aws_", "google_", "azurerm_")
+
+
+def _id_key(value: str) -> str:
+    """Azure resource IDs are case-insensitive (`resourceGroups` and `resourcegroups`
+    name one group); other IDs match exactly."""
+    return value.lower() if value.lower().startswith("/subscriptions/") else value
+
+
 TERRAFORM_ROOTS = {"var", "local", "data", "module", "each", "count", "path", "self", "terraform"}
 
 
@@ -792,9 +802,9 @@ def import_infrastructure(paths, bindings=None):
     # the bucket name) identifies none of them.
     # Only string IDs identify anything; an object or list ID is ignored, not counted.
     terraform_ids = Counter(
-        r["properties"].get("id")
+        _id_key(r["properties"]["id"])
         for r in resources
-        if r["type"].startswith(("aws_", "google_"))
+        if r["type"].startswith(TERRAFORM_PROVIDERS)
         and isinstance(r["properties"], dict)
         and isinstance(r["properties"].get("id"), str)
     )
@@ -809,13 +819,13 @@ def import_infrastructure(paths, bindings=None):
             isinstance(value, str)
             and value
             and value not in {SENSITIVE, UNKNOWN}
-            and value not in shared_ids
+            and _id_key(value) not in shared_ids
             and "[REDACTED]" not in value
         ):
-            by_resolved_id.setdefault(value, []).append(position)
+            by_resolved_id.setdefault(_id_key(value), []).append(position)
     for resource in resources:
         # Terraform resolved IDs are matched only against declared resource IDs.
-        if not resource["type"].startswith(("aws_", "google_")):
+        if not resource["type"].startswith(TERRAFORM_PROVIDERS):
             continue
         props = resource["properties"]
         # Exact values only: "vpc-1" must not match "vpc-123" or free text containing it.
@@ -827,7 +837,7 @@ def import_infrastructure(paths, bindings=None):
                 else props
             )
         )
-        for position in sorted({p for v in scalars for p in by_resolved_id.get(v, ())}):
+        for position in sorted({p for v in scalars for p in by_resolved_id.get(_id_key(v), ())}):
             target = resources[position]
             if resource["id"] != target["id"] and (resource["id"], target["id"]) not in linked:
                 edges.append(
@@ -848,10 +858,12 @@ def import_infrastructure(paths, bindings=None):
             "aws_subnet",
             "AWS::EC2::Subnet",
             "google_compute_subnetwork",
+            "azurerm_subnet",
         } and parent["type"] in {
             "aws_vpc",
             "AWS::EC2::VPC",
             "google_compute_network",
+            "azurerm_virtual_network",
         }:
             child["parent_id"] = parent["id"]
     return {

@@ -13,12 +13,31 @@ import re
 import yaml
 from .model import slugify
 
-NETWORKS = {"aws_vpc": "aws", "AWS::EC2::VPC": "aws", "google_compute_network": "gcp"}
-SUBNETS = {"aws_subnet": "aws", "AWS::EC2::Subnet": "aws", "google_compute_subnetwork": "gcp"}
+NETWORKS = {
+    "aws_vpc": "aws",
+    "AWS::EC2::VPC": "aws",
+    "google_compute_network": "gcp",
+    "azurerm_virtual_network": "azure",
+}
+SUBNETS = {
+    "aws_subnet": "aws",
+    "AWS::EC2::Subnet": "aws",
+    "google_compute_subnetwork": "gcp",
+    "azurerm_subnet": "azure",
+}
 CLUSTERS = {
     "aws_eks_cluster": "aws",
     "AWS::EKS::Cluster": "aws",
     "google_container_cluster": "gcp",
+    "azurerm_kubernetes_cluster": "azure",
+}
+# Azure resource groups: every resource names its group, which the draft draws itself.
+GROUPS = {"azurerm_resource_group"}
+# Azure infrastructure that is not regional sits in its resource group.
+GLOBAL = {
+    "azurerm_cdn_frontdoor_profile",
+    "azurerm_cdn_frontdoor_firewall_policy",
+    "azurerm_dns_zone",
 }
 # Resource type -> (provider, infrastructure role, official service for the icon).
 INFRASTRUCTURE = {
@@ -29,6 +48,24 @@ INFRASTRUCTURE = {
     "google_compute_forwarding_rule": ("gcp", "load-balancer", "Cloud Load Balancing"),
     "google_compute_security_policy": ("gcp", "waf", "Cloud Armor"),
     "google_compute_region_security_policy": ("gcp", "waf", "Cloud Armor"),
+    "azurerm_lb": ("azure", "load-balancer", "Load Balancers"),
+    "azurerm_application_gateway": ("azure", "load-balancer", "Application Gateways"),
+    "azurerm_cdn_frontdoor_profile": ("azure", "cdn", "Front Door and CDN Profiles"),
+    "azurerm_web_application_firewall_policy": (
+        "azure",
+        "waf",
+        "Web Application Firewall Policies(WAF)",
+    ),
+    "azurerm_cdn_frontdoor_firewall_policy": (
+        "azure",
+        "waf",
+        "Web Application Firewall Policies(WAF)",
+    ),
+    "azurerm_firewall": ("azure", "firewall", "Firewalls"),
+    "azurerm_dns_zone": ("azure", "dns", "DNS Zones"),
+    "azurerm_nat_gateway": ("azure", "nat", "NAT"),
+    "azurerm_virtual_network_gateway": ("azure", "vpn-gateway", "Virtual Network Gateways"),
+    "azurerm_api_management": ("azure", "api-gateway", "API Management Services"),
     "kubernetes/Ingress": (None, "ingress", None),
 }
 # Load-balancer plumbing: it routes traffic, and is drawn as the links it makes.
@@ -52,6 +89,17 @@ ROUTING = {
     "google_compute_region_url_map",
     "google_compute_region_target_http_proxy",
     "google_compute_region_target_https_proxy",
+    "azurerm_public_ip",
+    "azurerm_lb_backend_address_pool",
+    "azurerm_lb_rule",
+    "azurerm_lb_probe",
+    "azurerm_network_interface_backend_address_pool_association",
+    "azurerm_network_interface_application_gateway_backend_address_pool_association",
+    "azurerm_cdn_frontdoor_endpoint",
+    "azurerm_cdn_frontdoor_origin_group",
+    "azurerm_cdn_frontdoor_origin",
+    "azurerm_cdn_frontdoor_route",
+    "azurerm_cdn_frontdoor_security_policy",
 }
 # Routing behind the frontend: once a walk from a load balancer reaches one of these, it
 # never climbs back to another frontend's listeners, URL maps or proxies.
@@ -64,19 +112,41 @@ BACKENDS = {
     "google_compute_backend_service",
     "google_compute_region_backend_service",
     "kubernetes/Service",
+    "azurerm_lb_backend_address_pool",
+    "azurerm_network_interface_backend_address_pool_association",
+    "azurerm_network_interface_application_gateway_backend_address_pool_association",
+    "azurerm_cdn_frontdoor_origin_group",
+    "azurerm_cdn_frontdoor_origin",
 }
-WAFS = {"google_compute_security_policy", "google_compute_region_security_policy"}
+WAFS = {
+    "google_compute_security_policy",
+    "google_compute_region_security_policy",
+    "azurerm_web_application_firewall_policy",
+    "azurerm_cdn_frontdoor_firewall_policy",
+}
 # References that carry traffic or configuration; deployment ordering does not route.
 ROUTE_EDGES = {"explicit-reference", "resolved-resource-id", "selector", "ingress-backend"}
 # Placed by their stated location, even when they name a subnet (Direct VPC egress).
-PLACED_BY_LOCATION = {"google_cloud_run_v2_service", "google_cloud_run_service"}
-# A workload reaches its subnet through its launch or instance template.
+# Azure App Service and Function Apps: VNet integration is egress, as with Cloud Run.
+PLACED_BY_LOCATION = {
+    "google_cloud_run_v2_service",
+    "google_cloud_run_service",
+    "azurerm_linux_web_app",
+    "azurerm_windows_web_app",
+    "azurerm_linux_function_app",
+    "azurerm_windows_function_app",
+}
+# A workload reaches its subnet through its launch or instance template, an Azure VM
+# through its network interface, and a container app through its environment.
 TEMPLATES = {
     "aws_launch_template",
     "aws_launch_configuration",
     "AWS::EC2::LaunchTemplate",
     "google_compute_instance_template",
     "google_compute_region_instance_template",
+    "azurerm_network_interface",
+    "azurerm_container_app_environment",
+    "azurerm_service_plan",
 }
 # Resource type -> (provider, what its replicas are called, count properties). A workload
 # with replicas runs in an execution environment on each subnet; one without is placed on
@@ -97,9 +167,21 @@ WORKLOADS = {
     "google_compute_region_instance_group_manager": ("gcp", "instances", ("target_size",)),
     "google_cloud_run_v2_service": ("gcp", None, ()),
     "google_cloud_run_service": ("gcp", None, ()),
+    "azurerm_linux_virtual_machine": ("azure", None, ()),
+    "azurerm_windows_virtual_machine": ("azure", None, ()),
+    "azurerm_linux_virtual_machine_scale_set": ("azure", "instances", ("instances",)),
+    "azurerm_windows_virtual_machine_scale_set": ("azure", "instances", ("instances",)),
+    "azurerm_orchestrated_virtual_machine_scale_set": ("azure", "instances", ("instances",)),
+    "azurerm_container_app": ("azure", None, ()),
+    "azurerm_linux_web_app": ("azure", None, ()),
+    "azurerm_windows_web_app": ("azure", None, ()),
+    "azurerm_linux_function_app": ("azure", None, ()),
+    "azurerm_windows_function_app": ("azure", None, ()),
     "kubernetes/Deployment": (None, "pods", ("replicas",)),
     "kubernetes/StatefulSet": (None, "pods", ("replicas",)),
 }
+# The root node each provider's draft starts from.
+ROOT_PROVIDERS = {"account": "aws", "project": "gcp", "subscription": "azure"}
 AVAILABILITY_ZONE = re.compile(r"[a-z]{2}(?:-[a-z]+)+-\d[a-z]")
 GCP_REGION = re.compile(r"[a-z]+-[a-z]+\d")
 
@@ -114,6 +196,19 @@ def _known(value):
         # CloudFormation writes numbers as strings ("2").
         return int(value) if value.isdigit() else value
     return None
+
+
+def _has_items(resource: dict, key: str) -> bool:
+    """The resource states a non-empty list under `key` (inline blocks, zones)."""
+    props = resource["properties"] if isinstance(resource["properties"], dict) else {}
+    return isinstance(props.get(key), list) and bool(props[key])
+
+
+def _zones(resource: dict) -> list[str]:
+    """The Azure zones a resource states: `zone` ("1") or `zones` (["1", "2"])."""
+    props = resource["properties"] if isinstance(resource["properties"], dict) else {}
+    stated = props.get("zones") if isinstance(props.get("zones"), list) else [props.get("zone")]
+    return [str(z) for z in (_known(z) for z in stated) if z is not None]
 
 
 def _clusters(clusters: list) -> str:
@@ -140,6 +235,8 @@ def _kind(resource: dict) -> str:
         return "subnet"
     if kind in CLUSTERS:
         return "cluster"
+    if kind in GROUPS:
+        return "group"
     if kind in INFRASTRUCTURE:
         return "infrastructure"
     if kind in ROUTING:
@@ -213,6 +310,40 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         project = gcp_project(resource)
         return node(f"{project}-{slugify(region)}", region, "region", project)
 
+    # Azure: subscription > resource group > region (user decision 2026-12-10). A group
+    # whose resources sit in two regions holds two region frames.
+    def azure_subscription():
+        if "azure-subscription" not in nodes:
+            gaps.append(
+                "Azure subscription: the input does not name it; rename the `Azure subscription` node"
+            )
+            providers.add("azure")
+        return node("azure-subscription", "Azure subscription", "subscription")
+
+    def azure_group(resource):
+        name = _prop(resource, "resource_group_name")
+        if isinstance(name, str):
+            return node("azure-rg-" + slugify(name), name, "resource-group", azure_subscription())
+        gap = f"{resource['id']}: its resource group is not stated; it sits in `Resource group`"
+        if gap not in gaps:
+            gaps.append(gap)
+        return node("azure-rg", "Resource group", "resource-group", azure_subscription())
+
+    def azure_location(resource):
+        """`West Europe` and `westeurope` name one region; None when not stated."""
+        location = _prop(resource, "location")
+        return location.lower().replace(" ", "") if isinstance(location, str) else None
+
+    def azure_region(resource):
+        group = azure_group(resource)
+        region = azure_location(resource)
+        if region:
+            return node(f"{group}-{slugify(region)}", region, "region", group)
+        gap = f"{resource['id']}: its location is not stated; it sits in `Azure region`"
+        if gap not in gaps:
+            gaps.append(gap)
+        return node(f"{group}-region", "Azure region", "region", group)
+
     # --- Networks and subnets ------------------------------------------------------
     subnet_zone = {}
     for ident, r in resources.items():
@@ -237,6 +368,12 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
                 if n == ident and s in subnet_zone
             }
             under = aws_region(next(iter(regions)) if len(regions) == 1 else None)
+        elif NETWORKS[r["type"]] == "azure":
+            if ident not in nodes and _has_items(r, "subnet"):
+                gaps.append(
+                    f"{ident}: its inline subnets are not drawn; declare them as azurerm_subnet"
+                )
+            return node(ident, ident, "vnet", azure_region(r))
         else:
             under = gcp_project(r)
         return node(ident, ident, "vpc", under)
@@ -276,6 +413,8 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             location = _prop(r, "location", "region")
             region = location if isinstance(location, str) and GCP_REGION.fullmatch(location) else None
             under = gcp_region(region, r) if region else gcp_project(r)
+        elif provider == "azure":
+            under = azure_region(r)  # AKS without a stated subnet uses a network Azure manages
         else:
             gaps.append(f"{ident}: its subnets are not in the input; it sits in the region")
             under = aws_region(None)
@@ -300,6 +439,16 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
                 host = aws_account()
         elif provider == "gcp":
             host = gcp_project(r)
+        elif provider == "azure":
+            # On its VNet when it names subnets (an Application Gateway, an internal load
+            # balancer); otherwise in its region, or in its group when it is global.
+            networks = {subnet_network[s] for s in of_kind(ident, "subnet")} - {None}
+            if len(networks) == 1:
+                host = network_node(next(iter(networks)))
+            elif r["type"] in GLOBAL:
+                host = azure_group(r)
+            else:
+                host = azure_region(r)
         elif len(clusters) == 1:
             host = clusters[0]
         else:
@@ -316,6 +465,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
     # --- Workloads -----------------------------------------------------------------
     placements = []
     placed = set()
+    zone_group = {}  # Azure zone node -> its deployment group (`Zone 1`)
     for ident, r in resources.items():
         if kinds[ident] != "workload":
             continue
@@ -338,9 +488,22 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             location = _prop(r, "location", "region")
             if isinstance(location, str) and GCP_REGION.fullmatch(location):
                 hosts = [gcp_region(location, r)]
+        if not hosts and provider == "azure" and azure_location(r):
+            hosts = [azure_region(r)]
         if not hosts:
             gaps.append(f"{ident}: no subnet or cluster found in the input; it is not placed")
             continue
+        # Azure subnets span zones: a zonal workload is drawn in each zone it names,
+        # inside its subnet (or its region when it has no subnet).
+        zoned = _zones(r) if provider == "azure" else []
+        if zoned:
+            hosts = [
+                node(f"zone-{h}-{slugify(z)}", f"Zone {z}", "availability-zone", h)
+                for h in hosts
+                for z in dict.fromkeys(zoned)
+            ]
+            for h in hosts:
+                zone_group[h] = nodes[h]["name"]
         counts = [_prop(r, k) for k in count_keys]
         count = None
         if counts and isinstance(counts[0], int):
@@ -354,15 +517,16 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         elif replicas and count is None:
             gaps.append(f"{ident}: the number of {replicas} is not stated")
         if replicas and count is not None and len(hosts) > 1:
+            where = "zones" if zoned else "subnets"
             gaps.append(
-                f"{ident}: {count} {replicas} across {len(hosts)} subnets; "
-                "the count per subnet is not stated"
+                f"{ident}: {count} {replicas} across {len(hosts)} {where}; "
+                f"the count per {where[:-1]} is not stated"
             )
         for host in hosts:
             target = host
-            # Replicas run in an execution environment, which sits in a subnet or cluster;
-            # on a region the workload is placed directly, without its count.
-            if replicas and nodes[host]["type"] in {"subnet", "cluster"}:
+            # Replicas run in an execution environment, which sits in a subnet, cluster or
+            # Azure zone; on a region the workload is placed directly, without its count.
+            if replicas and nodes[host]["type"] in {"subnet", "cluster", "availability-zone"}:
                 extra = {"instances": count} if count is not None and len(hosts) == 1 else {}
                 target = node(
                     f"ee-{host}-{ident}", f"{ident} {replicas}", "execution-environment", host, **extra
@@ -370,7 +534,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             elif replicas and count is not None:
                 gaps.append(f"{ident}: {count} {replicas} in {nodes[host]['name']}; no subnet to draw them in")
             placement = {"element": ident, "node": target}
-            zone = subnet_zone.get(host)
+            zone = subnet_zone.get(host) or zone_group.get(host)
             if zone:
                 placement["groups"] = [zone]
             placements.append(placement)
@@ -421,22 +585,26 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
                     link(other, ident, "Filters requests")
     for edge in routes:
         source, target = edge["source_id"], edge["destination_id"]
+        # A gateway naming its WAF policy is already drawn as the WAF filtering it.
+        if (source, target) in seen or (target, source) in seen:
+            continue
         if source in infrastructure and target in infrastructure:
             link(source, target, "Routes requests")
 
     consumed = {
         i
         for i, k in kinds.items()
-        if k in {"network", "subnet", "cluster", "infrastructure", "routing", "template"}
+        if k in {"network", "subnet", "cluster", "infrastructure", "routing", "template", "group"}
         and resources[i]["type"] != "kubernetes/Service"
         or i in infrastructure
     }
     # A container that refers to a consumed resource (a database subnet group naming its
-    # subnets) is not placed by this draft; a person places or links it.
+    # subnets) is not placed by this draft; a person places or links it. Every Azure
+    # resource names its resource group, which places nothing.
     for ident in resources:
         if ident in consumed or kinds[ident] == "workload":
             continue
-        targets = [t for t in out.get(ident, []) if t in consumed]
+        targets = [t for t in out.get(ident, []) if t in consumed and kinds[t] != "group"]
         if targets:
             gaps.append(
                 f"{ident} refers to {', '.join(targets)}, now in the deployment; "
@@ -457,7 +625,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         deployment["provider"] = next(iter(providers))
     else:
         for root in roots:
-            root["provider"] = "aws" if root["type"] == "account" else "gcp"
+            root["provider"] = ROOT_PROVIDERS[root["type"]]
     deployment["nodes"] = roots
     deployment["placements"] = placements
     if links:

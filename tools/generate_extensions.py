@@ -104,6 +104,24 @@ commands = [
         "--level",
         "all",
     ],
+    # Azure: subscription, resource group, region, VNet and subnets as nodes, a zonal
+    # scale set in each zone of its subnet, Application Gateway and Front Door in front.
+    [
+        "import-infra",
+        "--input",
+        str(out / "infrastructure-inputs/azure-terraform-plan.json"),
+        "--output",
+        str(out / "infrastructure-azure"),
+    ],
+    [
+        "plan-render",
+        "--plan",
+        str(out / "infrastructure-azure/architecture-plan.md"),
+        "--output",
+        str(out / "infrastructure-azure/diagrams"),
+        "--level",
+        "deployment",  # its context and containers would repeat the AWS example's
+    ],
     [
         "check",
         "--model",

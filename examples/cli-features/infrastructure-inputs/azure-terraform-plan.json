@@ -1,0 +1,738 @@
+{
+  "format_version": "1.2",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_resource_group.main",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "main",
+          "values": {
+            "name": "rg-paystream",
+            "location": "westeurope"
+          }
+        },
+        {
+          "address": "azurerm_virtual_network.main",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "main",
+          "values": {
+            "name": "paystream-vnet",
+            "resource_group_name": "rg-paystream",
+            "location": "West Europe",
+            "address_space": [
+              "10.30.0.0/16"
+            ]
+          }
+        },
+        {
+          "address": "azurerm_subnet.gateway",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "gateway",
+          "values": {
+            "name": "snet-gateway",
+            "resource_group_name": "rg-paystream",
+            "address_prefixes": [
+              "10.30.0.0/24"
+            ]
+          }
+        },
+        {
+          "address": "azurerm_subnet.app",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "app",
+          "values": {
+            "name": "snet-app",
+            "resource_group_name": "rg-paystream",
+            "address_prefixes": [
+              "10.30.1.0/24"
+            ]
+          }
+        },
+        {
+          "address": "azurerm_subnet.aks",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "aks",
+          "values": {
+            "name": "snet-aks",
+            "resource_group_name": "rg-paystream",
+            "address_prefixes": [
+              "10.30.2.0/23"
+            ]
+          }
+        },
+        {
+          "address": "azurerm_public_ip.gateway",
+          "mode": "managed",
+          "type": "azurerm_public_ip",
+          "name": "gateway",
+          "values": {
+            "name": "pip-gateway",
+            "allocation_method": "Static",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope"
+          }
+        },
+        {
+          "address": "azurerm_web_application_firewall_policy.main",
+          "mode": "managed",
+          "type": "azurerm_web_application_firewall_policy",
+          "name": "main",
+          "values": {
+            "name": "waf-paystream",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope"
+          }
+        },
+        {
+          "address": "azurerm_application_gateway.main",
+          "mode": "managed",
+          "type": "azurerm_application_gateway",
+          "name": "main",
+          "values": {
+            "name": "agw-paystream",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "backend_address_pool": [
+              {
+                "name": "api"
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_linux_virtual_machine_scale_set.api",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine_scale_set",
+          "name": "api",
+          "values": {
+            "name": "vmss-payments-api",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "instances": 6,
+            "zones": [
+              "1",
+              "2",
+              "3"
+            ],
+            "admin_password": "not-a-real-password-1"
+          }
+        },
+        {
+          "address": "azurerm_network_interface.worker",
+          "mode": "managed",
+          "type": "azurerm_network_interface",
+          "name": "worker",
+          "values": {
+            "name": "nic-worker",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope"
+          }
+        },
+        {
+          "address": "azurerm_linux_virtual_machine.worker",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine",
+          "name": "worker",
+          "values": {
+            "name": "vm-settlement-worker",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "zone": "1"
+          }
+        },
+        {
+          "address": "azurerm_kubernetes_cluster.main",
+          "mode": "managed",
+          "type": "azurerm_kubernetes_cluster",
+          "name": "main",
+          "values": {
+            "name": "aks-paystream",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "dns_prefix": "paystream"
+          }
+        },
+        {
+          "address": "azurerm_service_plan.portal",
+          "mode": "managed",
+          "type": "azurerm_service_plan",
+          "name": "portal",
+          "values": {
+            "name": "asp-portal",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "os_type": "Linux",
+            "sku_name": "P1v3"
+          }
+        },
+        {
+          "address": "azurerm_linux_web_app.portal",
+          "mode": "managed",
+          "type": "azurerm_linux_web_app",
+          "name": "portal",
+          "values": {
+            "name": "app-merchant-portal",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope"
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_profile.main",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_profile",
+          "name": "main",
+          "values": {
+            "name": "afd-paystream",
+            "resource_group_name": "rg-paystream",
+            "sku_name": "Premium_AzureFrontDoor"
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_endpoint.main",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_endpoint",
+          "name": "main",
+          "values": {
+            "name": "paystream"
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_origin_group.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_origin_group",
+          "name": "portal",
+          "values": {
+            "name": "portal"
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_origin.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_origin",
+          "name": "portal",
+          "values": {
+            "name": "portal"
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_route.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_route",
+          "name": "portal",
+          "values": {
+            "name": "portal"
+          }
+        },
+        {
+          "address": "azurerm_cosmosdb_account.ledger",
+          "mode": "managed",
+          "type": "azurerm_cosmosdb_account",
+          "name": "ledger",
+          "values": {
+            "name": "cosmos-ledger",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "offer_type": "Standard"
+          }
+        },
+        {
+          "address": "azurerm_key_vault.main",
+          "mode": "managed",
+          "type": "azurerm_key_vault",
+          "name": "main",
+          "values": {
+            "name": "kv-paystream",
+            "resource_group_name": "rg-paystream",
+            "location": "westeurope",
+            "sku_name": "standard"
+          }
+        }
+      ]
+    }
+  },
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_resource_group.main",
+          "mode": "managed",
+          "type": "azurerm_resource_group",
+          "name": "main",
+          "expressions": {}
+        },
+        {
+          "address": "azurerm_virtual_network.main",
+          "mode": "managed",
+          "type": "azurerm_virtual_network",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_subnet.gateway",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "gateway",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "virtual_network_name": {
+              "references": [
+                "azurerm_virtual_network.main.name",
+                "azurerm_virtual_network.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_subnet.app",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "app",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "virtual_network_name": {
+              "references": [
+                "azurerm_virtual_network.main.name",
+                "azurerm_virtual_network.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_subnet.aks",
+          "mode": "managed",
+          "type": "azurerm_subnet",
+          "name": "aks",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "virtual_network_name": {
+              "references": [
+                "azurerm_virtual_network.main.name",
+                "azurerm_virtual_network.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_public_ip.gateway",
+          "mode": "managed",
+          "type": "azurerm_public_ip",
+          "name": "gateway",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_web_application_firewall_policy.main",
+          "mode": "managed",
+          "type": "azurerm_web_application_firewall_policy",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_application_gateway.main",
+          "mode": "managed",
+          "type": "azurerm_application_gateway",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "firewall_policy_id": {
+              "references": [
+                "azurerm_web_application_firewall_policy.main.id",
+                "azurerm_web_application_firewall_policy.main"
+              ]
+            },
+            "gateway_ip_configuration": [
+              {
+                "subnet_id": {
+                  "references": [
+                    "azurerm_subnet.gateway.id",
+                    "azurerm_subnet.gateway"
+                  ]
+                }
+              }
+            ],
+            "frontend_ip_configuration": [
+              {
+                "public_ip_address_id": {
+                  "references": [
+                    "azurerm_public_ip.gateway.id",
+                    "azurerm_public_ip.gateway"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_linux_virtual_machine_scale_set.api",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine_scale_set",
+          "name": "api",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "network_interface": [
+              {
+                "ip_configuration": [
+                  {
+                    "subnet_id": {
+                      "references": [
+                        "azurerm_subnet.app.id",
+                        "azurerm_subnet.app"
+                      ]
+                    },
+                    "application_gateway_backend_address_pool_ids": {
+                      "references": [
+                        "azurerm_application_gateway.main.backend_address_pool",
+                        "azurerm_application_gateway.main"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_network_interface.worker",
+          "mode": "managed",
+          "type": "azurerm_network_interface",
+          "name": "worker",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "ip_configuration": [
+              {
+                "subnet_id": {
+                  "references": [
+                    "azurerm_subnet.app.id",
+                    "azurerm_subnet.app"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_linux_virtual_machine.worker",
+          "mode": "managed",
+          "type": "azurerm_linux_virtual_machine",
+          "name": "worker",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "network_interface_ids": {
+              "references": [
+                "azurerm_network_interface.worker.id",
+                "azurerm_network_interface.worker"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_kubernetes_cluster.main",
+          "mode": "managed",
+          "type": "azurerm_kubernetes_cluster",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "default_node_pool": [
+              {
+                "vnet_subnet_id": {
+                  "references": [
+                    "azurerm_subnet.aks.id",
+                    "azurerm_subnet.aks"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "azurerm_service_plan.portal",
+          "mode": "managed",
+          "type": "azurerm_service_plan",
+          "name": "portal",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_linux_web_app.portal",
+          "mode": "managed",
+          "type": "azurerm_linux_web_app",
+          "name": "portal",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "service_plan_id": {
+              "references": [
+                "azurerm_service_plan.portal.id",
+                "azurerm_service_plan.portal"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_profile.main",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_profile",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_endpoint.main",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_endpoint",
+          "name": "main",
+          "expressions": {
+            "cdn_frontdoor_profile_id": {
+              "references": [
+                "azurerm_cdn_frontdoor_profile.main.id",
+                "azurerm_cdn_frontdoor_profile.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_origin_group.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_origin_group",
+          "name": "portal",
+          "expressions": {
+            "cdn_frontdoor_profile_id": {
+              "references": [
+                "azurerm_cdn_frontdoor_profile.main.id",
+                "azurerm_cdn_frontdoor_profile.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_origin.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_origin",
+          "name": "portal",
+          "expressions": {
+            "cdn_frontdoor_origin_group_id": {
+              "references": [
+                "azurerm_cdn_frontdoor_origin_group.portal.id",
+                "azurerm_cdn_frontdoor_origin_group.portal"
+              ]
+            },
+            "host_name": {
+              "references": [
+                "azurerm_linux_web_app.portal.default_hostname",
+                "azurerm_linux_web_app.portal"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cdn_frontdoor_route.portal",
+          "mode": "managed",
+          "type": "azurerm_cdn_frontdoor_route",
+          "name": "portal",
+          "expressions": {
+            "cdn_frontdoor_endpoint_id": {
+              "references": [
+                "azurerm_cdn_frontdoor_endpoint.main.id",
+                "azurerm_cdn_frontdoor_endpoint.main"
+              ]
+            },
+            "cdn_frontdoor_origin_group_id": {
+              "references": [
+                "azurerm_cdn_frontdoor_origin_group.portal.id",
+                "azurerm_cdn_frontdoor_origin_group.portal"
+              ]
+            },
+            "cdn_frontdoor_origin_ids": {
+              "references": [
+                "azurerm_cdn_frontdoor_origin.portal.id",
+                "azurerm_cdn_frontdoor_origin.portal"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_cosmosdb_account.ledger",
+          "mode": "managed",
+          "type": "azurerm_cosmosdb_account",
+          "name": "ledger",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        },
+        {
+          "address": "azurerm_key_vault.main",
+          "mode": "managed",
+          "type": "azurerm_key_vault",
+          "name": "main",
+          "expressions": {
+            "resource_group_name": {
+              "references": [
+                "azurerm_resource_group.main.name",
+                "azurerm_resource_group.main"
+              ]
+            },
+            "location": {
+              "references": [
+                "azurerm_resource_group.main.location",
+                "azurerm_resource_group.main"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
