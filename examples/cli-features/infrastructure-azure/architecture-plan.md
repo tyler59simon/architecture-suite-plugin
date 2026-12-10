@@ -59,7 +59,7 @@ deployment:
         status: inferred
         azure_service: Front Door and CDN Profiles
       children:
-      - id: azure-rg-rg-paystream-westeurope
+      - id: azure-region-westeurope-rg-rg-paystream
         name: westeurope
         type: region
         infrastructure:
@@ -134,7 +134,7 @@ deployment:
     - Zone 2
     - Zone 3
   - element: input-0-azurerm-linux-web-app-portal
-    node: azure-rg-rg-paystream-westeurope
+    node: azure-region-westeurope-rg-rg-paystream
   links:
   - from: input-0-azurerm-web-application-firewall-policy-main
     to: input-0-azurerm-application-gateway-main

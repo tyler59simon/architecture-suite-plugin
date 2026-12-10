@@ -195,6 +195,38 @@ def _id_key(value: str) -> str:
     return value.lower() if value.lower().startswith("/subscriptions/") else value
 
 
+def _azure_subnets_by_name(resources: list, edges: list) -> None:
+    """An azurerm_subnet with no VNet reference (its `virtual_network_name` is a literal
+    or a variable) takes the one VNet in the input with that name in the same resource
+    group, when there is exactly one."""
+    def key(props, name_key):
+        name, group = props.get(name_key), props.get("resource_group_name")
+        if isinstance(name, str) and name and not name.startswith("["):
+            return name, group if isinstance(group, str) else None
+        return None
+
+    vnets = {}
+    for r in resources:
+        props = r["properties"] if isinstance(r["properties"], dict) else {}
+        if r["type"] == "azurerm_virtual_network" and key(props, "name"):
+            vnets.setdefault(key(props, "name"), []).append(r)
+    for r in resources:
+        props = r["properties"] if isinstance(r["properties"], dict) else {}
+        if r["type"] != "azurerm_subnet" or r["parent_id"] or not key(props, "virtual_network_name"):
+            continue
+        found = vnets.get(key(props, "virtual_network_name"), [])
+        if len(found) == 1:
+            r["parent_id"] = found[0]["id"]
+            edges.append(
+                {
+                    "source_id": r["id"],
+                    "destination_id": found[0]["id"],
+                    "kind": "network-membership",
+                    "evidence": r["evidence"],
+                }
+            )
+
+
 TERRAFORM_ROOTS = {"var", "local", "data", "module", "each", "count", "path", "self", "terraform"}
 
 
@@ -866,6 +898,7 @@ def import_infrastructure(paths, bindings=None):
             "azurerm_virtual_network",
         }:
             child["parent_id"] = parent["id"]
+    _azure_subnets_by_name(resources, edges)
     return {
         "schema_version": "architecture-topology/v1",
         "resources": resources,

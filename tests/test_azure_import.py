@@ -62,6 +62,30 @@ def terraform_plan(edit=None):
     return doc
 
 
+def variant(tmp_path, values=None, drop=(), add=(), expressions=None):
+    """The fixture plan with resources dropped, added (address, values, expressions) and
+    their values or configuration expressions edited."""
+    doc = terraform_plan(values)
+    planned = doc["planned_values"]["root_module"]["resources"]
+    configured = doc["configuration"]["root_module"]["resources"]
+    for address, value, expression in add:
+        kind, name = address.split(".")
+        head = {"address": address, "mode": "managed", "type": kind, "name": name}
+        planned.append({**head, "values": value})
+        configured.append({**head, "expressions": expression})
+    for listing in (planned, configured):
+        listing[:] = [r for r in listing if r["address"] not in drop]
+    if expressions:
+        expressions({r["address"]: r["expressions"] for r in configured})
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+def ref(address, attr="id"):
+    return {"references": [f"{address}.{attr}", address]}
+
+
 def test_every_azure_infrastructure_service_has_an_icon():
     services = {s for p, _, s in INFRASTRUCTURE.values() if p == "azure"}
     assert services and all(resolve_azure_service(s) for s in services), services
@@ -138,7 +162,7 @@ def test_web_app_sits_on_its_region_and_data_services_stay_containers():
     plan, _ = drafted(TERRAFORM)
     [portal] = [p for p in plan["deployment"]["placements"]
                 if p["element"] == P + "azurerm-linux-web-app-portal"]
-    assert portal["node"] == "azure-rg-rg-paystream-westeurope"
+    assert portal["node"] == "azure-region-westeurope-rg-rg-paystream"
     assert {c["name"] for c in plan["containers"]} == {
         P + "azurerm-linux-virtual-machine-scale-set-api",
         P + "azurerm-linux-virtual-machine-worker",
@@ -248,3 +272,88 @@ def test_bindings_write_an_azure_deployment_plan(tmp_path, capsys):
     placements = section["deployment"]["placements"]
     assert {p["element"] for p in placements} == {"api"}
     assert len(placements) == 3
+
+
+# --- Codex review of stage 1 (5fd5f0a) ----------------------------------------------
+
+
+def test_groups_and_regions_with_clashing_slugs_stay_distinct(tmp_path):
+    def edit(resources):
+        resources["azurerm_linux_web_app.portal"]["values"].update(
+            resource_group_name="app", location="westus")
+        resources["azurerm_linux_virtual_machine.worker"]["values"].update(
+            resource_group_name="app-westus", location="westus")
+
+    path = variant(tmp_path, edit, drop=("azurerm_network_interface.worker",))
+    plan, _ = drafted(path)
+    rows = tree(plan["deployment"]["nodes"])
+    assert (1, "resource-group", "app") in rows and (1, "resource-group", "app-westus") in rows
+    assert rows.count((2, "region", "westus")) == 2
+    ids = [n["id"] for n in all_nodes(plan)]
+    assert len(ids) == len(set(ids))
+
+
+def test_numeric_resource_group_name_is_kept(tmp_path):
+    def edit(resources):
+        for resource in resources.values():
+            if "resource_group_name" in resource["values"]:
+                resource["values"]["resource_group_name"] = "123"
+
+    plan, _ = drafted(variant(tmp_path, edit))
+    assert (1, "resource-group", "123") in tree(plan["deployment"]["nodes"])
+    assert not [g for g in plan["gaps"] if "resource group is not stated" in g]
+
+
+def test_subnet_finds_its_vnet_by_name_without_a_reference(tmp_path):
+    def expressions(configured):
+        configured["azurerm_subnet.app"]["virtual_network_name"] = {"constant_value": "paystream-vnet"}
+
+    def edit(resources):
+        resources["azurerm_subnet.app"]["values"]["virtual_network_name"] = "paystream-vnet"
+
+    plan, _ = drafted(variant(tmp_path, edit, expressions=expressions))
+    assert (4, "subnet", P + "azurerm-subnet-app") in tree(plan["deployment"]["nodes"])
+    assert not [g for g in plan["gaps"] if "network is not in the input" in g]
+
+
+def test_load_balancer_reaches_vms_through_nic_backend_associations(tmp_path):
+    add = [
+        ("azurerm_lb.internal", {"name": "lb-internal", "resource_group_name": "rg-paystream",
+                                 "location": "westeurope"},
+         {"frontend_ip_configuration": [{"subnet_id": ref("azurerm_subnet.app")}]}),
+        ("azurerm_lb_backend_address_pool.workers", {"name": "workers"},
+         {"loadbalancer_id": ref("azurerm_lb.internal")}),
+        ("azurerm_network_interface_backend_address_pool_association.worker", {},
+         {"network_interface_id": ref("azurerm_network_interface.worker"),
+          "backend_address_pool_id": ref("azurerm_lb_backend_address_pool.workers")}),
+    ]
+    plan, _ = drafted(variant(tmp_path, add=add))
+    assert {"from": P + "azurerm-lb-internal", "to": P + "azurerm-linux-virtual-machine-worker",
+            "description": "Routes requests"} in plan["deployment"]["links"]
+
+
+def test_front_door_origin_group_without_a_route_draws_no_link(tmp_path):
+    path = variant(tmp_path, drop=("azurerm_cdn_frontdoor_route.portal",))
+    plan, _ = drafted(path)
+    assert not [link for link in plan["deployment"]["links"]
+                if link["from"] == P + "azurerm-cdn-frontdoor-profile-main"]
+
+
+def test_vm_whose_subnet_is_missing_sits_on_its_region_with_a_gap(tmp_path):
+    plan, _ = drafted(variant(tmp_path, drop=("azurerm_network_interface.worker",)))
+    vm = P + "azurerm-linux-virtual-machine-worker"
+    assert f"{vm}: no subnet found in the input; it sits on its region" in plan["gaps"]
+    nodes = {n["id"]: n for n in all_nodes(plan)}
+    [placement] = [p for p in plan["deployment"]["placements"] if p["element"] == vm]
+    assert nodes[placement["node"]]["type"] == "availability-zone"  # zone 1 of its region
+
+
+def test_web_app_without_a_location_sits_in_the_region_placeholder(tmp_path):
+    def edit(resources):
+        del resources["azurerm_linux_web_app.portal"]["values"]["location"]
+
+    plan, _ = drafted(variant(tmp_path, edit))
+    app = P + "azurerm-linux-web-app-portal"
+    [placement] = [p for p in plan["deployment"]["placements"] if p["element"] == app]
+    assert placement["node"] == "azure-region-unstated-rg-rg-paystream"
+    assert f"{app}: its location is not stated; it sits in `Azure region`" in plan["gaps"]

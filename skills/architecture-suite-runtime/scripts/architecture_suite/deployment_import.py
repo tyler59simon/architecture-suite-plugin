@@ -118,6 +118,11 @@ BACKENDS = {
     "azurerm_cdn_frontdoor_origin_group",
     "azurerm_cdn_frontdoor_origin",
 }
+# Behind a backend pool, a walk continues through a VM's network interface to the VM.
+THROUGH_BACKENDS = {"azurerm_network_interface"}
+# References that say where a resource belongs, not where traffic goes: a Front Door
+# origin group names its profile even when no route sends traffic to it.
+OWNERSHIP = {frozenset({"azurerm_cdn_frontdoor_profile", "azurerm_cdn_frontdoor_origin_group"})}
 WAFS = {
     "google_compute_security_policy",
     "google_compute_region_security_policy",
@@ -321,8 +326,10 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         return node("azure-subscription", "Azure subscription", "subscription")
 
     def azure_group(resource):
-        name = _prop(resource, "resource_group_name")
-        if isinstance(name, str):
+        # Read as written: `_prop` would turn a group named `123` into a count.
+        props = resource["properties"] if isinstance(resource["properties"], dict) else {}
+        name = props.get("resource_group_name")
+        if isinstance(name, str) and name.strip() and not name.startswith("["):
             return node("azure-rg-" + slugify(name), name, "resource-group", azure_subscription())
         gap = f"{resource['id']}: its resource group is not stated; it sits in `Resource group`"
         if gap not in gaps:
@@ -335,14 +342,17 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         return location.lower().replace(" ", "") if isinstance(location, str) else None
 
     def azure_region(resource):
+        # `azure-region-<region>-<group>`: Azure region names have no dashes, so a region
+        # id never meets a group id or another group's region (groups `app`, `app-westus`).
         group = azure_group(resource)
+        within = group.removeprefix("azure-")
         region = azure_location(resource)
         if region:
-            return node(f"{group}-{slugify(region)}", region, "region", group)
+            return node(f"azure-region-{slugify(region)}-{within}", region, "region", group)
         gap = f"{resource['id']}: its location is not stated; it sits in `Azure region`"
         if gap not in gaps:
             gaps.append(gap)
-        return node(f"{group}-region", "Azure region", "region", group)
+        return node(f"azure-region-unstated-{within}", "Azure region", "region", group)
 
     # --- Networks and subnets ------------------------------------------------------
     subnet_zone = {}
@@ -488,8 +498,12 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             location = _prop(r, "location", "region")
             if isinstance(location, str) and GCP_REGION.fullmatch(location):
                 hosts = [gcp_region(location, r)]
-        if not hosts and provider == "azure" and azure_location(r):
-            hosts = [azure_region(r)]
+        if not hosts and provider == "azure":
+            if r["type"] in PLACED_BY_LOCATION:
+                hosts = [azure_region(r)]  # the `Azure region` placeholder when unstated
+            elif azure_location(r):
+                gaps.append(f"{ident}: no subnet found in the input; it sits on its region")
+                hosts = [azure_region(r)]
         if not hosts:
             gaps.append(f"{ident}: no subnet or cluster found in the input; it is not placed")
             continue
@@ -572,7 +586,12 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
                 if other in visited:
                     continue
                 kind = resources.get(other, {}).get("type")
-                if kinds.get(other) == "routing":
+                if frozenset({resources[current]["type"], kind}) in OWNERSHIP:
+                    continue  # belongs to the frontend; only a configured route uses it
+                if behind and kind in THROUGH_BACKENDS:
+                    visited.add(other)  # a backend pool reaches a VM through its NIC
+                    frontier.append((other, True))
+                elif kinds.get(other) == "routing":
                     if behind and kind not in BACKENDS:
                         continue  # another frontend's listener or URL map
                     visited.add(other)
