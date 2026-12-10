@@ -8,33 +8,33 @@ Deployment_Node(n0, "Google Cloud", "cloud") {
     Node(n2, "Cloud Armor", "waf", "")
     Node(n3, "Cloud CDN", "cdn", "")
     Node(n4, "Cloud DNS", "dns", "")
-    Node(n5, "Global external load balancer", "load-balancer", "")
-    Container(n6, "Merchant Dashboard", "React single-page app", "Payments, refunds, disputes and payouts for merchants")
+    Node(n5, "Global external load balancer", "load-balancer", "Cloud Load Balancing")
+    Container(n6, "Merchant Dashboard", "React single-page app, Cloud Cdn", "Payments, refunds, disputes and payouts for merchants")
     Deployment_Node(n7, "payments-vpc", "vpc") {
       Deployment_Node(n8, "app-subnet (europe-west1)", "subnet") {
         Deployment_Node(n9, "orchestrator-cluster", "cluster") {
-          Container(n10, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
+          Container(n10, "Payment Orchestrator", "Java, Google Kubernetes Engine", "Drives each payment through authorization, capture and refund")
         }
       }
       Deployment_Node(n11, "cde-subnet (europe-west1, cardholder data)", "subnet") {
         Deployment_Node(n12, "vault-cluster", "cluster") {
-          Container(n13, "Card Vault", "Rust", "Tokenizes card numbers inside the cardholder data environment")
+          Container(n13, "Card Vault", "Rust, Google Kubernetes Engine", "Tokenizes card numbers inside the cardholder data environment")
         }
       }
     }
     Deployment_Node(n14, "europe-west1", "region") {
-      Container(n15, "Fraud Scoring", "Python ML model", "Scores each payment for fraud risk before authorization")
-      ContainerDb(n16, "Idempotency Cache", "Redis", "Short-lived idempotency keys and responses")
-      Container(n17, "Ledger Service", "Kotlin", "Double-entry ledger of balances, fees and payouts")
-      ContainerDb(n18, "Ledger Store", "Distributed SQL", "Strongly consistent journal and balance records")
-      ContainerQueue(n19, "Payment Event Stream", "Event bus", "Ordered payment lifecycle events")
-      Container(n20, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
-      ContainerDb(n21, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
-      ContainerDb(n22, "Reporting Warehouse", "Columnar warehouse", "Reconciliation and finance analytics")
-      ContainerDb(n23, "Settlement Archive", "Object storage", "Raw acquirer settlement files")
+      Container(n15, "Fraud Scoring", "Python ML model, Vertex AI", "Scores each payment for fraud risk before authorization")
+      ContainerDb(n16, "Idempotency Cache", "Redis, Memorystore", "Short-lived idempotency keys and responses")
+      Container(n17, "Ledger Service", "Kotlin, Cloud Run", "Double-entry ledger of balances, fees and payouts")
+      ContainerDb(n18, "Ledger Store", "Distributed SQL, Cloud Spanner", "Strongly consistent journal and balance records")
+      ContainerQueue(n19, "Payment Event Stream", "Event bus, Pubsub", "Ordered payment lifecycle events")
+      Container(n20, "Payments API", "Go, Cloud Run", "Public REST API for payment intents, captures and refunds")
+      ContainerDb(n21, "Payments Database", "PostgreSQL, Cloud SQL", "Payment intents, merchants and API keys")
+      ContainerDb(n22, "Reporting Warehouse", "Columnar warehouse, BigQuery", "Reconciliation and finance analytics")
+      ContainerDb(n23, "Settlement Archive", "Object storage, Cloud Storage", "Raw acquirer settlement files")
       Container(n24, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")
-      ContainerDb(n25, "Vault Key Store", "Managed KMS", "Key-encryption keys for the card vault")
-      Container(n26, "Webhook Dispatcher", "Node.js", "Signs and delivers payment events to merchants, with retries")
+      ContainerDb(n25, "Vault Key Store", "Managed KMS, Key Management Service", "Key-encryption keys for the card vault")
+      Container(n26, "Webhook Dispatcher", "Node.js, Cloud Functions", "Signs and delivers payment events to merchants, with retries")
     }
   }
 }

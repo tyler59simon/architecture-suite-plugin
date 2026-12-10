@@ -168,6 +168,16 @@ def icon_provider(service: str) -> str:
     return "azure" if service.startswith("Azure-") else "aws"
 
 
+def service_label(service: str) -> str:
+    """The product name printed under a service icon: the catalogue label for Google Cloud and
+    Azure; for AWS, whose catalogue has none, the key without its size suffix and with spaces."""
+    entry = catalog(icon_provider(service)).get(service) or {}
+    if entry.get("label"):
+        return entry["label"]
+    name = re.sub(r"_\d+(_Dark)?$", "", service).removeprefix("Res_")
+    return re.sub(r"[-_]+", " ", name).strip()
+
+
 def icon_available(service: str | None) -> bool:
     """AWS and Azure icons are always bundled; a GCP icon needs its optional file installed."""
     if not service:

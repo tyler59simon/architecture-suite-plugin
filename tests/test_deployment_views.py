@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from architecture_suite import renderers
+from drawio_cells import drawio_cells, label_text
 from architecture_suite.emit import render_scene_drawio
 from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.plan import compile_plan
@@ -160,7 +161,7 @@ def test_text_formats_name_schema_3_and_draw_infrastructure_as_nodes():
     view = deployment_specs(model)["06-deployment-production/deployment-production"]
     plantuml = render_plantuml(model, view)
     assert "' Architecture Suite schema 3.0;" in plantuml
-    assert re.search(r'(?<!_)Node\(n\d+, "Public ALB", "load-balancer", ""\)', plantuml)
+    assert re.search(r'(?<!_)Node\(n\d+, "Public ALB", "load-balancer", "Elastic Load Balancing"\)', plantuml)
     assert len(re.findall(r"(?<!_)Node\(n\d+, ", plantuml)) == 4
     assert len(re.findall(r"Container(Db)?\(n\d+, ", plantuml)) == 5
     assert "%% Architecture Suite schema 3.0;" in render_mermaid(model, view)
@@ -308,3 +309,21 @@ def test_an_on_premises_site_is_named_in_the_title():
     assert build_cloud_scene(model, environment="branch-only").title == (
         "PayStream — Branch only deployment (on-premises)"
     )
+
+
+def test_every_format_names_the_service_under_its_icon():
+    model = production()
+    view = deployment_specs(model)["06-deployment-production/deployment-production"]
+    scene = build_cloud_scene(model, environment="production")
+    cards = {b.element["name"]: b for b in scene.boxes if b.role != "frame" and b.element}
+    assert [ln.text for ln in cards["Public ALB"].label.lines[:2]] == [
+        "Elastic Load Balancing", "Public ALB"
+    ]
+    cells = drawio_cells(render_scene_drawio(scene))
+    data, _ = cells[cards["Public ALB"].id]
+    assert data["c4Service"] == "Elastic Load Balancing"
+    assert label_text(data) == " ".join(ln.text for ln in cards["Public ALB"].label.lines)
+    assert "Elastic Load Balancing#10;Public ALB" in render_mermaid(model, view)
+    # A box without a provider service gets no caption attribute.
+    plain = next(b for b in cards.values() if not b.element.get("cloud"))
+    assert "c4Service" not in cells[plain.id][0]

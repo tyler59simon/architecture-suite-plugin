@@ -6,9 +6,9 @@ flowchart TB
   n0["Rider#10;«person»#10;Requests and takes trips"]
   n1["Driver#10;«person»#10;Accepts offers and drives trips"]
   n2["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-  n3(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+  n3(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
   style n3 fill:#fff3e6,stroke:#e65100
-  n4[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+  n4[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
   style n4 fill:#eaf6ec,stroke:#2e7d32
   subgraph n5["Rider Gateway"]
     n6["Auth Middleware#10;«component»#10;Authenticates callers and enforces#10;quotas"]
@@ -19,4 +19,4 @@ flowchart TB
   n6 -->|"Verifies rider accounts #91;Spanner API#93;"| n4
   n7 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n3
   n7 -->|"Charges completed trips #91;HTTPS#93;"| n2
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

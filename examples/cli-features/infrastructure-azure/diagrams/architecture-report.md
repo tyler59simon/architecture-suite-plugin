@@ -35,11 +35,11 @@ Imported declarations; ownership requires review
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 8,
+      "bends": 4,
       "detour_excess_max": 0,
       "label_reach_max": 109,
       "aspect_ratio": 1.116,
-      "score": 25.115822130299897,
+      "score": 13.115822130299897,
       "advisories": []
     }
   }

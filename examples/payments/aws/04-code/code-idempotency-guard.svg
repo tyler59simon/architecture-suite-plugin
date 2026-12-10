@@ -12,7 +12,7 @@
 <text x="223.5" y="289" text-anchor="middle" font-size="12">+complete(key, response)</text>
 <text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="223.5" y="158" text-anchor="middle" font-size="15">Idempotency Guard</text>
 <text x="48" y="514" font-size="12">Notation key</text>
-<text x="48" y="536" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="536" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="558" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="580" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

@@ -6,11 +6,11 @@ flowchart TB
   subgraph n0["Google Cloud"]
     subgraph n1["paystream-dr"]
       subgraph n2["europe-west4"]
-        n3["Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
-        n4[("Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
+        n3["Cloud Run#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
+        n4[("Cloud SQL#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
         style n4 fill:#eaf6ec,stroke:#2e7d32
       end
     end
   end
   n3 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n4
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

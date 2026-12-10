@@ -70,8 +70,8 @@ Repository boundary; runtime ownership unconfirmed
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 4.318,
-      "score": 4.318181818181818,
+      "aspect_ratio": 4.455,
+      "score": 4.454545454545454,
       "advisories": []
     },
     "03-components/component-ridepulse-repo-go-notifier": {
@@ -147,8 +147,8 @@ Repository boundary; runtime ownership unconfirmed
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 162,
-      "aspect_ratio": 3.044,
-      "score": 3.043633125556545,
+      "aspect_ratio": 3.124,
+      "score": 3.123775601068566,
       "advisories": []
     }
   }

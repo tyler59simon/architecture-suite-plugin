@@ -40,11 +40,11 @@ Illustrative owned services running on Google Cloud
       "findings": [],
       "warnings": [],
       "crossings": 3,
-      "bends": 30,
+      "bends": 28,
       "detour_excess_max": 0,
       "label_reach_max": 644,
-      "aspect_ratio": 2.6,
-      "score": 392.6002826673519,
+      "aspect_ratio": 2.491,
+      "score": 386.49052424317006,
       "advisories": []
     },
     "03-components/component-dispatch-service": {
@@ -52,10 +52,10 @@ Illustrative owned services running on Google Cloud
       "warnings": [],
       "crossings": 0,
       "bends": 12,
-      "detour_excess_max": 1186,
-      "label_reach_max": 481,
-      "aspect_ratio": 1.016,
-      "score": 37.016447368421055,
+      "detour_excess_max": 1276,
+      "label_reach_max": 512,
+      "aspect_ratio": 1.061,
+      "score": 37.0608552631579,
       "advisories": []
     },
     "03-components/component-rider-gateway": {
@@ -65,8 +65,8 @@ Illustrative owned services running on Google Cloud
       "bends": 6,
       "detour_excess_max": 0,
       "label_reach_max": 116,
-      "aspect_ratio": 1.36,
-      "score": 19.359880537580885,
+      "aspect_ratio": 1.378,
+      "score": 19.377799900447982,
       "advisories": []
     },
     "04-code/code-auth-middleware": {
@@ -76,8 +76,8 @@ Illustrative owned services running on Google Cloud
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 113,
-      "aspect_ratio": 1.582,
-      "score": 1.5818181818181818,
+      "aspect_ratio": 1.609,
+      "score": 1.6090909090909091,
       "advisories": []
     },
     "04-code/code-fare-pricer": {
@@ -87,8 +87,8 @@ Illustrative owned services running on Google Cloud
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 114,
-      "aspect_ratio": 1.582,
-      "score": 1.5818181818181818,
+      "aspect_ratio": 1.609,
+      "score": 1.6090909090909091,
       "advisories": []
     },
     "04-code/code-matching-engine": {
@@ -98,8 +98,8 @@ Illustrative owned services running on Google Cloud
       "bends": 4,
       "detour_excess_max": 0,
       "label_reach_max": 115,
-      "aspect_ratio": 1.665,
-      "score": 13.66504854368932,
+      "aspect_ratio": 1.687,
+      "score": 13.686893203883495,
       "advisories": []
     },
     "04-code/code-trip-controller": {
@@ -109,8 +109,8 @@ Illustrative owned services running on Google Cloud
       "bends": 2,
       "detour_excess_max": 0,
       "label_reach_max": 114,
-      "aspect_ratio": 1.19,
-      "score": 7.189842805320435,
+      "aspect_ratio": 1.212,
+      "score": 7.211608222490931,
       "advisories": []
     },
     "05-overview/overview-executive": {
@@ -119,9 +119,9 @@ Illustrative owned services running on Google Cloud
       "crossings": 3,
       "bends": 28,
       "detour_excess_max": 0,
-      "label_reach_max": 235,
-      "aspect_ratio": 1.109,
-      "score": 385.10890849334027,
+      "label_reach_max": 245,
+      "aspect_ratio": 1.085,
+      "score": 385.0852547824615,
       "advisories": []
     },
     "06-deployment/deployment": {
@@ -129,10 +129,10 @@ Illustrative owned services running on Google Cloud
       "warnings": [],
       "crossings": 4,
       "bends": 32,
-      "detour_excess_max": 597,
-      "label_reach_max": 406,
-      "aspect_ratio": 1.685,
-      "score": 497.6854308326831,
+      "detour_excess_max": 857,
+      "label_reach_max": 434,
+      "aspect_ratio": 1.646,
+      "score": 497.64596608705045,
       "advisories": []
     }
   }

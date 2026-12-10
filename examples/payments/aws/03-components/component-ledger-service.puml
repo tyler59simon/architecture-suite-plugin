@@ -3,10 +3,10 @@
 title Ledger Service — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
-Container(n0, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")
-ContainerDb(n1, "Ledger Store", "Distributed SQL", "Strongly consistent journal and balance records")
-ContainerQueue(n2, "Payment Event Stream", "Event bus", "Ordered payment lifecycle events")
-ContainerDb(n3, "Reporting Warehouse", "Columnar warehouse", "Reconciliation and finance analytics")
+Container(n0, "Settlement Worker", "Python batch jobs, AWS Batch", "Reconciles acquirer settlement files and initiates payouts")
+ContainerDb(n1, "Ledger Store", "Distributed SQL, Amazon Aurora", "Strongly consistent journal and balance records")
+ContainerQueue(n2, "Payment Event Stream", "Event bus, Amazon EventBridge", "Ordered payment lifecycle events")
+ContainerDb(n3, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "Reconciliation and finance analytics")
 Container_Boundary(n4, "Ledger Service") {
   Component(n5, "Journal Writer", "Kotlin", "Posts balanced journal entries for money movements")
   Component(n6, "Balance Calculator", "Kotlin", "Computes available and pending merchant balances")

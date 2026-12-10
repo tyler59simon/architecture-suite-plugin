@@ -12,18 +12,18 @@ flowchart TB
     n5["Customer#10;«person»#10;Submits requests"]
     n6["Payment Provider#10;«software_system»#10;Authorizes payments"]
     subgraph n7["Order Platform"]
-      n8["API#10;«container»#10;Python HTTPS#10;Accepts customer requests"]
-      n9["Worker#10;«container»#10;Go#10;Processes queued requests"]
-      n10(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+      n8["Amazon Elastic Container Service#10;API#10;«container»#10;Python HTTPS#10;Accepts customer requests"]
+      n9["AWS Lambda#10;Worker#10;«container»#10;Go#10;Processes queued requests"]
+      n10(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
       style n10 fill:#fff3e6,stroke:#e65100
-      n11[("Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
+      n11[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
       style n11 fill:#eaf6ec,stroke:#2e7d32
     end
   end
   subgraph panel_2["API — Component"]
     n13["Customer#10;«person»#10;Submits requests"]
     n14["Payment Provider#10;«software_system»#10;Authorizes payments"]
-    n15(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+    n15(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
     style n15 fill:#fff3e6,stroke:#e65100
     subgraph n16["API"]
       n17["Request Controller#10;«component»#10;Validates and routes requests"]
@@ -31,9 +31,9 @@ flowchart TB
     end
   end
   subgraph panel_3["Worker — Component"]
-    n20(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+    n20(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
     style n20 fill:#fff3e6,stroke:#e65100
-    n21[("Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
+    n21[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
     style n21 fill:#eaf6ec,stroke:#2e7d32
     subgraph n22["Worker"]
       n23["Fulfillment#10;«component»#10;Dispatches fulfillment work"]
@@ -42,7 +42,7 @@ flowchart TB
   subgraph panel_4["Request Controller — Code"]
     n25["Customer#10;«person»#10;Submits requests"]
     n26["Payment Adapter#10;«component»#10;Calls payment provider"]
-    n27(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+    n27(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
     style n27 fill:#fff3e6,stroke:#e65100
     subgraph n28["Request Controller"]
       n29["RequestHandler#10;«class»#10;Illustrative implementation#10;+handle(request): Response"]
@@ -57,9 +57,9 @@ flowchart TB
     end
   end
   subgraph panel_6["Fulfillment — Code"]
-    n37(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+    n37(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
     style n37 fill:#fff3e6,stroke:#e65100
-    n38[("Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
+    n38[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
     style n38 fill:#eaf6ec,stroke:#2e7d32
     subgraph n39["Fulfillment"]
       n40["FulfillmentJob#10;«class»#10;Illustrative implementation#10;+run(order): Result"]
@@ -86,4 +86,4 @@ flowchart TB
   n35 -->|"Authorizes payment #91;HTTPS#93;"| n32
   n37 -->|"Delivers work #91;event#93;"| n40
   n40 -->|"Stores result #91;DynamoDB#93;"| n38
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

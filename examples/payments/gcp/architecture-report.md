@@ -45,15 +45,15 @@ Illustrative owned services running on Google Cloud
           "elements": [
             "containers-r6"
           ],
-          "value": 2080
+          "value": 2116
         }
       ],
       "crossings": 3,
       "bends": 50,
-      "detour_excess_max": 2080,
+      "detour_excess_max": 2116,
       "label_reach_max": 646,
-      "aspect_ratio": 1.226,
-      "score": 451.22588373919876,
+      "aspect_ratio": 1.176,
+      "score": 451.175998492841,
       "advisories": []
     },
     "03-components/component-card-vault": {
@@ -63,8 +63,8 @@ Illustrative owned services running on Google Cloud
       "bends": 2,
       "detour_excess_max": 0,
       "label_reach_max": 118,
-      "aspect_ratio": 1.65,
-      "score": 7.65016146393972,
+      "aspect_ratio": 1.689,
+      "score": 7.688912809472551,
       "advisories": []
     },
     "03-components/component-fraud-scoring": {
@@ -74,8 +74,8 @@ Illustrative owned services running on Google Cloud
       "bends": 4,
       "detour_excess_max": 78,
       "label_reach_max": 114,
-      "aspect_ratio": 1.209,
-      "score": 113.20911722141824,
+      "aspect_ratio": 1.229,
+      "score": 113.22865412445731,
       "advisories": []
     },
     "03-components/component-ledger-service": {
@@ -85,8 +85,8 @@ Illustrative owned services running on Google Cloud
       "bends": 4,
       "detour_excess_max": 0,
       "label_reach_max": 116,
-      "aspect_ratio": 1.399,
-      "score": 113.39933365064255,
+      "aspect_ratio": 1.416,
+      "score": 113.41646834840552,
       "advisories": []
     },
     "03-components/component-payment-orchestrator": {
@@ -96,8 +96,8 @@ Illustrative owned services running on Google Cloud
       "bends": 14,
       "detour_excess_max": 592,
       "label_reach_max": 116,
-      "aspect_ratio": 1.075,
-      "score": 43.07467948717949,
+      "aspect_ratio": 1.05,
+      "score": 43.050438596491226,
       "advisories": []
     },
     "03-components/component-payments-api": {
@@ -107,8 +107,8 @@ Illustrative owned services running on Google Cloud
       "bends": 14,
       "detour_excess_max": 0,
       "label_reach_max": 236,
-      "aspect_ratio": 2.348,
-      "score": 44.34788879096226,
+      "aspect_ratio": 2.269,
+      "score": 44.269340974212035,
       "advisories": []
     },
     "04-code/code-3ds-handler": {
@@ -250,8 +250,8 @@ Illustrative owned services running on Google Cloud
       "bends": 50,
       "detour_excess_max": 939,
       "label_reach_max": 492,
-      "aspect_ratio": 1.107,
-      "score": 451.10728887635696,
+      "aspect_ratio": 1.153,
+      "score": 451.15296771464824,
       "advisories": []
     },
     "05-overview/overview-hierarchy": {
@@ -261,8 +261,8 @@ Illustrative owned services running on Google Cloud
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 10.476,
-      "score": 10.475757575757576,
+      "aspect_ratio": 10.721,
+      "score": 10.72121212121212,
       "advisories": [
         "Dense view; split by scope or use small-multiples",
         "Long page; consider a different direction"
@@ -275,8 +275,8 @@ Illustrative owned services running on Google Cloud
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 33,
-      "aspect_ratio": 1.359,
-      "score": 1.3588850174216027,
+      "aspect_ratio": 1.409,
+      "score": 1.4090592334494774,
       "advisories": []
     },
     "06-deployment-production/deployment-production": {
@@ -287,15 +287,15 @@ Illustrative owned services running on Google Cloud
           "elements": [
             "production-d18"
           ],
-          "value": 4002
+          "value": 4077
         }
       ],
       "crossings": 1,
       "bends": 34,
-      "detour_excess_max": 4002,
+      "detour_excess_max": 4077,
       "label_reach_max": 334,
-      "aspect_ratio": 3.476,
-      "score": 205.47615015523567,
+      "aspect_ratio": 3.292,
+      "score": 205.29223378702963,
       "advisories": []
     }
   }

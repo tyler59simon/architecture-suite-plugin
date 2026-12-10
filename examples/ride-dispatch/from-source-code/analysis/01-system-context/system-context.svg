@@ -8,7 +8,7 @@
 <text x="198.0" y="182" text-anchor="middle" font-size="12">«software_system»</text>
 <text x="198.0" y="201" text-anchor="middle" font-size="13">Source repository under static analysis</text>
 <text x="48" y="285" font-size="12">Notation key</text>
-<text x="48" y="307" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="307" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="329" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="351" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

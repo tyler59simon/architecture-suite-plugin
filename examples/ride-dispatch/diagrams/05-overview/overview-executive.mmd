@@ -13,20 +13,20 @@ flowchart TB
     n7["Dispatch Service#10;«container»#10;Java on Cloud Run#10;Matches riders with nearby drivers and#10;prices fares#10;Drill-down: 2 component, 2 code"]
     n8["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
     style n8 fill:#f5eafa,stroke:#7b1fa2
-    n9(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n9(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n9 fill:#fff3e6,stroke:#e65100
     n10[("Fleet Time Series#10;«container»#10;Bigtable#10;High-rate telemetry history")]
     style n10 fill:#eaf6ec,stroke:#2e7d32
-    n11[("Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
+    n11[("Cloud Storage#10;Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
     style n11 fill:#e4f5f7,stroke:#00838f
-    n12[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+    n12[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
     style n12 fill:#eaf6ec,stroke:#2e7d32
     n13["Location Ingest#10;«container»#10;Rust on Cloud Run#10;Accepts driver GPS pings at high volume"]
-    n14["Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
-    n15["Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic#10;Drill-down: 2 component, 2 code"]
+    n14["Cloud Functions#10;Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
+    n15["Google Kubernetes Engine#10;Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic#10;Drill-down: 2 component, 2 code"]
     n16[("Telemetry Lake#10;«container»#10;BigQuery#10;Analytics warehouse")]
     style n16 fill:#eaf6ec,stroke:#2e7d32
-    n17[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n17[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n17 fill:#eaf6ec,stroke:#2e7d32
   end
   n4 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n15
@@ -49,4 +49,4 @@ flowchart TB
   n15 -->|"Charges completed trips #91;HTTPS#93;"| n3
   n9 -->|"Delivers trip events #91;push subscription#93;"| n7
   n7 -->|"Finds nearby drivers #91;Redis#93;"| n12
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

@@ -16,7 +16,7 @@
 <text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="223.5" y="213" text-anchor="middle" font-size="15">dispatch/dispatch/matching.py</text>
 <text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="223.5" y="231" text-anchor="middle" font-size="12">«inferred»</text>
 <text x="48" y="547" font-size="12">Notation key</text>
-<text x="48" y="569" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="569" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="591" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="613" font-size="12">Arrow = directed dependency; label states its purpose</text>
 <text x="48" y="635" font-size="12">Dotted outline or arrow, «inferred»/«proposed»/«unknown» = claim not observed</text>

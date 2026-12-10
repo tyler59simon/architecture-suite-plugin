@@ -5,16 +5,16 @@ title Fernway Markets — deployment (AWS, on-premises)
 LAYOUT_TOP_DOWN()
 Deployment_Node(n0, "AWS Cloud", "cloud") {
   Deployment_Node(n1, "Fernway AWS account", "account") {
-    Container(n2, "Back Office Web", "React single-page app", "Head-office web app for prices and promotions")
+    Container(n2, "Back Office Web", "React single-page app, Amazon CloudFront", "Head-office web app for prices and promotions")
     Deployment_Node(n3, "eu-west-2", "region") {
-      Container(n4, "Catalog Service", "Python", "Prices, promotions and product data")
+      Container(n4, "Catalog Service", "Python, AWS Lambda", "Prices, promotions and product data")
       Deployment_Node(n5, "stores-vpc", "vpc") {
-        Node(n6, "AWS VPN gateway", "vpn-gateway", "")
+        Node(n6, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
         Deployment_Node(n7, "app-subnet", "subnet") {
-          Container(n8, "Sales API", "Java", "Receives sales from every store and serves price updates")
+          Container(n8, "Sales API", "Java, Amazon Elastic Container Service", "Receives sales from every store and serves price updates")
         }
         Deployment_Node(n9, "data-subnet", "subnet") {
-          ContainerDb(n10, "Sales Database", "PostgreSQL", "Sales from every store")
+          ContainerDb(n10, "Sales Database", "PostgreSQL, Amazon Aurora", "Sales from every store")
         }
       }
     }

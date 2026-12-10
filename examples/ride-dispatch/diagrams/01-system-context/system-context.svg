@@ -52,7 +52,7 @@
 <rect x="523.5" y="673" width="203" height="26" fill="white" rx="3"/>
 <text x="625.0" y="690" font-size="11" text-anchor="middle">Sends rider and driver alerts [HTTPS]</text>
 <text x="48" y="954" font-size="12">Notation key</text>
-<text x="48" y="976" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="976" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="998" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="1020" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

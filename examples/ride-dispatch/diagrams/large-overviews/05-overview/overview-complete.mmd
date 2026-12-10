@@ -12,19 +12,19 @@ flowchart LR
   subgraph n6["RidePulse"]
     n7["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
     style n7 fill:#f5eafa,stroke:#7b1fa2
-    n8(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n8(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n8 fill:#fff3e6,stroke:#e65100
     n9[("Fleet Time Series#10;«container»#10;Bigtable#10;High-rate telemetry history")]
     style n9 fill:#eaf6ec,stroke:#2e7d32
-    n10[("Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
+    n10[("Cloud Storage#10;Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
     style n10 fill:#e4f5f7,stroke:#00838f
-    n11[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+    n11[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
     style n11 fill:#eaf6ec,stroke:#2e7d32
     n12["Location Ingest#10;«container»#10;Rust on Cloud Run#10;Accepts driver GPS pings at high volume"]
-    n13["Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
+    n13["Cloud Functions#10;Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
     n14[("Telemetry Lake#10;«container»#10;BigQuery#10;Analytics warehouse")]
     style n14 fill:#eaf6ec,stroke:#2e7d32
-    n15[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n15[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n15 fill:#eaf6ec,stroke:#2e7d32
     subgraph n16["Dispatch Service"]
       subgraph n17["Fare Pricer"]
@@ -63,4 +63,4 @@ flowchart LR
   n9 -->|"Exports daily snapshots #91;Dataflow template#93;"| n10
   n0 -->|"Streams GPS pings #91;HTTPS#93;"| n12
   n2 -->|"Runs fleet reports #91;SQL#93;"| n14
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

@@ -5,51 +5,51 @@ title PayStream — Production deployment (AWS)
 LAYOUT_LEFT_RIGHT()
 Deployment_Node(n0, "AWS Cloud", "cloud") {
   Deployment_Node(n1, "PayStream production account", "account") {
-    Node(n2, "CloudFront", "cdn", "")
-    Node(n3, "Route 53", "dns", "")
-    Container(n4, "Merchant Dashboard", "React single-page app", "Payments, refunds, disputes and payouts for merchants")
+    Node(n2, "CloudFront", "cdn", "Amazon CloudFront")
+    Node(n3, "Route 53", "dns", "Amazon Route 53")
+    Container(n4, "Merchant Dashboard", "React single-page app, Amazon CloudFront", "Payments, refunds, disputes and payouts for merchants")
     Deployment_Node(n5, "eu-west-1", "region") {
-      Node(n6, "Edge WAF", "waf", "")
-      Container(n7, "Fraud Scoring", "Python ML model", "Scores each payment for fraud risk before authorization")
-      ContainerDb(n8, "Ledger Store", "Distributed SQL", "Strongly consistent journal and balance records")
-      ContainerQueue(n9, "Payment Event Stream", "Event bus", "Ordered payment lifecycle events")
-      ContainerDb(n10, "Reporting Warehouse", "Columnar warehouse", "Reconciliation and finance analytics")
-      ContainerDb(n11, "Settlement Archive", "Object storage", "Raw acquirer settlement files")
-      Container(n12, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")
-      ContainerDb(n13, "Vault Key Store", "Managed KMS", "Key-encryption keys for the card vault")
-      Container(n14, "Webhook Dispatcher", "Node.js", "Signs and delivers payment events to merchants, with retries")
+      Node(n6, "Edge WAF", "waf", "AWS WAF")
+      Container(n7, "Fraud Scoring", "Python ML model, Amazon SageMaker", "Scores each payment for fraud risk before authorization")
+      ContainerDb(n8, "Ledger Store", "Distributed SQL, Amazon Aurora", "Strongly consistent journal and balance records")
+      ContainerQueue(n9, "Payment Event Stream", "Event bus, Amazon EventBridge", "Ordered payment lifecycle events")
+      ContainerDb(n10, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "Reconciliation and finance analytics")
+      ContainerDb(n11, "Settlement Archive", "Object storage, Amazon Simple Storage Service", "Raw acquirer settlement files")
+      Container(n12, "Settlement Worker", "Python batch jobs, AWS Batch", "Reconciles acquirer settlement files and initiates payouts")
+      ContainerDb(n13, "Vault Key Store", "Managed KMS, AWS Key Management Service", "Key-encryption keys for the card vault")
+      Container(n14, "Webhook Dispatcher", "Node.js, AWS Lambda", "Signs and delivers payment events to merchants, with retries")
       Deployment_Node(n15, "payments-vpc", "vpc") {
-        Node(n16, "Public ALB", "load-balancer", "")
+        Node(n16, "Public ALB", "load-balancer", "Elastic Load Balancing")
         Deployment_Node(n17, "eu-west-1a", "availability-zone") {
           Deployment_Node(n18, "app-subnet-a", "subnet") {
-            Container(n19, "Ledger Service", "Kotlin", "Double-entry ledger of balances, fees and payouts")
-            Container(n20, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
+            Container(n19, "Ledger Service", "Kotlin, Amazon Elastic Container Service", "Double-entry ledger of balances, fees and payouts")
+            Container(n20, "Payments API", "Go, Amazon Elastic Container Service", "Public REST API for payment intents, captures and refunds")
             Deployment_Node(n21, "orchestrator-cluster-a", "cluster") {
-              Container(n22, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
+              Container(n22, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
             }
           }
           Deployment_Node(n23, "cde-subnet-a (cardholder data)", "subnet") {
-            Container(n24, "Card Vault", "Rust", "Tokenizes card numbers inside the cardholder data environment")
+            Container(n24, "Card Vault", "Rust, Amazon Elastic Container Service", "Tokenizes card numbers inside the cardholder data environment")
           }
           Deployment_Node(n25, "data-subnet-a", "subnet") {
-            ContainerDb(n26, "Idempotency Cache", "Redis", "Short-lived idempotency keys and responses")
-            ContainerDb(n27, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+            ContainerDb(n26, "Idempotency Cache", "Redis, Amazon ElastiCache", "Short-lived idempotency keys and responses")
+            ContainerDb(n27, "Payments Database", "PostgreSQL, Amazon Aurora", "Payment intents, merchants and API keys")
           }
         }
         Deployment_Node(n28, "eu-west-1b", "availability-zone") {
           Deployment_Node(n29, "app-subnet-b", "subnet") {
-            Container(n30, "Ledger Service", "Kotlin", "Double-entry ledger of balances, fees and payouts")
-            Container(n31, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
+            Container(n30, "Ledger Service", "Kotlin, Amazon Elastic Container Service", "Double-entry ledger of balances, fees and payouts")
+            Container(n31, "Payments API", "Go, Amazon Elastic Container Service", "Public REST API for payment intents, captures and refunds")
             Deployment_Node(n32, "orchestrator-cluster-b", "cluster") {
-              Container(n33, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
+              Container(n33, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
             }
           }
           Deployment_Node(n34, "cde-subnet-b (cardholder data)", "subnet") {
-            Container(n35, "Card Vault", "Rust", "Tokenizes card numbers inside the cardholder data environment")
+            Container(n35, "Card Vault", "Rust, Amazon Elastic Container Service", "Tokenizes card numbers inside the cardholder data environment")
           }
           Deployment_Node(n36, "data-subnet-b", "subnet") {
-            ContainerDb(n37, "Idempotency Cache", "Redis", "Short-lived idempotency keys and responses")
-            ContainerDb(n38, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+            ContainerDb(n37, "Idempotency Cache", "Redis, Amazon ElastiCache", "Short-lived idempotency keys and responses")
+            ContainerDb(n38, "Payments Database", "PostgreSQL, Amazon Aurora", "Payment intents, merchants and API keys")
           }
         }
       }

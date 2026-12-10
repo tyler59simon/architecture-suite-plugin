@@ -5,7 +5,7 @@ title: "Request Controller — Code"
 flowchart TB
   n0["Customer#10;«person»#10;Submits requests"]
   n1["Payment Adapter#10;«component»#10;Calls payment provider"]
-  n2(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+  n2(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
   style n2 fill:#fff3e6,stroke:#e65100
   subgraph n3["Request Controller"]
     n4["RequestHandler#10;«class»#10;Illustrative implementation#10;+handle(request): Response"]
@@ -15,4 +15,4 @@ flowchart TB
   n4 -->|"Validates input #91;method#93;"| n5
   n4 -->|"Requests authorization #91;method#93;"| n1
   n4 -->|"Queues accepted work #91;SQS#93;"| n2
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

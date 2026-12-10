@@ -17,6 +17,7 @@
 
 ### Changed
 
+- **Service names under provider icons:** every box with an AWS, Google Cloud or Azure service prints the service's product name (for example `Amazon Aurora`, `Cloud SQL`, `Application Gateways`) as a small line under its icon, as Microsoft's icon terms ask for Azure icons. The line is left out when the box's name or technology already contains it. Mermaid shows it as the first line and PlantUML adds it to the technology. Draw.io keeps it in `c4Service` and Visio in the `CloudService` shape data row. Boxes with icons are one line taller, so some layouts change.
 - **Foreign-boundary findings name the cloud:** `project nodes are not part of an AWS deployment` (was `a aws deployment`), and an unknown `provider` reads `provider must be aws, gcp or azure`.
 
 ### Security

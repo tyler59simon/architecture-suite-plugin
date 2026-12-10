@@ -7,11 +7,11 @@ flowchart LR
   n1["Cashier#10;«person»#10;Rings up purchases at the till"]
   n2["Merchandiser#10;«person»#10;Sets prices and promotions at head office"]
   subgraph n3["Fernway Markets"]
-    n4["Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
-    n5["Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
+    n4["Amazon CloudFront#10;Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
+    n5["AWS Lambda#10;Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
     n6["POS App#10;«container»#10;Kotlin on Android#10;Till software: scans items, takes payment#10;and prints receipts"]
-    n7["Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
-    n8[("Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
+    n7["Amazon Elastic Container Service#10;Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
+    n8[("Amazon Aurora#10;Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
     style n8 fill:#eaf6ec,stroke:#2e7d32
     n9["Store Database#10;«container»#10;PostgreSQL#10;The store's copy of prices and its unsent#10;sales"]
     n10["Store Hub#10;«container»#10;Go service#10;Store server: prices, stock and a queue of#10;sales to send when the link is down"]
@@ -25,4 +25,4 @@ flowchart LR
   n7 -->|"Reads current prices #91;HTTPS#93;"| n5
   n2 -->|"Sets prices and promotions #91;HTTPS#93;"| n4
   n4 -->|"Updates prices and promotions #91;HTTPS#93;"| n5
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

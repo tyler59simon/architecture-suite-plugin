@@ -29,15 +29,15 @@ Illustrative owned services running on AWS
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2457
+          "value": 2037
         }
       ],
-      "crossings": 1,
+      "crossings": 3,
       "bends": 54,
-      "detour_excess_max": 2457,
+      "detour_excess_max": 2037,
       "label_reach_max": 700,
-      "aspect_ratio": 3.872,
-      "score": 265.87186731067163,
+      "aspect_ratio": 3.559,
+      "score": 465.55854367074295,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -50,15 +50,15 @@ Illustrative owned services running on AWS
           "elements": [
             "panel-1-containers-r6"
           ],
-          "value": 2080
+          "value": 2120
         }
       ],
       "crossings": 7,
       "bends": 102,
-      "detour_excess_max": 2080,
-      "label_reach_max": 646,
-      "aspect_ratio": 1.125,
-      "score": 1007.1251988497307,
+      "detour_excess_max": 2120,
+      "label_reach_max": 648,
+      "aspect_ratio": 1.158,
+      "score": 1007.1582384973079,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -71,15 +71,15 @@ Illustrative owned services running on AWS
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2014
+          "value": 2050
         }
       ],
-      "crossings": 2,
+      "crossings": 3,
       "bends": 52,
-      "detour_excess_max": 2014,
+      "detour_excess_max": 2050,
       "label_reach_max": 785,
-      "aspect_ratio": 3.761,
-      "score": 359.7610855342864,
+      "aspect_ratio": 3.679,
+      "score": 459.6792452830189,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

@@ -29,15 +29,15 @@ Illustrative owned services running on Google Cloud
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2457
+          "value": 2037
         }
       ],
       "crossings": 1,
       "bends": 54,
-      "detour_excess_max": 2457,
+      "detour_excess_max": 2037,
       "label_reach_max": 700,
-      "aspect_ratio": 3.872,
-      "score": 265.87186731067163,
+      "aspect_ratio": 3.56,
+      "score": 265.56021580229725,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -50,15 +50,15 @@ Illustrative owned services running on Google Cloud
           "elements": [
             "panel-1-containers-r6"
           ],
-          "value": 2080
+          "value": 2116
         }
       ],
       "crossings": 7,
       "bends": 102,
-      "detour_excess_max": 2080,
+      "detour_excess_max": 2116,
       "label_reach_max": 646,
-      "aspect_ratio": 1.125,
-      "score": 1007.1251988497307,
+      "aspect_ratio": 1.158,
+      "score": 1007.1582384973079,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -71,15 +71,15 @@ Illustrative owned services running on Google Cloud
           "elements": [
             "component-payments-api-r3"
           ],
-          "value": 2014
+          "value": 2050
         }
       ],
-      "crossings": 2,
+      "crossings": 3,
       "bends": 52,
-      "detour_excess_max": 2014,
+      "detour_excess_max": 2050,
       "label_reach_max": 785,
-      "aspect_ratio": 3.761,
-      "score": 359.7610855342864,
+      "aspect_ratio": 3.681,
+      "score": 459.6808157457908,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

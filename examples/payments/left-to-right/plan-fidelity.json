@@ -172,15 +172,15 @@
             "elements": [
               "containers-r6"
             ],
-            "value": 2027
+            "value": 2099
           }
         ],
         "crossings": 5,
         "bends": 52,
-        "detour_excess_max": 2027,
+        "detour_excess_max": 2099,
         "label_reach_max": 788,
-        "aspect_ratio": 3.033,
-        "score": 659.033126078729,
+        "aspect_ratio": 2.843,
+        "score": 658.8426653154295,
         "advisories": []
       },
       "03-components/component-card-vault": {
@@ -190,8 +190,8 @@
         "bends": 2,
         "detour_excess_max": 0,
         "label_reach_max": 240,
-        "aspect_ratio": 3.39,
-        "score": 9.38953488372093,
+        "aspect_ratio": 3.303,
+        "score": 9.303116147308781,
         "advisories": []
       },
       "03-components/component-fraud-scoring": {
@@ -201,8 +201,8 @@
         "bends": 4,
         "detour_excess_max": 75,
         "label_reach_max": 238,
-        "aspect_ratio": 2.486,
-        "score": 114.48613138686132,
+        "aspect_ratio": 2.454,
+        "score": 114.45389048991355,
         "advisories": []
       },
       "03-components/component-ledger-service": {
@@ -212,8 +212,8 @@
         "bends": 4,
         "detour_excess_max": 0,
         "label_reach_max": 236,
-        "aspect_ratio": 2.135,
-        "score": 114.13545816733068,
+        "aspect_ratio": 2.072,
+        "score": 114.07178354500276,
         "advisories": []
       },
       "03-components/component-payment-orchestrator": {
@@ -223,8 +223,8 @@
         "bends": 14,
         "detour_excess_max": 344,
         "label_reach_max": 241,
-        "aspect_ratio": 1.896,
-        "score": 43.895617529880475,
+        "aspect_ratio": 1.817,
+        "score": 43.81741787624141,
         "advisories": []
       },
       "03-components/component-payments-api": {
@@ -234,8 +234,8 @@
         "bends": 14,
         "detour_excess_max": 0,
         "label_reach_max": 236,
-        "aspect_ratio": 2.348,
-        "score": 44.34788879096226,
+        "aspect_ratio": 2.269,
+        "score": 44.269340974212035,
         "advisories": []
       },
       "04-code/code-3ds-handler": {
@@ -374,11 +374,11 @@
         "findings": [],
         "warnings": [],
         "crossings": 6,
-        "bends": 46,
+        "bends": 44,
         "detour_excess_max": 1404,
         "label_reach_max": 718,
-        "aspect_ratio": 3.401,
-        "score": 741.4006899950715,
+        "aspect_ratio": 3.203,
+        "score": 735.2030722484808,
         "advisories": []
       },
       "06-deployment-dr/deployment-dr": {
@@ -388,34 +388,83 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 188,
-        "aspect_ratio": 1.48,
-        "score": 1.48,
+        "aspect_ratio": 1.451,
+        "score": 1.4509803921568627,
         "advisories": []
       },
       "06-deployment-production/deployment-production": {
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
+            "code": "readability-label-reach",
             "elements": [
-              "production-d13"
+              "production-d1"
             ],
-            "value": 6123
+            "value": 1428
           },
           {
             "code": "readability-long-detour",
             "elements": [
+              "production-d13"
+            ],
+            "value": 5046
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d13"
+            ],
+            "value": 1786
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
               "production-d14"
             ],
-            "value": 1682
+            "value": 1638
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d17"
+            ],
+            "value": 1043
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d25"
+            ],
+            "value": 1450
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d27"
+            ],
+            "value": 1453
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d28"
+            ],
+            "value": 1076
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d30"
+            ],
+            "value": 1090
           }
         ],
-        "crossings": 19,
+        "crossings": 20,
         "bends": 108,
-        "detour_excess_max": 6123,
-        "label_reach_max": 464,
-        "aspect_ratio": 3.941,
-        "score": 2227.940633184763,
+        "detour_excess_max": 5046,
+        "label_reach_max": 1786,
+        "aspect_ratio": 2.691,
+        "score": 2326.690563027126,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

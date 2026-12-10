@@ -25,7 +25,7 @@
 <text x="170.5" y="894" font-size="11" text-anchor="middle">Authorizes payment [HTTPS]</text>
 <text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="185.0" y="480" text-anchor="middle" font-size="15">Payment Adapter</text>
 <text x="48" y="1158" font-size="12">Notation key</text>
-<text x="48" y="1180" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="1180" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="1202" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="1224" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

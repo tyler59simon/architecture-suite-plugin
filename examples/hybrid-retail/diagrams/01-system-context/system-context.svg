@@ -30,7 +30,7 @@
 <rect x="562" y="321" width="200" height="26" fill="white" rx="3"/>
 <text x="662.0" y="338" font-size="11" text-anchor="middle">Sets prices and promotions [HTTPS]</text>
 <text x="48" y="938" font-size="12">Notation key</text>
-<text x="48" y="960" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="960" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="982" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="1004" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

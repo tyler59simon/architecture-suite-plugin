@@ -5,7 +5,7 @@ title: "API — Component"
 flowchart TB
   n0["Customer#10;«person»#10;Submits requests"]
   n1["Payment Provider#10;«software_system»#10;Authorizes payments"]
-  n2(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+  n2(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
   style n2 fill:#fff3e6,stroke:#e65100
   subgraph n3["API"]
     n4["Request Controller#10;«component»#10;Validates and routes requests"]
@@ -15,4 +15,4 @@ flowchart TB
   n4 -->|"Requests authorization #91;method#93;"| n5
   n5 -->|"Authorizes payment #91;HTTPS#93;"| n1
   n4 -->|"Queues accepted work #91;SQS#93;"| n2
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

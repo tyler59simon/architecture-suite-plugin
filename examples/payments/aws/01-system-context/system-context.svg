@@ -71,7 +71,7 @@
 <rect x="982" y="340" width="239" height="26" fill="white" rx="3"/>
 <text x="1101.5" y="357" font-size="11" text-anchor="middle">Runs reconciliation and payout reports [SQL]</text>
 <text x="48" y="973" font-size="12">Notation key</text>
-<text x="48" y="995" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="995" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="1017" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="1039" font-size="12">Arrow = directed dependency; label states its purpose</text>
 </svg>

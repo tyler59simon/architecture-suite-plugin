@@ -7,7 +7,7 @@ flowchart LR
     subgraph n1["AWS account"]
       subgraph n2["eu-west-1"]
         subgraph n3["input-0-aws-vpc-main"]
-          n4["input-0-aws-lb-web#10;«load-balancer» «inferred»"]
+          n4["Elastic Load Balancing#10;input-0-aws-lb-web#10;«load-balancer» «inferred»"]
           subgraph n5["eu-west-1a"]
             subgraph n6["input-0-aws-subnet-app-a"]
               subgraph n7["input-0-aws-autoscaling-group-web<br/>instances"]
@@ -33,4 +33,4 @@ flowchart LR
   n4 -->|"Routes requests"| n14
   classDef claim stroke-dasharray:3 3
   class n4,n8,n10,n14 claim
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]

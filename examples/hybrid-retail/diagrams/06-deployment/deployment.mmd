@@ -5,16 +5,16 @@ title: "Fernway Markets — deployment (AWS, on-premises)"
 flowchart TB
   subgraph n0["AWS Cloud"]
     subgraph n1["Fernway AWS account"]
-      n2["Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
+      n2["Amazon CloudFront#10;Back Office Web#10;«container»#10;React single-page app#10;Head-office web app for prices and#10;promotions"]
       subgraph n3["eu-west-2"]
-        n4["Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
+        n4["AWS Lambda#10;Catalog Service#10;«container»#10;Python#10;Prices, promotions and product data"]
         subgraph n5["stores-vpc"]
-          n6["AWS VPN gateway#10;«vpn-gateway»"]
+          n6["AWS Site to Site VPN#10;AWS VPN gateway#10;«vpn-gateway»"]
           subgraph n7["app-subnet"]
-            n8["Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
+            n8["Amazon Elastic Container Service#10;Sales API#10;«container»#10;Java#10;Receives sales from every store and#10;serves price updates"]
           end
           subgraph n9["data-subnet"]
-            n10[("Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
+            n10[("Amazon Aurora#10;Sales Database#10;«container»#10;PostgreSQL#10;Sales from every store")]
             style n10 fill:#eaf6ec,stroke:#2e7d32
           end
         end
@@ -41,4 +41,4 @@ flowchart TB
   n18 -->|"Reads prices and queues sales #91;SQL#93;"| n17
   n18 -->|"Sends sales and fetches price updates #91;HTTPS#93;"| n12
   n12 -->|"Site-to-site tunnel #91;IPsec#93;"| n6
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

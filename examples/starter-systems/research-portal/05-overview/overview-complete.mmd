@@ -6,9 +6,9 @@ flowchart TB
   n0["Customer#10;«person»#10;Submits requests"]
   n1["Payment Provider#10;«software_system»#10;Authorizes payments"]
   subgraph n2["Research Portal"]
-    n3(["Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
+    n3(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
     style n3 fill:#fff3e6,stroke:#e65100
-    n4[("Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
+    n4[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
     style n4 fill:#eaf6ec,stroke:#2e7d32
     subgraph n5["API"]
       subgraph n6["Request Controller"]
@@ -32,4 +32,4 @@ flowchart TB
   n13 -->|"Stores result #91;DynamoDB#93;"| n4
   n7 -->|"Requests authorization #91;method#93;"| n9
   n7 -->|"Validates input #91;method#93;"| n8
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

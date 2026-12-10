@@ -6,8 +6,8 @@ LAYOUT_TOP_DOWN()
 Deployment_Node(n0, "Google Cloud", "cloud") {
   Deployment_Node(n1, "paystream-dr", "project") {
     Deployment_Node(n2, "europe-west4", "region") {
-      Container(n3, "Payments API", "Go", "Public REST API for payment intents, captures and refunds")
-      ContainerDb(n4, "Payments Database", "PostgreSQL", "Payment intents, merchants and API keys")
+      Container(n3, "Payments API", "Go, Cloud Run", "Public REST API for payment intents, captures and refunds")
+      ContainerDb(n4, "Payments Database", "PostgreSQL, Cloud SQL", "Payment intents, merchants and API keys")
     }
   }
 }

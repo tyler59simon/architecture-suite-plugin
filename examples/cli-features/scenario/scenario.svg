@@ -26,7 +26,7 @@
 <text x="368.0" y="505" font-size="11" text-anchor="middle">Validation error</text>
 <text stroke="white" stroke-width="4" stroke-linejoin="round" paint-order="stroke" x="110.5" y="341" text-anchor="middle" font-size="13">alt: valid order</text>
 <text x="48" y="684" font-size="12">Notation key</text>
-<text x="48" y="706" font-size="12">Name · «type» · technology · responsibility</text>
+<text x="48" y="706" font-size="12">Service under its icon · name · «type» · technology · responsibility</text>
 <text x="48" y="728" font-size="12">Enclosing frame = named scope or deployment boundary</text>
 <text x="48" y="750" font-size="12">Arrow = message, in time order from top to bottom</text>
 </svg>

@@ -6,13 +6,13 @@ flowchart LR
   subgraph n0["Microsoft Azure"]
     subgraph n1["Azure subscription"]
       subgraph n2["rg-paystream"]
-        n3["input-0-azurerm-cdn-frontdoor-#10;profile-main#10;«cdn» «inferred»"]
+        n3["Front Door and CDN Profiles#10;input-0-azurerm-cdn-frontdoor-#10;profile-main#10;«cdn» «inferred»"]
         subgraph n4["westeurope"]
-          n5["input-0-azurerm-web-application-#10;firewall-policy-main#10;«waf» «inferred»"]
+          n5["Web Application Firewall Policies (WAF)#10;input-0-azurerm-web-application-#10;firewall-policy-main#10;«waf» «inferred»"]
           style n5 fill:#fdecec,stroke:#c62828
           n6["input-0-azurerm-linux-web-app-#10;portal#10;«container» «inferred»#10;azurerm_linux_web_app#10;azurerm_linux_web_app"]
           subgraph n7["input-0-azurerm-virtual-network-main"]
-            n8["input-0-azurerm-application-#10;gateway-main#10;«load-balancer» «inferred»"]
+            n8["Application Gateways#10;input-0-azurerm-application-#10;gateway-main#10;«load-balancer» «inferred»"]
             subgraph n9["input-0-azurerm-subnet-aks"]
               subgraph n10["input-0-azurerm-kubernetes-cluster-<br/>main"]
                 n10_empty["No established contents"]
@@ -51,4 +51,4 @@ flowchart LR
   n5 -->|"Filters requests"| n8
   classDef claim stroke-dasharray:3 3
   class n3,n5,n6,n8,n13,n15,n18,n21 claim
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]

@@ -93,11 +93,11 @@
         "findings": [],
         "warnings": [],
         "crossings": 3,
-        "bends": 60,
-        "detour_excess_max": 1330,
-        "label_reach_max": 644,
-        "aspect_ratio": 1.527,
-        "score": 481.5270126874279,
+        "bends": 58,
+        "detour_excess_max": 1420,
+        "label_reach_max": 634,
+        "aspect_ratio": 1.559,
+        "score": 475.5591234140715,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

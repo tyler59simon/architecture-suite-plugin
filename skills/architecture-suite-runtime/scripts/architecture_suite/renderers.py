@@ -31,7 +31,7 @@ from .overview_layout import (
 )
 from .readability import layout_warnings, readability_findings, score_scene
 from .safety import SafetyError, contained_path, run_bounded, safe_text
-from .style import box_style, claim_cue, element_visual, instances_text
+from .style import box_style, claim_cue, element_visual, instances_text, service_caption
 
 ARTIFACT_LEVELS = (
     "all",
@@ -252,7 +252,7 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
         lines.append(f"  linkStyle {','.join(links)} stroke-dasharray:3 3")
     claims = bool(claimed or links or any(_claimed(b) for b in scene.boxes))
     lines.append(
-        '  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency'
+        '  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency'
         + ("#10;Dotted or «inferred/proposed/unknown» = claim not observed" if claims else "")
         + '"]'
     )
@@ -363,15 +363,20 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 if x
             )
             tagged = _claimed(b)
+            # The service name the other formats print under the provider icon.
+            caption = service_caption(element)
             if kind == "infrastructure_node":
                 # C4_Deployment's Node(alias, label, type, description): the role is the type.
                 macro = "Node"
-                text = "\n".join(x for x in (element.get("technology"), description) if x)
+                technology = ", ".join(x for x in (element.get("technology"), caption) if x)
+                text = "\n".join(x for x in (technology, description) if x)
                 body = args(name, element.get("kind", ""), text, tagged=tagged)
             elif kind in PLANTUML_CARDS:
                 shape = {"cylinder": 1, "pill": 2}.get(box_style(b)[0], 0)
                 macro = PLANTUML_CARDS[kind][shape]
-                technology = element.get("technology") or element.get("kind", "")
+                technology = ", ".join(
+                    x for x in (element.get("technology"), caption) if x
+                ) or element.get("kind", "")
                 body = args(name, technology, description, tagged=tagged)
             else:
                 macro = "Person" if kind == "person" else "System"

@@ -5,61 +5,61 @@ title: "PayStream — Production deployment (AWS)"
 flowchart LR
   subgraph n0["AWS Cloud"]
     subgraph n1["PayStream production account"]
-      n2["CloudFront#10;«cdn»"]
-      n3["Route 53#10;«dns»"]
-      n4["Merchant Dashboard#10;«container»#10;React single-page app#10;Payments, refunds, disputes and payouts#10;for merchants"]
+      n2["Amazon CloudFront#10;CloudFront#10;«cdn»"]
+      n3["Amazon Route 53#10;Route 53#10;«dns»"]
+      n4["Amazon CloudFront#10;Merchant Dashboard#10;«container»#10;React single-page app#10;Payments, refunds, disputes and payouts#10;for merchants"]
       subgraph n5["eu-west-1"]
-        n6["Edge WAF#10;«waf»"]
+        n6["AWS WAF#10;Edge WAF#10;«waf»"]
         style n6 fill:#fdecec,stroke:#c62828
-        n7["Fraud Scoring#10;«container»#10;Python ML model#10;Scores each payment for fraud risk before#10;authorization"]
+        n7["Amazon SageMaker#10;Fraud Scoring#10;«container»#10;Python ML model#10;Scores each payment for fraud risk before#10;authorization"]
         style n7 fill:#f5eafa,stroke:#7b1fa2
-        n8[("Ledger Store#10;«container»#10;Distributed SQL#10;Strongly consistent journal and balance#10;records")]
+        n8[("Amazon Aurora#10;Ledger Store#10;«container»#10;Distributed SQL#10;Strongly consistent journal and balance#10;records")]
         style n8 fill:#eaf6ec,stroke:#2e7d32
-        n9(["Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
+        n9(["Amazon EventBridge#10;Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
         style n9 fill:#fff3e6,stroke:#e65100
-        n10[("Reporting Warehouse#10;«container»#10;Columnar warehouse#10;Reconciliation and finance analytics")]
+        n10[("Amazon Redshift#10;Reporting Warehouse#10;«container»#10;Columnar warehouse#10;Reconciliation and finance analytics")]
         style n10 fill:#eaf6ec,stroke:#2e7d32
-        n11[("Settlement Archive#10;«container»#10;Object storage#10;Raw acquirer settlement files")]
+        n11[("Amazon Simple Storage Service#10;Settlement Archive#10;«container»#10;Object storage#10;Raw acquirer settlement files")]
         style n11 fill:#e4f5f7,stroke:#00838f
-        n12["Settlement Worker#10;«container»#10;Python batch jobs#10;Reconciles acquirer settlement files and#10;initiates payouts"]
-        n13[("Vault Key Store#10;«container»#10;Managed KMS#10;Key-encryption keys for the card vault")]
+        n12["AWS Batch#10;Settlement Worker#10;«container»#10;Python batch jobs#10;Reconciles acquirer settlement files and#10;initiates payouts"]
+        n13[("AWS Key Management Service#10;Vault Key Store#10;«container»#10;Managed KMS#10;Key-encryption keys for the card vault")]
         style n13 fill:#eaf6ec,stroke:#2e7d32
-        n14["Webhook Dispatcher#10;«container»#10;Node.js#10;Signs and delivers payment events to#10;merchants, with retries"]
+        n14["AWS Lambda#10;Webhook Dispatcher#10;«container»#10;Node.js#10;Signs and delivers payment events to#10;merchants, with retries"]
         subgraph n15["payments-vpc"]
-          n16["Public ALB#10;«load-balancer»"]
+          n16["Elastic Load Balancing#10;Public ALB#10;«load-balancer»"]
           subgraph n17["eu-west-1a"]
             subgraph n18["app-subnet-a"]
-              n19["Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
-              n20["Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
+              n19["Amazon Elastic Container Service#10;Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
+              n20["Amazon Elastic Container Service#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
               subgraph n21["orchestrator-cluster-a"]
-                n22["Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
+                n22["Amazon Elastic Kubernetes Service#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
               end
             end
             subgraph n23["cde-subnet-a (cardholder data)"]
-              n24["Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
+              n24["Amazon Elastic Container Service#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
             end
             subgraph n25["data-subnet-a"]
-              n26[("Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
+              n26[("Amazon ElastiCache#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
               style n26 fill:#eaf6ec,stroke:#2e7d32
-              n27[("Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
+              n27[("Amazon Aurora#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
               style n27 fill:#eaf6ec,stroke:#2e7d32
             end
           end
           subgraph n28["eu-west-1b"]
             subgraph n29["app-subnet-b"]
-              n30["Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
-              n31["Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
+              n30["Amazon Elastic Container Service#10;Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
+              n31["Amazon Elastic Container Service#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
               subgraph n32["orchestrator-cluster-b"]
-                n33["Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
+                n33["Amazon Elastic Kubernetes Service#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
               end
             end
             subgraph n34["cde-subnet-b (cardholder data)"]
-              n35["Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
+              n35["Amazon Elastic Container Service#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
             end
             subgraph n36["data-subnet-b"]
-              n37[("Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
+              n37[("Amazon ElastiCache#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
               style n37 fill:#eaf6ec,stroke:#2e7d32
-              n38[("Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
+              n38[("Amazon Aurora#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
               style n38 fill:#eaf6ec,stroke:#2e7d32
             end
           end
@@ -107,4 +107,4 @@ flowchart LR
   n6 -->|"Passes allowed requests #91;HTTPS#93;"| n16
   n19 -->|"Posts double-entry journal entries #91;SQL#93;"| n8
   n19 -->|"Streams journal entries #91;batch export#93;"| n10
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

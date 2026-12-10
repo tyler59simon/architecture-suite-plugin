@@ -4,8 +4,8 @@ title Card Vault — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Container(n0, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
-Container(n1, "Payment Orchestrator", "Java", "Drives each payment through authorization, capture and refund")
-ContainerDb(n2, "Vault Key Store", "Managed KMS", "Key-encryption keys for the card vault")
+Container(n1, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
+ContainerDb(n2, "Vault Key Store", "Managed KMS, AWS Key Management Service", "Key-encryption keys for the card vault")
 Container_Boundary(n3, "Card Vault") {
   Component(n4, "Card Tokenizer", "Rust", "Swaps card numbers for single-purpose tokens")
   Component(n5, "Envelope Encryptor", "Rust", "Encrypts card data with per-record data keys")

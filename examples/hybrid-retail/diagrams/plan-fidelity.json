@@ -62,8 +62,8 @@
         "bends": 6,
         "detour_excess_max": 0,
         "label_reach_max": 224,
-        "aspect_ratio": 3.66,
-        "score": 21.659893048128342,
+        "aspect_ratio": 3.524,
+        "score": 21.52420185375901,
         "advisories": []
       },
       "05-overview/overview-executive": {
@@ -73,8 +73,8 @@
         "bends": 6,
         "detour_excess_max": 0,
         "label_reach_max": 224,
-        "aspect_ratio": 3.66,
-        "score": 21.659893048128342,
+        "aspect_ratio": 3.524,
+        "score": 21.52420185375901,
         "advisories": []
       },
       "06-deployment/deployment": {
@@ -84,8 +84,8 @@
         "bends": 6,
         "detour_excess_max": 0,
         "label_reach_max": 146,
-        "aspect_ratio": 3.408,
-        "score": 21.40814299900695,
+        "aspect_ratio": 3.462,
+        "score": 21.461767626613703,
         "advisories": []
       }
     }

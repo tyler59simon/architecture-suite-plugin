@@ -20,21 +20,21 @@ flowchart LR
     n13["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
     n14["SMS Gateway#10;«software_system»#10;Text message delivery"]
     subgraph n15["RidePulse"]
-      n16["Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic"]
+      n16["Google Kubernetes Engine#10;Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic"]
       n17["Dispatch Service#10;«container»#10;Java on Cloud Run#10;Matches riders with nearby drivers and#10;prices fares"]
       n18["Location Ingest#10;«container»#10;Rust on Cloud Run#10;Accepts driver GPS pings at high volume"]
-      n19["Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
-      n20(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+      n19["Cloud Functions#10;Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
+      n20(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
       style n20 fill:#fff3e6,stroke:#e65100
-      n21[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+      n21[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
       style n21 fill:#eaf6ec,stroke:#2e7d32
-      n22[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+      n22[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
       style n22 fill:#eaf6ec,stroke:#2e7d32
       n23[("Fleet Time Series#10;«container»#10;Bigtable#10;High-rate telemetry history")]
       style n23 fill:#eaf6ec,stroke:#2e7d32
       n24[("Telemetry Lake#10;«container»#10;BigQuery#10;Analytics warehouse")]
       style n24 fill:#eaf6ec,stroke:#2e7d32
-      n25[("Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
+      n25[("Cloud Storage#10;Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
       style n25 fill:#e4f5f7,stroke:#00838f
       n26["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
       style n26 fill:#f5eafa,stroke:#7b1fa2
@@ -42,11 +42,11 @@ flowchart LR
   end
   subgraph panel_2["Dispatch Service — Component"]
     n28["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n29(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n29(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n29 fill:#fff3e6,stroke:#e65100
-    n30[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n30[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n30 fill:#eaf6ec,stroke:#2e7d32
-    n31[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+    n31[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
     style n31 fill:#eaf6ec,stroke:#2e7d32
     n32["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
     style n32 fill:#f5eafa,stroke:#7b1fa2
@@ -59,9 +59,9 @@ flowchart LR
     n37["Rider#10;«person»#10;Requests and takes trips"]
     n38["Driver#10;«person»#10;Accepts offers and drives trips"]
     n39["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n40(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n40(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n40 fill:#fff3e6,stroke:#e65100
-    n41[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n41[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n41 fill:#eaf6ec,stroke:#2e7d32
     subgraph n42["Rider Gateway"]
       n43["Auth Middleware#10;«component»#10;Authenticates callers and enforces#10;quotas"]
@@ -69,14 +69,14 @@ flowchart LR
     end
   end
   subgraph panel_4["Auth Middleware — Code"]
-    n46[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n46[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n46 fill:#eaf6ec,stroke:#2e7d32
     subgraph n47["Auth Middleware"]
       n48["AuthMiddleware#10;«class»#10;Illustrative implementation#10;+authenticate(token): Principal"]
     end
   end
   subgraph panel_5["Fare Pricer — Code"]
-    n50[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+    n50[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
     style n50 fill:#eaf6ec,stroke:#2e7d32
     subgraph n51["Fare Pricer"]
       n52["FarePricer#10;«class»#10;Illustrative implementation#10;+quote(trip): Fare"]
@@ -84,9 +84,9 @@ flowchart LR
   end
   subgraph panel_6["Matching Engine — Code"]
     n54["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n55(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n55(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n55 fill:#fff3e6,stroke:#e65100
-    n56[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+    n56[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
     style n56 fill:#eaf6ec,stroke:#2e7d32
     n57["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
     style n57 fill:#f5eafa,stroke:#7b1fa2
@@ -96,7 +96,7 @@ flowchart LR
   end
   subgraph panel_7["Trip Controller — Code"]
     n61["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n62(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+    n62(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
     style n62 fill:#fff3e6,stroke:#e65100
     subgraph n63["Trip Controller"]
       n64["TripController#10;«class»#10;Illustrative implementation#10;+requestTrip(request): TripId"]
@@ -147,4 +147,4 @@ flowchart LR
   n59 -->|"Fetches road routes #91;HTTPS#93;"| n54
   n64 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n62
   n64 -->|"Charges completed trips #91;HTTPS#93;"| n61
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

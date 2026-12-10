@@ -4,11 +4,11 @@ title: "Dispatch Service — Component"
 %% Architecture Suite schema 3.0; portable layout is independent of ELK
 flowchart LR
   n0["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-  n1(["Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
+  n1(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
   style n1 fill:#fff3e6,stroke:#e65100
-  n2[("Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
+  n2[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
   style n2 fill:#eaf6ec,stroke:#2e7d32
-  n3[("Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
+  n3[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
   style n3 fill:#eaf6ec,stroke:#2e7d32
   n4["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
   style n4 fill:#f5eafa,stroke:#7b1fa2
@@ -22,4 +22,4 @@ flowchart LR
   n6 -->|"Fetches road routes #91;HTTPS#93;"| n0
   n7 -->|"Records quoted fare and assignment #91;Spanner API#93;"| n2
   n6 -->|"Publishes driver assignments #91;Pub/Sub#93;"| n1
-  notation_key["Name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]

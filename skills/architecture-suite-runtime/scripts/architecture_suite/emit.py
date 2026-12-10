@@ -11,11 +11,19 @@ import zipfile
 from .aws import ASSETS, icon_bytes
 from .safety import safe_text
 from .scene import Scene, text_top
-from .style import CYLINDER_CAP, INK, TextLine, box_style, claim_cue, instances_text
+from .style import (
+    CYLINDER_CAP,
+    INK,
+    TextLine,
+    box_style,
+    claim_cue,
+    instances_text,
+    service_caption,
+)
 
 KEY = (
     "Notation key",
-    "Name · «type» · technology · responsibility",
+    "Service under its icon · name · «type» · technology · responsibility",
     "Enclosing frame = named scope or deployment boundary",
     "Arrow = directed dependency; label states its purpose",
 )
@@ -227,6 +235,9 @@ def _box_object(box, evidence) -> tuple[dict, str]:
         "c4Technology": _data(element.get("technology", "")),
         "c4Description": _data(element.get("description", "")),
     }
+    caption = service_caption(element) if box.role != "frame" else ""
+    if caption:
+        attributes["c4Service"] = _data(caption)
     if ident and element.get("type") != "group":
         attributes["c4Id"] = ident
     attributes |= _claim_attributes(element, evidence)
@@ -240,7 +251,8 @@ def _box_object(box, evidence) -> tuple[dict, str]:
         stereotype = f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else "")
         members = element.get("members", [])
         template = (
-            _div("%c4Name%", 15)
+            (_div("%c4Service%", 12) if caption else "")
+            + _div("%c4Name%", 15)
             + _div(html.escape(stereotype), 12)
             + _div("%c4Technology%", 12)
             + _div("%c4Description%", 13)
@@ -867,6 +879,7 @@ def render_scene_vsdx(
                 evidence,
                 C4Name=element.get("name", ""),
                 C4Type=_c4_type(box) or "",
+                CloudService="" if box.role == "frame" else service_caption(element),
                 # An instance card's id is the instance's; ElementId is the element's.
                 ElementId=""
                 if element.get("type") == "group"

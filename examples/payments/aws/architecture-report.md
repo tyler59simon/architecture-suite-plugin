@@ -45,15 +45,15 @@ Illustrative owned services running on AWS
           "elements": [
             "containers-r6"
           ],
-          "value": 2080
+          "value": 2120
         }
       ],
       "crossings": 3,
       "bends": 50,
-      "detour_excess_max": 2080,
-      "label_reach_max": 646,
-      "aspect_ratio": 1.226,
-      "score": 451.22588373919876,
+      "detour_excess_max": 2120,
+      "label_reach_max": 648,
+      "aspect_ratio": 1.178,
+      "score": 451.1778824415976,
       "advisories": []
     },
     "03-components/component-card-vault": {
@@ -62,9 +62,9 @@ Illustrative owned services running on AWS
       "crossings": 0,
       "bends": 2,
       "detour_excess_max": 0,
-      "label_reach_max": 118,
-      "aspect_ratio": 1.65,
-      "score": 7.65016146393972,
+      "label_reach_max": 117,
+      "aspect_ratio": 1.685,
+      "score": 7.685284640171858,
       "advisories": []
     },
     "03-components/component-fraud-scoring": {
@@ -74,8 +74,8 @@ Illustrative owned services running on AWS
       "bends": 4,
       "detour_excess_max": 78,
       "label_reach_max": 114,
-      "aspect_ratio": 1.209,
-      "score": 113.20911722141824,
+      "aspect_ratio": 1.226,
+      "score": 113.2259927797834,
       "advisories": []
     },
     "03-components/component-ledger-service": {
@@ -85,8 +85,8 @@ Illustrative owned services running on AWS
       "bends": 4,
       "detour_excess_max": 0,
       "label_reach_max": 116,
-      "aspect_ratio": 1.399,
-      "score": 113.39933365064255,
+      "aspect_ratio": 1.434,
+      "score": 113.43360304616849,
       "advisories": []
     },
     "03-components/component-payment-orchestrator": {
@@ -96,8 +96,8 @@ Illustrative owned services running on AWS
       "bends": 14,
       "detour_excess_max": 592,
       "label_reach_max": 116,
-      "aspect_ratio": 1.075,
-      "score": 43.07467948717949,
+      "aspect_ratio": 1.05,
+      "score": 43.050438596491226,
       "advisories": []
     },
     "03-components/component-payments-api": {
@@ -107,8 +107,8 @@ Illustrative owned services running on AWS
       "bends": 14,
       "detour_excess_max": 0,
       "label_reach_max": 236,
-      "aspect_ratio": 2.348,
-      "score": 44.34788879096226,
+      "aspect_ratio": 2.269,
+      "score": 44.269340974212035,
       "advisories": []
     },
     "04-code/code-3ds-handler": {
@@ -250,8 +250,8 @@ Illustrative owned services running on AWS
       "bends": 50,
       "detour_excess_max": 939,
       "label_reach_max": 492,
-      "aspect_ratio": 1.107,
-      "score": 451.10728887635696,
+      "aspect_ratio": 1.153,
+      "score": 451.15296771464824,
       "advisories": []
     },
     "05-overview/overview-hierarchy": {
@@ -261,8 +261,8 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 10.476,
-      "score": 10.475757575757576,
+      "aspect_ratio": 10.748,
+      "score": 10.748484848484848,
       "advisories": [
         "Dense view; split by scope or use small-multiples",
         "Long page; consider a different direction"
@@ -275,34 +275,83 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 188,
-      "aspect_ratio": 1.48,
-      "score": 1.48,
+      "aspect_ratio": 1.451,
+      "score": 1.4509803921568627,
       "advisories": []
     },
     "06-deployment-production/deployment-production": {
       "findings": [],
       "warnings": [
         {
-          "code": "readability-long-detour",
+          "code": "readability-label-reach",
           "elements": [
-            "production-d13"
+            "production-d1"
           ],
-          "value": 6123
+          "value": 1428
         },
         {
           "code": "readability-long-detour",
           "elements": [
+            "production-d13"
+          ],
+          "value": 5046
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d13"
+          ],
+          "value": 1786
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
             "production-d14"
           ],
-          "value": 1682
+          "value": 1638
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d17"
+          ],
+          "value": 1043
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d25"
+          ],
+          "value": 1450
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d27"
+          ],
+          "value": 1453
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d28"
+          ],
+          "value": 1076
+        },
+        {
+          "code": "readability-label-reach",
+          "elements": [
+            "production-d30"
+          ],
+          "value": 1090
         }
       ],
-      "crossings": 19,
+      "crossings": 20,
       "bends": 108,
-      "detour_excess_max": 6123,
-      "label_reach_max": 464,
-      "aspect_ratio": 3.941,
-      "score": 2227.940633184763,
+      "detour_excess_max": 5046,
+      "label_reach_max": 1786,
+      "aspect_ratio": 2.691,
+      "score": 2326.690563027126,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

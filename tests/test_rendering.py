@@ -10,6 +10,7 @@ from architecture_suite.scene import build_view_scene_elk
 from architecture_suite import emit
 from drawio_cells import drawio_cells, label_text, unresolved
 from architecture_suite.emit import render_scene_drawio, render_scene_svg
+from architecture_suite.aws import service_label
 from architecture_suite.layout_host import layout_graph
 from architecture_suite.overview_layout import (
     build_cloud_scene,
@@ -31,6 +32,7 @@ from architecture_suite.style import (
     box_style,
     element_label,
     line_height,
+    service_caption,
     text_width,
     wrap_to_width,
 )
@@ -805,3 +807,34 @@ def test_eligible_trials_are_ranked_not_taken_in_order():
 
 def test_a_trial_must_improve_something():
     assert _pick((0, 0, 1, 1, 50), (0, 0, 1, 1, 10)) == (0, 0, 1, 1, 50)
+
+
+def test_service_caption_names_the_product_under_the_icon():
+    """Every provider icon is captioned with its product name (Microsoft's icon terms ask
+    for it on Azure; the suite does it for every cloud), once, before the element name."""
+    def label(**extra):
+        return element_label({"name": "Store", "type": "container", **extra})
+
+    for service, caption in (
+        ("Amazon-Aurora", "Amazon Aurora"),
+        ("Res_Elastic-Load-Balancing_Application-Load-Balancer_48",
+         "Elastic Load Balancing Application Load Balancer"),
+        ("GCP-Cloud-SQL", "Cloud SQL"),
+        ("Azure-Cosmos-DB", "Azure Cosmos DB"),
+    ):
+        assert service_label(service) == caption
+        lines = label(cloud={"service": service}).lines
+        top = [ln.text for ln in lines[: [ln.text for ln in lines].index("Store")]]
+        assert " ".join(top) == caption and {ln.font for ln in lines[: len(top)]} == {12}
+    assert service_label("Unknown-Service_32") == "Unknown Service"
+    # No caption without a service, or when the name or technology already says it.
+    assert label().lines[0].text == "Store"
+    assert service_caption({"name": "Amazon Aurora cluster", "cloud": {"service": "Amazon-Aurora"}}) == ""
+    assert service_caption(
+        {"name": "Ledger", "technology": "amazon aurora", "cloud": {"service": "Amazon-Aurora"}}
+    ) == ""
+    # A missing optional icon keeps its caption, as the text formats print it too.
+    missing = label(cloud={"service": "GCP-Cloud-SQL", "icon": False})
+    assert missing.icon is None and missing.lines[0].text == "Cloud SQL"
+    # Code boxes draw no icon by default, so no caption either.
+    assert service_caption({"name": "T", "type": "code", "cloud": {"service": "AWS-Lambda"}}) == ""

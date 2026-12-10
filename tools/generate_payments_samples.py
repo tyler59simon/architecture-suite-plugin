@@ -16,7 +16,7 @@ rendered as a complete package:
   examples/payments/left-to-right/                 the AWS plan with --direction right
                                                    (levels 1-3, executive overview, deployment)
 
-Levels 1-4 are identical in both packages apart from cloud icons. The deployment uses
+Levels 1-4 are identical in both packages apart from cloud icons and the service names under them. The deployment uses
 schema 3.0 in full: a Production environment (two zones on AWS, regional on Google Cloud), with DNS, CDN, WAF and
 load-balancer infrastructure nodes and declared links, and a small DR environment.
 A Google Cloud file that is byte-identical to its AWS counterpart is not kept. Every fact here

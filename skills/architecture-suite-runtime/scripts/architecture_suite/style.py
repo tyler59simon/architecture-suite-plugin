@@ -6,7 +6,7 @@ from functools import lru_cache
 import math
 import unicodedata
 from PIL import ImageFont
-from .aws import ASSETS, icon_available
+from .aws import ASSETS, icon_available, service_label
 from .safety import safe_text
 
 INK = "#172b4d"
@@ -238,6 +238,24 @@ def claim_cue(status: str | None) -> str:
     return CLAIM_CUES.get(status, "")
 
 
+def _icon_service(element: dict, code_icons: bool = False) -> str | None:
+    """The catalogue key whose icon a box draws; code elements only with code_icons."""
+    if element.get("type") == "code" and not code_icons:
+        return None
+    return element.get("cloud", {}).get("service")
+
+
+def service_caption(element: dict, *, code_icons: bool = False) -> str:
+    """The product name printed under a provider icon, as Microsoft's icon terms ask for Azure
+    and the suite does for every cloud; empty when the name or technology already says it."""
+    service = _icon_service(element, code_icons)
+    if not service:
+        return ""
+    caption = service_label(service)
+    said = (element.get("name", ""), element.get("technology", ""))
+    return "" if any(caption.casefold() in text.casefold() for text in said) else caption
+
+
 def element_label(
     element: dict, *, compact: bool = False, code_icons: bool = False
 ) -> Label:
@@ -245,6 +263,7 @@ def element_label(
     lines = [
         TextLine(t, size)
         for text, size in (
+            (service_caption(element, code_icons=code_icons), 12),
             (element["name"], 15),
             (f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else ""), 12),
             (element.get("technology", ""), 12),
@@ -259,11 +278,7 @@ def element_label(
             for member in element.get("members", [])
             for t in wrap_to_width(member, 240, 12)
         )
-    service = (
-        element.get("cloud", {}).get("service")
-        if element.get("type") != "code" or code_icons
-        else None
-    )
+    service = _icon_service(element, code_icons)
     # Optional GCP icons may not be installed, and a forced icon style may lack artwork
     # ("icon": false); the element then renders without one but keeps its service.
     show = element.get("cloud", {}).get("icon", True)
