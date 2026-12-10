@@ -1,5 +1,7 @@
 """Azure repository signals (AZ-SIGNALS): declarations, SDK use and service endpoints."""
 
+import time
+
 import pytest
 
 from architecture_suite.analyzer import analyze_repository
@@ -75,6 +77,41 @@ def test_endpoints_are_their_own_kind():
     assert found(files) == [
         ("settings.py", 1, "Azure-Key-Vaults", "endpoint"),
         ("settings.py", 2, "Azure-SQL-Database", "endpoint"),
+    ]
+
+
+def test_endpoint_suffix_must_end_the_hostname():
+    files = {"a.py": "URL = 'https://example.vault.azure.net.example.org/'\n"}
+    assert found(files) == []
+
+
+def test_long_values_scan_in_linear_time():
+    # Each endpoint pattern used to retry from every character of a long run (quadratic:
+    # 40,000 characters took over 30 s), outside the scan's --timeout.
+    start = time.perf_counter()
+    assert found({"bundle.json": "x" * 1_000_000 + "\n" + "a." * 200_000}) == []
+    assert time.perf_counter() - start < 5
+
+
+def test_commented_out_bicep_resource_is_not_a_declaration():
+    files = {
+        "main.bicep": "// resource old 'Microsoft.KeyVault/vaults@2023-07-01' = {\n"
+        "@description('payments')\n"
+        "  resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {\n"
+    }
+    assert found(files) == [("main.bicep", 3, "Azure-Key-Vaults", "infrastructure")]
+
+
+def test_same_line_declarations_get_distinct_names(tmp_path):
+    (tmp_path / "azuredeploy.json").write_text(
+        '{"resources":[{"type":"Microsoft.Storage/storageAccounts","name":"a"},'
+        '{"type":"Microsoft.Storage/storageAccounts","name":"b"}]}\n'
+    )
+    model, _ = analyze_repository(tmp_path, cloud_profile="azure", profile="container")
+    names = sorted(e["name"] for e in model["elements"] if e.get("cloud"))
+    assert names == [
+        "Azure resource azuredeploy.json line 1 Azure-Storage-Accounts",
+        "Azure resource azuredeploy.json line 1 Azure-Storage-Accounts #2",
     ]
 
 

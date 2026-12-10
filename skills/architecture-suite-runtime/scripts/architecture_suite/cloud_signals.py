@@ -154,9 +154,17 @@ def detect_gcp(files: dict[str, str]) -> list[dict]:
     return signals_in(files, GCP_PATTERNS, "gcp")
 
 
+def _host(suffix: str) -> str:
+    """A hostname ending in `suffix`. A match starts only where a DNS label starts, and the
+    label is at most 63 characters, so a long run of word characters costs linear time. The
+    suffix must end the hostname (`x.vault.azure.net.example.org` is not Key Vault)."""
+    return rf"(?<![\w-])[\w-]{{1,63}}\.{suffix}(?![\w-]|\.[\w-])"
+
+
 # Service label -> (Terraform resource types, ARM and Bicep resource types, SDK pattern,
 # endpoint pattern). Declarations are Terraform `resource "azurerm_x" "y"`, ARM
-# `"type": "Microsoft.X/y"` and Bicep `resource y 'Microsoft.X/y@version'`; child types
+# `"type": "Microsoft.X/y"` and Bicep `resource y 'Microsoft.X/y@version'` at the start of
+# a line (so a `//` comment does not count); child types
 # (`Microsoft.Storage/storageAccounts/blobServices`), Bicep `existing` resources and
 # references (`azurerm_storage_account.x.id`) do not count. SDK patterns cover the Python,
 # .NET, Java, JavaScript and Go client libraries. `*.servicebus.windows.net` is shared by
@@ -166,7 +174,8 @@ AZURE_SERVICES = {
         ["azurerm_storage_account"],
         ["Microsoft.Storage/storageAccounts"],
         r"azure\.storage\.(?:blob|queue|file)|@azure/storage-(?:blob|queue|file)|sdk/storage/az(?:blob|queue|file|datalake)",
-        r"[\w-]+\.(?:blob|queue|file|dfs|table)\.core\.windows\.net\b|DefaultEndpointsProtocol=https?;AccountName=",
+        _host(r"(?:blob|queue|file|dfs|table)\.core\.windows\.net")
+        + r"|DefaultEndpointsProtocol=https?;AccountName=",
     ),
     "Service Bus": (
         ["azurerm_servicebus_namespace", "azurerm_servicebus_queue", "azurerm_servicebus_topic"],
@@ -184,13 +193,13 @@ AZURE_SERVICES = {
         ["azurerm_cosmosdb_account"],
         ["Microsoft.DocumentDB/databaseAccounts"],
         r"azure\.cosmos|@azure/cosmos|sdk/data/azcosmos",
-        r"[\w-]+\.documents\.azure\.com\b",
+        _host(r"documents\.azure\.com"),
     ),
     "Key Vault": (
         ["azurerm_key_vault"],
         ["Microsoft.KeyVault/vaults"],
         r"azure\.(?:security\.)?keyvault|@azure/keyvault-|sdk/security/keyvault/",
-        r"[\w-]+\.vault\.azure\.net\b",
+        _host(r"vault\.azure\.net"),
     ),
     "Function Apps": (["azurerm_linux_function_app", "azurerm_windows_function_app"], [], None, None),
     "App Services": (
@@ -210,19 +219,19 @@ AZURE_SERVICES = {
         ["azurerm_mssql_database"],
         ["Microsoft.Sql/servers/databases"],
         None,
-        r"[\w-]+\.database\.windows\.net\b",
+        _host(r"database\.windows\.net"),
     ),
     "Azure Cache for Redis": (
         ["azurerm_redis_cache"],
         ["Microsoft.Cache/redis"],
         None,
-        r"[\w-]+\.redis\.cache\.windows\.net\b",
+        _host(r"redis\.cache\.windows\.net"),
     ),
     "Azure Database for PostgreSQL": (
         ["azurerm_postgresql_flexible_server"],
         ["Microsoft.DBforPostgreSQL/flexibleServers"],
         None,
-        r"[\w-]+\.postgres\.database\.azure\.com\b",
+        _host(r"postgres\.database\.azure\.com"),
     ),
     "Virtual Machine": (
         ["azurerm_linux_virtual_machine", "azurerm_windows_virtual_machine"],
@@ -239,7 +248,7 @@ def _azure_declaration(terraform: list[str], resource_types: list[str]) -> re.Pa
         types = "|".join(re.escape(t) for t in resource_types)
         pattern += (
             rf"|\"type\"\s*:\s*\"(?i:{types})\""
-            rf"|\bresource\s+\w+\s+'(?i:{types})@[^']*'(?!\s+existing\b)"
+            rf"|(?m:^)[ \t]*resource\s+\w+\s+'(?i:{types})@[^']*'(?!\s+existing\b)"
         )
     return re.compile(pattern)
 

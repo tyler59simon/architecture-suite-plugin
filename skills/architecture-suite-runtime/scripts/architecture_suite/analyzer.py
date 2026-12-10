@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import ast
+from collections import Counter
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
@@ -509,6 +510,7 @@ def draft_plan(
         label = provider_label(provider)
         field = provider + "_service"
         detect = {"aws": detect_aws, "gcp": detect_gcp, "azure": detect_azure}[provider]
+        seen = Counter()
         for signal in detect(files):
             reference = f"{signal['reference']}:{signal['line']}"
             if signal["kind"] == "sdk":
@@ -521,6 +523,10 @@ def draft_plan(
                 )
             else:
                 resource_name = f"{label} resource {signal['reference']} line {signal['line']} {signal['service']}"
+                # A minified template can declare two resources of one service on one line.
+                seen[resource_name] += 1
+                if seen[resource_name] > 1:
+                    resource_name += f" #{seen[resource_name]}"
                 plan["containers"].append(
                     {
                         "name": resource_name,
