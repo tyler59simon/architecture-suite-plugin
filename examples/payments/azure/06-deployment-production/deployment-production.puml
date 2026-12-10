@@ -5,37 +5,38 @@ title PayStream — Production deployment (Azure)
 LAYOUT_LEFT_RIGHT()
 Deployment_Node(n0, "Microsoft Azure", "cloud") {
   Deployment_Node(n1, "PayStream production subscription", "subscription") {
-    Node(n2, "Azure DNS", "dns", "DNS Zones")
-    Node(n3, "Front Door", "cdn", "Front Door and CDN Profiles")
-    Node(n4, "Front Door WAF", "waf", "Web Application Firewall Policies (WAF)")
-    Container(n5, "Merchant Dashboard", "React single-page app, Static Apps", "Payments, refunds, disputes and payouts for merchants")
-    Deployment_Node(n6, "rg-paystream-prod", "resource-group") {
+    Deployment_Node(n2, "rg-paystream-prod", "resource-group") {
+      Node(n3, "Azure DNS", "dns", "DNS Zones")
+      Node(n4, "Front Door", "cdn", "Front Door and CDN Profiles")
+      Node(n5, "Front Door WAF", "waf", "Web Application Firewall Policies (WAF)")
+      Container(n6, "Merchant Dashboard", "React single-page app, Static Apps", "Payments, refunds, disputes and payouts for merchants")
       Deployment_Node(n7, "northeurope", "region") {
         Container(n8, "Fraud Scoring", "Python ML model, Azure Machine Learning", "Scores each payment for fraud risk before authorization")
-        ContainerDb(n9, "Ledger Store", "Distributed SQL, Azure Cosmos DB", "Strongly consistent journal and balance records")
-        ContainerQueue(n10, "Payment Event Stream", "Event bus, Event Grid Topics", "Ordered payment lifecycle events")
-        ContainerDb(n11, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
-        ContainerDb(n12, "Settlement Archive", "Object storage, Storage Accounts", "Raw acquirer settlement files")
-        Container(n13, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
-        ContainerDb(n14, "Vault Key Store", "Managed KMS, Key Vaults", "Key-encryption keys for the card vault")
-        Container(n15, "Webhook Dispatcher", "Node.js, Function Apps", "Signs and delivers payment events to merchants, with retries")
-        Deployment_Node(n16, "payments-vnet", "vnet") {
-          Node(n17, "Application Gateway", "load-balancer", "Application Gateways")
-          Deployment_Node(n18, "app-subnet", "subnet") {
-            Deployment_Node(n19, "zone 1", "availability-zone") {
-              Container(n20, "Ledger Service", "Kotlin, Container Apps Environments", "Double-entry ledger of balances, fees and payouts")
-              Container(n21, "Payments API", "Go, Container Apps Environments", "Public REST API for payment intents, captures and refunds")
-              Deployment_Node(n22, "orchestrator-cluster (zone 1 pool)", "cluster") {
-                Container(n23, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
+        ContainerDb(n9, "Idempotency Cache", "Redis, Azure Managed Redis", "Short-lived idempotency keys and responses")
+        ContainerDb(n10, "Ledger Store", "Distributed SQL, SQL Database", "Strongly consistent journal and balance records")
+        ContainerQueue(n11, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
+        ContainerDb(n12, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
+        ContainerDb(n13, "Settlement Archive", "Object storage, Storage Accounts", "Raw acquirer settlement files")
+        Container(n14, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
+        ContainerDb(n15, "Vault Key Store", "Managed KMS, Key Vaults", "Key-encryption keys for the card vault")
+        Container(n16, "Webhook Dispatcher", "Node.js, Function Apps", "Signs and delivers payment events to merchants, with retries")
+        Deployment_Node(n17, "payments-vnet", "vnet") {
+          Node(n18, "Application Gateway", "load-balancer", "Application Gateways")
+          Deployment_Node(n19, "aks-subnet", "subnet") {
+            Deployment_Node(n20, "zone 1", "availability-zone") {
+              Deployment_Node(n21, "orchestrator-cluster (zone 1 pool)", "cluster") {
+                Container(n22, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
               }
             }
-            Deployment_Node(n24, "zone 2", "availability-zone") {
-              Container(n25, "Ledger Service", "Kotlin, Container Apps Environments", "Double-entry ledger of balances, fees and payouts")
-              Container(n26, "Payments API", "Go, Container Apps Environments", "Public REST API for payment intents, captures and refunds")
-              Deployment_Node(n27, "orchestrator-cluster (zone 2 pool)", "cluster") {
-                Container(n28, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
+            Deployment_Node(n23, "zone 2", "availability-zone") {
+              Deployment_Node(n24, "orchestrator-cluster (zone 2 pool)", "cluster") {
+                Container(n25, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
               }
             }
+          }
+          Deployment_Node(n26, "apps-subnet (Container Apps)", "subnet") {
+            Container(n27, "Ledger Service", "Kotlin, Container Apps Environments", "Double-entry ledger of balances, fees and payouts")
+            Container(n28, "Payments API", "Go, Container Apps Environments", "Public REST API for payment intents, captures and refunds")
           }
           Deployment_Node(n29, "cde-subnet (cardholder data)", "subnet") {
             Deployment_Node(n30, "zone 1", "availability-zone") {
@@ -45,14 +46,12 @@ Deployment_Node(n0, "Microsoft Azure", "cloud") {
               Container(n33, "Card Vault", "Rust, Kubernetes Services", "Tokenizes card numbers inside the cardholder data environment")
             }
           }
-          Deployment_Node(n34, "data-subnet", "subnet") {
+          Deployment_Node(n34, "postgres-subnet (delegated)", "subnet") {
             Deployment_Node(n35, "zone 1", "availability-zone") {
-              ContainerDb(n36, "Idempotency Cache", "Redis, Cache Redis", "Short-lived idempotency keys and responses")
-              ContainerDb(n37, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
+              ContainerDb(n36, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
             }
-            Deployment_Node(n38, "zone 2", "availability-zone") {
-              ContainerDb(n39, "Idempotency Cache", "Redis, Cache Redis", "Short-lived idempotency keys and responses")
-              ContainerDb(n40, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
+            Deployment_Node(n37, "zone 2", "availability-zone") {
+              ContainerDb(n38, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
             }
           }
         }
@@ -60,45 +59,38 @@ Deployment_Node(n0, "Microsoft Azure", "cloud") {
     }
   }
 }
-Deployment_Node(n41, "Shopper browser", "device") {
-  Deployment_Node(n42, "Web browser", "execution-environment") {
-    Container(n43, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
+Deployment_Node(n39, "Shopper browser", "device") {
+  Deployment_Node(n40, "Web browser", "execution-environment") {
+    Container(n41, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
   }
 }
-Rel(n35, n38, "Managed replication to the zone 2 standbys [PostgreSQL\nzone-redundant HA, Redis replication]")
-Rel(n3, n4, "Forwards API traffic [HTTPS]")
-Rel(n3, n5, "Serves the dashboard app [HTTPS]")
-Rel(n4, n17, "Passes allowed requests [HTTPS]")
-Rel(n20, n9, "Posts double-entry journal entries [SQL]")
-Rel(n20, n11, "Streams journal entries [batch export]")
-Rel(n25, n9, "Posts double-entry journal entries [SQL]")
-Rel(n25, n11, "Streams journal entries [batch export]")
-Rel(n5, n3, "Lists payments and issues refunds through the API\n[HTTPS]")
-Rel(n10, n20, "Delivers captured, refunded and fee events [events]")
-Rel(n10, n25, "Delivers captured, refunded and fee events [events]")
-Rel(n17, n31, "Forwards tokenization requests [HTTPS]")
-Rel(n10, n15, "Delivers merchant-facing events [events]")
-Rel(n23, n31, "Detokenizes the card for the network request [mTLS]")
-Rel(n23, n8, "Requests a fraud score [gRPC]")
-Rel(n23, n10, "Publishes payment lifecycle events [events]")
-Rel(n28, n33, "Detokenizes the card for the network request [mTLS]")
-Rel(n28, n8, "Requests a fraud score [gRPC]")
-Rel(n28, n10, "Publishes payment lifecycle events [events]")
-Rel(n21, n36, "Stores request keys and responses [Redis]")
-Rel(n21, n23, "Starts authorization [gRPC]")
-Rel(n21, n37, "Looks up API keys; Persists payment intents [SQL]")
-Rel(n17, n33, "Forwards tokenization requests [HTTPS]")
-Rel(n26, n36, "Stores request keys and responses [Redis]")
-Rel(n26, n28, "Starts authorization [gRPC]")
-Rel(n26, n37, "Looks up API keys; Persists payment intents [SQL]")
-Rel(n13, n20, "Reconciles merchant balances [gRPC]")
-Rel(n13, n25, "Reconciles merchant balances [gRPC]")
-Rel(n13, n12, "Archives settlement files [object API]")
-Rel(n17, n21, "Forwards API requests [HTTPS]")
-Rel(n17, n26, "Forwards API requests [HTTPS]")
-Rel(n2, n3, "Resolves pay.paystream.example [DNS]")
-Rel(n31, n14, "Wraps and unwraps data keys [KMS API]")
-Rel(n33, n14, "Wraps and unwraps data keys [KMS API]")
-Rel(n43, n3, "Sends card data and payment confirmations [HTTPS]")
+Rel(n35, n37, "Managed replication to the zone 2 standby [PostgreSQL\nzone-redundant HA]")
+Rel(n4, n6, "Serves the dashboard app [HTTPS]")
+Rel(n5, n18, "Passes allowed requests [HTTPS]")
+Rel(n27, n10, "Posts double-entry journal entries [SQL]")
+Rel(n27, n12, "Streams journal entries [batch export]")
+Rel(n6, n4, "Lists payments and issues refunds through the API\n[HTTPS]")
+Rel(n11, n27, "Delivers captured, refunded and fee events [events]")
+Rel(n11, n16, "Delivers merchant-facing events [events]")
+Rel(n22, n31, "Detokenizes the card for the network request [mTLS]")
+Rel(n22, n8, "Requests a fraud score [gRPC]")
+Rel(n22, n11, "Publishes payment lifecycle events [events]")
+Rel(n18, n31, "Forwards tokenization requests [HTTPS]")
+Rel(n25, n33, "Detokenizes the card for the network request [mTLS]")
+Rel(n25, n8, "Requests a fraud score [gRPC]")
+Rel(n25, n11, "Publishes payment lifecycle events [events]")
+Rel(n28, n9, "Stores request keys and responses [Redis]")
+Rel(n28, n22, "Starts authorization [gRPC]")
+Rel(n28, n25, "Starts authorization [gRPC]")
+Rel(n28, n36, "Looks up API keys; Persists payment intents [SQL]")
+Rel(n14, n27, "Reconciles merchant balances [gRPC]")
+Rel(n14, n13, "Archives settlement files [object API]")
+Rel(n18, n33, "Forwards tokenization requests [HTTPS]")
+Rel(n18, n28, "Forwards API requests [HTTPS]")
+Rel(n3, n4, "Resolves pay.paystream.example [DNS]")
+Rel(n31, n15, "Wraps and unwraps data keys [KMS API]")
+Rel(n33, n15, "Wraps and unwraps data keys [KMS API]")
+Rel(n41, n4, "Sends card data and payment confirmations [HTTPS]")
+Rel(n4, n5, "Forwards API traffic [HTTPS]")
 SHOW_LEGEND()
 @enduml

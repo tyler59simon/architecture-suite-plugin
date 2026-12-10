@@ -140,22 +140,25 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
             assert s_groups == t_groups, (source, target)  # never across zones
     balancer = generator.EDGE[cloud]["load-balancer"][0]
     cdn = generator.EDGE[cloud]["cdn"][0]
-    # AWS and Azure run the API, the vault and the orchestrator once per zone; Google Cloud
-    # once per region.
-    copies = 1 if cloud == "gcp" else 2
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == copies
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == copies
+    # AWS runs the API, the vault and the orchestrator once per zone, Azure the vault and the
+    # orchestrator (the API is on a zone-redundant Container Apps environment), Google Cloud
+    # each once per region.
+    zones = 1 if cloud == "gcp" else 2
+    api = 2 if cloud == "aws" else 1
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == api
+    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == zones
     # Every orchestrator reaches the regional fraud scorer.
-    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == copies
+    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == zones
     if cloud in ("aws", "azure"):
-        # One writer per store: both zones' APIs use the primary in the first zone; the
-        # standby in the second takes no implied link, and a node link carries the replication.
+        # One writer per store: the APIs use the primary in the first zone; the standby in the
+        # second takes no implied link, and a node link carries the replication. On Azure only
+        # PostgreSQL works this way (Managed Redis is one regional instance).
         primary, standby_node = {
             "aws": ("data-subnet-a", "data-subnet-b"),
-            "azure": ("data-subnet-zone-1", "data-subnet-zone-2"),
+            "azure": ("postgres-subnet-zone-1", "postgres-subnet-zone-2"),
         }[cloud]
-        api_nodes = {"aws": ["app-subnet-a", "app-subnet-b"],
-                     "azure": ["app-subnet-zone-1", "app-subnet-zone-2"]}[cloud]
+        api_nodes = {"aws": ["app-subnet-a", "app-subnet-b"], "azure": ["apps-subnet"]}[cloud]
+        stores = generator.STORES if cloud == "aws" else ("Payments Database",)
         def placed(ref):
             return names[instances[ref]["element_id"]], instances[ref]["node_id"]
 
@@ -164,19 +167,19 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
             for r in deployment["relationships"]
             if r["environment"] == "production" and r.get("linked_relationship_id")
             and r["destination_id"] in instances
-            and names[instances[r["destination_id"]]["element_id"]] in generator.STORES
+            and names[instances[r["destination_id"]]["element_id"]] in stores
         )
         assert writes == sorted(
             (("Payments API", node), (store, primary))
-            for node in api_nodes for store in generator.STORES
+            for node in api_nodes for store in stores
         )
         standby = {i["id"] for i in instances.values()
-                   if names[i["element_id"]] in generator.STORES and i["node_id"] == standby_node}
-        assert len(standby) == 2
+                   if names[i["element_id"]] in stores and i["node_id"] == standby_node}
+        assert len(standby) == len(stores)
         assert not [r for r in deployment["relationships"]
                     if standby & {r["source_id"], r["destination_id"]}]
         node_links = [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
-                      if r["source_id"].startswith("data-subnet")]
+                      if r["source_id"] in (primary, standby_node)]
         assert node_links == [(primary, standby_node)]
     if cloud == "gcp":
         nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
@@ -206,13 +209,46 @@ def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
     if cloud == "azure":
         nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
         infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}
-        # Subnets span zones on Azure: each subnet holds zones 1 and 2.
-        zones = [n for n in nodes.values() if n["type"] == "availability-zone"]
-        assert len(zones) == 6
-        assert {nodes[z["parent_id"]]["type"] for z in zones} == {"subnet"}
-        # Front Door, its WAF policy and Azure DNS are global; the Application Gateway is in the VNet.
+        # Subnets span zones on Azure: the AKS, cardholder-data and PostgreSQL subnets each hold
+        # zones 1 and 2; the Container Apps subnet holds no zones.
+        held = {}
+        for node in nodes.values():
+            if node["type"] == "availability-zone":
+                held.setdefault(nodes[node["parent_id"]]["name"], []).append(node["name"])
+        assert held == {"aks-subnet": ["zone 1", "zone 2"],
+                        "cde-subnet (cardholder data)": ["zone 1", "zone 2"],
+                        "postgres-subnet (delegated)": ["zone 1", "zone 2"]}
+        placed = sorted((names[i["element_id"]], i["node_id"], tuple(i.get("deployment_groups", [])))
+                        for i in instances.values())
+        both = ("zone-1", "zone-2")
+        regional = [(e, "primary-region", both) for e in generator.REGIONAL]
+        assert placed == sorted([
+            ("Checkout Web SDK", "browser-runtime", ()),
+            ("Merchant Dashboard", "rg-paystream-prod", ()),
+            ("Payments API", "apps-subnet", both), ("Ledger Service", "apps-subnet", both),
+            ("Payment Orchestrator", "orchestrator-cluster-1", ("zone-1",)),
+            ("Payment Orchestrator", "orchestrator-cluster-2", ("zone-2",)),
+            ("Card Vault", "cde-subnet-zone-1", ("zone-1",)),
+            ("Card Vault", "cde-subnet-zone-2", ("zone-2",)),
+            ("Payments Database", "postgres-subnet-zone-1", both),
+            ("Payments Database", "postgres-subnet-zone-2", ()),
+            ("Idempotency Cache", "primary-region", both),
+            *regional,
+        ])
+        # Front Door, its WAF policy and the DNS zone are global resources in the resource
+        # group; the Application Gateway is in the VNet.
         for name in (cdn, generator.EDGE[cloud]["waf"][0], generator.EDGE[cloud]["dns"][0]):
-            assert nodes[infra[name]["parent_id"]]["type"] == "subscription", name
-        assert nodes[infra[balancer]["parent_id"]]["type"] == "vnet"
+            assert nodes[infra[name]["parent_id"]]["name"] == "rg-paystream-prod", name
+        assert nodes[infra[balancer]["parent_id"]]["name"] == "payments-vnet"
+        dr = {names[i["element_id"]]: i["node_id"] for i in deployment["instances"]
+              if i["environment"] == "dr"}
+        dr_nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "dr"}
+        assert dr == {"Payments API": "dr-apps-subnet", "Payments Database": "dr-postgres-subnet"}
+        assert [n["name"] for n in dr_nodes.values() if n["type"] == "region"] == ["westeurope"]
+    # Every cloud draws the whole ingress path: DNS, CDN, WAF, load balancer, then the API.
+    edge = [generator.EDGE[cloud][role][0] for role in ("dns", "cdn", "waf", "load-balancer")]
+    hops = {(s, t) for (s, _), (t, _), _ in links}
+    assert {(edge[0], edge[1]), (edge[1], edge[2]), (edge[2], edge[3]),
+            (edge[3], "Payments API")} <= hops
     # The merchant dashboard reaches the API through the CDN, WAF and load balancer.
     assert any(s == "Merchant Dashboard" and t == cdn for (s, _), (t, _), _ in links)

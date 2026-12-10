@@ -8,7 +8,7 @@ Container(n1, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted
 Container(n2, "Merchant Dashboard", "React single-page app, Static Apps", "Payments, refunds, disputes and payouts for merchants")
 Container(n3, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
 ContainerDb(n4, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
-ContainerDb(n5, "Idempotency Cache", "Redis, Cache Redis", "Short-lived idempotency keys and responses")
+ContainerDb(n5, "Idempotency Cache", "Redis, Azure Managed Redis", "Short-lived idempotency keys and responses")
 Container_Boundary(n6, "Payments API") {
   Component(n7, "Merchant Authenticator", "Go", "Validates secret API keys and scopes")
   Component(n8, "Idempotency Guard", "Go", "Makes retried requests return the original result")

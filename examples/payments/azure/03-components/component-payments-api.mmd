@@ -9,7 +9,7 @@ flowchart LR
   n3["Kubernetes Services#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
   n4[("Azure Database PostgreSQL Server#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
   style n4 fill:#eaf6ec,stroke:#2e7d32
-  n5[("Cache Redis#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
+  n5[("Azure Managed Redis#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
   style n5 fill:#eaf6ec,stroke:#2e7d32
   subgraph n6["Payments API"]
     n7["Merchant Authenticator#10;«component»#10;Go#10;Validates secret API keys and scopes"]

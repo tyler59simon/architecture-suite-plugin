@@ -165,8 +165,9 @@ deployment:
       - name: Cloud VPN gateway
         role: vpn-gateway
         gcp_service: Cloud VPN
-      - name: Internal load balancer
+      - name: Internal Application Load Balancer
         role: load-balancer
+        technology: Serverless NEG, HTTP/2
         gcp_service: Cloud Load Balancing
   placements:
   - element: Course Web App
@@ -211,15 +212,16 @@ deployment:
     description: Site-to-site tunnels
     technology: IPsec
   - from: Cloud VPN gateway
-    to: Internal load balancer
+    to: Internal Application Load Balancer
     description: Forwards recommendation requests
     technology: gRPC
-  - from: Internal load balancer
+  - from: Internal Application Load Balancer
     to: Recommendation Service
-    description: Forwards recommendation requests
+    description: Forwards recommendation requests through a serverless NEG
     technology: gRPC
   - from: Cloud VPN gateway
     to: Activity Events
-    description: Forwards activity events over Private Service Connect
+    description: Forwards activity events to the Private Service Connect endpoint
+      for Google APIs
     technology: Pub/Sub API
 ```

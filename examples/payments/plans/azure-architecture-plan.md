@@ -240,17 +240,17 @@ containers:
   description: Strongly consistent journal and balance records
   technology: Distributed SQL
   evidence: fictional brief
-  azure_service: Azure Cosmos DB
+  azure_service: Azure SQL Database
 - name: Idempotency Cache
   description: Short-lived idempotency keys and responses
   technology: Redis
   evidence: fictional brief
-  azure_service: Azure Cache for Redis
+  azure_service: Azure Managed Redis
 - name: Payment Event Stream
   description: Ordered payment lifecycle events
   technology: Event bus
   evidence: fictional brief
-  azure_service: Event Grid Topics
+  azure_service: Service Bus
 - name: Vault Key Store
   description: Key-encryption keys for the card vault
   technology: Managed KMS
@@ -444,20 +444,20 @@ deployment:
       name: PayStream production subscription
       type: subscription
       provider: azure
-      infrastructure:
-      - name: Azure DNS
-        role: dns
-        azure_service: Azure DNS
-      - name: Front Door
-        role: cdn
-        azure_service: Azure Front Door
-      - name: Front Door WAF
-        role: waf
-        azure_service: Web Application Firewall Policies(WAF)
       children:
       - id: rg-paystream-prod
         name: rg-paystream-prod
         type: resource-group
+        infrastructure:
+        - name: Azure DNS
+          role: dns
+          azure_service: Azure DNS
+        - name: Front Door
+          role: cdn
+          azure_service: Azure Front Door
+        - name: Front Door WAF
+          role: waf
+          azure_service: Web Application Firewall Policies(WAF)
         children:
         - id: primary-region
           name: northeurope
@@ -471,18 +471,21 @@ deployment:
               role: load-balancer
               azure_service: Application Gateways
             children:
-            - id: app-subnet
-              name: app-subnet
+            - id: apps-subnet
+              name: apps-subnet (Container Apps)
+              type: subnet
+            - id: aks-subnet
+              name: aks-subnet
               type: subnet
               children:
-              - id: app-subnet-zone-1
+              - id: aks-subnet-zone-1
                 name: zone 1
                 type: availability-zone
                 children:
                 - id: orchestrator-cluster-1
                   name: orchestrator-cluster (zone 1 pool)
                   type: cluster
-              - id: app-subnet-zone-2
+              - id: aks-subnet-zone-2
                 name: zone 2
                 type: availability-zone
                 children:
@@ -501,15 +504,15 @@ deployment:
                 name: zone 2
                 type: availability-zone
                 children: []
-            - id: data-subnet
-              name: data-subnet
+            - id: postgres-subnet
+              name: postgres-subnet (delegated)
               type: subnet
               children:
-              - id: data-subnet-zone-1
+              - id: postgres-subnet-zone-1
                 name: zone 1
                 type: availability-zone
                 children: []
-              - id: data-subnet-zone-2
+              - id: postgres-subnet-zone-2
                 name: zone 2
                 type: availability-zone
                 children: []
@@ -524,53 +527,45 @@ deployment:
     - element: Checkout Web SDK
       node: browser-runtime
     - element: Merchant Dashboard
-      node: paystream-prod
-    - element: Payments API
-      node: app-subnet-zone-1
-      groups:
-      - zone-1
+      node: rg-paystream-prod
     - element: Payment Orchestrator
       node: orchestrator-cluster-1
-      groups:
-      - zone-1
-    - element: Ledger Service
-      node: app-subnet-zone-1
       groups:
       - zone-1
     - element: Card Vault
       node: cde-subnet-zone-1
       groups:
       - zone-1
-    - element: Payments API
-      node: app-subnet-zone-2
-      groups:
-      - zone-2
     - element: Payment Orchestrator
       node: orchestrator-cluster-2
-      groups:
-      - zone-2
-    - element: Ledger Service
-      node: app-subnet-zone-2
       groups:
       - zone-2
     - element: Card Vault
       node: cde-subnet-zone-2
       groups:
       - zone-2
-    - element: Payments Database
-      node: data-subnet-zone-1
+    - element: Payments API
+      node: apps-subnet
       groups:
       - zone-1
       - zone-2
-    - element: Idempotency Cache
-      node: data-subnet-zone-1
+    - element: Ledger Service
+      node: apps-subnet
       groups:
       - zone-1
       - zone-2
     - element: Payments Database
-      node: data-subnet-zone-2
+      node: postgres-subnet-zone-1
+      groups:
+      - zone-1
+      - zone-2
+    - element: Payments Database
+      node: postgres-subnet-zone-2
     - element: Idempotency Cache
-      node: data-subnet-zone-2
+      node: primary-region
+      groups:
+      - zone-1
+      - zone-2
     - element: Fraud Scoring
       node: primary-region
       groups:
@@ -644,10 +639,10 @@ deployment:
       to: Card Vault
       description: Forwards tokenization requests
       technology: HTTPS
-    - from: data-subnet-zone-1
-      to: data-subnet-zone-2
-      description: Managed replication to the zone 2 standbys
-      technology: PostgreSQL zone-redundant HA, Redis replication
+    - from: postgres-subnet-zone-1
+      to: postgres-subnet-zone-2
+      description: Managed replication to the zone 2 standby
+      technology: PostgreSQL zone-redundant HA
   - name: DR
     id: dr
     nodes:
@@ -668,15 +663,15 @@ deployment:
             name: dr-vnet
             type: vnet
             children:
-            - id: dr-app-subnet
-              name: dr-app-subnet
+            - id: dr-apps-subnet
+              name: dr-apps-subnet (Container Apps)
               type: subnet
-            - id: dr-data-subnet
-              name: dr-data-subnet
+            - id: dr-postgres-subnet
+              name: dr-postgres-subnet (delegated)
               type: subnet
     placements:
     - element: Payments API
-      node: dr-app-subnet
+      node: dr-apps-subnet
     - element: Payments Database
-      node: dr-data-subnet
+      node: dr-postgres-subnet
 ```

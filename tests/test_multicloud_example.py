@@ -59,10 +59,16 @@ def test_the_clouds_meet_only_through_the_vpn():
         ("Course Web App", "Video Library"), ("Recommendation Service", "Learning Analytics"),
         ("Recommendation Service", "Recommendation Model"),
     ]
-    declared = sorted((name(r["source_id"]), name(r["destination_id"]))
+    declared = sorted((name(r["source_id"]), name(r["destination_id"]), r.get("technology"))
                       for r in deployment["relationships"] if not r.get("linked_relationship_id"))
     assert declared == [
-        ("AWS VPN gateway", "Cloud VPN gateway"), ("Cloud VPN gateway", "Activity Events"),
-        ("Cloud VPN gateway", "Internal load balancer"), ("Course API", "AWS VPN gateway"),
-        ("Internal load balancer", "Recommendation Service"),
+        ("AWS VPN gateway", "Cloud VPN gateway", "IPsec"),
+        ("Cloud VPN gateway", "Activity Events", "Pub/Sub API"),
+        ("Cloud VPN gateway", "Internal Application Load Balancer", "gRPC"),
+        ("Course API", "AWS VPN gateway", "HTTPS"),
+        ("Internal Application Load Balancer", "Recommendation Service", "gRPC"),
     ]
+    pubsub = next(r for r in deployment["relationships"]
+                  if name(r["destination_id"]) == "Activity Events"
+                  and not r.get("linked_relationship_id"))
+    assert "Private Service Connect endpoint" in pubsub["description"]

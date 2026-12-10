@@ -28,11 +28,16 @@ plan follows Google Cloud's regional products: a global VPC with regional subnet
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
 each, and the CDN, Cloud Armor and the global external load balancer at project scope. The Azure
 plan nests subscription, resource group, North Europe region and virtual network. Azure subnets
-span the zones of their region, so each subnet holds zones 1 and 2, and the API, services and AKS
-node pools run once per zone. Azure Database for PostgreSQL (zone-redundant HA) and Azure Cache for
-Redis keep one writer in zone 1 and a standby in zone 2. Front Door, its WAF policy and Azure DNS
-sit at subscription scope, with an Application Gateway in the virtual network as Front Door's
-origin, and DR runs in the paired West Europe region.
+span the zones of their region, so a subnet holds zones 1 and 2. The AKS node pools of the
+orchestrator and the card vault run once per zone. The Payments API and Ledger Service run on a
+zone-redundant Container Apps environment in a subnet of its own, which spreads their replicas
+across zones, so they are drawn once. Azure Database for PostgreSQL (zone-redundant HA) sits in a
+delegated subnet with its writer in zone 1 and a standby in zone 2, and Azure Managed Redis is one
+regional, zone-redundant instance. The payment events use Service Bus (sessions keep each
+payment's events in order) and the ledger uses Azure SQL Database. Front Door, its WAF policy and
+the Azure DNS zone are global resources in the production resource group, with an Application
+Gateway in the virtual network as Front Door's origin, and DR runs in the paired West Europe
+region.
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks

@@ -4,8 +4,8 @@ title Ledger Service — Component
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 Container(n0, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
-ContainerDb(n1, "Ledger Store", "Distributed SQL, Azure Cosmos DB", "Strongly consistent journal and balance records")
-ContainerQueue(n2, "Payment Event Stream", "Event bus, Event Grid Topics", "Ordered payment lifecycle events")
+ContainerDb(n1, "Ledger Store", "Distributed SQL, SQL Database", "Strongly consistent journal and balance records")
+ContainerQueue(n2, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
 ContainerDb(n3, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
 Container_Boundary(n4, "Ledger Service") {
   Component(n5, "Journal Writer", "Kotlin", "Posts balanced journal entries for money movements")

@@ -105,9 +105,9 @@
     "06-deployment/deployment": {
       "bends": 16,
       "crossings": 0,
-      "detour_excess_max": 0,
+      "detour_excess_max": 191,
       "findings": 0,
-      "label_reach_max": 445,
+      "label_reach_max": 284,
       "warnings": 0
     }
   },
@@ -679,12 +679,12 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 98,
-      "crossings": 14,
-      "detour_excess_max": 2551,
+      "bends": 66,
+      "crossings": 3,
+      "detour_excess_max": 2345,
       "findings": 0,
-      "label_reach_max": 904,
-      "warnings": 3
+      "label_reach_max": 1126,
+      "warnings": 2
     }
   },
   "payments-azure-large-overviews": {

@@ -82,10 +82,10 @@
         "warnings": [],
         "crossings": 0,
         "bends": 16,
-        "detour_excess_max": 0,
-        "label_reach_max": 445,
-        "aspect_ratio": 4.194,
-        "score": 52.194213769086524,
+        "detour_excess_max": 191,
+        "label_reach_max": 284,
+        "aspect_ratio": 3.284,
+        "score": 51.2835641180012,
         "advisories": []
       }
     }

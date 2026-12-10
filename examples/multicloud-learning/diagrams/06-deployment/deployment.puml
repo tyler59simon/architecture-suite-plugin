@@ -2,7 +2,7 @@
 ' Architecture Suite schema 3.0; PlantUML computes its own layout
 title Quillmoor Learning — deployment (AWS, Google Cloud)
 !include <C4/C4_Deployment>
-LAYOUT_LEFT_RIGHT()
+LAYOUT_TOP_DOWN()
 Deployment_Node(n0, "AWS Cloud", "cloud") {
   Deployment_Node(n1, "Quillmoor AWS account", "account") {
     Container(n2, "Course Web App", "React single-page app, Amazon CloudFront", "Course catalogue, lesson player and instructor tools")
@@ -30,15 +30,15 @@ Deployment_Node(n11, "Google Cloud", "cloud") {
     }
     Deployment_Node(n18, "insights-vpc", "vpc") {
       Node(n19, "Cloud VPN gateway", "vpn-gateway", "")
-      Node(n20, "Internal load balancer", "load-balancer", "Cloud Load Balancing")
+      Node(n20, "Internal Application Load Balancer", "load-balancer", "Serverless NEG, HTTP/2, Cloud Load Balancing")
     }
   }
 }
 Rel(n6, n19, "Site-to-site tunnels [IPsec]")
 Rel(n17, n15, "Reads learner features [SQL]")
 Rel(n17, n16, "Gets course rankings [Vertex AI API]")
-Rel(n20, n17, "Forwards recommendation requests [gRPC]")
-Rel(n19, n13, "Forwards activity events over Private Service Connect [Pub/\nSub API]")
+Rel(n20, n17, "Forwards recommendation requests through a serverless\nNEG [gRPC]")
+Rel(n19, n13, "Forwards activity events to the Private Service Connect\nendpoint for Google APIs [Pub/Sub API]")
 Rel(n19, n20, "Forwards recommendation requests [gRPC]")
 Rel(n13, n15, "Writes activity to tables [BigQuery subscription]")
 Rel(n8, n6, "Sends recommendation requests and activity events\n[HTTPS]")

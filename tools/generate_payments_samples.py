@@ -16,11 +16,12 @@ rendered as a complete package:
   examples/payments/left-to-right/                 the AWS plan with --direction right
                                                    (levels 1-3, executive overview, deployment)
 
-Levels 1-4 are identical in all packages apart from cloud icons and the service names under them. The deployment uses
-schema 3.0 in full: a Production environment (two zones on AWS and Azure, regional on Google Cloud), with DNS, CDN, WAF and
-load-balancer infrastructure nodes and declared links, and a small DR environment.
-A Google Cloud or Azure file that is byte-identical to its AWS counterpart is not kept. Every fact here
-is fictional.
+Levels 1-4 are identical in all packages apart from cloud icons and the service names under
+them. The deployment uses schema 3.0 in full: a Production environment (two zones on AWS, zonal
+AKS pools and a zone-redundant Container Apps environment on Azure, regional on Google Cloud),
+with DNS, CDN, WAF and load-balancer infrastructure nodes and declared links, and a small DR
+environment. A Google Cloud or Azure file that is byte-identical to its AWS counterpart is not
+kept. Every fact here is fictional.
 """
 
 from copy import deepcopy
@@ -132,11 +133,11 @@ CONTAINERS = [
     ("Payments Database", "Payment intents, merchants and API keys", "PostgreSQL",
      {"aws": "Amazon Aurora", "gcp": "Cloud SQL", "azure": "Azure Database for PostgreSQL"}, []),
     ("Ledger Store", "Strongly consistent journal and balance records", "Distributed SQL",
-     {"aws": "Amazon Aurora", "gcp": "Cloud Spanner", "azure": "Azure Cosmos DB"}, []),
+     {"aws": "Amazon Aurora", "gcp": "Cloud Spanner", "azure": "Azure SQL Database"}, []),
     ("Idempotency Cache", "Short-lived idempotency keys and responses", "Redis",
-     {"aws": "Amazon ElastiCache", "gcp": "Memorystore", "azure": "Azure Cache for Redis"}, []),
+     {"aws": "Amazon ElastiCache", "gcp": "Memorystore", "azure": "Azure Managed Redis"}, []),
     ("Payment Event Stream", "Ordered payment lifecycle events", "Event bus",
-     {"aws": "Amazon EventBridge", "gcp": "Pub/Sub", "azure": "Event Grid Topics"}, []),
+     {"aws": "Amazon EventBridge", "gcp": "Pub/Sub", "azure": "Service Bus"}, []),
     ("Vault Key Store", "Key-encryption keys for the card vault", "Managed KMS",
      {"aws": "AWS Key Management Service", "gcp": "Key Management Service",
       "azure": "Key Vaults"}, []),
@@ -211,22 +212,24 @@ GCP_PLACED = {
     "Payment Orchestrator": "orchestrator-cluster",
     "Card Vault": "vault-cluster",
 }
-# On Azure, a subnet spans the zones of its region, so each subnet holds the two zones
-# (subnet > zone) and Production runs these containers once per zone (groups zone-1 and
-# zone-2), on the node named here plus the zone number. Azure Database for PostgreSQL
-# (zone-redundant HA) and Azure Cache for Redis keep one writer in zone 1 and a standby in
-# zone 2, placed as on AWS.
+# On Azure, a subnet spans the zones of its region, so a subnet holds the two zones
+# (subnet > zone). The AKS node pools run once per zone (groups zone-1 and zone-2), on the
+# node named here plus the zone number. Container Apps needs a subnet of its own, and a
+# zone-redundant environment spreads replicas across zones itself, so the apps on it are
+# placed once on that subnet (AZURE_APPS). Azure Database for PostgreSQL needs a delegated
+# subnet; with zone-redundant HA it keeps the writer in zone 1 and a standby in zone 2,
+# placed as on AWS. Azure Managed Redis is one regional, zone-redundant instance.
 AZURE_ZONAL = {
-    "Payments API": "app-subnet-zone",
     "Payment Orchestrator": "orchestrator-cluster",
-    "Ledger Service": "app-subnet-zone",
     "Card Vault": "cde-subnet-zone",
 }
+AZURE_APPS = ("Payments API", "Ledger Service")
 AZURE_ZONES = ("zone-1", "zone-2")
 # role: (name, service, the node that holds it). Cloud CDN and Cloud Armor work on a global
 # external Application Load Balancer, so the Google Cloud edge sits at project scope. Azure
-# Front Door and its WAF policy are global, so they sit at subscription scope ("account"),
-# with the regional Application Gateway in the virtual network as Front Door's origin.
+# Front Door, its WAF policy and the DNS zone are global resources, kept in the production
+# resource group above the region, with the regional Application Gateway in the virtual
+# network as Front Door's origin.
 EDGE = {
     "aws": {"dns": ("Route 53", "Amazon Route 53", "account"),
             "cdn": ("CloudFront", "Amazon CloudFront", "account"),
@@ -236,9 +239,9 @@ EDGE = {
             "cdn": ("Cloud CDN", "Cloud CDN", "account"),
             "waf": ("Cloud Armor", "Cloud Armor", "account"),
             "load-balancer": ("Global external load balancer", "Cloud Load Balancing", "account")},
-    "azure": {"dns": ("Azure DNS", "Azure DNS", "account"),
-              "cdn": ("Front Door", "Azure Front Door", "account"),
-              "waf": ("Front Door WAF", "Web Application Firewall Policies(WAF)", "account"),
+    "azure": {"dns": ("Azure DNS", "Azure DNS", "resource-group"),
+              "cdn": ("Front Door", "Azure Front Door", "resource-group"),
+              "waf": ("Front Door WAF", "Web Application Firewall Policies(WAF)", "resource-group"),
               "load-balancer": ("Application Gateway", "Application Gateways", "vnet")},
 }
 
@@ -305,21 +308,28 @@ def production(cloud):
         groups = list(AZURE_ZONES)
         vnet = {"id": "payments-vnet", "name": "payments-vnet", "type": "vnet",
                 "infrastructure": infrastructure(cloud, "vnet"),
-                "children": [azure_subnet("app-subnet", "app-subnet", cluster=True),
+                "children": [{"id": "apps-subnet", "name": "apps-subnet (Container Apps)",
+                              "type": "subnet"},
+                             azure_subnet("aks-subnet", "aks-subnet", cluster=True),
                              azure_subnet("cde-subnet", "cde-subnet (cardholder data)"),
-                             azure_subnet("data-subnet", "data-subnet")]}
+                             azure_subnet("postgres-subnet", "postgres-subnet (delegated)")]}
         owner = {"id": "paystream-prod", "name": "PayStream production subscription",
                  "type": "subscription", "provider": cloud,
-                 "infrastructure": infrastructure(cloud, "account"),
                  "children": [{"id": "rg-paystream-prod", "name": "rg-paystream-prod",
-                               "type": "resource-group", "children": [
+                               "type": "resource-group",
+                               "infrastructure": infrastructure(cloud, "resource-group"),
+                               "children": [
                                    {"id": "primary-region", "name": "northeurope", "type": "region",
                                     "children": [vnet]}]}]}
         placed = [{"element": e, "node": f"{node}-{g.rsplit('-', 1)[1]}", "groups": [g]}
                   for g in groups for e, node in AZURE_ZONAL.items()]
-        placed += [{"element": e, "node": "data-subnet-zone-1", "groups": list(groups)}
-                   for e in STORES]
-        placed += [{"element": e, "node": "data-subnet-zone-2"} for e in STORES]
+        placed += [{"element": e, "node": "apps-subnet", "groups": list(groups)}
+                   for e in AZURE_APPS]
+        placed += [{"element": "Payments Database", "node": "postgres-subnet-zone-1",
+                    "groups": list(groups)},
+                   {"element": "Payments Database", "node": "postgres-subnet-zone-2"},
+                   {"element": "Idempotency Cache", "node": "primary-region",
+                    "groups": list(groups)}]
     else:
         # One group: everything runs in the region, and the browser's flows still go
         # through the declared CDN and load balancer links, not straight to the API.
@@ -334,8 +344,10 @@ def production(cloud):
         "id": "shopper-browser", "name": "Shopper browser", "type": "device",
         "children": [{"id": "browser-runtime", "name": "Web browser", "type": "execution-environment"}],
     }
+    # An Azure static web app, like every Azure resource, belongs to a resource group.
+    dashboard = "rg-paystream-prod" if cloud == "azure" else "paystream-prod"
     placements = [{"element": "Checkout Web SDK", "node": "browser-runtime"},
-                  {"element": "Merchant Dashboard", "node": "paystream-prod"}, *placed]
+                  {"element": "Merchant Dashboard", "node": dashboard}, *placed]
     placements += [{"element": e, "node": "primary-region", "groups": list(groups)} for e in REGIONAL]
     dns, cdn, waf, balancer = (EDGE[cloud][role][0] for role in ("dns", "cdn", "waf", "load-balancer"))
     links = [
@@ -361,9 +373,9 @@ def production(cloud):
                       "description": "Managed replication to the failover replicas",
                       "technology": "Aurora cluster storage, ElastiCache replication"})
     elif cloud == "azure":
-        links.append({"from": "data-subnet-zone-1", "to": "data-subnet-zone-2",
-                      "description": "Managed replication to the zone 2 standbys",
-                      "technology": "PostgreSQL zone-redundant HA, Redis replication"})
+        links.append({"from": "postgres-subnet-zone-1", "to": "postgres-subnet-zone-2",
+                      "description": "Managed replication to the zone 2 standby",
+                      "technology": "PostgreSQL zone-redundant HA"})
     return {"name": "Production", "id": "production", "nodes": [owner, browser],
             "placements": placements, "links": links}
 
@@ -373,8 +385,8 @@ def disaster_recovery(cloud):
     if cloud == "azure":
         # West Europe is North Europe's paired region.
         vnet = {"id": "dr-vnet", "name": "dr-vnet", "type": "vnet", "children": [
-            {"id": "dr-app-subnet", "name": "dr-app-subnet", "type": "subnet"},
-            {"id": "dr-data-subnet", "name": "dr-data-subnet", "type": "subnet"},
+            {"id": "dr-apps-subnet", "name": "dr-apps-subnet (Container Apps)", "type": "subnet"},
+            {"id": "dr-postgres-subnet", "name": "dr-postgres-subnet (delegated)", "type": "subnet"},
         ]}
         owner = {"id": "paystream-dr", "name": "PayStream DR subscription", "type": "subscription",
                  "provider": cloud, "children": [{
@@ -382,8 +394,8 @@ def disaster_recovery(cloud):
                      "children": [{"id": "dr-region", "name": region, "type": "region",
                                    "children": [vnet]}]}]}
         return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
-            {"element": "Payments API", "node": "dr-app-subnet"},
-            {"element": "Payments Database", "node": "dr-data-subnet"},
+            {"element": "Payments API", "node": "dr-apps-subnet"},
+            {"element": "Payments Database", "node": "dr-postgres-subnet"},
         ]}
     if cloud == "gcp":
         # Cloud Run and a regional Cloud SQL instance: nothing here is zonal or in a subnet.
@@ -534,11 +546,16 @@ plan follows Google Cloud's regional products: a global VPC with regional subnet
 GKE clusters, Cloud Run, Cloud SQL (HA) and Memorystore (Standard Tier) as one regional instance
 each, and the CDN, Cloud Armor and the global external load balancer at project scope. The Azure
 plan nests subscription, resource group, North Europe region and virtual network. Azure subnets
-span the zones of their region, so each subnet holds zones 1 and 2, and the API, services and AKS
-node pools run once per zone. Azure Database for PostgreSQL (zone-redundant HA) and Azure Cache for
-Redis keep one writer in zone 1 and a standby in zone 2. Front Door, its WAF policy and Azure DNS
-sit at subscription scope, with an Application Gateway in the virtual network as Front Door's
-origin, and DR runs in the paired West Europe region.
+span the zones of their region, so a subnet holds zones 1 and 2. The AKS node pools of the
+orchestrator and the card vault run once per zone. The Payments API and Ledger Service run on a
+zone-redundant Container Apps environment in a subnet of its own, which spreads their replicas
+across zones, so they are drawn once. Azure Database for PostgreSQL (zone-redundant HA) sits in a
+delegated subnet with its writer in zone 1 and a standby in zone 2, and Azure Managed Redis is one
+regional, zone-redundant instance. The payment events use Service Bus (sessions keep each
+payment's events in order) and the ledger uses Azure SQL Database. Front Door, its WAF policy and
+the Azure DNS zone are global resources in the production resource group, with an Application
+Gateway in the virtual network as Front Door's origin, and DR runs in the paired West Europe
+region.
 
 [left-to-right/](left-to-right) is the AWS plan rendered with `--direction right`, so every
 diagram reads left to right. Compare it with `aws/`, where the default `--direction auto` picks

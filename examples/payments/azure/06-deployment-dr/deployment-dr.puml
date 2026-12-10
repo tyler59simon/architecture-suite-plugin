@@ -8,10 +8,10 @@ Deployment_Node(n0, "Microsoft Azure", "cloud") {
     Deployment_Node(n2, "rg-paystream-dr", "resource-group") {
       Deployment_Node(n3, "westeurope", "region") {
         Deployment_Node(n4, "dr-vnet", "vnet") {
-          Deployment_Node(n5, "dr-app-subnet", "subnet") {
+          Deployment_Node(n5, "dr-apps-subnet (Container Apps)", "subnet") {
             Container(n6, "Payments API", "Go, Container Apps Environments", "Public REST API for payment intents, captures and refunds")
           }
-          Deployment_Node(n7, "dr-data-subnet", "subnet") {
+          Deployment_Node(n7, "dr-postgres-subnet (delegated)", "subnet") {
             ContainerDb(n8, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
           }
         }

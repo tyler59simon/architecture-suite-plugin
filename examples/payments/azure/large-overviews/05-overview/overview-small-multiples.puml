@@ -34,9 +34,9 @@ rectangle "PayStream — Container" as panel_1 {
     Container(n27, "Webhook Dispatcher", "Node.js, Function Apps", "Signs and delivers payment events to merchants, with retries")
     Container(n28, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
     ContainerDb(n29, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
-    ContainerDb(n30, "Ledger Store", "Distributed SQL, Azure Cosmos DB", "Strongly consistent journal and balance records")
-    ContainerDb(n31, "Idempotency Cache", "Redis, Cache Redis", "Short-lived idempotency keys and responses")
-    ContainerQueue(n32, "Payment Event Stream", "Event bus, Event Grid Topics", "Ordered payment lifecycle events")
+    ContainerDb(n30, "Ledger Store", "Distributed SQL, SQL Database", "Strongly consistent journal and balance records")
+    ContainerDb(n31, "Idempotency Cache", "Redis, Azure Managed Redis", "Short-lived idempotency keys and responses")
+    ContainerQueue(n32, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
     ContainerDb(n33, "Vault Key Store", "Managed KMS, Key Vaults", "Key-encryption keys for the card vault")
     ContainerDb(n34, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
     ContainerDb(n35, "Settlement Archive", "Object storage, Storage Accounts", "Raw acquirer settlement files")
@@ -61,8 +61,8 @@ rectangle "Fraud Scoring — Component" as panel_3 {
 }
 rectangle "Ledger Service — Component" as panel_4 {
   Container(n50, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
-  ContainerDb(n51, "Ledger Store", "Distributed SQL, Azure Cosmos DB", "Strongly consistent journal and balance records")
-  ContainerQueue(n52, "Payment Event Stream", "Event bus, Event Grid Topics", "Ordered payment lifecycle events")
+  ContainerDb(n51, "Ledger Store", "Distributed SQL, SQL Database", "Strongly consistent journal and balance records")
+  ContainerQueue(n52, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
   ContainerDb(n53, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
   Container_Boundary(n54, "Ledger Service") {
     Component(n55, "Journal Writer", "Kotlin", "Posts balanced journal entries for money movements")
@@ -75,7 +75,7 @@ rectangle "Payment Orchestrator — Component" as panel_5 {
   Container(n60, "Payments API", "Go, Container Apps Environments", "Public REST API for payment intents, captures and refunds")
   Container(n61, "Card Vault", "Rust, Kubernetes Services", "Tokenizes card numbers inside the cardholder data environment")
   Container(n62, "Fraud Scoring", "Python ML model, Azure Machine Learning", "Scores each payment for fraud risk before authorization")
-  ContainerQueue(n63, "Payment Event Stream", "Event bus, Event Grid Topics", "Ordered payment lifecycle events")
+  ContainerQueue(n63, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
   Container_Boundary(n64, "Payment Orchestrator") {
     Component(n65, "Payment State Machine", "Java", "Owns payment state transitions and retries")
     Component(n66, "Acquirer Router", "Java", "Chooses the acquiring connection by card and region")
@@ -88,7 +88,7 @@ rectangle "Payments API — Component" as panel_6 {
   Container(n71, "Merchant Dashboard", "React single-page app, Static Apps", "Payments, refunds, disputes and payouts for merchants")
   Container(n72, "Payment Orchestrator", "Java, Kubernetes Services", "Drives each payment through authorization, capture and refund")
   ContainerDb(n73, "Payments Database", "PostgreSQL, Azure Database PostgreSQL Server", "Payment intents, merchants and API keys")
-  ContainerDb(n74, "Idempotency Cache", "Redis, Cache Redis", "Short-lived idempotency keys and responses")
+  ContainerDb(n74, "Idempotency Cache", "Redis, Azure Managed Redis", "Short-lived idempotency keys and responses")
   Container_Boundary(n75, "Payments API") {
     Component(n76, "Merchant Authenticator", "Go", "Validates secret API keys and scopes")
     Component(n77, "Idempotency Guard", "Go", "Makes retried requests return the original result")

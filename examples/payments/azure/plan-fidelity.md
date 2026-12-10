@@ -415,31 +415,24 @@
           {
             "code": "readability-long-detour",
             "elements": [
-              "production-d18"
+              "production-d15"
             ],
-            "value": 2523
-          },
-          {
-            "code": "readability-long-detour",
-            "elements": [
-              "production-d19"
-            ],
-            "value": 2551
+            "value": 2345
           },
           {
             "code": "readability-label-reach",
             "elements": [
-              "production-d2"
+              "production-d15"
             ],
-            "value": 904
+            "value": 1126
           }
         ],
-        "crossings": 14,
-        "bends": 98,
-        "detour_excess_max": 2551,
-        "label_reach_max": 904,
-        "aspect_ratio": 3.064,
-        "score": 1697.0637344736306,
+        "crossings": 3,
+        "bends": 66,
+        "detour_excess_max": 2345,
+        "label_reach_max": 1126,
+        "aspect_ratio": 2.919,
+        "score": 500.91945360339145,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]
