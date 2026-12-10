@@ -16,6 +16,17 @@ from __future__ import annotations
 import re
 
 MAX_DEPTH = 32  # expression nesting and variable chains
+# A reference to a resource outside the template's resource group.
+OUTSIDE = "outside"
+# Scope arguments of `resourceId(...)` that name the template's own group.
+LOCAL_SCOPE = {"subscription().subscriptionid", "resourcegroup().name"}  # lowercased
+# Resource IDs in another scope by construction.
+OTHER_SCOPES = {
+    "subscriptionresourceid",
+    "tenantresourceid",
+    "managementgroupresourceid",
+    "extensionresourceid",
+}
 
 _TOKEN = re.compile(
     r"\s*(?:(?P<string>'(?:[^']|'')*')|(?P<number>-?\d+)|(?P<name>[A-Za-z_][\w]*)"
@@ -88,6 +99,9 @@ def parse(text: str):
         else:
             raise ExpressionError("unexpected token")
         while tokens[index] in (("punct", "."), ("punct", "[")):
+            depth += 1  # a long accessor chain nests as deeply as calls do
+            if depth > MAX_DEPTH:
+                raise ExpressionError("expression nested too deeply")
             if take()[1] == ".":
                 node = ("prop", node, take("name")[1])
             else:
@@ -181,7 +195,9 @@ class Template:
 
     def references(self, value, depth=0):
         """(type, name segments) for each `resourceId(...)` the value uses, following
-        variables, plus ("", [name]) for `reference('name')` and friends."""
+        variables, plus ("", [name]) for `reference('name')` and friends, and
+        (OUTSIDE, [text]) for an ID in another scope (another resource group or
+        subscription, `subscriptionResourceId(...)`), which no declared resource can be."""
         if depth > MAX_DEPTH:
             return
         if isinstance(value, dict):
@@ -197,12 +213,23 @@ class Template:
         if node is None or depth > MAX_DEPTH:
             return
         kind = node[0]
-        if kind == "prop":
-            yield from self._calls(node[1], depth + 1)
-            return
-        if kind == "index":
-            yield from self._calls(node[1], depth + 1)
-            yield from self._calls(node[2], depth + 1)
+        if kind in ("prop", "index"):
+            base = node[1]
+            if base[0] == "call" and base[1] == "variables" and len(base[2]) == 1:
+                # `variables('subnetIds').app`: only the member selected, and nothing
+                # when the selector is not known.
+                variable = self.variables.get(self.resolve(base[2][0], depth + 1))
+                key = node[2] if kind == "prop" else self.resolve(node[2], depth + 1)
+                member = None
+                if isinstance(variable, dict) and isinstance(key, str):
+                    member = variable.get(key)
+                elif isinstance(variable, list) and isinstance(key, int) and 0 <= key < len(variable):
+                    member = variable[key]
+                yield from self.references(member, depth + 1)
+            else:
+                yield from self._calls(base, depth + 1)
+            if kind == "index":
+                yield from self._calls(node[2], depth + 1)
             return
         if kind != "call":
             return
@@ -218,17 +245,23 @@ class Template:
             for position, value in enumerate(values):
                 if isinstance(value, str) and "/" in value and "." in value.split("/")[0]:
                     names = [self.segment(a, depth + 1) for a in args[position + 1 :]]
-                    yield value, names
+                    scope = {canonical(a).lower() for a in args[:position]} - LOCAL_SCOPE
+                    if scope:  # another resource group or subscription
+                        yield OUTSIDE, [value + " " + "/".join(names)]
+                    else:
+                        yield value, names
                     break
+            return
+        if name in OTHER_SCOPES:
+            yield OUTSIDE, [canonical(node)[:120]]
             return
         if name in ("reference", "listkeys", "resourceinfo") and args:
             first = args[0]
-            if first[0] == "call":
+            target = self.resolve(first, depth + 1)  # `reference(parameters('site'))`
+            if isinstance(target, str):
+                yield "", [target]
+            elif first[0] == "call":
                 yield from self._calls(first, depth + 1)
-            else:
-                target = self.resolve(first, depth + 1)
-                if isinstance(target, str):
-                    yield "", [target]
             return
         for arg in args:
             yield from self._calls(arg, depth + 1)
@@ -307,20 +340,54 @@ def read_template(doc: dict, canonical_type) -> tuple[list, dict, dict, list]:
     for d in declared:
         by_name.setdefault("/".join(d[2]).lower(), []).append(d[0])
 
+    bodies = {d[0]: d[3] for d in declared}
+
     def find(kind, segments):
-        """The declared resource a type and names identify, or its nearest declared
-        container (`applicationGateways/backendAddressPools` -> the gateway)."""
-        parts, names = kind.split("/"), [s.lower() for s in segments]
-        while len(parts) >= 2 and names:
-            found = index.get(("/".join(parts).lower(), tuple(names)))
-            if found:
-                return found
-            parts, names = parts[:-1], names[:-1]
+        """The declared resource a type and names identify, or the declared resource that
+        holds it inline (`applicationGateways/backendAddressPools` 'agw', 'api' -> the
+        gateway, when its `backendAddressPools` lists `api`)."""
+        names = tuple(s.lower() for s in segments)
+        found = index.get((kind.lower(), names))
+        if found or kind.count("/") < 2 or len(names) < 2:
+            return found
+        holder = index.get((kind.rsplit("/", 1)[0].lower(), names[:-1]))
+        body = bodies.get(holder, {})
+        props = body.get("properties") if isinstance(body.get("properties"), dict) else {}
+        listed = next(
+            (v for k, v in props.items() if k.lower() == kind.rsplit("/", 1)[-1].lower()), None
+        )
+        if isinstance(listed, list) and any(
+            isinstance(item, dict) and str(item.get("name", "")).lower() == names[-1]
+            for item in listed
+        ):
+            return holder
         return None
+
+    def targets_of(key, value):
+        """The declared resources a value refers to; a finding for each it cannot find."""
+        found = []
+        for ref_kind, ref_names in template.references(value):
+            target = None if ref_kind == OUTSIDE else _target(ref_kind, ref_names, find, by_name, by_symbol)
+            if target and target != key:
+                found.append(target)
+            elif ref_kind == OUTSIDE:
+                template.findings.append(
+                    (key, f"Refers to {ref_names[0]} outside the template's resource group; no edge")
+                )
+            elif not target:
+                template.findings.append(
+                    (key, f"Refers to {ref_kind or 'resource'} {'/'.join(ref_names)[:120]}, "
+                     "not in the template; no edge")
+                )
+        return found
 
     entries, references, depends = [], {}, {}
     for key, kind, segments, resource, parent_key in declared:
-        props = dict(resource.get("properties")) if isinstance(resource.get("properties"), dict) else {}
+        nested = kind.lower() == "microsoft.resources/deployments"
+        body = resource.get("properties") if isinstance(resource.get("properties"), dict) else {}
+        # A nested deployment is not followed, and its parameter values may hold secrets
+        # under any name (the nested template declares which are secure): none are kept.
+        props = {} if nested else dict(body)
         props["name"] = "/".join(segments)
         location = template.value(resource.get("location"))
         props["location"] = location if location is not None else resource.get("location")
@@ -337,8 +404,12 @@ def read_template(doc: dict, canonical_type) -> tuple[list, dict, dict, list]:
             template.findings.append((key, "ARM copy loop: drawn once; the number of copies is not stated"))
         if "condition" in resource:
             template.findings.append((key, "ARM condition: drawn as if deployed"))
-        if kind.lower() == "microsoft.resources/deployments":
+        if nested:
             template.findings.append((key, "Nested deployment: its template is not followed"))
+        if resource.get("existing") is True:
+            template.findings.append(
+                (key, "Existing resource: declared elsewhere; drawn so what it holds can be placed")
+            )
         targets = []
         if parent_key:
             targets.append(parent_key)
@@ -346,15 +417,10 @@ def read_template(doc: dict, canonical_type) -> tuple[list, dict, dict, list]:
             owner = find(kind.rsplit("/", 1)[0], segments[:-1])
             if owner:
                 targets.append(owner)
-        for ref_kind, ref_names in template.references(resource.get("properties")):
-            target = _target(ref_kind, ref_names, find, by_name, by_symbol)
-            if target and target != key:
-                targets.append(target)
-            elif not target:
-                template.findings.append(
-                    (key, f"Refers to {ref_kind or 'resource'} {'/'.join(ref_names)[:120]}, "
-                     "not in the template; no edge")
-                )
+        if not nested:
+            # Inline subnets carry their own references (a NAT gateway, a security group).
+            own = {k: v for k, v in body.items() if not (key in inline and k == "subnets")}
+            targets.extend(targets_of(key, own))
         references[key] = sorted(set(targets))
         order = []
         for dependency in resource.get("dependsOn") or []:
@@ -378,7 +444,7 @@ def read_template(doc: dict, canonical_type) -> tuple[list, dict, dict, list]:
         depends[key] = sorted(set(order))
         for child_key, child_kind, _, child_props in inline.get(key, []):
             entries.append((child_key, child_kind, child_props, None))
-            references[child_key] = [key]
+            references[child_key] = sorted({key, *targets_of(child_key, child_props)})
             depends[child_key] = []
     return entries, references, depends, template.findings
 

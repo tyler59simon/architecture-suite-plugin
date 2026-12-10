@@ -333,6 +333,8 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         return None, set(), []
     out, into = {}, {}
     for edge in topology["relationships"]:
+        if edge["kind"] == "depends-on":
+            continue  # deployment ordering places nothing (a VM depending on a subnet)
         out.setdefault(edge["source_id"], []).append(edge["destination_id"])
         into.setdefault(edge["destination_id"], []).append(edge["source_id"])
     gaps: list[str] = []

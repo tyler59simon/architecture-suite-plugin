@@ -517,3 +517,122 @@ def test_arm_expression_parser():
     assert not arm.is_expression("[REDACTED]")
     deep = "[" + "concat(" * 200 + "'x'" + ")" * 200 + "]"
     assert template.tree(deep) is None and template.findings
+
+
+# --- Codex review of stage 2 (7757373) ----------------------------------------------
+
+VNET = {"type": "Microsoft.Network/virtualNetworks", "name": "vnet", "location": "westeurope",
+        "properties": {"subnets": [{"name": "app"}, {"name": "data"}]}}
+
+
+def subnet_id(name, *scope):
+    args = ", ".join([*scope, "'Microsoft.Network/virtualNetworks/subnets'", "'vnet'", f"'{name}'"])
+    return f"[resourceId({args})]"
+
+
+def nic(subnet, name="nic"):
+    return {"type": "Microsoft.Network/networkInterfaces", "name": name, "location": "westeurope",
+            "properties": {"ipConfigurations": [{"properties": {"subnet": {"id": subnet}}}]}}
+
+
+VM = {"type": "Microsoft.Compute/virtualMachines", "name": "vm", "location": "westeurope",
+      "properties": {"networkProfile": {"networkInterfaces": [
+          {"id": "[resourceId('Microsoft.Network/networkInterfaces', 'nic')]"}]}}}
+
+
+def vm_hosts(plan):
+    return [p["node"] for p in plan["deployment"]["placements"] if p["element"] == P + "virtualmachines-vm"]
+
+
+def findings_of(path):
+    return {f["message"] for f in import_infrastructure([path])["findings"]}
+
+
+def test_nested_deployment_parameters_are_not_kept(tmp_path):
+    resources = [{"type": "Microsoft.Resources/deployments", "name": "nested", "properties": {
+        "mode": "Incremental",
+        "parameters": {"dbLogin": {"value": "hunter2-not-real"}},
+        "template": {"parameters": {"dbLogin": {"type": "secureString"}}}}}]
+    path = arm_template(tmp_path, resources=resources)
+    text = json.dumps(import_infrastructure([path]))
+    assert "hunter2-not-real" not in text
+
+
+def test_a_scoped_resource_id_does_not_match_a_local_resource(tmp_path):
+    hub = subnet_id("app", "parameters('hubSubscription')", "'rg-hub'")
+    path = arm_template(tmp_path, resources=[VNET, nic(hub), VM])
+    plan, _ = drafted(path)
+    assert vm_hosts(plan) != [P + "subnets-vnet-app"]
+    assert any("outside the template's resource group" in m for m in findings_of(path))
+    local = subnet_id("app", "subscription().subscriptionId", "resourceGroup().name")
+    plan, _ = drafted(arm_template(tmp_path, resources=[VNET, nic(local), VM]))
+    assert vm_hosts(plan) == [P + "subnets-vnet-app"]
+
+
+def test_subscription_scoped_ids_are_findings(tmp_path):
+    resource = dict(VM, properties={"policy": "[subscriptionResourceId('Microsoft.Authorization/policyDefinitions', 'p')]"})
+    path = arm_template(tmp_path, resources=[resource])
+    assert any("outside the template's resource group" in m for m in findings_of(path))
+
+
+def test_deployment_ordering_does_not_place_a_vm(tmp_path):
+    vm = dict(VM, dependsOn=[subnet_id("data")])
+    plan, _ = drafted(arm_template(tmp_path, resources=[VNET, nic(subnet_id("app")), vm]))
+    assert vm_hosts(plan) == [P + "subnets-vnet-app"]
+
+
+def test_a_variable_member_selects_only_that_member(tmp_path):
+    def edit(doc):
+        doc["variables"] = {"subnets": {"app": subnet_id("app"), "data": subnet_id("data")}}
+
+    path = arm_template(tmp_path, edit, [VNET, nic("[variables('subnets').app]"), VM])
+    plan, _ = drafted(path)
+    assert vm_hosts(plan) == [P + "subnets-vnet-app"]
+
+
+def test_existing_resources_are_drawn_with_a_finding(tmp_path):
+    def edit(doc):
+        doc["languageVersion"] = "2.0"
+
+    resources = {"hub": dict(VNET, existing=True), "nic": nic(subnet_id("app")), "vm": VM}
+    path = arm_template(tmp_path, edit, resources)
+    assert "Existing resource: declared elsewhere; drawn so what it holds can be placed" in findings_of(path)
+
+
+def test_an_undeclared_subnet_is_a_finding_not_its_vnet(tmp_path):
+    path = arm_template(tmp_path, resources=[VNET, nic(subnet_id("missing")), VM])
+    topology = import_infrastructure([path])
+    edges = {(e["source_id"], e["destination_id"]) for e in topology["relationships"]}
+    assert (P + "networkinterfaces-nic", P + "virtualnetworks-vnet") not in edges
+    assert any("not in the template" in f["message"] for f in topology["findings"])
+
+
+def test_reference_resolves_a_parameter_name(tmp_path):
+    def edit(doc):
+        doc["parameters"]["siteName"] = {"type": "string", "defaultValue": "site"}
+
+    resources = [
+        {"type": "Microsoft.Web/sites", "name": "site", "location": "westeurope"},
+        {"type": "Microsoft.Network/publicIPAddresses", "name": "pip", "location": "westeurope",
+         "properties": {"dnsSettings": {"fqdn": "[reference(parameters('siteName')).defaultHostName]"}}},
+    ]
+    topology = import_infrastructure([arm_template(tmp_path, edit, resources)])
+    assert (P + "publicipaddresses-pip", P + "sites-site") in {
+        (e["source_id"], e["destination_id"]) for e in topology["relationships"]}
+
+
+def test_inline_subnet_references_belong_to_the_subnet(tmp_path):
+    vnet = {**VNET, "properties": {"subnets": [{"name": "app", "properties": {"natGateway": {
+        "id": "[resourceId('Microsoft.Network/natGateways', 'nat')]"}}}]}}
+    nat = {"type": "Microsoft.Network/natGateways", "name": "nat", "location": "westeurope"}
+    topology = import_infrastructure([arm_template(tmp_path, resources=[vnet, nat])])
+    edges = {(e["source_id"], e["destination_id"]) for e in topology["relationships"]}
+    assert (P + "subnets-vnet-app", P + "natgateways-nat") in edges
+    assert (P + "virtualnetworks-vnet", P + "natgateways-nat") not in edges
+
+
+def test_a_long_accessor_chain_is_a_finding_not_a_crash(tmp_path):
+    name = "[parameters('x')" + ".a" * 5000 + "]"
+    resources = [{"type": "Microsoft.Network/virtualNetworks", "name": name, "location": "westeurope"}]
+    topology = import_infrastructure([arm_template(tmp_path, resources=resources)])
+    assert any("not parsed" in f["message"] for f in topology["findings"])
