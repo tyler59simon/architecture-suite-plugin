@@ -18,26 +18,32 @@ NETWORKS = {
     "AWS::EC2::VPC": "aws",
     "google_compute_network": "gcp",
     "azurerm_virtual_network": "azure",
+    "Microsoft.Network/virtualNetworks": "azure",
 }
 SUBNETS = {
     "aws_subnet": "aws",
     "AWS::EC2::Subnet": "aws",
     "google_compute_subnetwork": "gcp",
     "azurerm_subnet": "azure",
+    "Microsoft.Network/virtualNetworks/subnets": "azure",
 }
 CLUSTERS = {
     "aws_eks_cluster": "aws",
     "AWS::EKS::Cluster": "aws",
     "google_container_cluster": "gcp",
     "azurerm_kubernetes_cluster": "azure",
+    "Microsoft.ContainerService/managedClusters": "azure",
 }
 # Azure resource groups: every resource names its group, which the draft draws itself.
-GROUPS = {"azurerm_resource_group"}
+GROUPS = {"azurerm_resource_group", "Microsoft.Resources/resourceGroups"}
 # Azure infrastructure that is not regional sits in its resource group.
 GLOBAL = {
     "azurerm_cdn_frontdoor_profile",
     "azurerm_cdn_frontdoor_firewall_policy",
     "azurerm_dns_zone",
+    "Microsoft.Cdn/profiles",
+    "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies",
+    "Microsoft.Network/dnsZones",
 }
 # Resource type -> (provider, infrastructure role, official service for the icon).
 INFRASTRUCTURE = {
@@ -66,6 +72,24 @@ INFRASTRUCTURE = {
     "azurerm_nat_gateway": ("azure", "nat", "NAT"),
     "azurerm_virtual_network_gateway": ("azure", "vpn-gateway", "Virtual Network Gateways"),
     "azurerm_api_management": ("azure", "api-gateway", "API Management Services"),
+    "Microsoft.Network/loadBalancers": ("azure", "load-balancer", "Load Balancers"),
+    "Microsoft.Network/applicationGateways": ("azure", "load-balancer", "Application Gateways"),
+    "Microsoft.Cdn/profiles": ("azure", "cdn", "Front Door and CDN Profiles"),
+    "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies": (
+        "azure",
+        "waf",
+        "Web Application Firewall Policies(WAF)",
+    ),
+    "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies": (
+        "azure",
+        "waf",
+        "Web Application Firewall Policies(WAF)",
+    ),
+    "Microsoft.Network/azureFirewalls": ("azure", "firewall", "Firewalls"),
+    "Microsoft.Network/dnsZones": ("azure", "dns", "DNS Zones"),
+    "Microsoft.Network/natGateways": ("azure", "nat", "NAT"),
+    "Microsoft.Network/virtualNetworkGateways": ("azure", "vpn-gateway", "Virtual Network Gateways"),
+    "Microsoft.ApiManagement/service": ("azure", "api-gateway", "API Management Services"),
     "kubernetes/Ingress": (None, "ingress", None),
 }
 # Load-balancer plumbing: it routes traffic, and is drawn as the links it makes.
@@ -100,6 +124,13 @@ ROUTING = {
     "azurerm_cdn_frontdoor_origin",
     "azurerm_cdn_frontdoor_route",
     "azurerm_cdn_frontdoor_security_policy",
+    "Microsoft.Network/publicIPAddresses",
+    "Microsoft.Network/loadBalancers/backendAddressPools",
+    "Microsoft.Cdn/profiles/afdEndpoints",
+    "Microsoft.Cdn/profiles/afdEndpoints/routes",
+    "Microsoft.Cdn/profiles/originGroups",
+    "Microsoft.Cdn/profiles/originGroups/origins",
+    "Microsoft.Cdn/profiles/securityPolicies",
 }
 # Routing behind the frontend: once a walk from a load balancer reaches one of these, it
 # never climbs back to another frontend's listeners, URL maps or proxies.
@@ -117,17 +148,26 @@ BACKENDS = {
     "azurerm_network_interface_application_gateway_backend_address_pool_association",
     "azurerm_cdn_frontdoor_origin_group",
     "azurerm_cdn_frontdoor_origin",
+    "Microsoft.Network/loadBalancers/backendAddressPools",
+    "Microsoft.Cdn/profiles/originGroups",
+    "Microsoft.Cdn/profiles/originGroups/origins",
 }
-# Behind a backend pool, a walk continues through a VM's network interface to the VM.
-THROUGH_BACKENDS = {"azurerm_network_interface"}
+# A walk from a load balancer continues through a VM's network interface to the VM: the
+# interface names the backend pool (or, in ARM, the gateway that holds it inline).
+THROUGH_BACKENDS = {"azurerm_network_interface", "Microsoft.Network/networkInterfaces"}
 # References that say where a resource belongs, not where traffic goes: a Front Door
 # origin group names its profile even when no route sends traffic to it.
-OWNERSHIP = {frozenset({"azurerm_cdn_frontdoor_profile", "azurerm_cdn_frontdoor_origin_group"})}
+OWNERSHIP = {
+    frozenset({"azurerm_cdn_frontdoor_profile", "azurerm_cdn_frontdoor_origin_group"}),
+    frozenset({"Microsoft.Cdn/profiles", "Microsoft.Cdn/profiles/originGroups"}),
+}
 WAFS = {
     "google_compute_security_policy",
     "google_compute_region_security_policy",
     "azurerm_web_application_firewall_policy",
     "azurerm_cdn_frontdoor_firewall_policy",
+    "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+    "Microsoft.Network/FrontDoorWebApplicationFirewallPolicies",
 }
 # References that carry traffic or configuration; deployment ordering does not route.
 ROUTE_EDGES = {"explicit-reference", "resolved-resource-id", "selector", "ingress-backend"}
@@ -140,6 +180,7 @@ PLACED_BY_LOCATION = {
     "azurerm_windows_web_app",
     "azurerm_linux_function_app",
     "azurerm_windows_function_app",
+    "Microsoft.Web/sites",
 }
 # A workload reaches its subnet through its launch or instance template, an Azure VM
 # through its network interface, and a container app through its environment.
@@ -152,6 +193,9 @@ TEMPLATES = {
     "azurerm_network_interface",
     "azurerm_container_app_environment",
     "azurerm_service_plan",
+    "Microsoft.Network/networkInterfaces",
+    "Microsoft.App/managedEnvironments",
+    "Microsoft.Web/serverfarms",
 }
 # Resource type -> (provider, what its replicas are called, count properties). A workload
 # with replicas runs in an execution environment on each subnet; one without is placed on
@@ -182,9 +226,34 @@ WORKLOADS = {
     "azurerm_windows_web_app": ("azure", None, ()),
     "azurerm_linux_function_app": ("azure", None, ()),
     "azurerm_windows_function_app": ("azure", None, ()),
+    "Microsoft.Compute/virtualMachines": ("azure", None, ()),
+    # `capacity` is the scale set's `sku.capacity`, lifted by arm.read_template.
+    "Microsoft.Compute/virtualMachineScaleSets": ("azure", "instances", ("capacity",)),
+    "Microsoft.Web/sites": ("azure", None, ()),
+    "Microsoft.App/containerApps": ("azure", None, ()),
     "kubernetes/Deployment": (None, "pods", ("replicas",)),
     "kubernetes/StatefulSet": (None, "pods", ("replicas",)),
 }
+# ARM resource types are case-insensitive: `microsoft.web/sites` is `Microsoft.Web/sites`.
+_AZURE_TYPES = {
+    kind.lower(): kind
+    for table in (NETWORKS, SUBNETS, CLUSTERS, GROUPS, GLOBAL, INFRASTRUCTURE, ROUTING,
+                  BACKENDS, THROUGH_BACKENDS, WAFS, PLACED_BY_LOCATION, TEMPLATES, WORKLOADS)
+    for kind in table
+    if kind.startswith("Microsoft.")
+}
+
+
+def azure_type(kind: str) -> str:
+    """An ARM or Bicep resource type spelled as the deployment tables spell it."""
+    return _AZURE_TYPES.get(kind.lower(), kind)
+
+
+def _template_scoped(resource: dict) -> bool:
+    """An ARM or Bicep resource: its resource group and location come from the deployment."""
+    return resource["type"].startswith("Microsoft.")
+
+
 # The root node each provider's draft starts from.
 ROOT_PROVIDERS = {"account": "aws", "project": "gcp", "subscription": "azure"}
 AVAILABILITY_ZONE = re.compile(r"[a-z]{2}(?:-[a-z]+)+-\d[a-z]")
@@ -331,7 +400,12 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         name = props.get("resource_group_name")
         if isinstance(name, str) and name.strip() and not name.startswith("["):
             return node("azure-rg-" + slugify(name), name, "resource-group", azure_subscription())
-        gap = f"{resource['id']}: its resource group is not stated; it sits in `Resource group`"
+        gap = (
+            "Resource group: an ARM or Bicep template deploys into a group it does not "
+            "name; rename the `Resource group` node"
+            if _template_scoped(resource)
+            else f"{resource['id']}: its resource group is not stated; it sits in `Resource group`"
+        )
         if gap not in gaps:
             gaps.append(gap)
         return node("azure-rg", "Resource group", "resource-group", azure_subscription())
@@ -349,7 +423,12 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         region = azure_location(resource)
         if region:
             return node(f"azure-region-{slugify(region)}-{within}", region, "region", group)
-        gap = f"{resource['id']}: its location is not stated; it sits in `Azure region`"
+        gap = (
+            "Azure region: the template takes its locations from the deployment "
+            "(`resourceGroup().location` or a parameter without a default); name the region"
+            if _template_scoped(resource)
+            else f"{resource['id']}: its location is not stated; it sits in `Azure region`"
+        )
         if gap not in gaps:
             gaps.append(gap)
         return node(f"azure-region-unstated-{within}", "Azure region", "region", group)
@@ -588,7 +667,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
                 kind = resources.get(other, {}).get("type")
                 if frozenset({resources[current]["type"], kind}) in OWNERSHIP:
                     continue  # belongs to the frontend; only a configured route uses it
-                if behind and kind in THROUGH_BACKENDS:
+                if kind in THROUGH_BACKENDS:
                     visited.add(other)  # a backend pool reaches a VM through its NIC
                     frontier.append((other, True))
                 elif kinds.get(other) == "routing":

@@ -1,0 +1,305 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string",
+      "defaultValue": "westeurope"
+    },
+    "vnetName": {
+      "type": "string",
+      "defaultValue": "paystream-vnet"
+    },
+    "instanceCount": {
+      "type": "int",
+      "defaultValue": 6
+    },
+    "adminPassword": {
+      "type": "securestring"
+    }
+  },
+  "variables": {
+    "appSubnetId": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), 'snet-app')]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('vnetName')]",
+      "location": "[parameters('location')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.30.0.0/16"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "snet-gateway",
+            "properties": {
+              "addressPrefix": "10.30.0.0/24"
+            }
+          },
+          {
+            "name": "snet-app",
+            "properties": {
+              "addressPrefix": "10.30.1.0/24"
+            }
+          },
+          {
+            "name": "snet-aks",
+            "properties": {
+              "addressPrefix": "10.30.2.0/23"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2023-09-01",
+      "name": "pip-gateway",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies",
+      "apiVersion": "2023-09-01",
+      "name": "waf-paystream",
+      "location": "[parameters('location')]",
+      "properties": {
+        "policySettings": {
+          "mode": "Prevention"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/applicationGateways",
+      "apiVersion": "2023-09-01",
+      "name": "agw-paystream",
+      "location": "[parameters('location')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('vnetName'))]",
+        "pip-gateway"
+      ],
+      "properties": {
+        "gatewayIPConfigurations": [
+          {
+            "name": "gateway",
+            "properties": {
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), 'snet-gateway')]"
+              }
+            }
+          }
+        ],
+        "frontendIPConfigurations": [
+          {
+            "name": "public",
+            "properties": {
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'pip-gateway')]"
+              }
+            }
+          }
+        ],
+        "backendAddressPools": [
+          {
+            "name": "api"
+          }
+        ],
+        "firewallPolicy": {
+          "id": "[resourceId('Microsoft.Network/ApplicationGatewayWebApplicationFirewallPolicies', 'waf-paystream')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachineScaleSets",
+      "apiVersion": "2024-03-01",
+      "name": "vmss-payments-api",
+      "location": "[parameters('location')]",
+      "zones": [
+        "1",
+        "2",
+        "3"
+      ],
+      "sku": {
+        "name": "Standard_D2s_v5",
+        "capacity": "[parameters('instanceCount')]"
+      },
+      "properties": {
+        "virtualMachineProfile": {
+          "osProfile": {
+            "adminUsername": "payments",
+            "adminPassword": "[parameters('adminPassword')]"
+          },
+          "networkProfile": {
+            "networkInterfaceConfigurations": [
+              {
+                "name": "nic",
+                "properties": {
+                  "ipConfigurations": [
+                    {
+                      "name": "ip",
+                      "properties": {
+                        "subnet": {
+                          "id": "[variables('appSubnetId')]"
+                        },
+                        "applicationGatewayBackendAddressPools": [
+                          {
+                            "id": "[resourceId('Microsoft.Network/applicationGateways/backendAddressPools', 'agw-paystream', 'api')]"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2023-09-01",
+      "name": "nic-worker",
+      "location": "[parameters('location')]",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ip",
+            "properties": {
+              "subnet": {
+                "id": "[variables('appSubnetId')]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-03-01",
+      "name": "vm-settlement-worker",
+      "location": "[parameters('location')]",
+      "zones": [
+        "1"
+      ],
+      "properties": {
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', 'nic-worker')]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.ContainerService/managedClusters",
+      "apiVersion": "2024-05-01",
+      "name": "aks-paystream",
+      "location": "[parameters('location')]",
+      "properties": {
+        "dnsPrefix": "paystream",
+        "agentPoolProfiles": [
+          {
+            "name": "system",
+            "vnetSubnetID": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('vnetName'), 'snet-aks')]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Web/serverfarms",
+      "apiVersion": "2023-12-01",
+      "name": "asp-portal",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "P1v3"
+      },
+      "kind": "linux"
+    },
+    {
+      "type": "Microsoft.Web/sites",
+      "apiVersion": "2023-12-01",
+      "name": "app-merchant-portal",
+      "location": "[parameters('location')]",
+      "properties": {
+        "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', 'asp-portal')]"
+      }
+    },
+    {
+      "type": "Microsoft.Cdn/profiles",
+      "apiVersion": "2024-02-01",
+      "name": "afd-paystream",
+      "location": "global",
+      "sku": {
+        "name": "Premium_AzureFrontDoor"
+      },
+      "resources": [
+        {
+          "type": "afdEndpoints",
+          "apiVersion": "2024-02-01",
+          "name": "paystream",
+          "location": "global",
+          "resources": [
+            {
+              "type": "routes",
+              "apiVersion": "2024-02-01",
+              "name": "portal",
+              "properties": {
+                "originGroup": {
+                  "id": "[resourceId('Microsoft.Cdn/profiles/originGroups', 'afd-paystream', 'portal')]"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "originGroups",
+          "apiVersion": "2024-02-01",
+          "name": "portal",
+          "resources": [
+            {
+              "type": "origins",
+              "apiVersion": "2024-02-01",
+              "name": "portal",
+              "properties": {
+                "hostName": "[reference(resourceId('Microsoft.Web/sites', 'app-merchant-portal')).defaultHostName]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Microsoft.DocumentDB/databaseAccounts",
+      "apiVersion": "2024-05-15",
+      "name": "cosmos-ledger",
+      "location": "[parameters('location')]",
+      "properties": {
+        "databaseAccountOfferType": "Standard"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "kv-paystream",
+      "location": "[parameters('location')]",
+      "properties": {
+        "sku": {
+          "family": "A",
+          "name": "standard"
+        },
+        "tenantId": "[subscription().tenantId]"
+      }
+    }
+  ]
+}

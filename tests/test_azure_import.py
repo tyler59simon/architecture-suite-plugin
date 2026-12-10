@@ -357,3 +357,163 @@ def test_web_app_without_a_location_sits_in_the_region_placeholder(tmp_path):
     [placement] = [p for p in plan["deployment"]["placements"] if p["element"] == app]
     assert placement["node"] == "azure-region-unstated-rg-rg-paystream"
     assert f"{app}: its location is not stated; it sits in `Azure region`" in plan["gaps"]
+
+
+# --- Stage 2: ARM templates ---------------------------------------------------------
+
+ARM = INPUTS / "azure-arm.json"
+
+
+def shape(plan):
+    """The deployment without names: node types by depth, roles, placement and link counts."""
+    nodes = plan["deployment"]["nodes"]
+    return (
+        [(depth, kind) for depth, kind, _ in tree(nodes)],
+        sorted(role for _, role, _ in infrastructure_hosts(nodes).values()),
+        len(plan["deployment"]["placements"]),
+        sorted(link["description"] for link in plan["deployment"]["links"]),
+    )
+
+
+def arm_template(tmp_path, edit=None, resources=None):
+    doc = json.loads(ARM.read_text(encoding="utf-8"))
+    if resources is not None:
+        doc["resources"] = resources
+    if edit:
+        edit(doc)
+    path = tmp_path / "template.json"
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return path
+
+
+def test_arm_template_drafts_the_same_deployment_as_terraform():
+    arm_plan, _ = drafted(ARM)
+    terraform_plan_, _ = drafted(TERRAFORM)
+    assert shape(arm_plan) == shape(terraform_plan_)
+    rows = tree(arm_plan["deployment"]["nodes"])
+    assert rows[:3] == [
+        (0, "subscription", "Azure subscription"),
+        (1, "resource-group", "Resource group"),
+        (2, "region", "westeurope"),  # the `location` parameter's default
+    ]
+    assert len([g for g in arm_plan["gaps"] if g.startswith("Resource group:")]) == 1
+
+
+def test_arm_secure_parameters_never_leak_or_resolve():
+    topology = import_infrastructure([ARM])
+    assert not [f for f in topology["findings"] if "not parsed" in f["message"]]
+    [vmss] = [r for r in topology["resources"]
+              if r["type"] == "Microsoft.Compute/virtualMachineScaleSets"]
+    profile = vmss["properties"]["virtualMachineProfile"]
+    assert profile["osProfile"]["adminPassword"] == "[REDACTED]"
+    assert vmss["properties"]["capacity"] == 6  # an int parameter's default
+
+
+def test_arm_unresolved_names_still_match_when_written_the_same(tmp_path):
+    def edit(doc):
+        del doc["parameters"]["vnetName"]["defaultValue"]
+
+    plan, _ = drafted(arm_template(tmp_path, edit))
+    subnets = [r for r in tree(plan["deployment"]["nodes"]) if r[1] == "subnet"]
+    assert len(subnets) == 3
+    assert all("parameters-vnetname" in name for _, _, name in subnets)
+
+
+def test_arm_location_from_the_resource_group_is_one_gap(tmp_path):
+    def edit(doc):
+        doc["parameters"]["location"]["defaultValue"] = "[resourceGroup().location]"
+
+    plan, _ = drafted(arm_template(tmp_path, edit))
+    assert (2, "region", "Azure region") in tree(plan["deployment"]["nodes"])
+    assert len([g for g in plan["gaps"] if g.startswith("Azure region:")]) == 1
+
+
+def test_arm_types_are_case_insensitive_and_children_nest(tmp_path):
+    resources = [
+        {"type": "microsoft.network/VIRTUALNETWORKS", "name": "vnet", "location": "westeurope",
+         "resources": [{"type": "subnets", "name": "app"}]},
+        {"type": "Microsoft.Network/virtualNetworks/subnets", "name": "vnet/data"},
+        {"type": "Microsoft.Compute/virtualMachines", "name": "vm", "location": "westeurope",
+         "properties": {"networkProfile": {"networkInterfaces": [
+             {"id": "[resourceId('Microsoft.Network/networkInterfaces', 'nic')]"}]}}},
+        {"type": "Microsoft.Network/networkInterfaces", "name": "nic", "location": "westeurope",
+         "properties": {"ipConfigurations": [{"properties": {"subnet": {
+             "id": "[resourceId('microsoft.network/virtualNetworks/subnets', 'VNET', 'app')]"}}}]}},
+    ]
+    plan, _ = drafted(arm_template(tmp_path, resources=resources))
+    rows = tree(plan["deployment"]["nodes"])
+    assert [r for r in rows if r[1] in {"vnet", "subnet"}] == [
+        (3, "vnet", P + "virtualnetworks-vnet"),
+        (4, "subnet", P + "subnets-vnet-app"),
+        (4, "subnet", P + "subnets-vnet-data"),
+    ]
+    [placement] = plan["deployment"]["placements"]
+    assert placement["node"] == P + "subnets-vnet-app"
+
+
+def test_arm_languageversion_2_symbolic_resources(tmp_path):
+    def edit(doc):
+        doc["languageVersion"] = "2.0"
+
+    resources = {
+        "network": {"type": "Microsoft.Network/virtualNetworks", "name": "vnet",
+                    "location": "westeurope",
+                    "properties": {"subnets": [{"name": "app"}]}},
+        "worker": {"type": "Microsoft.Compute/virtualMachines", "name": "vm",
+                   "location": "westeurope", "dependsOn": ["network"]},
+        "adminSecret": {"type": "Microsoft.KeyVault/vaults", "name": "kv", "location": "westeurope"},
+    }
+    topology = import_infrastructure([arm_template(tmp_path, edit, resources)])
+    names = {r["id"] for r in topology["resources"]}
+    # A resource whose symbolic name looks like a secret keeps its body's name.
+    assert P + "vaults-kv" in names
+    assert (P + "virtualmachines-vm", P + "virtualnetworks-vnet", "depends-on") in {
+        (e["source_id"], e["destination_id"], e["kind"]) for e in topology["relationships"]}
+
+
+def test_arm_unknown_references_copy_condition_and_nested_deployments_are_findings(tmp_path):
+    resources = [
+        {"type": "Microsoft.Compute/virtualMachines", "name": "vm", "location": "westeurope",
+         "copy": {"name": "vms", "count": 3}, "condition": "[parameters('deployVm')]",
+         "properties": {"diagnostics": {"id": "[resourceId('Microsoft.Insights/components', 'ai')]"}}},
+        {"type": "Microsoft.Resources/deployments", "name": "nested"},
+    ]
+    topology = import_infrastructure([arm_template(tmp_path, resources=resources)])
+    messages = {f["message"] for f in topology["findings"]}
+    assert "ARM copy loop: drawn once; the number of copies is not stated" in messages
+    assert "ARM condition: drawn as if deployed" in messages
+    assert "Nested deployment: its template is not followed" in messages
+    assert "Refers to Microsoft.Insights/components ai, not in the template; no edge" in messages
+
+
+def test_unknown_document_names_every_format(tmp_path):
+    path = tmp_path / "x.json"
+    path.write_text('{"something": 1}', encoding="utf-8")
+    try:
+        import_infrastructure([path])
+    except ValueError as exc:
+        assert "ARM template" in str(exc)
+    else:
+        raise AssertionError("expected a ValueError")
+
+
+def test_arm_expression_parser():
+    from architecture_suite import arm
+
+    tree_ = arm.parse("resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('v'), 'it''s')")
+    assert arm.canonical(tree_) == (
+        "resourceid('Microsoft.Network/virtualNetworks/subnets', parameters('v'), 'it''s')")
+    assert arm.parse("reference(resourceId('a.b/c', 'x')).properties.subnets[0].id")[0] == "prop"
+    template = arm.Template({
+        "parameters": {"v": {"type": "string", "defaultValue": "[variables('w')]"},
+                       "s": {"type": "secureString", "defaultValue": "hidden"}},
+        "variables": {"w": "vnet", "loop": "[variables('loop')]"},
+    })
+    assert template.value("[parameters('v')]") == "vnet"
+    assert template.value("[parameters('s')]") is None
+    assert template.value("[variables('loop')]") is None  # depth limit, not a recursion error
+    assert template.value("[concat('a', 'b')]") is None  # never evaluated
+    assert template.value("[[literal]") == "[literal]"
+    assert not arm.is_expression("[REDACTED]")
+    deep = "[" + "concat(" * 200 + "'x'" + ")" * 200 + "]"
+    assert template.tree(deep) is None and template.findings

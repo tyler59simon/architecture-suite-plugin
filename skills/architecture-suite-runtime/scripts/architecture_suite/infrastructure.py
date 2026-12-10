@@ -7,7 +7,8 @@ import re
 import yaml
 from .plan import _Loader, _mapping as _unique_mapping
 from .safety import canonical_existing_file, redact
-from .deployment_import import draft_deployment
+from . import arm
+from .deployment_import import azure_type, draft_deployment
 from .model import slugify
 
 
@@ -193,6 +194,16 @@ def _id_key(value: str) -> str:
     """Azure resource IDs are case-insensitive (`resourceGroups` and `resourcegroups`
     name one group); other IDs match exactly."""
     return value.lower() if value.lower().startswith("/subscriptions/") else value
+
+
+def _is_arm(doc: dict) -> bool:
+    """An ARM template: a `$schema` naming a deployment template, and `resources`."""
+    schema = doc.get("$schema")
+    return (
+        isinstance(schema, str)
+        and "deploymenttemplate.json" in schema.lower()
+        and isinstance(doc.get("resources"), (list, dict))
+    )
 
 
 def _azure_subnets_by_name(resources: list, edges: list) -> None:
@@ -569,7 +580,11 @@ def import_infrastructure(paths, bindings=None):
                 for name in doc["Parameters"]
                 if isinstance(name, str)
             )
-            docs = [scrub(doc, ("Resources", "services", "networks", "volumes")) for doc in raw]
+            # ARM `languageVersion` 2.0 keys `resources` by symbolic name.
+            docs = [
+                scrub(doc, ("Resources", "resources", "services", "networks", "volumes"))
+                for doc in raw
+            ]
         except ValueError as exc:
             raise ValueError("Malformed infrastructure document") from exc
         for doc_index, doc in enumerate(docs):
@@ -577,6 +592,7 @@ def import_infrastructure(paths, bindings=None):
                 raise ValueError("Infrastructure document must be a mapping")
             source = {"reference": evidence_reference(path), "document": doc_index + 1}
             entries, depends, terraform_refs, metadata = [], {}, {}, {}
+            arm_refs, arm_findings = {}, []
             terraform_rejected = {}
             if "planned_values" in doc:
                 configuration = doc.get("configuration")
@@ -671,9 +687,16 @@ def import_infrastructure(paths, bindings=None):
                         )
                 for name, value in doc["services"].items():
                     entries.append((name, "compose/service", value or {}, "compose"))
+            elif _is_arm(doc):
+                # References and dependsOn are resolved by arm.py without evaluating
+                # any expression; they arrive here as entry keys.
+                arm_entries, arm_refs, arm_depends, arm_findings = arm.read_template(doc, azure_type)
+                entries.extend(arm_entries)
+                depends.update(arm_depends)
             else:
                 raise ValueError(
-                    "Expected Terraform plan, CloudFormation/CDK template, Kubernetes/rendered Helm or Compose"
+                    "Expected Terraform plan, CloudFormation/CDK template, ARM template, "
+                    "Kubernetes/rendered Helm or Compose"
                 )
             names = {}
             pending = set()  # IDs chosen for this document; `add` records them in known_ids
@@ -689,6 +712,12 @@ def import_infrastructure(paths, bindings=None):
                     ident, suffix = f"{base}-{suffix}", suffix + 1
                 names[name] = declared[name] = ident
                 pending.add(ident)
+            for key, message in arm_findings:
+                findings.append(
+                    {"resource": names[key], "message": message}
+                    if key in names
+                    else {"source": source, "message": message}
+                )
             # Terraform instances by (module instance, address as a reference names it):
             # `aws_subnet.app[0]` names one instance, `aws_subnet.app` every instance.
             instances = {}
@@ -752,7 +781,7 @@ def import_infrastructure(paths, bindings=None):
                 # indexed reference names one instance; an unindexed one that fits
                 # several count or for_each instances is a finding, not an edge to each.
                 module = _module_instance(name)
-                configured = set()
+                configured = {names[t] for t in arm_refs.get(name, ()) if t in names}
                 for ref in sorted(terraform_refs.get(_config_address(name), ())):
                     targets = [other for other in instances.get((module, ref), ()) if other != name]
                     if len(targets) > 1:
@@ -891,11 +920,13 @@ def import_infrastructure(paths, bindings=None):
             "AWS::EC2::Subnet",
             "google_compute_subnetwork",
             "azurerm_subnet",
+            "Microsoft.Network/virtualNetworks/subnets",
         } and parent["type"] in {
             "aws_vpc",
             "AWS::EC2::VPC",
             "google_compute_network",
             "azurerm_virtual_network",
+            "Microsoft.Network/virtualNetworks",
         }:
             child["parent_id"] = parent["id"]
     _azure_subnets_by_name(resources, edges)

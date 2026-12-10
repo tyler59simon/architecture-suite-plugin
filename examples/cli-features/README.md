@@ -12,5 +12,5 @@ Inputs and outputs of the extended `architecture-suite` commands, all for the st
 | Infrastructure import with a drafted deployment (Terraform on Azure) | `import-infra`, then `plan-render` | [azure-terraform-plan.json](infrastructure-inputs/azure-terraform-plan.json) | [infrastructure-azure/](infrastructure-azure): subscription, resource group, region, VNet and subnets, with a zonal scale set in each zone ([the deployment view](infrastructure-azure/diagrams/06-deployment/deployment.png)) |
 | Offline HTML explorer | `explore` | model, scenario and diff above | [explorer/explorer.html](explorer/explorer.html) (download and open locally) |
 
-[infrastructure-inputs/](infrastructure-inputs) also holds the CloudFormation, Google Cloud Terraform and Kubernetes inputs the tests import. Regenerate with `python tools/generate_extensions.py`. See the
+[infrastructure-inputs/](infrastructure-inputs) also holds the CloudFormation, Google Cloud Terraform, Azure ARM template and Kubernetes inputs the tests import. Regenerate with `python tools/generate_extensions.py`. See the
 [extensions reference](../../skills/architecture-suite-runtime/references/extensions.md) for every option.
