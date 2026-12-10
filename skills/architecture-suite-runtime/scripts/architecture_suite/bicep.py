@@ -21,13 +21,41 @@ MAX_BYTES = 2_000_000
 _ESCAPES = {"\\": "\\", "'": "'", "n": "\n", "r": "\r", "t": "\t", "$": "$"}
 
 
-def read(text: str) -> tuple[dict, list[str]]:
-    """(an ARM template, findings that name no resource) for one Bicep file."""
-    if len(text) > MAX_BYTES:
-        raise ValueError("Infrastructure document exceeds 2 MB")
+def _kids(node) -> list:
+    """Named children without comments, which Tree-sitter puts anywhere."""
+    return [c for c in node.named_children if c.type != "comment"]
+
+
+def _escape(raw: str) -> str:
+    """One Bicep escape sequence (`\\n`, `\\'`, `\\u{1F600}`) as its character."""
+    if raw.startswith("\\u{") and raw.endswith("}"):
+        try:
+            return chr(int(raw[3:-1], 16))
+        except ValueError:
+            return raw
+    return _ESCAPES.get(raw[1:], raw)
+
+
+class _Hidden(dict):
+    """Parameters or variables whose sensitive names never supply a value, so no
+    `${...}` folds a secret into another property before the importer scrubs it."""
+
+    def __init__(self, sensitive):
+        super().__init__()
+        self.sensitive = sensitive
+
+    def get(self, key, default=None):
+        return default if self.sensitive(key) else super().get(key, default)
+
+
+def read(text: str, sensitive) -> tuple[dict, list[str]]:
+    """(an ARM template, findings that name no resource) for one Bicep file.
+    `sensitive(name)`: a parameter or variable name whose value must never be copied."""
     source = text.encode()
+    if len(source) > MAX_BYTES:
+        raise ValueError("Infrastructure document exceeds 2 MB")
     root = get_parser("bicep").parse(source).root_node
-    return _Reader(source).read(root)
+    return _Reader(source, sensitive).read(root)
 
 
 def _quote(text: str) -> str:
@@ -35,11 +63,12 @@ def _quote(text: str) -> str:
 
 
 class _Reader:
-    def __init__(self, source: bytes):
+    def __init__(self, source: bytes, sensitive):
         self.source = source
         self.findings: list[str] = []
-        self.params: dict = {}
-        self.variables: dict = {}
+        self.params: dict = _Hidden(sensitive)
+        self.variables: dict = _Hidden(sensitive)
+        self.scope = None  # the resource whose body is being read
         self.template = arm.Template({"parameters": self.params, "variables": self.variables})
         # symbol -> (node, type, body node, enclosing symbol, loop, condition, existing)
         self.declarations: dict = {}
@@ -56,7 +85,7 @@ class _Reader:
     def read(self, root) -> tuple[dict, list[str]]:
         decorators: set[str] = set()
         params, variables, resources = [], [], []
-        for node in root.named_children:
+        for node in _kids(root):
             if node.type == "comment":
                 continue
             if node.has_error:
@@ -65,11 +94,11 @@ class _Reader:
                 continue
             if node.type == "decorators":
                 decorators = {
-                    self.text(c.named_children[0].named_children[0]).lower()
-                    for c in node.named_children
+                    self.text(_kids(_kids(c)[0])[0]).lower().rsplit(".", 1)[-1]
+                    for c in _kids(node)
                     if c.type == "decorator"
-                    and c.named_children
-                    and c.named_children[0].type == "call_expression"
+                    and _kids(c)
+                    and _kids(c)[0].type == "call_expression"
                 }
                 continue
             if node.type == "parameter_declaration":
@@ -79,10 +108,10 @@ class _Reader:
             elif node.type in ("resource_declaration", "module_declaration"):
                 resources.append(node)
             elif node.type == "target_scope_assignment":
-                scope = self.literal(node.named_children[-1])
+                scope = self.literal(_kids(node)[-1])
                 if scope != "resourceGroup":
                     self.findings.append(
-                        f"targetScope {scope or self.text(node.named_children[-1])}: "
+                        f"targetScope {scope or self.text(_kids(node)[-1])}: "
                         "drawn as one resource group"
                     )
             decorators = set()
@@ -91,9 +120,13 @@ class _Reader:
         for node, marks in params:
             self.param(node, marks)
         # Bicep variables may name one declared later: every name is known first.
-        self.variables.update((self.text(node.named_children[0]), None) for node in variables)
-        for node in variables:
-            self.variables[self.text(node.named_children[0])] = self.value(node.named_children[-1])
+        self.variables.update((self.text(_kids(node)[0]), None) for node in variables)
+        for _ in range(arm.MAX_DEPTH):
+            before = dict(self.variables)
+            for node in variables:
+                self.variables[self.text(_kids(node)[0])] = self.value(_kids(node)[-1])
+            if dict(self.variables) == before:
+                break
         for symbol in self.declarations:
             self.resources[symbol] = self.resource(symbol)
         return (
@@ -108,7 +141,7 @@ class _Reader:
         )
 
     def param(self, node, decorators):
-        children = node.named_children
+        children = _kids(node)
         name = self.text(children[0])
         kind = self.text(children[1]) if len(children) > 1 and children[1].type == "type" else ""
         spec: dict = {"type": kind}
@@ -129,7 +162,7 @@ class _Reader:
 
     def collect(self, node, parent):
         """Index a resource or module, and the resources declared inside it."""
-        named = node.named_children
+        named = _kids(node)
         symbol = self.text(named[0])
         if parent:
             symbol = parent + "::" + symbol  # how Bicep names a nested resource
@@ -143,9 +176,9 @@ class _Reader:
         existing = any(c.type == "existing" for c in node.children)
         self.declarations[symbol] = (node, kind, body, parent, loop, condition, existing)
         if body is not None:
-            for prop in body.named_children:
-                if prop.type == "object_property" and prop.named_children[-1].type == "resource_declaration":
-                    self.collect(prop.named_children[-1], symbol)
+            for prop in _kids(body):
+                if prop.type == "object_property" and _kids(prop)[-1].type == "resource_declaration":
+                    self.collect(_kids(prop)[-1], symbol)
 
     def _body(self, node):
         """(body object, loop node, condition node) of a declaration."""
@@ -153,24 +186,25 @@ class _Reader:
         loop = condition = None
         if value is not None and value.type == "for_statement":
             loop, value = value, value.child_by_field_name("body") or next(
-                (c for c in value.named_children if c.type in ("object", "if_statement")), None
+                (c for c in _kids(value) if c.type in ("object", "if_statement")), None
             )
         if value is not None and value.type == "if_statement":
             condition = value
-            value = next((c for c in value.named_children if c.type == "object"), None)
+            value = next((c for c in _kids(value) if c.type == "object"), None)
         return (value if value is not None and value.type == "object" else None), loop, condition
 
     def properties(self, body) -> dict:
         found = {}
-        for prop in body.named_children if body is not None and body.type == "object" else []:
-            if prop.type != "object_property" or len(prop.named_children) < 2:
+        for prop in _kids(body) if body is not None and body.type == "object" else []:
+            if prop.type != "object_property" or len(_kids(prop)) < 2:
                 continue
-            key = self.key(prop.named_children[0])
-            found[key] = prop.named_children[-1]
+            key = self.key(_kids(prop)[0])
+            found[key] = _kids(prop)[-1]
         return found
 
     def resource(self, symbol) -> dict:
         node, kind, body, _, loop, condition, existing = self.declarations[symbol]
+        self.scope = symbol
         props = self.properties(body)
         resource: dict = {"type": kind, "name": self.name(symbol)}
         if node.type == "resource_declaration":
@@ -179,18 +213,19 @@ class _Reader:
                     resource[key] = self.value(props[key])
         if "dependsOn" in props and props["dependsOn"].type == "array":
             resource["dependsOn"] = [
-                s for s in (self.symbol_of(i) for i in props["dependsOn"].named_children) if s
+                s for s in (self.symbol_of(i) for i in _kids(props["dependsOn"])) if s
             ]
         if loop is not None:
             resource["copy"] = {"name": symbol, "count": self.text(loop)[:120]}
         if condition is not None:
-            resource["condition"] = self.expression_string(condition.named_children[0])
+            resource["condition"] = self.expression_string(_kids(condition)[0])
         if existing:
             resource["existing"] = True
         if "scope" in props and node.type == "resource_declaration":
             self.findings.append(
                 f"Bicep line {self.line(node)}: `{symbol}` sets a scope; drawn in the template's resource group"
             )
+        self.scope = None
         return resource
 
     def parent_of(self, symbol):
@@ -203,7 +238,7 @@ class _Reader:
     def name(self, symbol, depth=0):
         """A resource's ARM name: its own, after its parent's (a list arm.py joins)."""
         props = self.properties(self.declarations[symbol][2])
-        own = self.value(props["name"]) if "name" in props else symbol.rsplit("::", 1)[-1]
+        own = self.value(props["name"], text=True) if "name" in props else symbol.rsplit("::", 1)[-1]
         parent = self.parent_of(symbol)
         if parent is None or parent == symbol or depth > arm.MAX_DEPTH:
             return own
@@ -212,10 +247,18 @@ class _Reader:
 
     def symbol_of(self, node) -> str | None:
         """The declared resource a bare reference (`vnet`, `vnet::app`) names."""
+        if node.type == "subscript_expression" and _kids(node):  # `vnets[i]`: the loop's resource
+            return self.symbol_of(_kids(node)[0])
         if node.type == "identifier":
             name = self.text(node)
+            # Inside a resource, a bare name is first one of its own children, then a sibling.
+            scope = self.scope
+            while scope:
+                if scope + "::" + name in self.declarations:
+                    return scope + "::" + name
+                scope = scope.rpartition("::")[0]
         elif node.type == "resource_expression":
-            name = "::".join(self.text(c) for c in node.named_children)
+            name = "::".join(self.text(c) for c in _kids(node))
         else:
             return None
         return name if name in self.declarations else None
@@ -231,28 +274,30 @@ class _Reader:
         if node.type != "string":
             return None
         parts = []
-        for child in node.named_children:
+        for child in _kids(node):
             if child.type == "string_content":
                 parts.append(self.text(child))
             elif child.type == "escape_sequence":
-                parts.append(_ESCAPES.get(self.text(child)[1:], self.text(child)))
+                parts.append(_escape(self.text(child)))
             else:
                 return None
         return "".join(parts)
 
-    def value(self, node):
-        """A JSON value as an ARM template would hold it."""
+    def value(self, node, text=False):
+        """A JSON value as an ARM template would hold it. `text`: an expression with no
+        ARM spelling keeps its source text (for a name, never for a property, whose
+        text may hold a secret no key names)."""
         kind = node.type
         if kind == "object":
             return {
-                self.key(p.named_children[0]): self.value(p.named_children[-1])
-                for p in node.named_children
+                self.key(_kids(p)[0]): self.value(_kids(p)[-1])
+                for p in _kids(node)
                 if p.type == "object_property"
-                and len(p.named_children) >= 2
-                and p.named_children[-1].type != "resource_declaration"
+                and len(_kids(p)) >= 2
+                and _kids(p)[-1].type != "resource_declaration"
             }
         if kind == "array":
-            return [self.value(c) for c in node.named_children if c.type != "comment"]
+            return [self.value(c) for c in _kids(node) if c.type != "comment"]
         if kind == "number":
             return int(self.text(node))
         if kind == "boolean":
@@ -267,40 +312,44 @@ class _Reader:
             joined = self.joined(node)
             if joined is not None:
                 return "[" + joined if joined.startswith("[") else joined
-        return self.expression_string(node)
+        return self.expression_string(node, text)
 
     def joined(self, node):
         """`'${prefix}-nic'` as one literal when every `${...}` resolves to one."""
         parts = []
-        for child in node.named_children:
+        for child in _kids(node):
             if child.type == "string_content":
                 parts.append(self.text(child))
             elif child.type == "escape_sequence":
-                parts.append(_ESCAPES.get(self.text(child)[1:], self.text(child)))
+                parts.append(_escape(self.text(child)))
             else:
-                inner = self.expression(child.named_children[0]) if child.named_children else None
+                inner = self.expression(_kids(child)[0]) if _kids(child) else None
                 value = self.template.value("[" + inner + "]") if inner else None
                 if not isinstance(value, (str, int)) or isinstance(value, bool):
                     return None
                 parts.append(str(value))
         return "".join(parts)
 
-    def expression_string(self, node) -> str:
-        """`[expression]`; without an ARM spelling, its text and the resources it names."""
+    def expression_string(self, node, text=False) -> str:
+        """`[expression]`; without an ARM spelling, its source text (`text`) or line,
+        and the resources and variables it names, so arm.py still follows them."""
         inner = self.expression(node)
         if inner is None:
-            args = [_quote(self.text(node)[:200])]
-            args += [f"reference({_quote(s)})" for s in sorted(set(self._symbols(node)))]
+            label = self.text(node)[:200] if text else f"line {self.line(node)}"
+            args = [_quote(label), *sorted(set(self._references(node)))]
             inner = f"bicep({', '.join(args)})"
         return "[" + inner + "]"
 
-    def _symbols(self, node):
+    def _references(self, node):
         found = self.symbol_of(node)
         if found:
-            yield found
+            yield f"reference({_quote(found)})"
             return
-        for child in node.named_children:
-            yield from self._symbols(child)
+        if node.type == "identifier" and self.text(node) in self.variables:
+            yield f"variables({_quote(self.text(node))})"
+            return
+        for child in _kids(node):
+            yield from self._references(child)
 
     def expression(self, node, depth=0):
         """ARM expression text for a Bicep expression, or None."""
@@ -311,12 +360,15 @@ class _Reader:
             literal = self.literal(node)
             if literal is not None:
                 return _quote(literal)
+            joined = self.joined(node)
+            if joined is not None:
+                return _quote(joined)
             parts = []
-            for child in node.named_children:
+            for child in _kids(node):
                 if child.type in ("string_content", "escape_sequence"):
                     parts.append(_quote(self.literal_part(child)))
                 else:
-                    inner = child.named_children and self.expression(child.named_children[0], depth + 1)
+                    inner = _kids(child) and self.expression(_kids(child)[0], depth + 1)
                     if not inner:
                         return None
                     parts.append(inner)
@@ -325,10 +377,10 @@ class _Reader:
             return self.text(node)
         if kind in ("boolean", "null"):
             return self.text(node) + "()"
-        if kind == "parenthesized_expression" and node.named_children:
-            return self.expression(node.named_children[0], depth + 1)
-        if kind == "ternary_expression" and len(node.named_children) == 3:
-            parts = [self.expression(c, depth + 1) for c in node.named_children]
+        if kind == "parenthesized_expression" and _kids(node):
+            return self.expression(_kids(node)[0], depth + 1)
+        if kind == "ternary_expression" and len(_kids(node)) == 3:
+            parts = [self.expression(c, depth + 1) for c in _kids(node)]
             return None if None in parts else f"if({', '.join(parts)})"
         symbol = self.symbol_of(node)
         if symbol:
@@ -345,28 +397,28 @@ class _Reader:
             arguments = node.child_by_field_name("arguments")
             if function is None or function.type != "identifier":
                 return None
-            args = [self.expression(a, depth + 1) for a in (arguments.named_children if arguments else [])
+            args = [self.expression(a, depth + 1) for a in (_kids(arguments) if arguments else [])
                     if a.type != "comment"]
             return None if None in args else f"{self.text(function)}({', '.join(args)})"
-        if kind == "member_expression" and len(node.named_children) == 2:
+        if kind == "member_expression" and len(_kids(node)) == 2:
             subnet = self.inline_subnet(node)
             if subnet:
                 return subnet
-            owner = self.symbol_of(node.named_children[0])
-            if owner and self.text(node.named_children[1]) == "name" and self.parent_of(owner) is None:
+            owner = self.symbol_of(_kids(node)[0])
+            if owner and self.text(_kids(node)[1]) == "name" and self.parent_of(owner) is None:
                 # `gateway.name` is the gateway's own name, so a `resourceId` built
                 # from it finds the gateway.
                 name = self.properties(self.declarations[owner][2]).get("name")
                 return self.expression(name, depth + 1) if name is not None else _quote(owner)
-            base = self.expression(node.named_children[0], depth + 1)
+            base = self.expression(_kids(node)[0], depth + 1)
             if base is None:
                 return None
             if base.startswith("reference("):  # `vnet.properties.x`: the resource is enough
                 return base
-            return f"{base}.{self.text(node.named_children[1])}"
-        if kind == "subscript_expression" and len(node.named_children) == 2:
-            base = self.expression(node.named_children[0], depth + 1)
-            index = self.expression(node.named_children[1], depth + 1)
+            return f"{base}.{self.text(_kids(node)[1])}"
+        if kind == "subscript_expression" and len(_kids(node)) == 2:
+            base = self.expression(_kids(node)[0], depth + 1)
+            index = self.expression(_kids(node)[1], depth + 1)
             if base is None or index is None:
                 return None
             return base if base.startswith("reference(") else f"{base}[{index}]"
@@ -374,23 +426,23 @@ class _Reader:
 
     def literal_part(self, node) -> str:
         if node.type == "escape_sequence":
-            return _ESCAPES.get(self.text(node)[1:], self.text(node))
+            return _escape(self.text(node))
         return self.text(node)
 
     def inline_subnet(self, node):
         """`vnet.properties.subnets[0]` (with any `.id` after it): the VNet's inline
         subnet, as `resourceId(...)` so it finds the subnet arm.py makes of it."""
-        while node.type == "member_expression" and self.text(node.named_children[1]) in ("id", "name"):
-            node = node.named_children[0]
+        while node.type == "member_expression" and self.text(_kids(node)[1]) in ("id", "name"):
+            node = _kids(node)[0]
         if node.type != "subscript_expression":
             return None
-        base, index = node.named_children
-        if base.type != "member_expression" or self.text(base.named_children[1]) != "subnets":
+        base, index = _kids(node)
+        if base.type != "member_expression" or self.text(_kids(base)[1]) != "subnets":
             return None
-        holder = base.named_children[0]
-        if holder.type != "member_expression" or self.text(holder.named_children[1]) != "properties":
+        holder = _kids(base)[0]
+        if holder.type != "member_expression" or self.text(_kids(holder)[1]) != "properties":
             return None
-        symbol = self.symbol_of(holder.named_children[0])
+        symbol = self.symbol_of(_kids(holder)[0])
         if not symbol or index.type != "number":
             return None
         _, kind, body, parent, *_ = self.declarations[symbol]
@@ -398,9 +450,9 @@ class _Reader:
             return None
         props = self.properties(self.properties(body).get("properties"))
         subnets = props.get("subnets")
-        items = [c for c in subnets.named_children if c.type == "object"] if subnets is not None and subnets.type == "array" else []
+        items = _kids(subnets) if subnets is not None and subnets.type == "array" else []
         position = int(self.text(index))
-        if not 0 <= position < len(items):
+        if not 0 <= position < len(items) or items[position].type != "object":
             return None
         own = self.properties(items[position]).get("name")
         name = self.properties(body).get("name")

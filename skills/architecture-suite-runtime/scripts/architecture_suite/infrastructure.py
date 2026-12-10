@@ -566,7 +566,7 @@ def import_infrastructure(paths, bindings=None):
         try:
             if path.suffix.lower() == ".bicep":
                 # Written as the ARM template it compiles to; the ARM branch reads it.
-                template, bicep_findings = bicep.read(text)
+                template, bicep_findings = bicep.read(text, sensitive)
                 raw = [template]
             else:
                 # CloudFormation short tags are converted to data, never evaluated.

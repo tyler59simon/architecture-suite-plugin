@@ -820,3 +820,190 @@ resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
 """)
     edges = edge_set(import_infrastructure([path]))
     assert (P + "networkinterfaces-nic", P + "subnets-vnet-app", "explicit-reference") in edges
+
+
+# --- Codex review of stage 3 (006aa7a) ----------------------------------------------
+
+NIC_TYPE = "Microsoft.Network/networkInterfaces@2023-09-01"
+
+
+def test_bicep_unsupported_expressions_never_copy_their_text(tmp_path):
+    path = bicep_file(tmp_path, """
+param useImage bool = true
+resource vm 'Microsoft.Compute/virtualMachines@2024-03-01' = {
+  name: 'vm'
+  location: 'westeurope'
+  properties: {
+    osProfile: useImage ? { adminUsername: 'ops', adminPassword: 'Plain-not-real-9' } : {}
+  }
+}
+""")
+    assert "Plain-not-real-9" not in json.dumps(import_infrastructure([path]))
+
+
+def test_bicep_sys_secure_parameters_supply_no_default(tmp_path):
+    path = bicep_file(tmp_path, """
+@sys.secure()
+param login string = 'sys-secure-not-real'
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv'
+  location: 'westeurope'
+  properties: { note: 'user-${login}' }
+}
+""")
+    assert "sys-secure-not-real" not in json.dumps(import_infrastructure([path]))
+
+
+def test_bicep_sensitive_names_never_fold_into_other_properties(tmp_path):
+    path = bicep_file(tmp_path, """
+param appPassword string = 'p4ss-not-real'
+var clientSecret = 'cl1ent-not-real'
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv'
+  location: 'westeurope'
+  properties: { note: 'a-${appPassword}', other: 'b-${clientSecret}' }
+}
+""")
+    text = json.dumps(import_infrastructure([path]))
+    assert "p4ss-not-real" not in text and "cl1ent-not-real" not in text
+
+
+VNET_BICEP = """
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: 'vnet'
+  location: 'westeurope'
+  properties: { subnets: [{ name: 'app' }] }
+}
+"""
+
+
+def test_bicep_comments_anywhere_do_not_change_what_is_read(tmp_path):
+    path = bicep_file(tmp_path, VNET_BICEP + """
+resource /* the NIC */ nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: vnet.properties.subnets[/* first */ 0].id } } }] }
+}
+""")
+    topology = import_infrastructure([path])
+    assert P + "networkinterfaces-nic" in {r["id"] for r in topology["resources"]}
+    assert (P + "networkinterfaces-nic", P + "subnets-vnet-app", "explicit-reference") in edge_set(topology)
+
+
+def test_bicep_interpolated_names_match_in_references(tmp_path):
+    path = bicep_file(tmp_path, """
+param prefix string = 'pay'
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: '${prefix}-vnet'
+  location: 'westeurope'
+  properties: { subnets: [{ name: 'app' }] }
+}
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: vnet.properties.subnets[0].id } } }] }
+}
+""")
+    edges = edge_set(import_infrastructure([path]))
+    assert (P + "networkinterfaces-nic", P + "subnets-pay-vnet-app", "explicit-reference") in edges
+
+
+def test_bicep_inline_subnet_index_keeps_array_positions(tmp_path):
+    path = bicep_file(tmp_path, """
+var data = { name: 'data' }
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: 'vnet'
+  location: 'westeurope'
+  properties: { subnets: [data, { name: 'app' }] }
+}
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: vnet.properties.subnets[0].id } } }] }
+}
+""")
+    targets = {d for s, d, _ in edge_set(import_infrastructure([path])) if s == P + "networkinterfaces-nic"}
+    assert P + "subnets-vnet-app" not in targets
+
+
+def test_bicep_unsupported_expressions_keep_variable_references(tmp_path):
+    path = bicep_file(tmp_path, VNET_BICEP + """
+var appId = resourceId('Microsoft.Network/virtualNetworks/subnets', 'vnet', 'app')
+resource nic 'Microsoft.Network/networkInterfaces@2023-09-01' = {
+  name: 'nic'
+  location: 'westeurope'
+  properties: { ipConfigurations: [{ properties: { subnet: { id: appId ?? '' } } }] }
+}
+""")
+    edges = edge_set(import_infrastructure([path]))
+    assert (P + "networkinterfaces-nic", P + "subnets-vnet-app", "explicit-reference") in edges
+
+
+def test_bicep_parent_from_a_loop_keeps_its_parent(tmp_path):
+    path = bicep_file(tmp_path, """
+resource vnets 'Microsoft.Network/virtualNetworks@2023-09-01' = [for i in range(0, 2): {
+  name: 'vnet${i}'
+  location: 'westeurope'
+}]
+resource app 'Microsoft.Network/virtualNetworks/subnets@2023-09-01' = {
+  parent: vnets[0]
+  name: 'app'
+}
+""")
+    topology = import_infrastructure([path])
+    [subnet] = [r for r in topology["resources"] if r["type"].endswith("/subnets")]
+    [vnet] = [r for r in topology["resources"] if r["type"].endswith("/virtualNetworks")]
+    assert (subnet["id"], vnet["id"], "explicit-reference") in edge_set(topology)
+
+
+def test_bicep_bare_nested_symbol_names_its_sibling(tmp_path):
+    path = bicep_file(tmp_path, """
+resource app 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'top-level-app'
+  location: 'westeurope'
+}
+resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
+  name: 'vnet'
+  location: 'westeurope'
+  resource app 'subnets' = { name: 'app' }
+  resource data 'subnets' = {
+    name: 'data'
+    properties: { note: app.id }
+  }
+}
+""")
+    targets = {d for s, d, _ in edge_set(import_infrastructure([path])) if s == P + "subnets-vnet-data"}
+    assert P + "subnets-vnet-app" in targets
+    assert P + "vaults-top-level-app" not in targets
+
+
+def test_bicep_variables_fold_through_later_literals(tmp_path):
+    path = bicep_file(tmp_path, """
+var vaultName = '${prefix}-kv'
+var prefix = 'pay'
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: vaultName
+  location: 'westeurope'
+}
+""")
+    assert [r["id"] for r in import_infrastructure([path])["resources"]] == [P + "vaults-pay-kv"]
+
+
+def test_bicep_size_cap_counts_bytes(tmp_path):
+    path = bicep_file(tmp_path, "// " + "é" * 1_100_000)  # 2.2 MB in UTF-8, 1.1M characters
+    try:
+        import_infrastructure([path])
+    except ValueError as exc:
+        assert "2 MB" in str(exc.__cause__ or exc)
+    else:
+        raise AssertionError("expected a ValueError")
+
+
+def test_bicep_unicode_escapes_are_decoded(tmp_path):
+    path = bicep_file(tmp_path, r"""
+resource kv 'Microsoft.KeyVault/vaults@2023-07-01' = {
+  name: 'kv\u{2D}pay'
+  location: 'westeurope'
+}
+""")
+    assert [r["id"] for r in import_infrastructure([path])["resources"]] == [P + "vaults-kv-pay"]
