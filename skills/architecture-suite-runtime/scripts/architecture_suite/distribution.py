@@ -10,7 +10,7 @@ from .safety import (
 )
 
 RUNTIME_NAME = "architecture-suite-runtime"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 PLUGIN_NAME = "architecture-suite"
 DESCRIPTION = (
     "Offline evidence-backed C4 architecture diagrams: architecture-plan, c4-diagrams, "

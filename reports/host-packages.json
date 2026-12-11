@@ -1,9 +1,10 @@
 {
   "codex.zip": {
-    "files": 2200,
+    "files": 2841,
     "skills": [
       "architecture-plan",
       "c4-aws",
+      "c4-azure",
       "c4-code",
       "c4-component",
       "c4-container",
@@ -15,13 +16,14 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "5a5b4a1686faba6d96d5f1709eded49911978418bbaf85798e876e8a2999bfe8"
+    "sha256": "e4d80b9c2ffb05e9722c162ef6cd7b4046dee372aa61b342d83b8edea8456994"
   },
   "claude.zip": {
-    "files": 2203,
+    "files": 2844,
     "skills": [
       "architecture-plan",
       "c4-aws",
+      "c4-azure",
       "c4-code",
       "c4-component",
       "c4-container",
@@ -33,13 +35,14 @@
     ],
     "plugin_manifest": ".claude-plugin/plugin.json",
     "status": "package-validated; agent behaviour evaluated with claude plugin eval (evals/)",
-    "sha256": "f47beaf35d7e7d1f23bac550733ad1e8f38e8af890efb160a8084da63cabb50e"
+    "sha256": "8b546b9b63726eb97bbb14160cee90447d4257b54de939c396d1e5b139b67568"
   },
   "copilot.zip": {
-    "files": 2200,
+    "files": 2841,
     "skills": [
       "architecture-plan",
       "c4-aws",
+      "c4-azure",
       "c4-code",
       "c4-component",
       "c4-container",
@@ -51,13 +54,14 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "f3353200f57b98e327f7ffcd6a09fcbf1940fab28fb9b4d3bfc259b4f24cfdd5"
+    "sha256": "98d317cdf738911bfc0dace38f96a6b0c53c174d60486d14691e66d1e3919cd5"
   },
   "factory.zip": {
-    "files": 2203,
+    "files": 2844,
     "skills": [
       "architecture-plan",
       "c4-aws",
+      "c4-azure",
       "c4-code",
       "c4-component",
       "c4-container",
@@ -69,6 +73,6 @@
     ],
     "plugin_manifest": ".factory-plugin/plugin.json",
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "14fc71a7a013a7b9809e7b31df8dd77add7ddc0046216be1a470b9b54f549437"
+    "sha256": "9cdf9dfa5880bd25d21239fab893f5be51ac1d55ec364675538553d4d95c867c"
   }
 }

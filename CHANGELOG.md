@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - Azure
+
+Azure joins AWS and Google Cloud: deployments under tenant, management group, subscription, resource group, region, VNet, zone and subnet boundaries, the official Azure icons, repository signals, and `import-infra` drafts from Terraform `azurerm` plans, ARM templates and Bicep files. A new `c4-azure` skill covers the workflow, PayStream has an Azure edition, and provider icons now carry their service name. Azure secrets are redacted before any Azure file is read. Model schema 3.0 is unchanged.
 
 ### Added
 

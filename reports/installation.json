@@ -1,45 +1,45 @@
 {
-  "timestamp_utc": "2026-12-02T16:35:02.541456+00:00",
-  "version": "1.5.0",
+  "timestamp_utc": "2026-12-11T20:33:12.916229+00:00",
+  "version": "2.1.0",
   "method": "tools/record_packages.py: install into temporary directories; no live agent session",
   "installs": {
     "codex/project": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".agents/skills"
     },
     "codex/user": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".codex/skills"
     },
     "claude/project": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".claude/skills"
     },
     "claude/user": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".claude/skills"
     },
     "copilot/project": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".github/skills"
     },
     "copilot/user": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".copilot/skills"
     },
     "factory/project": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".factory/skills"
     },
     "factory/user": {
-      "skills": 10,
+      "skills": 11,
       "runtime_matches_source": true,
       "relative_folder": ".factory/skills"
     }
