@@ -1,4 +1,4 @@
-"""The plugin ships ten skills sharing one runtime; every host layout must expose all of them."""
+"""The plugin ships eleven skills sharing one runtime; every host layout must expose all of them."""
 
 import json
 import re
@@ -15,10 +15,11 @@ SKILLS = ROOT / "skills"
 EXPECTED = {
     "architecture-plan", "c4-diagrams", "reverse-engineer-c4", "c4-system", "c4-container",
     "c4-component", "c4-code", "c4-overview", "c4-aws", "c4-gcp",
+    "c4-azure",
 }
 
 
-def test_exactly_the_ten_skills():
+def test_exactly_the_eleven_skills():
     assert set(skill_names(SKILLS)) == EXPECTED
     assert not (SKILLS / RUNTIME_NAME / "SKILL.md").exists()
 
@@ -207,7 +208,7 @@ def test_skills_keep_short_runtime_and_rules_blocks():
 
 
 def test_every_confirm_write_command_has_a_dry_run_step():
-    for name in ("c4-aws", "c4-gcp", "c4-overview"):
+    for name in ("c4-aws", "c4-gcp", "c4-azure", "c4-overview"):
         text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
         for line in text.splitlines():
             if "--confirm-write" in line and "architecture-suite" in line.split("--confirm-write")[0]:

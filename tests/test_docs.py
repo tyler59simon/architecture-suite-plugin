@@ -129,7 +129,7 @@ def test_readme_and_index_names_on_the_site():
 def test_skills_page_lists_every_skill():
     page = docs.skills_page(docs.Site("main"))
     skills = list((ROOT / "skills").glob("*/SKILL.md"))
-    assert len(skills) == 10
+    assert len(skills) == 11
     for skill in skills:
         assert f"`{skill.parent.name}`" in page
 

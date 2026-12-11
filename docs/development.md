@@ -44,7 +44,7 @@ npm audit --audit-level=moderate
 | --- | --- |
 | `tools/check.py` | Local check runner: ruff, drift checks, fast tests; `--full` runs coverage and `record_validation.py`. |
 | `tools/bump_version.py` | Rewrites the version in every file that records it, then runs `sync_manifests.py`. `--dry-run` lists the files. |
-| `tools/generate_skills.py` | Writes the ten `SKILL.md` files and the template copies. `--check` compares without writing. |
+| `tools/generate_skills.py` | Writes the eleven `SKILL.md` files and the template copies. `--check` compares without writing. |
 | `tools/sync_manifests.py` | Writes the plugin and marketplace manifests. `--check` compares without writing. |
 | `tools/build_manifest.py` | Rebuilds `assets/manifest.json` (asset checksums). `--check` compares without writing. |
 | `tools/lock_python.py` | Writes `requirements-lock.txt` and the hashed runtime lock (network). |
@@ -135,7 +135,7 @@ Preview with `python -m http.server -d build/website/site`. CI builds the site o
 ## Distribution and release
 
 ```text
-python tools/generate_skills.py        # regenerate the ten SKILL.md files
+python tools/generate_skills.py        # regenerate the eleven SKILL.md files
 python tools/sync_manifests.py         # plugin and marketplace manifests from distribution.py
 python tools/package_hosts.py          # dist/hosts/<host>.zip and dist/plugin/ (the versioned plugin branch tree)
 python tools/install_skill.py --host claude --scope project --project <repository>

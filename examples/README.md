@@ -44,6 +44,7 @@ None of this ships in the plugin. All systems and facts are invented.
 | `c4-overview` | [payments/aws/05-overview](payments/aws/05-overview), [payments/aws/large-overviews](payments/aws/large-overviews), [cli-features/explorer](cli-features/explorer/explorer.html) |
 | `c4-aws` | [payments/aws/06-deployment-production](payments/aws/06-deployment-production), [hybrid-retail/diagrams/06-deployment](hybrid-retail/diagrams/06-deployment) (AWS and on-premises), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
 | `c4-gcp` | [payments/gcp/06-deployment-production](payments/gcp/06-deployment-production), [ride-dispatch/diagrams/06-deployment](ride-dispatch/diagrams/06-deployment), [ride-dispatch/icon-styles](ride-dispatch/icon-styles), [multicloud-learning/diagrams/06-deployment](multicloud-learning/diagrams/06-deployment) (AWS and Google Cloud) |
+| `c4-azure` | [payments/azure/06-deployment-production](payments/azure/06-deployment-production), [payments/azure/06-deployment-dr](payments/azure/06-deployment-dr), [cli-features/infrastructure-azure](cli-features/infrastructure-azure) |
 | `reverse-engineer-c4` | [ride-dispatch/from-source-code](ride-dispatch/from-source-code) |
 
 ## Regenerate
