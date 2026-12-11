@@ -1,6 +1,6 @@
-"""Static official AWS and Google Cloud catalogue access; no cloud client or network usage.
+"""Static official AWS, Google Cloud and Azure catalogue access; no cloud client or network usage.
 
-AWS and Google Cloud icons are bundled and verified against SHA-256 manifests.
+AWS, Google Cloud and Azure icons are bundled and verified against SHA-256 manifests.
 ARCHITECTURE_SUITE_GCP_ICONS may point at another folder with the same layout (tests use it);
 a GCP icon missing from that folder renders without an icon.
 """
@@ -31,15 +31,25 @@ def verify_assets() -> dict[str, str]:
     return manifest
 
 
-PROVIDERS = ("aws", "gcp")
+# Deployment providers: a cloud root node can be any of these.
+PROVIDERS = ("aws", "gcp", "azure")
+# Providers with a bundled icon catalogue and `<provider>_service` fields.
+CATALOG_PROVIDERS = ("aws", "gcp", "azure")
+# Providers with repository signals, so `--cloud-profile` can name them.
+PROFILE_PROVIDERS = ("aws", "gcp", "azure")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
+
+
+def provider_label(provider: str) -> str:
+    """How messages name a provider: AWS, GCP, Azure."""
+    return "Azure" if provider == "azure" else provider.upper()
 
 
 def normalize_cloud_profile(value: str | None) -> str | None:
     if value in (None, "none", ""):
         return None
-    if value.lower() not in PROVIDERS:
-        raise ValueError("cloud profile must be none, aws or gcp")
+    if value.lower() not in PROFILE_PROVIDERS:
+        raise ValueError(f"cloud profile must be none, {', '.join(PROFILE_PROVIDERS)}")
     return value.lower()
 
 
@@ -79,9 +89,59 @@ def gcp_key(value: str) -> str:
     return GCP_ALIASES.get(text, text)
 
 
+# Common names -> service id of the Azure icon file name (after azure_key's prefix removal).
+AZURE_ALIASES = {
+    "aks": "kubernetesservices",
+    "acr": "containerregistries",
+    "aci": "containerinstances",
+    "functions": "functionapps",
+    "frontdoor": "frontdoorandcdnprofiles",
+    "cdn": "cdnprofiles",
+    "dns": "dnszones",
+    "redis": "cacheredis",
+    "rediscache": "cacheredis",
+    "cacheforredis": "cacheredis",
+    "databaseforpostgresql": "databasepostgresqlserver",
+    "postgresql": "databasepostgresqlserver",
+    "databaseformysql": "databasemysqlserver",
+    "mysql": "databasemysqlserver",
+    "vnet": "virtualnetworks",
+    "vm": "virtualmachine",
+    "vmss": "vmscalesets",
+    "virtualmachinescalesets": "vmscalesets",
+    "apimanagement": "apimanagementservices",
+    "apim": "apimanagementservices",
+    "containerapps": "containerappsenvironments",
+    "eventgrid": "eventgridtopics",
+    "loganalytics": "loganalyticsworkspaces",
+    "blobstorage": "storageaccounts",
+    "storage": "storageaccounts",
+    "trafficmanager": "trafficmanagerprofiles",
+    "waf": "webapplicationfirewallpolicieswaf",
+    "webapplicationfirewall": "webapplicationfirewallpolicieswaf",
+    "natgateway": "nat",
+    "vpngateway": "virtualnetworkgateways",
+    "ddosprotection": "ddosprotectionplans",
+    "expressroute": "expressroutecircuits",
+    "aisearch": "cognitivesearch",
+    "staticwebapps": "staticapps",
+    "datafactory": "datafactories",
+}
+
+
+def _azure_text(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.lower()).removeprefix("microsoft").removeprefix("azure")
+
+
+def azure_key(value: str) -> str:
+    """Canonical service id: lowercase alphanumerics, no 'microsoft' or 'azure' prefix, aliases applied."""
+    text = _azure_text(value)
+    return AZURE_ALIASES.get(text, text)
+
+
 def catalog(provider: str = "aws") -> dict:
-    if provider not in PROVIDERS:
-        raise ValueError("provider must be aws or gcp")
+    if provider not in CATALOG_PROVIDERS:
+        raise ValueError(f"provider must be {', '.join(CATALOG_PROVIDERS)}")
     return _read_json(ASSETS / f"{provider}-catalog.json")
 
 
@@ -101,11 +161,28 @@ def gcp_manifest() -> dict[str, str]:
     return _read_json(ASSETS / "manifest-gcp.json")
 
 
+def icon_provider(service: str) -> str:
+    """The catalogue a service key belongs to, from its prefix."""
+    if service.startswith("GCP-"):
+        return "gcp"
+    return "azure" if service.startswith("Azure-") else "aws"
+
+
+def service_label(service: str) -> str:
+    """The product name printed under a service icon: the catalogue label for Google Cloud and
+    Azure; for AWS, whose catalogue has none, the key without its size suffix and with spaces."""
+    entry = catalog(icon_provider(service)).get(service) or {}
+    if entry.get("label"):
+        return entry["label"]
+    name = re.sub(r"_\d+(_Dark)?$", "", service).removeprefix("Res_")
+    return re.sub(r"[-_]+", " ", name).strip()
+
+
 def icon_available(service: str | None) -> bool:
-    """AWS icons are always bundled; a GCP icon needs its optional file installed."""
+    """AWS and Azure icons are always bundled; a GCP icon needs its optional file installed."""
     if not service:
         return False
-    if not service.startswith("GCP-"):
+    if icon_provider(service) != "gcp":
         return True
     entry = catalog("gcp").get(service)
     return bool(entry) and (gcp_icon_root() / entry["file"]).is_file()
@@ -142,11 +219,37 @@ def resolve_gcp_service(value: str, style: str = "auto") -> str | None:
     return None
 
 
+def resolve_azure_service(value: str) -> str | None:
+    """Return the catalogue key for an Azure service: its key, its official name, or a common
+    name, alias or plural of it. Two icons can share a service id; the official name picks its own."""
+    entries = catalog("azure")
+    lowered = {k.lower(): k for k in entries}
+    if value.lower() in lowered:
+        return lowered[value.lower()]
+    def words(text):
+        return re.sub(r"[\s_-]+", " ", text.lower()).strip()
+    for key in sorted(entries):
+        if words(entries[key]["label"]) == words(value):
+            return key
+    text = _azure_text(value)
+    forms = [text, text + "s", text.removesuffix("s")]
+    if text.endswith("y"):
+        forms.append(text[:-1] + "ies")
+    candidates = list(dict.fromkeys(AZURE_ALIASES.get(form, form) for form in forms))
+    for candidate in candidates:
+        for key in sorted(entries):
+            if entries[key]["service_id"] == candidate:
+                return key
+    return None
+
+
 def resolve_service(
     value: str, provider: str = "aws", style: str = "auto"
 ) -> str | None:
     if provider == "gcp":
         return resolve_gcp_service(value, style)
+    if provider == "azure":
+        return resolve_azure_service(value)
     def key(s):
         return re.sub(r"[^a-z0-9]", "", s.lower()).removeprefix("amazon").removeprefix("aws")
 
@@ -188,10 +291,10 @@ def validate_svg(svg: bytes) -> None:
 
 
 def icon_bytes(service: str, provider: str | None = None) -> bytes:
-    provider = provider or ("gcp" if service.startswith("GCP-") else "aws")
+    provider = provider or icon_provider(service)
     items = catalog(provider)
     if service not in items:
-        raise SafetyError(f"Unknown {provider.upper()} icon: {service}")
+        raise SafetyError(f"Unknown {provider_label(provider)} icon: {service}")
     relative = items[service]["file"]
     if provider == "gcp":
         path = contained_path(gcp_icon_root(), relative)
@@ -205,6 +308,6 @@ def icon_bytes(service: str, provider: str | None = None) -> bytes:
         ]
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != expected:
-        raise SafetyError(f"{provider.upper()} icon checksum mismatch")
+        raise SafetyError(f"{provider_label(provider)} icon checksum mismatch")
     validate_svg(data)
     return data

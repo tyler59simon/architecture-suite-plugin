@@ -6,7 +6,7 @@ from functools import lru_cache
 import math
 import unicodedata
 from PIL import ImageFont
-from .aws import ASSETS, icon_available
+from .aws import ASSETS, icon_available, service_label
 from .safety import safe_text
 
 INK = "#172b4d"
@@ -41,11 +41,11 @@ KIND_STYLES = {
     "security": ("rect", "#c62828", "#fdecec"),
 }
 KIND_PATTERNS = (  # order matters: storage before database
-    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk"),
-    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
-    ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b"),
-    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|\bml\b|\bmodel\b"),
-    ("security", r"\biam\b|\bkms\b|key[-_ ]management|secret|armor|\bwaf\b|cognito|shield|identity"),
+    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|azure-storage-accounts|data[-_ ]lake[-_ ]storage|\badls\b"),
+    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|cosmos|synapse|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
+    ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b|service[-_ ]bus|event[-_ ]hubs?\b|event[-_ ]grid"),
+    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|openai|machine[-_ ]learning|cognitive[-_ ]services|ai[-_ ]services|ai[-_ ]foundry|\bml\b|\bmodel\b"),
+    ("security", r"\biam\b|\bkms\b|key[-_ ]management|secret|armor|\bwaf\b|cognito|shield|identity|key[-_ ]vault|\bentra\b|defender|sentinel"),
 )
 FRAME_STYLES = {  # deployment boundary nodes
     "cloud": ("#5f6368", "#f8f9fa"),
@@ -59,6 +59,11 @@ FRAME_STYLES = {  # deployment boundary nodes
     "zone": ("#9aa0a6", "#ffffff"),
     "subnet": ("#1a73e8", "#eef4fe"),
     "cluster": ("#e37400", "#fff8ee"),
+    "tenant": ("#5f6368", "#f8f9fa"),
+    "management-group": ("#80868b", "#f8f9fa"),
+    "subscription": ("#0078d4", "#f2f8fd"),
+    "resource-group": ("#80868b", "#ffffff"),
+    "vnet": ("#2e7d32", "#f2faf3"),
 }
 
 
@@ -233,6 +238,29 @@ def claim_cue(status: str | None) -> str:
     return CLAIM_CUES.get(status, "")
 
 
+def _icon_service(element: dict, code_icons: bool = False) -> str | None:
+    """The catalogue key whose icon a box draws; code elements only with code_icons."""
+    if element.get("type") == "code" and not code_icons:
+        return None
+    return element.get("cloud", {}).get("service")
+
+
+def service_name(element: dict, *, code_icons: bool = False) -> str:
+    """The product name of the service whose icon a box draws; empty without one."""
+    service = _icon_service(element, code_icons)
+    return service_label(service) if service else ""
+
+
+def service_caption(element: dict, *, code_icons: bool = False) -> str:
+    """The product name printed under a provider icon, as Microsoft's icon terms ask for Azure
+    and the suite does for every cloud; empty when the name or technology already says it."""
+    caption = service_name(element, code_icons=code_icons)
+    if not caption:
+        return ""
+    said = (element.get("name", ""), element.get("technology", ""))
+    return "" if any(caption.casefold() in text.casefold() for text in said) else caption
+
+
 def element_label(
     element: dict, *, compact: bool = False, code_icons: bool = False
 ) -> Label:
@@ -240,6 +268,7 @@ def element_label(
     lines = [
         TextLine(t, size)
         for text, size in (
+            (service_caption(element, code_icons=code_icons), 12),
             (element["name"], 15),
             (f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else ""), 12),
             (element.get("technology", ""), 12),
@@ -254,11 +283,7 @@ def element_label(
             for member in element.get("members", [])
             for t in wrap_to_width(member, 240, 12)
         )
-    service = (
-        element.get("cloud", {}).get("service")
-        if element.get("type") != "code" or code_icons
-        else None
-    )
+    service = _icon_service(element, code_icons)
     # Optional GCP icons may not be installed, and a forced icon style may lack artwork
     # ("icon": false); the element then renders without one but keeps its service.
     show = element.get("cloud", {}).get("icon", True)

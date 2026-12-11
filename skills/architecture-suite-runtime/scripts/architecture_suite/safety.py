@@ -33,11 +33,58 @@ URI_SCHEMES = r"https?|postgres(?:ql)?|mysql|mongodb|rediss?|amqps?"
 # so a credentialed URL in compact JSON never runs into the next field. When that finds no
 # `@`, a password that is empty or contains `/` ends at the last `@` before whitespace,
 # `?`, `#` or an unescaped `"` (_slash_uris, any length).
-_KEYS = r"(?:password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?token)[\"']?\s*"
+# Azure connection strings carry their secret as `AccountKey=...;`, `SharedAccessKey=...;`
+# or `SharedAccessSignature=...;` (matched in that casing only, so a data-model
+# `account_key` stays), Kusto storage strings as `;sharedkey=`, and Terraform azurerm as
+# `primary_access_key`. A bare `primary_key` is left out: SQLAlchemy's `primary_key=True`.
+_KEYS = (
+    r"(?:password|passwd|pwd|secret|token|api[_-]?key|client[_-]?secret|access[_-]?token"
+    r"|access[_-]?key|shared[_-]?key|(?-i:[Aa]ccountKey|[Ss]haredAccess(?:Key|Signature)))"
+    r"[\"']?\s*"
+)
+# The longest key above (`SharedAccessSignature`) plus its quote and separator.
+_KEY_REACH = 26
+# An App Service Key Vault reference names where a secret is, not the secret.
+_NOT_A_REFERENCE = r"(?!@Microsoft\.KeyVault\()"
+# Entra ID client secrets (`<3 chars>7Q~` or `8Q~`), from Microsoft's security-utilities
+# rule SEC101/156; case-sensitive, like the SAS signature parameter.
+_ENTRA_SECRET = (
+    r"(?-i:(?<![~.A-Za-z0-9_+/-])[~.A-Za-z0-9_-]{3}[78]Q~[~.A-Za-z0-9_-]{31,34}"
+    r"(?![~.A-Za-z0-9_+/-]))"
+)
+# A SAS signature is a 44-character base64 HMAC, usually URL-encoded. The parameter can
+# start a raw token or follow `?`, `&`, `;` or a JSON-escaped ampersand (backslash, u0026).
+_SAS_SIGNATURE = r"(?-i:(?<![A-Za-z_])sig=[A-Za-z0-9%+/=]{43,}+)"
 _TOKENS = (
     r"(?i)(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}"
-    r"|" + _KEYS + r"(?:=\s*[\"']?[^\s\"',;}]{4,}"
+    r"|" + _KEYS + r"(?:=\s*[\"']?" + _NOT_A_REFERENCE + r"[^\s\"',;}]{4,}"
     r"|:\s*(?:[\"'][^\s\"',;}]{4,}|[A-Za-z0-9_+/=.-]{24,}))"
+    r"|" + _SAS_SIGNATURE + r"|" + _ENTRA_SECRET
+)
+# Microsoft identifiable keys (security-utilities HighConfidenceSecurityModels): a fixed
+# signature at a fixed offset in a fixed-length key, as (signatures, characters before the
+# signature and their alphabet, rest of the key). _azure_keys finds the signature first and
+# then checks the characters around it, so a long base64 run is not rescanned at every
+# offset. Unlike the source rules there is no boundary check: a key inside a longer run is
+# masked too. Padding may be URL-encoded (`%3D`), as in a Functions URL's `?code=`.
+_B64 = "A-Za-z0-9+/"
+_PAD1, _PAD2 = "(?:=|%3D)", "(?:==|%3D%3D)"
+_AZURE_KEYS = tuple(
+    (re.compile(signatures), before, re.compile(f"[{alphabet}]*+"), re.compile(after))
+    for signatures, before, alphabet, after in (
+        # Storage, Cosmos DB, API Management, Batch, Machine Learning classic: 88 characters
+        (r"\+ASt|ACDb|APIM|\+ABa|\+AMC", 76, _B64, rf"[{_B64}]{{5}}[AQgw]{_PAD2}"),
+        # Service Bus, Event Hubs, Relay, Cache for Redis, IoT Hub, Event Grid: 44 characters
+        (r"\+ASb|\+AEh|\+ARm|AzCa|AIoT|AZEG", 33, _B64, rf"[A-P][{_B64}]{{5}}{_PAD1}"),
+        # Functions: 56 characters, URL-safe alphabet
+        (r"AzFu", 44, "A-Za-z0-9_-", rf"[A-Za-z0-9_-]{{5}}[AQgw]{_PAD2}"),
+        # Cognitive Search query and admin keys, Container Registry: 52 characters
+        (r"AzSe", 42, "A-Za-z0-9", r"[A-D][A-Za-z0-9]{5}"),
+        (r"\+ACR", 42, _B64, rf"[A-D][{_B64}]{{5}}"),
+        # Common annotated security keys (Azure DevOps PATs, AI services, App Configuration
+        # and others): 84 characters, optionally padded to 88
+        (r"JQQJ9[9DH]", 52, "A-Za-z0-9", rf"[A-Za-z0-9][A-L][A-Za-z0-9]{{24}}(?:[A-Za-z0-9]{{2}}{_PAD2})?"),
+    )
 )
 # A digit-bearing `key: value` is found by its own scan: the value is consumed whole and
 # checked for a digit afterwards. A lookahead for the digit rescanned the value at every
@@ -90,6 +137,7 @@ EXTENSIONS = {
     ".yaml",
     ".yml",
     ".tf",
+    ".bicep",
     ".toml",
     ".txt",
     ".md",
@@ -127,15 +175,25 @@ def _slash_uris(value: str) -> Iterator[tuple[int, int, str]]:
 
 
 def _digit_values(value: str) -> Iterator[re.Match[str]]:
-    """Digit-bearing `key: value` matches. After each candidate the search resumes 16
-    characters before its end (keys are at most 13 characters): a key starting earlier
-    has its value inside the same run, but a key ending at the run's end (`a.password:`
-    before a space) can have its own value after it."""
+    """Digit-bearing `key: value` matches. After each candidate the search resumes
+    _KEY_REACH characters before its end (the longest key with its quote and colon): a
+    key starting earlier has its value inside the same run, but a key ending at the run's
+    end (`a.password:` before a space) can have its own value after it."""
     pos = 0
     while match := _DIGIT_VALUE.search(value, pos):
         if re.search(r"\d", match["value"]):
             yield match
-        pos = max(match.start() + 1, match.end() - 16)
+        pos = max(match.start() + 1, match.end() - _KEY_REACH)
+
+
+def _azure_keys(value: str) -> Iterator[tuple[int, int, None]]:
+    """Microsoft identifiable keys (_AZURE_KEYS) as (start, end, None)."""
+    for signatures, before, prefix, after in _AZURE_KEYS:
+        for signature in signatures.finditer(value):
+            start = signature.start() - before
+            rest = after.match(value, signature.end())
+            if start >= 0 and rest and prefix.fullmatch(value, start, signature.start()):
+                yield start, rest.end(), None
 
 
 def contains_secret(value: str) -> bool:
@@ -144,6 +202,7 @@ def contains_secret(value: str) -> bool:
         bool(_SECRET_FIRST.search(value))
         or next(_slash_uris(value), None) is not None
         or next(_digit_values(value), None) is not None
+        or next(_azure_keys(value), None) is not None
     )
 
 
@@ -153,6 +212,7 @@ def _redact(value: str, keep_newlines: bool) -> str:
     matches = [_span(m) for m in _SECRET_FIRST.finditer(value)]
     uri_starts = {start for start, _, scheme in matches if scheme}
     matches += (_span(m) for m in _digit_values(value))
+    matches += _azure_keys(value)
     # Where the `/`-stopping URI form matched, its shorter reading of the password stands.
     matches += (m for m in _slash_uris(value) if m[0] not in uri_starts)
     matches.sort(key=lambda m: (m[0], -m[1]))
