@@ -95,7 +95,7 @@ python tools/eval_gate.py
 ## Samples and assets
 
 ```text
-python tools/generate_payments_samples.py  # examples/payments (PayStream on AWS and Google Cloud)
+python tools/generate_payments_samples.py  # examples/payments (PayStream on AWS, Google Cloud and Azure)
 python tools/generate_gcp_samples.py       # examples/ride-dispatch (RidePulse on Google Cloud)
 python tools/generate_samples.py           # examples/starter-systems (three small AWS systems)
 python tools/generate_extensions.py        # examples/cli-features, and the small fixtures the plugin ships

@@ -221,6 +221,17 @@ def test_every_confirm_write_command_has_a_dry_run_step():
     assert "contiguous prefix" not in level
 
 
+def test_c4_azure_states_the_azure_specific_rules():
+    text = (SKILLS / "c4-azure" / "SKILL.md").read_text(encoding="utf-8")
+    # Zones nest in subnets on Azure, so repeated zone names need their own ids.
+    assert "give each zone its own `id`" in text
+    # Deployment groups match across an environment, so multi-region plans name them per region.
+    assert "name them per region" in text
+    # ARM and Bicep loops and conditions are drawn, with findings; Function Apps are Terraform-only.
+    assert "a loop resource is drawn once" in text and "Function Apps from Terraform only" in text
+    assert "drafts none" in text
+
+
 def test_sample_plan_lints_strict_and_renders(tmp_path, capsys):
     from architecture_suite.cli import main
 

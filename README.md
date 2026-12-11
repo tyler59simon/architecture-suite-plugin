@@ -2,7 +2,7 @@
 
 [Documentation](https://tyler59simon.github.io/architecture-suite-plugin/) · [Examples](https://tyler59simon.github.io/architecture-suite-plugin/examples/) · [PyPI](https://pypi.org/project/architecture-suite/)
 
-Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS and Google Cloud deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`) and C4-PlantUML (`.puml`) on request.
+Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS, Google Cloud and Azure deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`) and C4-PlantUML (`.puml`) on request.
 
 ## Gallery
 
@@ -118,7 +118,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 .github/workflows/                  CI (architecture.yml) and release (release.yml)
 ```
 
-- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): online payments on AWS and Google Cloud, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
+- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): online payments on AWS, Google Cloud and Azure, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
 - [Development guide](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/development.md), [validation](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/validation.md), [changelog](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/CHANGELOG.md), [security](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/SECURITY.md)
 
 ## Limitations
