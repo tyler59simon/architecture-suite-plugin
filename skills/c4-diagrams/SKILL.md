@@ -5,7 +5,7 @@ description: "Generate a complete C4 diagram package (L1 context, L2 container, 
 
 # C4 diagrams from requirements
 
-Use when the source is a brief, spec, document set, or this conversation (for code in a repo use `reverse-engineer-c4`). Produces L1-L4 plus an overview, and optionally cloud deployment (`c4-aws` for AWS, `c4-gcp` for Google Cloud).
+Use when the source is a brief, spec, document set, or this conversation (for code in a repo use `reverse-engineer-c4`). Produces L1-L4 plus an overview, and optionally cloud deployment (`c4-aws` for AWS, `c4-gcp` for Google Cloud, `c4-azure` for Azure).
 
 1. Gather purpose, audience, ownership boundary, people, external systems, containers, key flows. Ask only for what blocks the plan; otherwise record gaps. For a thorough interview and readiness review, follow the `architecture-plan` skill first.
 2. Write `plan.md` from `assets/architecture-plan-template.md` in this skill. Declare each fact once by nesting (containers > components > code) and give flows at the most specific known level; the compiler derives coarser arrows. Cite the source for each element; put judgment under `assumptions` and render with `--augmented`. Mark individual elements or flows that are not yet true with `status: proposed` (or `inferred`/`unknown`); diagrams then show them dotted with a «status» tag, so a forwarded image keeps the distinction.

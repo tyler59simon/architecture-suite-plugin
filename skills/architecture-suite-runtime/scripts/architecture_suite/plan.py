@@ -8,7 +8,7 @@ import json
 import re
 from typing import Any
 import yaml
-from .aws import PROVIDERS, normalize_gcp_icon_style, resolve_service
+from .aws import CATALOG_PROVIDERS, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
 from .model import (
     CLAIM_STATUSES,
     ID_PATTERN,
@@ -37,7 +37,11 @@ SECTION_KEYS = (
 )
 ERROR, ADVISORY = "error", "advisory"
 META_KEYS = {"schema_version", "title", "gcp_icon_style"}
-CLOUD_ROOTS = {"aws": ("aws-cloud", "AWS Cloud"), "gcp": ("gcp-cloud", "Google Cloud")}
+CLOUD_ROOTS = {
+    "aws": ("aws-cloud", "AWS Cloud"),
+    "gcp": ("gcp-cloud", "Google Cloud"),
+    "azure": ("azure-cloud", "Microsoft Azure"),
+}
 OFF_CLOUD_TYPES = {"device", "off-cloud"}
 # Keys each part of a plan's deployment section may hold; any other key is a lint error.
 DEPLOYMENT_KEYS = {
@@ -54,7 +58,7 @@ DEPLOYMENT_KEYS = {
         "children",
         "nodes",
     },
-    "infrastructure": {"id", "name", "role", "technology", "aws_service", "gcp_service", "status"},
+    "infrastructure": {"id", "name", "role", "technology", "aws_service", "gcp_service", "azure_service", "status"},
     "placement": {"element", "element_id", "container", "node", "node_id", "groups", "deployment_groups"},
     "link": {"from", "to", "description", "technology", "status"},
 }
@@ -265,10 +269,8 @@ def plan_provider(plan: dict) -> str:
         return explicit
     entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
     entries += _infrastructure_entries(deployment)
-    has_gcp = any(item.get("gcp_service") for item in entries)
-    has_aws = any(item.get("aws_service") for item in entries)
-    return "gcp" if has_gcp and not has_aws else "aws"
-
+    used = [p for p in CATALOG_PROVIDERS if any(item.get(f"{p}_service") for item in entries)]
+    return used[0] if len(used) == 1 else "aws"
 
 def _infrastructure_entries(deployment) -> list[dict]:
     """The infrastructure mappings whose provider the plan-wide guess decides: those under no
@@ -308,9 +310,9 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str =
     for key in ("role", "technology", "status"):
         if key in entry:
             item[key] = safe_text(entry[key]) if key == "technology" else entry[key]
-    for provider in PROVIDERS:
+    for provider in CATALOG_PROVIDERS:  # the first provider named wins, as on elements
         service = entry.get(f"{provider}_service")
-        if service and resolve_service(service, provider):
+        if "cloud" not in item and service and resolve_service(service, provider):
             item["cloud"] = {"provider": provider, "service": resolve_service(service, provider)}
             # The plan's gcp_icon_style applies here as on elements: no artwork, no icon.
             if provider == "gcp":
@@ -490,7 +492,13 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                 ("unknown-field", f"Unknown {kind} field: " + ", ".join(sorted(map(str, extra))), where)
             )
         if "provider" in item and item["provider"] not in PROVIDERS:
-            found.append(("unknown-provider", "provider must be " + " or ".join(PROVIDERS), where))
+            found.append(
+                (
+                    "unknown-provider",
+                    "provider must be " + ", ".join(PROVIDERS[:-1]) + " or " + PROVIDERS[-1],
+                    where,
+                )
+            )
         if "status" in item and item["status"] not in CLAIM_STATUSES:
             found.append(("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), where))
         return True
@@ -523,14 +531,14 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
                 if not named(entry):
                     found.append(("deployment-node-name", "Every infrastructure node needs a name", label))
                 pinned(entry, str(entry.get("name", label)))
-                for provider in PROVIDERS:
+                for provider in CATALOG_PROVIDERS:
                     service = entry.get(f"{provider}_service")
                     key = f"{provider}_service"
                     if key in entry and not (isinstance(service, str) and resolve_service(service, provider)):
                         found.append(
                             (
                                 f"unknown-{provider}-service",
-                                f"No matching official {provider.upper()} service",
+                                f"No matching official {provider_label(provider)} service",
                                 str(entry.get("name", label)),
                             )
                         )
@@ -644,8 +652,9 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             continue
         allowed = {"id", "name", "description", "technology", "group", "evidence", "tags", "status"}
         allowed |= {"classification", "scope"} if typ == "system" else set()
-        allowed |= {"components", "aws_service", "gcp_service"} if typ == "container" else set()
-        allowed |= {"code", "aws_service", "gcp_service"} if typ == "component" else set()
+        services = {f"{provider}_service" for provider in CATALOG_PROVIDERS}
+        allowed |= {"components", *services} if typ == "container" else set()
+        allowed |= {"code", *services} if typ == "component" else set()
         allowed |= {"kind", "members"} if typ == "code" else set()
         if set(item) - allowed:
             add(
@@ -718,12 +727,17 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             add("element-tags", "Tags must be a list of non-empty strings", name)
         if "status" in item and item["status"] not in CLAIM_STATUSES:
             add("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), name)
-        if item.get("aws_service") and (
-            not isinstance(item["aws_service"], str)
-            or not resolve_service(item["aws_service"])
-        ):
-            add("unknown-aws-service", "No matching official AWS service", name)
-        if item.get("gcp_service"):
+        for provider in ("aws", "azure"):
+            service = item.get(f"{provider}_service")
+            if f"{provider}_service" in item and not (
+                isinstance(service, str) and resolve_service(service, provider)
+            ):
+                add(
+                    f"unknown-{provider}-service",
+                    f"No matching official {provider_label(provider)} service",
+                    name,
+                )
+        if "gcp_service" in item:
             if not isinstance(item["gcp_service"], str) or not resolve_service(
                 item["gcp_service"], "gcp"
             ):
@@ -925,11 +939,11 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     )
             # An element drawn with one cloud's icon, placed in another cloud.
             service_provider = {
-                names[e["name"]]: "aws" if e.get("aws_service") else "gcp"
+                names[e["name"]]: next(p for p in CATALOG_PROVIDERS if e.get(f"{p}_service"))
                 for e, _, _ in entries
                 if isinstance(e, dict)
                 and e.get("name") in names
-                and (e.get("aws_service") or e.get("gcp_service"))
+                and any(e.get(f"{p}_service") for p in CATALOG_PROVIDERS)
             }
             hosts = _root_providers(deployment["nodes"])
             flagged = set()
@@ -940,7 +954,8 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     flagged.add(instance["element_id"])
                     add(
                         "provider-service",
-                        f"Uses a {want.upper()} service but is placed in {got.upper()}; "
+                        f"Uses {'an' if want in ('aws', 'azure') else 'a'} {provider_label(want)} service "
+                        f"but is placed in {provider_label(got)}; "
                         "its icon would be drawn in the wrong cloud",
                         instance["element_id"],
                         ADVISORY,
@@ -1149,6 +1164,11 @@ def compile_plan(
             }
             if not service:
                 element["cloud"]["icon"] = False
+        elif item.get("azure_service"):
+            element["cloud"] = {
+                "provider": "azure",
+                "service": resolve_service(item["azure_service"], "azure"),
+            }
         element["evidence_ids"] = evidence_ids(item.get("evidence"))
         elements.append(element)
     for i, flow in enumerate(plan["flows"]):

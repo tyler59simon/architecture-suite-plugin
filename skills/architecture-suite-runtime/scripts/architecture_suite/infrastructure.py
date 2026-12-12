@@ -7,7 +7,8 @@ import re
 import yaml
 from .plan import _Loader, _mapping as _unique_mapping
 from .safety import canonical_existing_file, redact
-from .deployment_import import draft_deployment
+from . import arm, bicep
+from .deployment_import import azure_type, draft_deployment
 from .model import slugify
 
 
@@ -183,6 +184,58 @@ def _config_address(address: str) -> str:
 def _module_instance(address: str) -> str:
     """`module.net["prod"].aws_subnet.a[0]` -> `module.net["prod"].`; root module: ``."""
     return MODULE_INSTANCE.match(address).group()
+
+
+# Terraform providers whose resolved `id` values are matched between resources.
+TERRAFORM_PROVIDERS = ("aws_", "google_", "azurerm_")
+
+
+def _id_key(value: str) -> str:
+    """Azure resource IDs are case-insensitive (`resourceGroups` and `resourcegroups`
+    name one group); other IDs match exactly."""
+    return value.lower() if value.lower().startswith("/subscriptions/") else value
+
+
+def _is_arm(doc: dict) -> bool:
+    """An ARM template: a `$schema` naming a deployment template, and `resources`."""
+    schema = doc.get("$schema")
+    return (
+        isinstance(schema, str)
+        and "deploymenttemplate.json" in schema.lower()
+        and isinstance(doc.get("resources"), (list, dict))
+    )
+
+
+def _azure_subnets_by_name(resources: list, edges: list) -> None:
+    """An azurerm_subnet with no VNet reference (its `virtual_network_name` is a literal
+    or a variable) takes the one VNet in the input with that name in the same resource
+    group, when there is exactly one."""
+    def key(props, name_key):
+        name, group = props.get(name_key), props.get("resource_group_name")
+        if isinstance(name, str) and name and not name.startswith("["):
+            return name, group if isinstance(group, str) else None
+        return None
+
+    vnets = {}
+    for r in resources:
+        props = r["properties"] if isinstance(r["properties"], dict) else {}
+        if r["type"] == "azurerm_virtual_network" and key(props, "name"):
+            vnets.setdefault(key(props, "name"), []).append(r)
+    for r in resources:
+        props = r["properties"] if isinstance(r["properties"], dict) else {}
+        if r["type"] != "azurerm_subnet" or r["parent_id"] or not key(props, "virtual_network_name"):
+            continue
+        found = vnets.get(key(props, "virtual_network_name"), [])
+        if len(found) == 1:
+            r["parent_id"] = found[0]["id"]
+            edges.append(
+                {
+                    "source_id": r["id"],
+                    "destination_id": found[0]["id"],
+                    "kind": "network-membership",
+                    "evidence": r["evidence"],
+                }
+            )
 
 
 TERRAFORM_ROOTS = {"var", "local", "data", "module", "each", "count", "path", "self", "terraform"}
@@ -466,16 +519,32 @@ def import_infrastructure(paths, bindings=None):
         declared = {}  # name -> id across this file's documents
 
         def sensitive(key):
-            return re.search(r"password|secret|token|api.?key", str(key), re.I)
+            # Azure: `primary_access_key`, `primary_connection_string`, `sas_token`, Cosmos
+            # DB `primary_key` or `secondary_readonly_key`, and an AKS `kube_config`'s
+            # `client_key` hold the secret with no key name in the value (Terraform plans
+            # flag them in sensitive_values; this covers input without those flags). The
+            # gap before `key` is bounded so a long key name cannot make the search quadratic.
+            return re.search(
+                r"password|secret|token|api.?key|access.?key|account.?key|shared.?access"
+                r"|shared.?key|connection.?string|master.?key|client.?key|private.?key"
+                r"|kube.?(?:admin.?)?config.?raw|(?:primary|secondary)\w{0,40}?key",
+                str(key),
+                re.I,
+            )
 
-        def scrub(value):
+        def scrub(value, names=()):
+            """`names`: keys whose mapping is keyed by resource, service or network names
+            (`Resources`, `services`), which keep their names and have their bodies
+            scrubbed, so a resource called `UserAccessKey` is not masked whole."""
             if isinstance(value, dict):
                 # A Kubernetes env entry names the secret in `name` and holds it in `value`;
                 # an expression there keeps its references (edges) but no literal text.
                 named = "value" in value and sensitive(value.get("name", ""))
                 return {
+                    k: {name: scrub(body) for name, body in v.items()}
+                    if k in names and isinstance(v, dict)
                     # Booleans are kept: they carry Terraform sensitivity masks, not secrets.
-                    k: "[REDACTED]"
+                    else "[REDACTED]"
                     if sensitive(k) and not isinstance(v, bool)
                     else _masked(v, known)
                     if named and k == "value"
@@ -493,9 +562,15 @@ def import_infrastructure(paths, bindings=None):
                 return redact(value)
             return value
 
+        bicep_findings = []
         try:
-            # CloudFormation short tags are converted to data, never evaluated.
-            raw = _documents(text)
+            if path.suffix.lower() == ".bicep":
+                # Written as the ARM template it compiles to; the ARM branch reads it.
+                template, bicep_findings = bicep.read(text, sensitive)
+                raw = [template]
+            else:
+                # CloudFormation short tags are converted to data, never evaluated.
+                raw = _documents(text)
             # CloudFormation logical IDs a sensitive GetAtt may keep (see _getatt_masked).
             known = _Declared(
                 name
@@ -511,7 +586,11 @@ def import_infrastructure(paths, bindings=None):
                 for name in doc["Parameters"]
                 if isinstance(name, str)
             )
-            docs = [scrub(doc) for doc in raw]
+            # ARM `languageVersion` 2.0 keys `resources` by symbolic name.
+            docs = [
+                scrub(doc, ("Resources", "resources", "services", "networks", "volumes"))
+                for doc in raw
+            ]
         except ValueError as exc:
             raise ValueError("Malformed infrastructure document") from exc
         for doc_index, doc in enumerate(docs):
@@ -519,6 +598,7 @@ def import_infrastructure(paths, bindings=None):
                 raise ValueError("Infrastructure document must be a mapping")
             source = {"reference": evidence_reference(path), "document": doc_index + 1}
             entries, depends, terraform_refs, metadata = [], {}, {}, {}
+            arm_refs, arm_findings = {}, []
             terraform_rejected = {}
             if "planned_values" in doc:
                 configuration = doc.get("configuration")
@@ -613,9 +693,17 @@ def import_infrastructure(paths, bindings=None):
                         )
                 for name, value in doc["services"].items():
                     entries.append((name, "compose/service", value or {}, "compose"))
+            elif _is_arm(doc):
+                # References and dependsOn are resolved by arm.py without evaluating
+                # any expression; they arrive here as entry keys.
+                arm_entries, arm_refs, arm_depends, arm_findings = arm.read_template(doc, azure_type)
+                arm_findings = [(None, message) for message in bicep_findings] + arm_findings
+                entries.extend(arm_entries)
+                depends.update(arm_depends)
             else:
                 raise ValueError(
-                    "Expected Terraform plan, CloudFormation/CDK template, Kubernetes/rendered Helm or Compose"
+                    "Expected Terraform plan, CloudFormation/CDK template, ARM template, Bicep (.bicep), "
+                    "Kubernetes/rendered Helm or Compose"
                 )
             names = {}
             pending = set()  # IDs chosen for this document; `add` records them in known_ids
@@ -631,6 +719,12 @@ def import_infrastructure(paths, bindings=None):
                     ident, suffix = f"{base}-{suffix}", suffix + 1
                 names[name] = declared[name] = ident
                 pending.add(ident)
+            for key, message in arm_findings:
+                findings.append(
+                    {"resource": names[key], "message": message}
+                    if key in names
+                    else {"source": source, "message": message}
+                )
             # Terraform instances by (module instance, address as a reference names it):
             # `aws_subnet.app[0]` names one instance, `aws_subnet.app` every instance.
             instances = {}
@@ -694,7 +788,7 @@ def import_infrastructure(paths, bindings=None):
                 # indexed reference names one instance; an unindexed one that fits
                 # several count or for_each instances is a finding, not an edge to each.
                 module = _module_instance(name)
-                configured = set()
+                configured = {names[t] for t in arm_refs.get(name, ()) if t in names}
                 for ref in sorted(terraform_refs.get(_config_address(name), ())):
                     targets = [other for other in instances.get((module, ref), ()) if other != name]
                     if len(targets) > 1:
@@ -776,9 +870,9 @@ def import_infrastructure(paths, bindings=None):
     # the bucket name) identifies none of them.
     # Only string IDs identify anything; an object or list ID is ignored, not counted.
     terraform_ids = Counter(
-        r["properties"].get("id")
+        _id_key(r["properties"]["id"])
         for r in resources
-        if r["type"].startswith(("aws_", "google_"))
+        if r["type"].startswith(TERRAFORM_PROVIDERS)
         and isinstance(r["properties"], dict)
         and isinstance(r["properties"].get("id"), str)
     )
@@ -793,13 +887,13 @@ def import_infrastructure(paths, bindings=None):
             isinstance(value, str)
             and value
             and value not in {SENSITIVE, UNKNOWN}
-            and value not in shared_ids
+            and _id_key(value) not in shared_ids
             and "[REDACTED]" not in value
         ):
-            by_resolved_id.setdefault(value, []).append(position)
+            by_resolved_id.setdefault(_id_key(value), []).append(position)
     for resource in resources:
         # Terraform resolved IDs are matched only against declared resource IDs.
-        if not resource["type"].startswith(("aws_", "google_")):
+        if not resource["type"].startswith(TERRAFORM_PROVIDERS):
             continue
         props = resource["properties"]
         # Exact values only: "vpc-1" must not match "vpc-123" or free text containing it.
@@ -811,7 +905,7 @@ def import_infrastructure(paths, bindings=None):
                 else props
             )
         )
-        for position in sorted({p for v in scalars for p in by_resolved_id.get(v, ())}):
+        for position in sorted({p for v in scalars for p in by_resolved_id.get(_id_key(v), ())}):
             target = resources[position]
             if resource["id"] != target["id"] and (resource["id"], target["id"]) not in linked:
                 edges.append(
@@ -832,12 +926,17 @@ def import_infrastructure(paths, bindings=None):
             "aws_subnet",
             "AWS::EC2::Subnet",
             "google_compute_subnetwork",
+            "azurerm_subnet",
+            "Microsoft.Network/virtualNetworks/subnets",
         } and parent["type"] in {
             "aws_vpc",
             "AWS::EC2::VPC",
             "google_compute_network",
+            "azurerm_virtual_network",
+            "Microsoft.Network/virtualNetworks",
         }:
             child["parent_id"] = parent["id"]
+    _azure_subnets_by_name(resources, edges)
     return {
         "schema_version": "architecture-topology/v1",
         "resources": resources,

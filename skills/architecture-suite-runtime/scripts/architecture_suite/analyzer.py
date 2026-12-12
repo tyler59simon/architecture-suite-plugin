@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 import ast
+from collections import Counter
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import sys
-from .aws import normalize_cloud_profile
-from .cloud_signals import detect_aws, detect_gcp
+from .aws import normalize_cloud_profile, provider_label
+from .cloud_signals import detect_aws, detect_azure, detect_gcp
 from .model import project_model
 from .plan import compile_plan
 from .safety import ScanResult, scan_repository, safe_text
@@ -506,17 +507,26 @@ def draft_plan(
             )
     provider = normalize_cloud_profile(cloud_profile)
     if provider:
-        label = provider.upper()
+        label = provider_label(provider)
         field = provider + "_service"
-        detect = detect_gcp if provider == "gcp" else detect_aws
+        detect = {"aws": detect_aws, "gcp": detect_gcp, "azure": detect_azure}[provider]
+        seen = Counter()
         for signal in detect(files):
             reference = f"{signal['reference']}:{signal['line']}"
             if signal["kind"] == "sdk":
                 plan["gaps"].append(
                     f"{reference}: SDK usage of {signal['service']}; deployment and call semantics unconfirmed."
                 )
+            elif signal["kind"] == "endpoint":
+                plan["gaps"].append(
+                    f"{reference}: {signal['service']} endpoint reference; deployment and call semantics unconfirmed."
+                )
             else:
                 resource_name = f"{label} resource {signal['reference']} line {signal['line']} {signal['service']}"
+                # A minified template can declare two resources of one service on one line.
+                seen[resource_name] += 1
+                if seen[resource_name] > 1:
+                    resource_name += f" #{seen[resource_name]}"
                 plan["containers"].append(
                     {
                         "name": resource_name,
@@ -528,9 +538,12 @@ def draft_plan(
                     }
                 )
         plan["gaps"].append(
-            "AWS account, region, VPC, subnet and placements require explicit evidence; none invented."
-            if provider == "aws"
-            else "GCP project, region, VPC, zone, subnet and placements require explicit evidence; none invented."
+            {
+                "aws": "AWS account, region, VPC, subnet and placements",
+                "gcp": "GCP project, region, VPC, zone, subnet and placements",
+                "azure": "Azure subscription, region, VNet, subnet and placements",
+            }[provider]
+            + " require explicit evidence; none invented."
         )
     if not roots:
         plan["gaps"].append(

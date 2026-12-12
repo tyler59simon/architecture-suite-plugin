@@ -12,7 +12,7 @@ import sys
 import tempfile
 from . import __version__
 from .analyzer import analyze_repository, draft_plan
-from .aws import gcp_icon_status, verify_assets
+from .aws import PROFILE_PROVIDERS, gcp_icon_status, verify_assets
 from .examples import SCENARIOS, example_model, example_plan
 from .layout_host import layout_graph
 from .model import (
@@ -700,7 +700,7 @@ def build_parser() -> argparse.ArgumentParser:
             )
             p.add_argument(
                 "--cloud-profile",
-                choices=("none", "aws", "gcp"),
+                choices=("none", *PROFILE_PROVIDERS),
                 default="none",
                 help="cloud service detection rules to apply",
             )

@@ -205,6 +205,9 @@
           "gcp_service": {
             "type": "string"
           },
+          "azure_service": {
+            "type": "string"
+          },
           "components": {
             "type": "array",
             "items": {
@@ -257,6 +260,9 @@
                   "type": "string"
                 },
                 "gcp_service": {
+                  "type": "string"
+                },
+                "azure_service": {
                   "type": "string"
                 },
                 "code": {
@@ -424,7 +430,8 @@
         "provider": {
           "enum": [
             "aws",
-            "gcp"
+            "gcp",
+            "azure"
           ]
         },
         "nodes": {
@@ -550,7 +557,8 @@
               "provider": {
                 "enum": [
                   "aws",
-                  "gcp"
+                  "gcp",
+                  "azure"
                 ]
               },
               "nodes": {
@@ -711,7 +719,8 @@
         "provider": {
           "enum": [
             "aws",
-            "gcp"
+            "gcp",
+            "azure"
           ]
         },
         "instances": {
@@ -750,6 +759,9 @@
                 "type": "string"
               },
               "gcp_service": {
+                "type": "string"
+              },
+              "azure_service": {
                 "type": "string"
               },
               "status": {

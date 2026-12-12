@@ -22,5 +22,13 @@
     "legacy_archive_sha256": "a6d9d7921758042538b462f03cf64614c2cebd96743b3ed63580a769fc7de3e9",
     "modern_icons": 45,
     "legacy_icons": 216
+  },
+  "azure": {
+    "source": "https://arch-center.azureedge.net/icons/Azure_Public_Service_Icons_V25.zip",
+    "release": "V25",
+    "retrieved": "2026-12-09",
+    "archive_sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339",
+    "services": 645,
+    "icons": 634
   }
 }
