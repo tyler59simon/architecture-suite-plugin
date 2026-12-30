@@ -15,7 +15,7 @@ from .scene import (
     place_frame_titles,
     place_legend,
 )
-from .style import FRAME, INK, STANDARD, Label, Look, TextLine, wrap_to_width
+from .style import FRAME, INK, STANDARD, SUBTITLE, WARN, Label, Look, TextLine, wrap_to_width
 
 # Below the 6000 px PNG cap, leaving room for the page margin.
 SMALL_MULTIPLES_MAX_WIDTH = 5600
@@ -196,6 +196,7 @@ def build_overview_scene(
                         TextLine(t, FRAME + 4, True, INK)
                         for t in wrap_to_width(scene.title, column_width - 140, FRAME + 4, bold=True)
                     ]
+                    + ([TextLine(scene.banner, SUBTITLE, True, WARN)] if scene.banner else [])
                 ),
             )
         )

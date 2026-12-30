@@ -71,7 +71,7 @@ def test_aws_draft_places_workloads_per_zone_behind_the_load_balancer(source, as
              for r in model["deployment"]["relationships"] if not r.get("linked_relationship_id")]
     assert links == [(lb, asg), (lb, asg)]  # one per zone
     # Networks, subnets and load-balancer plumbing are no longer containers.
-    containers = {c["name"] for c in plan["containers"]}
+    containers = {c["id"] for c in plan["containers"]}
     assert asg in containers and lb not in containers
     kinds = {c["description"] for c in plan["containers"]}
     assert not kinds & {"aws_vpc", "aws_subnet", "aws_lb_listener", "aws_lb_target_group",
@@ -99,7 +99,7 @@ def test_gcp_draft_with_kubernetes_uses_the_imported_cluster():
     assert (mig["instances"], parent_types(model, mig)[0]) == ("3", "subnet")
     [(run, _)] = placed["input-0-google-cloud-run-v2-service-api"]
     assert (run["type"], run["name"]) == ("region", "europe-west1")
-    infra = {n["name"]: n["role"] for n in model["deployment"]["infrastructure_nodes"]}
+    infra = {n["id"]: n["role"] for n in model["deployment"]["infrastructure_nodes"]}
     assert infra == {
         "input-0-google-compute-security-policy-edge": "waf",
         "input-0-google-compute-global-forwarding-rule-web": "load-balancer",
@@ -123,7 +123,7 @@ def test_gcp_draft_with_kubernetes_uses_the_imported_cluster():
 def test_kubernetes_without_a_cluster_drafts_no_deployment():
     plan = topology_plan(import_infrastructure([INPUTS / "kubernetes.yaml"]))
     assert "deployment" not in plan
-    assert "input-0-shop-service-storefront-public" in {c["name"] for c in plan["containers"]}
+    assert "input-0-shop-service-storefront-public" in {c["id"] for c in plan["containers"]}
     assert ("input-0-shop-deployment-storefront: no cluster in the input; place it by hand"
             in plan["gaps"])
 
@@ -277,7 +277,7 @@ def test_routing_does_not_cross_to_another_frontends_backends(tmp_path):
 def test_cluster_ip_services_stay_containers():
     # MS12-A5: a ClusterIP Service is not drawn in the deployment, so it keeps its flows.
     plan, _ = drafted("gcp-terraform-plan.json", "kubernetes.yaml")
-    assert "input-1-shop-service-storefront" in {c["name"] for c in plan["containers"]}
+    assert "input-1-shop-service-storefront" in {c["id"] for c in plan["containers"]}
     assert any(f["from"] == "input-1-shop-service-storefront" for f in plan["flows"])
 
 

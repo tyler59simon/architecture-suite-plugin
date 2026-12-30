@@ -11,6 +11,7 @@ import yaml
 from .aws import CATALOG_PROVIDERS, GLYPH_NAMES, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
 from .model import (
     CLAIM_STATUSES,
+    FOREIGN_NODE_TYPES,
     ID_PATTERN,
     NO_CALLER_GAP,
     OUTSIDE_TYPES,
@@ -46,6 +47,7 @@ CLOUD_ROOTS = {
     "aws": ("aws-cloud", "AWS Cloud"),
     "gcp": ("gcp-cloud", "Google Cloud"),
     "azure": ("azure-cloud", "Microsoft Azure"),
+    None: ("unstated-cloud", "Cloud (provider not stated)"),
 }
 OFF_CLOUD_TYPES = {"device", "off-cloud"}
 # Keys each part of a plan's deployment section may hold; any other key is a lint error.
@@ -231,6 +233,12 @@ def fence_advisories(source: str) -> list[Finding]:
     return findings
 
 
+def claim_status(item: dict) -> str | None:
+    """The stated status of an element or flow. One with neither a status nor evidence is
+    `unknown`: the diagram must not show it as a fact."""
+    return item.get("status") or (None if item.get("evidence") else "unknown")
+
+
 def element_id(item: dict) -> str:
     """An element's id: its explicit `id`, or the slug of its name."""
     ident = item.get("id")
@@ -267,8 +275,9 @@ def _entries(plan):
         )
 
 
-def plan_provider(plan: dict) -> str:
-    """Explicit deployment.provider wins; otherwise infer from *_service fields."""
+def plan_provider(plan: dict) -> str | None:
+    """Explicit deployment.provider wins; otherwise infer from *_service fields. None when
+    they name no cloud or several: the plan then has to say which one."""
     deployment = plan.get("deployment")
     explicit = deployment.get("provider") if isinstance(deployment, dict) else None
     if explicit in PROVIDERS:
@@ -276,7 +285,21 @@ def plan_provider(plan: dict) -> str:
     entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
     entries += _infrastructure_entries(deployment)
     used = [p for p in CATALOG_PROVIDERS if any(item.get(f"{p}_service") for item in entries)]
-    return used[0] if len(used) == 1 else "aws"
+    return used[0] if len(used) == 1 else None
+
+
+def _typed_provider(node: dict) -> str | None:
+    """The one cloud whose boundaries a node and its children name: only Google Cloud has
+    projects, only AWS has accounts. None when the types fit several clouds."""
+    kinds, stack = set(), [node]
+    while stack:
+        item = stack.pop()
+        kinds.add(item.get("type"))
+        stack += item.get("children", item.get("nodes", []))
+    kinds &= set().union(*FOREIGN_NODE_TYPES.values())
+    fits = [p for p in PROVIDERS if kinds and not kinds & FOREIGN_NODE_TYPES[p]]
+    return fits[0] if len(fits) == 1 else None
+
 
 def _infrastructure_entries(deployment) -> list[dict]:
     """The infrastructure mappings whose provider the plan-wide guess decides: those under no
@@ -377,7 +400,7 @@ def _without_shortcuts(links: list[dict], deployment: dict, outside) -> list[dic
 def _deployment(
     deployment: dict,
     names: dict,
-    default_provider: str = "aws",
+    default_provider: str | None = None,
     relationships=(),
     style: str = "auto",
     outside=frozenset(),
@@ -415,7 +438,9 @@ def _deployment(
             if parent:
                 node["parent_id"] = parent
             if item.get("type") == "cloud":
-                node["provider"] = item.get("provider") or fallback
+                provider = item.get("provider") or fallback or _typed_provider(item)
+                if provider:
+                    node["provider"] = provider
             result["nodes"].append(node)
             for entry in item.get("infrastructure", []):
                 infra_id = scoped(entry["name"], entry.get("id"))
@@ -432,7 +457,7 @@ def _deployment(
             if item.get("type") in OFF_CLOUD_TYPES | {"cloud"}:
                 walk(item, None)
                 continue
-            provider = item.get("provider") or fallback
+            provider = item.get("provider") or fallback or _typed_provider(item)
             if provider not in roots:
                 # A root only when something goes in it: on-premises-only gets no cloud.
                 ident, name = CLOUD_ROOTS[provider]
@@ -444,7 +469,7 @@ def _deployment(
                         "environment": env,
                         "type": "cloud",
                         "name": name,
-                        "provider": provider,
+                        **({"provider": provider} if provider else {}),
                     }
                 )
             walk(item, roots[provider])
@@ -1002,6 +1027,15 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     add(finding["code"], finding["message"], finding["path"])
             for code, message, where in problems:
                 add(code, message, where)
+            for node in deployment["nodes"]:
+                if node["type"] == "cloud" and not node.get("provider"):
+                    add(
+                        "provider-not-stated",
+                        "The plan does not say which cloud this is; set provider to "
+                        + ", ".join(PROVIDERS[:-1]) + " or " + PROVIDERS[-1],
+                        node["name"],
+                        ADVISORY,
+                    )
             for infra in deployment["infrastructure_nodes"]:
                 if infra.get("cloud", {}).get("icon") is False:
                     add(
@@ -1224,8 +1258,8 @@ def compile_plan(
             element["members"] = [safe_text(m) for m in item["members"]]
         if item.get("tags"):
             element["tags"] = [safe_text(tag) for tag in item["tags"]]
-        if "status" in item:
-            element["status"] = item["status"]
+        if typ != "system" and (status := claim_status(item)):
+            element["status"] = status
         if item.get("aws_service"):
             element["cloud"] = {
                 "provider": "aws",
@@ -1261,7 +1295,7 @@ def compile_plan(
                 ),
                 "technology": safe_text(flow.get("technology", "")),
                 "evidence_ids": evidence_ids(flow.get("evidence")),
-                **({"status": flow["status"]} if "status" in flow else {}),
+                **({"status": claim_status(flow)} if claim_status(flow) else {}),
             }
         )
     for reference in plan.get("evidence", []) or []:

@@ -67,11 +67,14 @@ Evidence describes the source, not a conclusion. If there is no source, record t
 
 | Status | Use when | Drawn as |
 | --- | --- | --- |
-| *(unset)* | the plan's sources state it | solid |
+| *(unset)*, with evidence | the plan's sources state it | solid |
+| *(unset)*, no evidence | never on purpose: the plan reads it as `unknown` | dotted, "Not confirmed" |
 | `observed` | you verified it yourself in code, configuration or a running system; cite where | solid |
-| `inferred` | it follows from evidence but was not confirmed (drafted or imported candidates) | dotted, «inferred» |
-| `proposed` | it is planned or a target-state design, not yet true | dotted, «proposed» |
-| `unknown` | it probably exists but the facts are unclear | dotted, «unknown» |
+| `inferred` | it follows from evidence but was not confirmed (drafted or imported candidates) | dotted, "Not confirmed" |
+| `proposed` | it is planned or a target-state design, not yet true | dotted, "Planned" |
+| `unknown` | it probably exists but the facts are unclear | dotted, "Not confirmed" |
+
+When every card and arrow of a diagram has the same mark, one line under the title replaces the marks.
 
 Never mark something `observed` without evidence; `plan-review` reports it as `observed-without-evidence`.
 

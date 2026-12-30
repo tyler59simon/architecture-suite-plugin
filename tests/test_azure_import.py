@@ -100,14 +100,14 @@ def test_terraform_draft_nests_subscription_group_region_vnet_subnet():
         (0, "subscription", "Azure subscription"),
         (1, "resource-group", "rg-paystream"),
         (2, "region", "westeurope"),  # `West Europe` on the VNet names the same region
-        (3, "vnet", P + "azurerm-virtual-network-main"),
+        (3, "vnet", "main (virtual network)"),
     ]
     assert [r for r in rows if r[1] == "subnet"] == [
-        (4, "subnet", P + "azurerm-subnet-gateway"),
-        (4, "subnet", P + "azurerm-subnet-app"),
-        (4, "subnet", P + "azurerm-subnet-aks"),
+        (4, "subnet", "gateway (subnet)"),
+        (4, "subnet", "app"),
+        (4, "subnet", "aks"),
     ]
-    assert (5, "cluster", P + "azurerm-kubernetes-cluster-main") in rows
+    assert (5, "cluster", "main (Kubernetes Services)") in rows
     assert [n["id"] for n in deployment["nodes"]] == ["azure-subscription"]
     assert "Azure subscription: the input does not name it; rename the `Azure subscription` node" in plan["gaps"]
 
@@ -121,7 +121,7 @@ def test_zonal_scale_set_runs_in_each_zone_of_its_subnet_without_a_divided_count
     zones = [r for r in rows if r[1] == "availability-zone"]
     assert zones == [(5, "availability-zone", f"Zone {n}") for n in (1, 2, 3)]
     environments = [n for n in all_nodes(plan) if n["type"] == "execution-environment"]
-    assert [n["name"] for n in environments] == [vmss + " instances"] * 3
+    assert [n["name"] for n in environments] == ["api instances"] * 3
     assert all("instances" not in n for n in environments)
     assert f"{vmss}: 6 instances across 3 zones; the count per zone is not stated" in plan["gaps"]
 
@@ -131,7 +131,7 @@ def test_vm_reaches_its_subnet_through_its_network_interface():
     vm = P + "azurerm-linux-virtual-machine-worker"
     [placement] = [p for p in plan["deployment"]["placements"] if p["element"] == vm]
     assert placement["node"] == "zone-" + P + "azurerm-subnet-app-1"
-    containers = {c["name"] for c in plan["containers"]}
+    containers = {c["id"] for c in plan["containers"]}
     assert P + "azurerm-network-interface-worker" not in containers
 
 
@@ -163,7 +163,7 @@ def test_web_app_sits_on_its_region_and_data_services_stay_containers():
     [portal] = [p for p in plan["deployment"]["placements"]
                 if p["element"] == P + "azurerm-linux-web-app-portal"]
     assert portal["node"] == "azure-region-westeurope-rg-rg-paystream"
-    assert {c["name"] for c in plan["containers"]} == {
+    assert {c["id"] for c in plan["containers"]} == {
         P + "azurerm-linux-virtual-machine-scale-set-api",
         P + "azurerm-linux-virtual-machine-worker",
         P + "azurerm-linux-web-app-portal",
@@ -312,7 +312,7 @@ def test_subnet_finds_its_vnet_by_name_without_a_reference(tmp_path):
         resources["azurerm_subnet.app"]["values"]["virtual_network_name"] = "paystream-vnet"
 
     plan, _ = drafted(variant(tmp_path, edit, expressions=expressions))
-    assert (4, "subnet", P + "azurerm-subnet-app") in tree(plan["deployment"]["nodes"])
+    assert (4, "subnet", "app") in tree(plan["deployment"]["nodes"])
     assert not [g for g in plan["gaps"] if "network is not in the input" in g]
 
 
@@ -414,9 +414,10 @@ def test_arm_unresolved_names_still_match_when_written_the_same(tmp_path):
         del doc["parameters"]["vnetName"]["defaultValue"]
 
     plan, _ = drafted(arm_template(tmp_path, edit))
-    subnets = [r for r in tree(plan["deployment"]["nodes"]) if r[1] == "subnet"]
+    subnets = [n for n in all_nodes(plan) if n["type"] == "subnet"]
     assert len(subnets) == 3
-    assert all("parameters-vnetname" in name for _, _, name in subnets)
+    assert all("parameters-vnetname" in n["id"] for n in subnets)
+    assert (3, "vnet", "vnetName") in tree(plan["deployment"]["nodes"])
 
 
 def test_arm_location_from_the_resource_group_is_one_gap(tmp_path):
@@ -443,9 +444,9 @@ def test_arm_types_are_case_insensitive_and_children_nest(tmp_path):
     plan, _ = drafted(arm_template(tmp_path, resources=resources))
     rows = tree(plan["deployment"]["nodes"])
     assert [r for r in rows if r[1] in {"vnet", "subnet"}] == [
-        (3, "vnet", P + "virtualnetworks-vnet"),
-        (4, "subnet", P + "subnets-vnet-app"),
-        (4, "subnet", P + "subnets-vnet-data"),
+        (3, "vnet", "vnet"),
+        (4, "subnet", "app"),
+        (4, "subnet", "data"),
     ]
     [placement] = plan["deployment"]["placements"]
     assert placement["node"] == P + "subnets-vnet-app"

@@ -115,15 +115,15 @@ def test_unknown_explicit_provider_is_rejected():
         compile_plan(plan)
 
 
-def test_provider_inference_and_aws_default():
+def test_provider_inference_never_assumes_a_cloud():
     plan = ridepulse_plan()
     del plan["deployment"]["provider"]
     assert plan_provider(plan) == "gcp"
     plan["containers"][0]["aws_service"] = "Amazon ECS"
-    assert plan_provider(plan) == "aws"
+    assert plan_provider(plan) is None
     plan["deployment"]["provider"] = "gcp"
     assert plan_provider(plan) == "gcp"
-    assert plan_provider({"system": {}, "containers": []}) == "aws"
+    assert plan_provider({"system": {}, "containers": []}) is None
 
 
 def test_infrastructure_services_count_toward_the_provider_guess():
@@ -149,27 +149,26 @@ def test_infrastructure_services_count_toward_the_provider_guess():
            "placements": [{"element": "Web", "node": "europe-west1"}]}
     model, _ = compile_plan({**plan, "deployment": {"environments": [env]}})
     assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {"production-gcp-cloud"}
-    # An AWS service on infrastructure keeps AWS.
+    # Services of two clouds decide nothing.
     aws_lb = {"name": "Old LB", "role": "load-balancer", "aws_service": "Elastic Load Balancing"}
     vetoed = {**plan, "deployment": {"nodes": [{**nodes[0], "infrastructure": [balancer, aws_lb]}]}}
-    assert plan_provider(vetoed) == "aws"
+    assert plan_provider(vetoed) is None
     # A Google Cloud environment that names its provider does not decide for an unnamed one:
-    # the AWS account in Staging stays on AWS, as before infrastructure counted.
+    # the account in Staging stays on AWS.
     gcp_env = {"name": "Production", "provider": "gcp", "nodes": [{**nodes[0]}],
                "placements": [{"element": "Web", "node": "Shop project"}]}
     staging = {"name": "Staging", "nodes": [{"name": "Staging account", "type": "account"}],
                "placements": [{"element": "Web", "node": "Staging account"}]}
     mixed = {**plan, "deployment": {"environments": [gcp_env, staging]}}
-    assert plan_provider(mixed) == "aws"
+    assert plan_provider(mixed) is None  # the account itself says AWS
     model, _ = compile_plan(mixed)
     assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {
         "production-gcp-cloud", "staging-aws-cloud"}
-    # An AWS service anywhere keeps AWS, as before.
     plan["containers"][0]["aws_service"] = "Amazon ECS"
-    assert plan_provider(plan) == "aws"
+    assert plan_provider(plan) is None
     # Unchecked shapes do not raise; lint reports them.
     for broken in ({"nodes": "x"}, {"environments": [None, {"nodes": [None, {"infrastructure": 3}]}]}, []):
-        assert plan_provider({"containers": [], "deployment": broken}) == "aws"
+        assert plan_provider({"containers": [], "deployment": broken}) is None
 
 
 def test_lint_findings_for_gcp_fields():

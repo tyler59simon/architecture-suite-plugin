@@ -253,11 +253,11 @@ def test_node_parent_must_be_in_the_same_environment():
 @pytest.mark.parametrize(
     "change",
     [
-        lambda m: by_id(m, "nodes", "aws-cloud").pop("provider"),
+        lambda m: by_id(m, "nodes", "aws-cloud").update(parent_id="paystream-prod"),
         lambda m: by_id(m, "nodes", "paystream-prod").update(provider="aws"),
         lambda m: by_id(m, "nodes", "zone-a").update(type="deployment-group"),
     ],
-    ids=["cloud-without-provider", "provider-on-account", "deployment-group-type"],
+    ids=["cloud-with-parent", "provider-on-account", "deployment-group-type"],
 )
 def test_node_rules(change):
     model = paystream()

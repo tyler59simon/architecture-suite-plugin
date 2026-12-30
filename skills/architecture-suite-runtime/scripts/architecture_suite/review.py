@@ -6,7 +6,7 @@ or completes a plan; each finding carries a question for the person who knows th
 
 from __future__ import annotations
 from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, slugify, validate_model
-from .plan import ADVISORY, _entries, compile_plan, errors, lint_plan
+from .plan import ADVISORY, _entries, claim_status, compile_plan, errors, lint_plan
 
 LEVELS = ("system", "container", "component", "code")
 PROFILES = dict(zip(LEVELS, ("context", "container", "component", "code")))
@@ -76,6 +76,8 @@ def _finding(code, message, where="", level="plan", question="", severity=ADVISO
 def _lint_question(code: str, where: str, flows: list, message: str = "") -> str:
     if code == "placeholder":  # message: "<field> still holds template placeholder text"
         return f"What is the real {message.split(' ', 1)[0]} of {where!r}?"
+    if code == "provider-not-stated":
+        return "Which cloud runs this: AWS, Google Cloud, Azure, or none of them?"
     if code == "unevidenced-element":
         return f"What document, file or decision shows {where!r}, or is it only proposed?"
     if code == "unevidenced-flow" and where.isdigit() and int(where) < len(flows):
@@ -182,7 +184,7 @@ def review_plan(
             sum(bool(e.get("technology")) for e in owned), len(owned)
         ),
     }
-    claims = list(elements) + [{"status": f["status"]} if "status" in f else {} for f in flows]
+    claims = list(elements) + [{"status": claim_status(f)} if claim_status(f) else {} for f in flows]
     review["claim_status"] = {
         status: sum(c.get("status") == status for c in claims) for status in CLAIM_STATUSES
     } | {"unstated": sum("status" not in c for c in claims)}

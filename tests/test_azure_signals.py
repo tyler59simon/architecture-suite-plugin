@@ -110,9 +110,31 @@ def test_same_line_declarations_get_distinct_names(tmp_path):
     model, _ = analyze_repository(tmp_path, cloud_profile="azure", profile="container")
     names = sorted(e["name"] for e in model["elements"] if e.get("cloud"))
     assert names == [
-        "Azure resource azuredeploy.json line 1 Azure-Storage-Accounts",
-        "Azure resource azuredeploy.json line 1 Azure-Storage-Accounts #2",
+        "a", "b",
     ]
+
+
+def test_equal_names_add_the_service_then_the_place(tmp_path):
+    kinds = ("google_pubsub_topic", "google_bigquery_dataset", "google_bigquery_table")
+    (tmp_path / "main.tf").write_text("".join(f'resource "{k}" "events" {{}}\n' for k in kinds))
+    model, _ = analyze_repository(tmp_path, cloud_profile="gcp", profile="container")
+    names = {e["name"]: e["evidence_ids"] for e in model["elements"] if e.get("cloud")}
+    assert set(names) == {"events", "events (BigQuery)", "BigQuery main.tf:3"}
+    assert all(names.values())
+
+
+@pytest.mark.parametrize("text, name", [
+    ('resource "aws_sqs_queue" "jobs" {}', "jobs"),
+    ('{"resource": {"aws_sqs_queue": {"jobs": {}}}}', "jobs"),
+    ("Resources:\n  Jobs:\n    Type: AWS::SQS::Queue\n", "Jobs"),
+    ('{"Resources": {"Jobs": {"Type": "AWS::SQS::Queue"}}}', "Jobs"),
+    ('{"Resources": {"Jobs": {"DependsOn": "Role", "Type": "AWS::SQS::Queue"}}}', ""),
+])
+def test_a_signal_carries_the_declared_name(text, name):
+    from architecture_suite.cloud_signals import detect_aws
+
+    (signal,) = detect_aws({"stack": text})
+    assert signal["name"] == name
 
 
 def test_redacted_connection_string_keeps_its_endpoint(tmp_path):
@@ -144,7 +166,7 @@ def test_cloud_profile_azure_drafts_azure_resources(tmp_path):
     clouds = [e["cloud"] for e in model["elements"] if e.get("cloud")]
     assert [(c["provider"], c["service"]) for c in clouds] == [("azure", "Azure-Key-Vaults")]
     assert any(
-        e["name"].startswith("Azure resource infra/main.bicep line 1")
+        e["name"] == "kv"
         for e in model["elements"]
     )
     gaps = model["gaps"]

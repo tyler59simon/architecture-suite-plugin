@@ -198,6 +198,11 @@ def _direction(view: dict, scene) -> str:
     return scene.direction or view.get("direction", "auto")
 
 
+def _text_title(scene) -> str:
+    """The title of a text format, with the draft banner that the picture has below it."""
+    return " · ".join(x for x in (scene.title, scene.banner) if x)
+
+
 def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     """A portable flowchart with the picture's text, scopes, shapes, colours and arrows."""
     scene = scene or _scene(model, view)
@@ -208,7 +213,7 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
     lines = [
         # Front matter titles the diagram; a JSON string is valid YAML and stays text.
         "---",
-        "title: " + json.dumps(scene.title, ensure_ascii=False),
+        "title: " + json.dumps(_text_title(scene), ensure_ascii=False),
         "---",
         "%% Architecture Suite schema 3.1; portable layout is independent of ELK",
         # The direction ELK used carries over, so the text reads like the picture.
@@ -322,7 +327,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     lines = [
         "@startuml",
         "' Architecture Suite schema 3.1; PlantUML computes its own layout",
-        "title " + _puml_text(scene.title),
+        "title " + _puml_text(_text_title(scene)),
         f"!include <C4/{library}>",
         "LAYOUT_TOP_DOWN()"
         if _direction(view, scene) == "down"
@@ -362,7 +367,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 kind = element.get("type")
                 tagged = _claimed(b)
                 # A claim that is not observed keeps its status text and dashed tag.
-                label = " ".join(x for x in (name, claim_cue(element.get("status"))) if x)
+                label = " ".join(x for x in (name, claim_cue(element)) if x)
                 if deployment:
                     # Deployment_Node(alias, label, type, descr): the count is the description.
                     count = "\n".join(x for x in (instances_text(element), *element.get("notes", [])) if x)
@@ -381,7 +386,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 lines.append(indent + "}")
                 continue
             kind = element.get("type")
-            cue = claim_cue(element.get("status"))
+            cue = claim_cue(element)
             description = "\n".join(
                 x
                 for x in (

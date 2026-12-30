@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 import ast
-from collections import Counter
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import sys
-from .aws import normalize_cloud_profile, provider_label
+from .aws import normalize_cloud_profile, short_label
 from .cloud_signals import detect_aws, detect_azure, detect_gcp
-from .model import project_model
-from .plan import compile_plan
+from .model import project_model, slugify
+from .plan import _entries, compile_plan
 from .safety import ScanResult, scan_repository, safe_text
 
 STACKS = {
@@ -507,10 +506,9 @@ def draft_plan(
             )
     provider = normalize_cloud_profile(cloud_profile)
     if provider:
-        label = provider_label(provider)
         field = provider + "_service"
         detect = {"aws": detect_aws, "gcp": detect_gcp, "azure": detect_azure}[provider]
-        seen = Counter()
+        taken = {slugify(item["name"]) for item, _, _ in _entries(plan)}
         for signal in detect(files):
             reference = f"{signal['reference']}:{signal['line']}"
             if signal["kind"] == "sdk":
@@ -522,16 +520,21 @@ def draft_plan(
                     f"{reference}: {signal['service']} endpoint reference; deployment and call semantics unconfirmed."
                 )
             else:
-                resource_name = f"{label} resource {signal['reference']} line {signal['line']} {signal['service']}"
-                # A minified template can declare two resources of one service on one line.
-                seen[resource_name] += 1
-                if seen[resource_name] > 1:
-                    resource_name += f" #{seen[resource_name]}"
+                # The declared name; its service, then its place, only tell equal names apart.
+                service = short_label(signal["service"])
+                own = safe_text(signal["name"])
+                choices = [own, f"{own} ({service})"] if own else [service]
+                choices.append(f"{service} {reference}")
+                resource_name = next((n for n in choices if slugify(n) not in taken), "")
+                number = 2  # a minified template can declare two resources on one line
+                while not resource_name:
+                    numbered = f"{service} {reference} #{number}"
+                    resource_name, number = "" if slugify(numbered) in taken else numbered, number + 1
+                taken.add(slugify(resource_name))
                 plan["containers"].append(
                     {
                         "name": resource_name,
                         "description": "Infrastructure resource declaration; runtime ownership requires review",
-                        "technology": f"{label} infrastructure",
                         field: signal["service"],
                         "evidence": reference,
                         "status": "inferred",

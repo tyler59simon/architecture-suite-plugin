@@ -64,6 +64,22 @@ AWS_PATTERNS = {
 }
 
 
+def declared_name(text: str, start: int) -> str:
+    """What a file calls the resource declared at `start`: a Terraform or Bicep name, a
+    template's logical id, or the service of a `gcloud run deploy`. Empty when unclear."""
+    after = text[start : start + 400]
+    found = (
+        re.match(r'resource\s+"[^"]+"\s+"([\w-]+)"', after)
+        or re.match(r"[ \t]*resource\s+(\w+)\s+'", after)
+        or re.match(r'"[a-z]+_\w+"\s*:\s*\{\s*"([\w-]+)"\s*:', after)
+        or re.match(r'"type"\s*:\s*"[^"]+"[^{}]{0,200}?"name"\s*:\s*"([\w-]+)"', after)
+        or re.match(r"gcloud run deploy\s+([\w-]+)", after)
+        # YAML or JSON: `Name:` or `"Name": {` directly before the type.
+        or re.search(r'"?(\w+)"?[ \t]*:[ \t]*\{?\s*"?$', text[max(0, start - 200) : start])
+    )
+    return found[1] if found and found[1] not in {"Resources", "resources"} else ""
+
+
 SIGNAL_KINDS = ("infrastructure", "sdk", "endpoint")
 
 
@@ -91,6 +107,7 @@ def signals_in(files: dict[str, str], patterns: dict, provider: str = "aws") -> 
                         "line": line,
                         "excerpt": text.splitlines()[line - 1][:240],
                         "kind": kind,
+                        "name": declared_name(text, start) if kind == "infrastructure" else "",
                         "confidence": 0.85,
                     }
                 )

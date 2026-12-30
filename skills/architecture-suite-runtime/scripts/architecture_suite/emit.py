@@ -35,6 +35,7 @@ from .style import (
     SIDE,
     SUBTITLE,
     TITLE,
+    WARN,
     TextLine,
     box_style,
     claim_cue,
@@ -48,8 +49,9 @@ CARD_RADIUS, PILL_RADIUS, BEND_RADIUS = 8, 22, 8
 def _claimed(item) -> bool:
     """A box or edge whose stated status is inferred, proposed or unknown."""
     element = getattr(item, "element", None)
-    status = element.get("status") if isinstance(element, dict) else getattr(item, "status", None)
-    return bool(claim_cue(status))
+    if not isinstance(element, dict):
+        element = {"status": getattr(item, "status", None)}
+    return bool(claim_cue(element))
 
 
 def _baseline(line: TextLine) -> float:
@@ -85,6 +87,8 @@ def _header_lines(scene):
     for text in scene.subtitle_lines:
         yield y + (SUBTITLE_LINE + 0.72 * SUBTITLE) / 2, TextLine(text, SUBTITLE, False, MUTED)
         y += SUBTITLE_LINE
+    if scene.banner:
+        yield y + (SUBTITLE_LINE + 0.72 * SUBTITLE) / 2, TextLine(scene.banner, SUBTITLE, True, WARN)
 
 
 def _backdrop(scene, box) -> str:
@@ -920,7 +924,7 @@ SHAPE_PART_ORDER = {"Cell": 0, "Trigger": 1, "Section": 2, "Text": 3, "ForeignDa
 def _layers(role: str, item: dict | None) -> str:
     item = item or {}
     status = item.get("status")
-    layers = [0] if status == "observed" else [1] if claim_cue(status) else []
+    layers = [0] if status == "observed" else [1] if claim_cue({"status": status}) else []
     if item.get("type") == "infrastructure_node":
         layers.append(2)
     if role == "frame":

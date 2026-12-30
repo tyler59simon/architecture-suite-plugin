@@ -564,8 +564,8 @@ def test_claim_status_cues_in_every_format(plan):
     from architecture_suite.report import render_architecture_report
     from architecture_suite.style import claim_cue
 
-    assert claim_cue(None) == claim_cue("observed") == ""
-    assert claim_cue("proposed") == "Planned"
+    assert claim_cue({}) == claim_cue({"status": "observed"}) == ""
+    assert claim_cue({"status": "proposed"}) == "Planned"
     plain, _ = compile_plan(plan)
     container_view = next(v for v in plain["views"] if v["type"] == "container")
     baseline = {

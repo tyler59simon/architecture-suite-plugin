@@ -834,14 +834,16 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
         if typ not in NODE_TYPES:
             add("deployment-node", "Unsupported deployment node", nid)
             continue
-        if typ == "cloud" and (not node.get("provider") or parent_id):
-            add("deployment-node", "Cloud nodes need a provider and no parent", nid)
+        if typ == "cloud" and parent_id:
+            add("deployment-node", "Cloud nodes have no parent", nid)
         if typ != "cloud" and node.get("provider"):
             add("deployment-node", "Only cloud nodes take a provider", nid)
         if "instances" in node and _instances_problem(node["instances"]):
             add("deployment-instances", "instances must be like 3, 1..5, 0..N or 2..*", nid)
         provider = root.get("provider") if root and root["type"] == "cloud" else None
-        rules = NODE_PARENT_TYPES[provider]
+        # A cloud that is not stated has no hierarchy to check against.
+        unstated = bool(root and root["type"] == "cloud" and not provider)
+        rules = {} if unstated else NODE_PARENT_TYPES[provider]
         if typ in FOREIGN_NODE_TYPES.get(provider, ()):
             cloud = PROVIDER_NAMES[provider]
             article = "an" if cloud[0] in "AEIOU" else "a"

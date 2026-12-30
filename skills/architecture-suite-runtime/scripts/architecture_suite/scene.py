@@ -6,6 +6,7 @@ import math
 from .style import (
     BODY,
     CLAIM_CUES,
+    DRAFT_BANNERS,
     STANDARD,
     SUBTITLE,
     TITLE,
@@ -15,6 +16,7 @@ from .style import (
     claim_cue,
     edge_label,
     element_label,
+    element_role,
     element_visual,
     frame_label,
     text_width,
@@ -85,6 +87,7 @@ class Scene:
     title_lines: list[str] = field(default_factory=list)
     subtitle_lines: list[str] = field(default_factory=list)  # what the subject does
     legend: list[LegendItem] = field(default_factory=list)
+    banner: str = ""  # one claim that holds for the whole diagram
     content_top: float = 100
     key_y: float = 0
     sequence: bool = False  # a scenario: arrows are messages in time order
@@ -111,11 +114,12 @@ def build_scene(
     """`ordered` follows the flows from each caller; without it, elements keep plan order."""
     parents, frames = parents or {}, frames or {}
     relationships = whole_path(relationships)
+    elements, relationships, frames, banner = draft(elements, relationships, frames)
     elements, relationships = split_callers(elements, relationships, parents, frames)
     if ordered:
         elements, relationships = reading_order(elements, relationships, parents)
     args = (
-        (title, subtitle), elements, relationships, parents, frames,
+        (title, subtitle, banner), elements, relationships, parents, frames,
         (direction, feedback, look),
     )
     scene = _laid_out(*args, {}, label_ends)
@@ -134,10 +138,63 @@ def build_scene(
     return _laid_out(*args, widen, label_ends) if widen else scene
 
 
+def draft(elements, relationships, frames) -> tuple[list, list, dict, str]:
+    """The arguments and a banner. When every card and arrow carries the same claim, such as
+    a scan of source code, one line under the title says it once and the cues go."""
+    owned = [e for e in elements if element_visual(e) and element_role(e) != "system"]
+    scopes = [f for f in frames.values() if f.get("type") in {"container", "component"}]
+    # A deployment link that is only a plan's `links` entry makes no claim of its own.
+    claims = [r for r in relationships if r.get("status") or r.get("evidence_ids") or r.get("linked_relationship_id")]
+    cues = {claim_cue(i) for i in (*owned, *scopes, *claims)}
+    cue = next(iter(cues)) if len(cues) == 1 and len(owned) + len(scopes) > 1 else ""
+    if not cue:
+        return elements, relationships, frames, ""
+
+    def quiet(item):
+        return {**item, "in_draft": True}
+
+    return (
+        [quiet(e) for e in elements],
+        [quiet(r) for r in relationships],
+        {k: quiet(v) for k, v in frames.items()},
+        DRAFT_BANNERS[cue],
+    )
+
+
+GRID_FROM = 4  # this many unconnected siblings make a grid
+
+
+def grid_links(nodes, parents, relationships, direction) -> list[dict]:
+    """Links that ELK sees and nobody else: they put siblings without any arrow in rows and
+    columns, cards of one role together. Without them ELK makes one long column."""
+    busy = {end for r in relationships for end in (r["source_id"], r["destination_id"])}
+    for ident in list(busy):
+        while ident in parents:
+            ident = parents[ident]
+            busy.add(ident)
+    siblings: dict[str | None, list] = {}
+    for ident in nodes:
+        if ident not in busy:
+            siblings.setdefault(parents.get(ident), []).append(ident)
+    links = []
+    for group in siblings.values():
+        if len(group) < GRID_FROM:
+            continue
+        group.sort(key=lambda i: nodes[i])
+        columns = math.ceil(math.sqrt(len(group) * 0.7))  # a card is wider than high
+        # ELK's layers are columns when it lays out to the right, and rows when down.
+        step = columns if direction == "down" else math.ceil(len(group) / columns)
+        links += [
+            {"id": f"__grid_{a}", "sources": [a], "targets": [b]}
+            for a, b in zip(group, group[step:])
+        ]
+    return links
+
+
 def _laid_out(
     titles, elements, relationships, parents, frames, layout, widen, label_ends=None
 ) -> Scene:
-    title, subtitle = titles
+    title, subtitle, banner = titles
     direction, feedback, look = layout
     elements_by_id = {e["id"]: e for e in elements}
     labels = {
@@ -229,14 +286,19 @@ def _laid_out(
                 ),
             }
         )
+    roles = {
+        i: "" if i in frames else element_role(elements_by_id[i]) for i in labels
+    }
+    root["edges"] += grid_links(roles, parents, relationships, direction)
     graph = layout_graph(root)
-    title_lines, subtitle_lines, top = header(title, subtitle, max(560, graph["width"]))
+    title_lines, subtitle_lines, top = header(title, subtitle, max(560, graph["width"]), banner)
     scene = Scene(
         title,
         max(660, graph["width"] + 2 * PAGE_MARGIN),
         0,
         title_lines=title_lines,
         subtitle_lines=subtitle_lines,
+        banner=banner,
         content_top=top,
         key_y=graph["height"] + top + 16,
         direction="down" if direction == "down" else "right",
@@ -261,6 +323,8 @@ def _laid_out(
             )
             visit(node, x, y)
         for edge in parent.get("edges", []):
+            if edge["id"] not in by_relationship:
+                continue  # a grid link
             container = next(
                 (b for b in scene.boxes if b.id == edge.get("container")), None
             )
@@ -340,11 +404,11 @@ def step_fraction(edge: Edge) -> float:
     return 0.0
 
 
-def header(title: str, subtitle: str, width: float) -> tuple[list[str], list[str], float]:
+def header(title: str, subtitle: str, width: float, banner: str = "") -> tuple[list[str], list[str], float]:
     """(title lines, subtitle lines, top of the content below them)."""
     titles = wrap_to_width(title, width, TITLE, bold=True)
     subtitles = wrap_to_width(subtitle, min(width, 900), SUBTITLE) if subtitle else []
-    top = PAGE_MARGIN + len(titles) * TITLE_LINE + len(subtitles) * SUBTITLE_LINE + 8
+    top = PAGE_MARGIN + len(titles) * TITLE_LINE + (len(subtitles) + bool(banner)) * SUBTITLE_LINE + 8
     return titles, subtitles, top
 
 
@@ -381,11 +445,11 @@ def place_legend(scene: Scene) -> None:
     ]
     if len(items) < 2:
         items = []
-    stated = [i.element.get("status") for i in (*scene.boxes, *scene.edges) if i.element]
+    cues = {claim_cue(i.element) for i in (*scene.boxes, *scene.edges) if i.element}
     items += [
         (cue, None, None, True)
         for cue in dict.fromkeys(CLAIM_CUES.values())
-        if any(claim_cue(status) == cue for status in stated)
+        if cue in cues
     ]
     if any(e.steps for e in scene.edges):
         items.insert(0, ("Main path, in order", None, None, False))

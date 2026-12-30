@@ -18,6 +18,11 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed.
 - **View titles** read `PayStream · Containers` (was `PayStream — Container`).
 - **Visio text uses Arial**, because a Visio file cannot carry a font.
+- **No assumed cloud:** a deployment that names no provider is drawn in "Cloud (provider not stated)", not in AWS, unless its boundaries belong to one cloud (an `account`, a `project`). `plan-review` asks which cloud it is.
+- **No unsupported facts:** an element or flow with neither evidence nor a status is `unknown`, and its card says "Not confirmed".
+- **One draft banner:** when everything in a diagram is unconfirmed or planned, one line under the title says so in place of a cue on every card.
+- **Real names in scans and imports:** `aws_ecs_service.worker` becomes "worker", with the service only where names repeat. Ids do not change, so `--bindings` files still work.
+- **Unconnected parts form a grid**, grouped by role, in place of one long column.
 
 ### Added
 

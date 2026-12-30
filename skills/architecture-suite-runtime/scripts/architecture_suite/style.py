@@ -358,9 +358,17 @@ def instances_text(node: dict) -> str:
     return f"{count} instances" if count not in (None, "1") else ""
 
 
-def claim_cue(status: str | None) -> str:
-    """Text cue for a claim that is not observed; empty when observed or not stated."""
-    return CLAIM_CUES.get(status, "")
+# One line under the title replaces the same cue on every card.
+DRAFT_BANNERS = {
+    "Not confirmed": "Draft: nothing in this diagram is confirmed yet",
+    "Planned": "Planned: everything in this diagram is a proposal",
+}
+
+
+def claim_cue(item: dict) -> str:
+    """Text cue for an element or arrow whose claim is not observed; empty when it is
+    observed or not stated, or when the diagram's banner says it."""
+    return "" if item.get("in_draft") else CLAIM_CUES.get(item.get("status"), "")
 
 
 def service_name(element: dict) -> str:
@@ -427,7 +435,7 @@ def element_label(element: dict, look: Look = STANDARD, *, inherited: str = "") 
     rows += [("", TextLine(note, BODY, False, muted)) for note in notes]
     if element.get("unstarted"):
         rows.append(("", TextLine(NO_CALLER, BODY, True, ON_DARK if dark else WARN)))
-    cue = claim_cue(element.get("status"))
+    cue = claim_cue(element)
     if cue:
         rows.append(("", TextLine(cue, BODY, True, WARN)))
     lines = [
@@ -454,8 +462,8 @@ def frame_label(node: dict) -> Label:
     if instances_text(node):
         rows.append(("", TextLine(instances_text(node), BODY, False, MUTED)))
     rows += [("", TextLine(note, BODY, False, MUTED)) for note in node.get("notes", [])]
-    if claim_cue(node.get("status")):
-        rows.append(("", TextLine(claim_cue(node["status"]), BODY, True, WARN)))
+    if claim_cue(node):
+        rows.append(("", TextLine(claim_cue(node), BODY, True, WARN)))
     lines = [
         TextLine(text, row.font, row.bold, row.color)
         for _, row in rows
