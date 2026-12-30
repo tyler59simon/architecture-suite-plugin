@@ -1,8 +1,65 @@
 """Evidence and uncertainty accompany the diagram package."""
 
 import json
-from .model import deployment_providers, deployment_view_id
+from .model import ELEMENT_TYPE_DEPTH, deployment_providers, deployment_view_id
 from .safety import safe_text
+from .style import service_name
+
+
+def _table(headings: tuple[str, ...], rows: list[tuple]) -> list[str]:
+    def cell(value):
+        return " ".join(safe_text(value or "").split()).replace("|", "\\|")
+
+    lines = ["| " + " | ".join(headings) + " |", "|" + " --- |" * len(headings)]
+    return lines + ["| " + " | ".join(map(cell, row)) + " |" for row in rows]
+
+
+def _facts(model: dict) -> list[str]:
+    """Every element and flow in full. The diagrams show a name and one line."""
+    by_id = {e["id"]: e for e in model["elements"]}
+    lines = ["", "## Elements", ""]
+    lines += _table(
+        ("Name", "Type", "Technology", "Cloud service", "Description", "Status", "Evidence"),
+        [
+            (
+                e["name"],
+                ("external " if e.get("external") else "") + e["type"].replace("_", " "),
+                e.get("technology"),
+                service_name(e),
+                e.get("description"),
+                e.get("status"),
+                ", ".join(e.get("evidence_ids", [])),
+            )
+            for e in model["elements"]
+        ],
+    )
+    # A flow is drawn in several views; it is listed once, between its finest ends.
+    flows = {}
+    for r in model.get("relationships", []):
+        ends = [by_id.get(r[k]) for k in ("source_id", "destination_id")]
+        if None in ends:
+            continue
+        depth = sum(ELEMENT_TYPE_DEPTH[e["type"]] for e in ends)
+        for flow in r.get("flows") or [{**r, "id": (r.get("flow_ids") or [r["id"]])[0]}]:
+            if flow["id"] not in flows or depth > flows[flow["id"]][0]:
+                flows[flow["id"]] = (depth, ends, flow)
+    if flows:
+        lines += ["", "## Flows", ""]
+        lines += _table(
+            ("From", "To", "Description", "Technology", "Status", "Evidence"),
+            [
+                (
+                    source["name"],
+                    destination["name"],
+                    flow.get("description"),
+                    flow.get("technology"),
+                    flow.get("status"),
+                    ", ".join(flow.get("evidence_ids", [])),
+                )
+                for _, (source, destination), flow in flows.values()
+            ],
+        )
+    return lines
 
 
 def render_architecture_report(model: dict, *, verification: dict | None = None) -> str:
@@ -23,6 +80,7 @@ def render_architecture_report(model: dict, *, verification: dict | None = None)
     for heading, key in (("Assumptions", "assumptions"), ("Gaps", "gaps")):
         lines.extend(["", "## " + heading, ""])
         lines.extend("- " + safe_text(v) for v in model.get(key, []))
+    lines += _facts(model)
     elements, relationships = model["elements"], model.get("relationships", [])
     if any("status" in item for item in elements + relationships):
         lines.extend(["", "## Claim status", ""])

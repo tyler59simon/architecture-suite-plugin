@@ -1,4 +1,4 @@
-"""Frame titles move off the centre line when an edge crosses them (MS3-LAYOUT)."""
+"""Frame titles sit at the top left, and move when an edge crosses them (MS3-LAYOUT)."""
 
 import io
 import xml.etree.ElementTree as ET
@@ -19,6 +19,7 @@ from architecture_suite.scene import (
     build_scene,
     frame_title_crossings,
     place_frame_titles,
+    text_place,
 )
 from architecture_suite.style import Label, TextLine
 from test_deployment_views import production
@@ -35,55 +36,52 @@ def frame_scene(*edge_xs):
     return Scene("t", 600, 500, [lb, frame, card], edges), frame
 
 
-def test_an_uncrossed_title_stays_centred():
-    scene, frame = frame_scene(110)
+def test_an_uncrossed_title_sits_at_the_top_left():
+    scene, frame = frame_scene(300)
     place_frame_titles(scene)
-    assert frame.title_dx == 0
+    assert text_place(frame)[0] == frame.x + scene_module.FRAME_TITLE_INSET
 
 
-def test_a_crossed_title_moves_left_then_right():
-    scene, frame = frame_scene(300)  # through the centred title
-    assert frame_title_crossings(scene, frame, 0) == ["e0"]
-    place_frame_titles(scene)
-    assert frame.title_dx < 0 and frame_title_crossings(scene, frame) == []
-    scene, frame = frame_scene(300, 140)  # the left place is taken too
+def test_a_crossed_title_moves_right_then_to_the_centre():
+    scene, frame = frame_scene(140)  # through the title at the left
     place_frame_titles(scene)
     assert frame.title_dx > 0 and frame_title_crossings(scene, frame) == []
+    scene, frame = frame_scene(140, 460)  # the right place is taken too
+    assert frame_title_crossings(scene, frame, 0) == []
+    place_frame_titles(scene)
+    assert frame.title_dx == 0
     assert not [w for w in layout_warnings(scene) if w["code"] == "readability-title-crossed"]
 
 
 def test_a_title_with_no_clear_place_is_a_layout_warning():
     scene, frame = frame_scene(140, 300, 460)
     place_frame_titles(scene)
-    assert frame.title_dx == 0  # fewest crossings: ties keep the centre
+    assert frame.title_dx < 0  # fewest crossings: ties keep the left
     warning = [w for w in layout_warnings(scene) if w["code"] == "readability-title-crossed"]
-    assert warning == [{"code": "readability-title-crossed", "elements": ["vpc", "e1"]}]
+    assert warning == [{"code": "readability-title-crossed", "elements": ["vpc", "e0"]}]
 
 
 def test_every_format_draws_the_moved_title_where_the_scene_puts_it():
-    scene, frame = frame_scene(300)
+    scene, frame = frame_scene(140)
     place_frame_titles(scene)
-    centre = frame.x + frame.width / 2 + frame.title_dx
+    start = text_place(frame)[0]
+    assert start > frame.x + frame.width / 2
     svg = ET.fromstring(render_scene_svg(scene))
     texts = [t for t in svg.iter("{http://www.w3.org/2000/svg}text") if t.text == "payments-vpc"]
-    assert [float(t.get("x")) for t in texts] == [centre]
-    # Draw.io centres the frame's own title in the frame less the one-sided spacing.
+    assert [float(t.get("x")) for t in texts] == [start]
     style = ET.fromstring(render_scene_drawio(scene)).find(".//mxCell[@id='vpc']").get("style")
-    side = "spacingLeft" if frame.title_dx > 0 else "spacingRight"
-    assert frame.title_dx and f"{side}={abs(2 * frame.title_dx)};" in style
+    assert "align=left;verticalAlign=top;" in style and f"spacingLeft={start - frame.x};" in style
     with zipfile.ZipFile(io.BytesIO(render_scene_vsdx(scene))) as package:
         page = package.read("visio/pages/page1.xml").decode()
     shape = page.split('Name="vpc"', 1)[1].split("</Shape>", 1)[0]
     pin = float(shape.split('N="TxtPinX" V="', 1)[1].split('"', 1)[0])
-    assert round(pin * 96, 3) == round(frame.width / 2 + frame.title_dx, 3)
+    assert round(pin * 96, 3) == round(start - frame.x, 3)
 
 
 def test_the_worked_example_has_no_crossed_frame_title():
     scene = build_cloud_scene(production(), "auto", "production")
     frames = [b for b in scene.boxes if b.role == "frame"]
     assert {b.id: frame_title_crossings(scene, b) for b in frames} == {b.id: [] for b in frames}
-    # The data subnets were too narrow for a title beside the entering edge: widened.
-    assert any(b.title_dx for b in frames)
 
 
 def test_the_widening_pass_makes_room_for_a_blocked_title(monkeypatch):
@@ -105,13 +103,12 @@ def test_the_widening_pass_makes_room_for_a_blocked_title(monkeypatch):
                 return node["layoutOptions"]["elk.padding"]
             nodes += node.get("children", [])
 
-    # The narrow data subnet first leaves its title no clear place; the retry gives it
+    # The narrow data subnet first leaves its title no clear place; a retry gives it
     # wider sides, and the title then sits clear of the entering edge.
-    first, last = calls[-2], calls[-1]
-    assert "left=28," in padding(first, "data-subnet-a")
-    assert "left=28," not in padding(last, "data-subnet-a")
+    sides = [padding(graph, "data-subnet-a") for graph in calls]
+    assert any("left=24," in side for side in sides) and any("left=24," not in s for s in sides)
     subnet = next(b for b in scene.boxes if b.id == "data-subnet-a")
-    assert subnet.title_dx and frame_title_crossings(scene, subnet) == []
+    assert frame_title_crossings(scene, subnet) == []
 
 
 def test_a_frame_is_never_narrower_than_its_title():
@@ -138,5 +135,4 @@ def test_scenario_group_titles_stay_off_lifelines():
     assert branch.title_dx  # "else: invalid" was centred on the API lifeline
     drawio = ET.fromstring(render_scene_drawio(scene))
     cell = next(c for c in drawio.iter("mxCell") if "else: invalid" in (c.get("value") or ""))
-    side = "spacingLeft" if branch.title_dx > 0 else "spacingRight"
-    assert f"{side}={abs(2 * branch.title_dx)};" in cell.get("style")
+    assert f"spacingLeft={text_place(branch)[0] - branch.x};" in cell.get("style")

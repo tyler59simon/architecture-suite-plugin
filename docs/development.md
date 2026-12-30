@@ -46,6 +46,7 @@ npm audit --audit-level=moderate
 | `tools/bump_version.py` | Rewrites the version in every file that records it, then runs `sync_manifests.py`. `--dry-run` lists the files. |
 | `tools/generate_skills.py` | Writes the eleven `SKILL.md` files and the template copies. `--check` compares without writing. |
 | `tools/sync_manifests.py` | Writes the plugin and marketplace manifests. `--check` compares without writing. |
+| `tools/build_glyphs.py` | Writes the suite's own icons, `assets/suite/*.svg` and `assets/suite-catalog.json`. |
 | `tools/build_manifest.py` | Rebuilds `assets/manifest.json` (asset checksums). `--check` compares without writing. |
 | `tools/lock_python.py` | Writes `requirements-lock.txt` and the hashed runtime lock (network). |
 | `tools/check_wheels.py` | Proves the runtime lock installs from wheels on every supported Python and OS (network). |
@@ -56,7 +57,7 @@ npm audit --audit-level=moderate
 | `tools/record_packages.py` | Records skill, package and install evidence in `reports/` from checks run here. |
 | `tools/build_schemas.py` | Generates the distributed JSON contracts. |
 | `tools/build_extension_schemas.py` | Generates the versioned extension document schemas. |
-| `tools/setup_assets.py` | Downloads and vendors ELK, Mermaid and other bundled assets (network), then builds `assets/font-embed.woff`, the unhinted subset embedded in SVG. `--font-only` rebuilds only the subset from `font.ttf` (needs `fonttools`, offline). |
+| `tools/setup_assets.py` | Downloads and vendors ELK, Mermaid and other bundled assets (network), then builds `assets/font-embed.woff` and `assets/font-semibold-embed.woff`, the unhinted subsets embedded in SVG. `--font-only` rebuilds only the subsets from the bundled fonts (needs `fonttools`, offline). |
 | `tools/setup_gcp_assets.py` | Vendors the Google Cloud icon sets from user-supplied downloads. |
 | `tools/setup_azure_assets.py` | Downloads and vendors the Azure architecture icons (network), or reads a downloaded copy with `--zip`. |
 | `tools/generate_samples.py` | Regenerates `examples/starter-systems`. |

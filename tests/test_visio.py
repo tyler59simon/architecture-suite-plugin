@@ -8,7 +8,7 @@ from copy import deepcopy
 import pytest
 from PIL import Image
 
-from architecture_suite import renderers
+from architecture_suite import emit, renderers
 from architecture_suite.cli import main
 from architecture_suite.emit import render_scene_vsdx
 from architecture_suite.plan import compile_plan
@@ -69,7 +69,8 @@ def test_vsdx_package_shapes_geometry_and_glue(model):
     boxes = edges = _shapes(page)
     assert set(boxes) == {b.id for b in scene.boxes} | {
         e.id for e in scene.edges if e.points
-    } | {"Title", "Notation key"}
+    } | {n for n in boxes if n in {"Title", "Subtitle"} or n.startswith("Legend: ")}
+    assert "Title" in boxes and any(n.startswith("Legend: ") for n in boxes)
     ids = {s.get("NameU"): s.get("ID") for s in page.findall("v:Shapes/v:Shape", NS)}
     connects = {
         (c.get("FromSheet"), c.get("FromCell")): c.get("ToSheet")
@@ -98,20 +99,21 @@ def test_vsdx_package_shapes_geometry_and_glue(model):
     assert text == box.label.plain()
 
     frames = [b for b in scene.boxes if b.role == "frame"]
-    assert frames and all(_cells(boxes[f.id])["LinePattern"] == "2" for f in frames)
+    assert frames and all(_cells(boxes[f.id])["LinePattern"] == "1" for f in frames)
     cylinder = next(b for b in scene.boxes if box_style(b)[0] == "cylinder")
     rows = {r.get("T") for r in boxes[cylinder.id].iter(f"{{{NS['v']}}}Row")}
     assert {"EllipticalArcTo", "Ellipse"} <= rows
 
     pngs = [v for k, v in parts.items() if k.startswith("visio/media/")]
     icons = {b.label.icon for b in scene.boxes if b.label.icon}
+    icons |= {item.icon for item in scene.legend if item.icon}
     assert icons and len(pngs) == len(icons)
     for png in pngs:
         with Image.open(io.BytesIO(png)) as image:
             assert image.format == "PNG" and min(image.size) >= 40
     assert len(page.findall(".//v:ForeignData", NS)) == sum(
         1 for b in scene.boxes if b.label.icon
-    )
+    ) + sum(1 for item in scene.legend if item.icon)
 
 
 def test_vsdx_arrow_labels_are_connector_text(model):
@@ -125,7 +127,7 @@ def test_vsdx_arrow_labels_are_connector_text(model):
         shape = edges[edge.id]
         assert "".join(shape.find("v:Text", NS).itertext()) == edge.label.label.plain()
         cells = _cells(shape)
-        assert cells["TextBkgnd"] == "#ffffff" and cells["TextBkgndTrans"] == "0"
+        assert cells["TextBkgnd"] == emit._backdrop(scene, edge.label) and cells["TextBkgndTrans"] == "0"
         # Map the local text pin back to the page: rotate by the connector angle
         # and add its begin point.
         angle = float(cells["Angle"])
@@ -167,13 +169,14 @@ def test_vsdx_claim_cues(plan):
     edges = {e.id for e in scene.edges}
     assert any(_cells(s)["LinePattern"] == "3" for n, s in _shapes(page).items() if n in edges)
     text = "".join(page.itertext())
-    assert "«proposed»" in text and "claim not observed" in text
+    assert "Planned" in text and "Not confirmed" in text  # the card, and the arrow in the legend
 
 
 def test_vsdx_without_icons_needs_no_browser(model, monkeypatch):
     scene = _container_scene(model)
     for box in scene.boxes:
         box.label.icon = None
+    scene.legend = [item for item in scene.legend if not item.icon]
     monkeypatch.setattr(renderers, "browser_page", None)  # any browser use would fail
     parts = _package(renderers.scene_vsdx(scene))
     assert not any(name.startswith("visio/media/") for name in parts)
@@ -330,12 +333,12 @@ def test_vsdx_names_stay_unique():
     edges = [Edge("a", "a", "b", [(100, 180), (100, 200)])]
     page = _page(render_scene_vsdx(Scene("t", 400, 400, boxes, edges)))
     names = [s.get("NameU") for s in page.findall("v:Shapes/v:Shape", NS)]
-    assert names == ["Title", "a", "b", "a_2", "Notation key"]
+    assert names == ["Title", "a", "b", "a_2"]
     # Visio compares names without case: an element called `title` is not the title.
     boxes = [Box("title", "card", 0, 100, 200, 80, Label([TextLine("t")]))]
     page = _page(render_scene_vsdx(Scene("t", 400, 400, boxes)))
     assert [s.get("NameU") for s in page.findall("v:Shapes/v:Shape", NS)] == [
-        "Title", "title_2", "Notation key"]
+        "Title", "title_2"]
 
 
 def test_vsdx_icons_share_their_box_layers():

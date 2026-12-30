@@ -67,8 +67,10 @@ def test_icons_are_drawn_once_as_png(model):
     scene = _container_scene(model)
     engine = Resvg()
     engine.png(render_scene_svg(scene), math.ceil(scene.width), math.ceil(scene.height))
-    drawn = {b.label.icon for b in scene.boxes if b.label.icon}
-    assert drawn and len(engine._icons) == len(drawn)
+    # One picture for each icon and size: the legend draws its icons smaller.
+    drawn = {(b.label.icon, b.label.icon_size) for b in scene.boxes if b.label.icon}
+    legend = {item.icon for item in scene.legend if item.icon}
+    assert drawn and len(engine._icons) == len(drawn) + len(legend)
 
 
 def test_visio_icons_keep_their_shape(model):

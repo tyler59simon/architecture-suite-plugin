@@ -1,113 +1,175 @@
-"""Measured wrapping shared by every exporter; no label truncation."""
+"""The visual language and measured wrapping shared by every exporter; no label truncation."""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import lru_cache
 import math
+import re
 import unicodedata
 from PIL import ImageFont
-from .aws import ASSETS, icon_available, service_label
+from .lanes import flow_steps
+from .aws import ASSETS, icon_available, icon_provider, service_label, short_label
 from .safety import safe_text
 
-INK = "#172b4d"
-ELEMENT_STYLES = {
-    "person": ("#08427b", "#e4f1ff"),
-    "software_system": ("#1168bd", "#e4f1ff"),
-    "container": ("#438dd5", "#edf6ff"),
-    "component": ("#65a6df", "#f2f8ff"),
-    "code": ("#94a3b8", "#ffffff"),
-}
+INK, MUTED, WARN, ON_DARK, LINE = "#0f172a", "#52607a", "#b45309", "#ffffff", "#64748b"
+FONT_FAMILY = "Inter"
+# Text sizes in px. Names and titles are semibold.
+TITLE, SUBTITLE, NAME, FRAME, BODY = 24, 15, 16, 14, 13
+SEMIBOLD = 600
+CARD_TEXT = 210  # a card's widest text line
+EDGE_TEXT = 170  # an arrow label's widest text line
+DETAILS = ("standard", "full")
 
 
-# Cloud-annotated elements get a role-specific shape and colour so data stores,
-# queues and ML endpoints are recognisable without reading the label.
-CYLINDER_CAP = 10  # elliptical cap radius, px
-CAP_PAD = 12  # extra label inset so text clears the top cap
+@dataclass(frozen=True)
+class Look:
+    """How much a view says. `detail` standard shows a name and one line; full adds every
+    description and protocol. `describe` adds descriptions to a standard view.
+    `expand_zones` draws every availability zone, also when several hold the same things."""
+
+    detail: str = "standard"
+    describe: bool = False
+    expand_zones: bool = False
+
+    @property
+    def full(self) -> bool:
+        return self.detail == "full"
+
+
+STANDARD = Look()
+
+CYLINDER_CAP = 8  # elliptical cap radius, px
+CAP_PAD = 10  # extra label inset so text clears the top cap
 
 
 @dataclass(frozen=True)
 class Visual:
     kind: str
-    shape: str  # rect | cylinder | pill
+    shape: str  # rect | cylinder | pill | figure (an icon and text without an outline)
     stroke: str
     fill: str
 
 
-KIND_STYLES = {
-    "database": ("cylinder", "#2e7d32", "#eaf6ec"),
-    "storage": ("cylinder", "#00838f", "#e4f5f7"),
-    "messaging": ("pill", "#e65100", "#fff3e6"),
-    "ml": ("rect", "#7b1fa2", "#f5eafa"),
-    "security": ("rect", "#c62828", "#fdecec"),
+# One look for each role. Data stores, queues, people and outside systems are recognisable
+# by shape as well as by colour.
+_CARD = "#ffffff"
+ROLES = {
+    "person": Visual("person", "figure", "#1e3a8a", _CARD),
+    "trigger": Visual("trigger", "figure", "#1e3a8a", _CARD),
+    "system": Visual("system", "rect", "#1e3a8a", "#1e3a8a"),
+    "external": Visual("external", "rect", "#94a3b8", "#f1f5f9"),
+    "service": Visual("service", "rect", "#7ba4f4", _CARD),
+    "component": Visual("component", "rect", "#a9c3f7", _CARD),
+    "code": Visual("code", "rect", "#cbd5e1", _CARD),
+    "network": Visual("network", "rect", "#94a3b8", _CARD),
+    "database": Visual("database", "cylinder", "#4d9c69", "#f3fbf6"),
+    "storage": Visual("storage", "cylinder", "#3f948d", "#f1fafa"),
+    "messaging": Visual("messaging", "pill", "#dd8452", "#fff8f3"),
+    "ml": Visual("ml", "rect", "#ab7bdc", "#fbf7ff"),
+    "security": Visual("security", "rect", "#dc7676", "#fff6f6"),
 }
+# What a cloud service or a technology is. Never matched against an element's name: a
+# Lambda function called "Archive" is not storage, and a KMS "Key Store" is not a database.
 KIND_PATTERNS = (  # order matters: storage before database
-    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object storage|bucket|\bblob\b|archive|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|azure-storage-accounts|data[-_ ]lake[-_ ]storage|\badls\b"),
-    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|cosmos|synapse|database|\bdb\b|warehouse|redis|postgres|mysql|mongo|cassandra|\bstore\b"),
-    ("messaging", r"pubsub|pub/sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b|service[-_ ]bus|event[-_ ]hubs?\b|event[-_ ]grid"),
-    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|openai|machine[-_ ]learning|cognitive[-_ ]services|ai[-_ ]services|ai[-_ ]foundry|\bml\b|\bmodel\b"),
+    ("storage", r"cloud[-_ ]storage|\bs3\b|simple[-_ ]storage|filestore|\befs\b|object stor(?:e|age)|bucket|\bblob\b|hyperdisk|persistent[-_ ]disk|azure[-_ ]files|azure-storage-accounts|data[-_ ]lake[-_ ]storage|\badls\b|\bminio\b"),
+    ("database", r"spanner|\bsql\b|cloudsql|bigtable|bigquery|firestore|datastore|dynamodb|\brds\b|aurora|redshift|alloydb|memorystore|elasticache|documentdb|neptune|timestream|cosmos|synapse|database|\bdb\b|warehouse|redis|postgres|mysql|mariadb|mongo|cassandra|sqlite|snowflake|elasticsearch|opensearch"),
+    ("messaging", r"pub[-_ /]?sub|\bsqs\b|simple[-_ ]queue|\bsns\b|simple[-_ ]notification|eventbridge|kinesis|kafka|\bmsk\b|\bqueue\b|\btopic\b|event bus|eventarc|cloud[-_ ]tasks|\bmq\b|rabbitmq|\bnats\b|service[-_ ]bus|event[-_ ]hubs?\b|event[-_ ]grid"),
+    ("ml", r"vertex|sagemaker|bedrock|automl|ai[-_ ]platform|openai|machine[-_ ]learning|cognitive[-_ ]services|ai[-_ ]services|ai[-_ ]foundry"),
     ("security", r"\biam\b|\bkms\b|key[-_ ]management|secret|armor|\bwaf\b|cognito|shield|identity|key[-_ ]vault|\bentra\b|defender|sentinel"),
 )
-FRAME_STYLES = {  # deployment boundary nodes
-    "cloud": ("#5f6368", "#f8f9fa"),
-    "organization": ("#5f6368", "#f8f9fa"),
-    "account": ("#5f6368", "#f8f9fa"),
-    "folder": ("#80868b", "#f8f9fa"),
-    "project": ("#4285f4", "#f3f7fe"),
-    "region": ("#80868b", "#fafafa"),
-    "vpc": ("#2e7d32", "#f2faf3"),
-    "availability-zone": ("#9aa0a6", "#ffffff"),
-    "zone": ("#9aa0a6", "#ffffff"),
-    "subnet": ("#1a73e8", "#eef4fe"),
-    "cluster": ("#e37400", "#fff8ee"),
-    "tenant": ("#5f6368", "#f8f9fa"),
-    "management-group": ("#80868b", "#f8f9fa"),
-    "subscription": ("#0078d4", "#f2f8fd"),
-    "resource-group": ("#80868b", "#ffffff"),
-    "vnet": ("#2e7d32", "#f2faf3"),
+# A technology that only uses such a product ("Kafka consumer", "Redis client") is a service.
+USER_OF = re.compile(r"\b(?:client|consumer|producer|driver|worker|service|api|app|sdk|library)\b", re.I)
+SERVICE_GLYPHS = (  # which glyph a plain service without an official icon gets
+    ("mobile", r"\bandroid\b|\bios\b|swiftui|flutter|react native|mobile"),
+    ("browser", r"react|angular|\bvue\b|svelte|next\.js|single-page|browser|\bspa\b|web app|html"),
+    ("function", r"lambda|serverless|cloud functions?|azure functions?"),
+    ("worker", r"batch|\bcron|\bjobs?\b|worker|consumer|celery|airflow"),
+)
+FRAME_STYLES = {  # (stroke, fill); nested frames alternate between white and a pale tint
+    "software_system": ("#8fb0f5", "#f5f8ff"),
+    "container": ("#8fb0f5", "#f5f8ff"),
+    "component": ("#a9c3f7", "#f8faff"),
+    "group": ("#cbd5e1", "#ffffff"),
+    "cloud": ("#94a3b8", "#ffffff"),
+    "organization": ("#cbd5e1", "#f8fafc"),
+    "account": ("#cbd5e1", "#f8fafc"),
+    "folder": ("#cbd5e1", "#f8fafc"),
+    "project": ("#a9c3f7", "#f5f8ff"),
+    "tenant": ("#cbd5e1", "#f8fafc"),
+    "management-group": ("#cbd5e1", "#f8fafc"),
+    "subscription": ("#a9c3f7", "#f5f8ff"),
+    "resource-group": ("#cbd5e1", "#ffffff"),
+    "region": ("#94a3b8", "#ffffff"),
+    "vpc": ("#8cc3a0", "#f4fbf6"),
+    "vnet": ("#8cc3a0", "#f4fbf6"),
+    "availability-zone": ("#b6c2d2", "#ffffff"),
+    "zone": ("#b6c2d2", "#ffffff"),
+    "subnet": ("#a9c3f7", "#f5f8ff"),
+    "cluster": ("#e9b48f", "#fffaf6"),
 }
+
+
+def _matched(text: str) -> str | None:
+    return next((k for k, p in KIND_PATTERNS if re.search(p, text, re.I)), None)
+
+
+def element_role(element: dict) -> str:
+    """What an element is, from its type, its cloud service and its technology."""
+    kind = element.get("type")
+    if kind == "software_system":
+        return "external" if element.get("external") else "system"
+    if kind in {"person", "trigger", "code"}:
+        return kind
+    plain = {"component": "component", "infrastructure_node": "network"}.get(kind, "service")
+    service = (element.get("cloud") or {}).get("service")
+    if service or element.get("kind") in {"waf", "firewall"}:
+        return _matched(service or "waf") or plain
+    main = re.split(r"[,;(]| with | and ", str(element.get("technology", "")))[0]
+    return plain if USER_OF.search(main) else _matched(main) or plain
 
 
 def element_visual(element: dict | None) -> Visual | None:
-    """Role-specific look for cloud-annotated elements; None keeps the C4 default."""
-    import re
+    """The role's look for a model element; None for anything else (a group, a title)."""
+    known = {"person", "trigger", "software_system", "container", "component", "code", "infrastructure_node"}
+    return ROLES[element_role(element)] if element and element.get("type") in known else None
 
-    if not element or not element.get("cloud") or element.get("type") == "code":
-        return None
-    text = (
-        " ".join(str(element.get(k, "")) for k in ("name", "technology"))
-        + " "
-        + str(element["cloud"].get("service", ""))
-    ).lower()
-    for kind, pattern in KIND_PATTERNS:
-        if re.search(pattern, text):
-            shape, stroke, fill = KIND_STYLES[kind]
-            return Visual(kind, shape, stroke, fill)
-    return None
+
+def element_icon(element: dict) -> str | None:
+    """The icon a card draws: the official service icon, else the suite's glyph for its role."""
+    cloud = element.get("cloud") or {}
+    if cloud.get("icon", True) and icon_available(cloud.get("service")):
+        return cloud["service"]
+    if element.get("type") == "code":
+        return None  # a class card is its member list
+    role = element_role(element)
+    glyph = {"trigger": element.get("kind", "event")}.get(role, role)
+    if role == "service":
+        technology = str(element.get("technology", ""))
+        glyph = next((g for g, p in SERVICE_GLYPHS if re.search(p, technology, re.I)), role)
+    return f"Suite-{glyph}"
 
 
 def box_style(box) -> tuple[str, str, str]:
     """(shape, stroke, fill) for a scene box, shared by every exporter."""
     element = box.element or {}
+    if box.role == "frame":
+        return "rect", *FRAME_STYLES.get(element.get("type"), ("#cbd5e1", "#f8fafc"))
     visual = element_visual(element)
     if visual:
         return visual.shape, visual.stroke, visual.fill
-    if box.role == "frame" and element.get("type") in FRAME_STYLES:
-        stroke, fill = FRAME_STYLES[element["type"]]
-        return "rect", stroke, fill
-    stroke, fill = ELEMENT_STYLES.get(element.get("type"), ("#879bb1", "#f7fafc"))
-    return "rect", stroke, fill
+    return "rect", "#cbd5e1", "#ffffff"
 
 
-@lru_cache(maxsize=16)
-def _font(size: int):
+@lru_cache(maxsize=32)
+def _font(size: int, bold: bool = False):
     # Pin the basic engine: Pillow picks Raqm when libraqm/fribidi is present (common on
     # Linux), which measures differently and would make wrapping depend on the host.
     return ImageFont.truetype(
-        str(ASSETS / "font.ttf"), size, layout_engine=ImageFont.Layout.BASIC
+        str(ASSETS / ("font-semibold.ttf" if bold else "font.ttf")), size, layout_engine=ImageFont.Layout.BASIC
     )
 
 
-# SVGs embed a Roboto subset (assets/font-embed.woff, built by tools/setup_assets.py) that
+# SVGs embed Inter subsets (assets/font*-embed.woff, built by tools/setup_assets.py) that
 # covers Latin up to U+017F. Other characters render in a fallback font, so they are
 # measured with a conservative bound.
 EMBEDDED_MAX = 0x017F
@@ -118,18 +180,18 @@ def _fallback(c: str) -> bool:
 
 
 def text_width(text: str, font_px: int = 13, *, bold: bool = False) -> int:
-    # The font file is regular; SVG and Draw.io also use regular for measured content.
-    measured = _font(font_px).getlength(text)
+    font = _font(font_px, bold)
+    measured = font.getlength(text)
     if any(_fallback(c) for c in text):
         # Bound fallback glyphs (Greek, Cyrillic, CJK, Arabic, emoji) conservatively so
         # local font substitution cannot overflow a measured card.
         fallback_bound = sum(
             max(
-                _font(font_px).getlength(c),
+                font.getlength(c),
                 font_px * (2 if unicodedata.east_asian_width(c) in {"W", "F"} else 1.3),
             )
             if _fallback(c)
-            else _font(font_px).getlength(c)
+            else font.getlength(c)
             for c in text
         )
         measured = max(measured, fallback_bound)
@@ -137,7 +199,7 @@ def text_width(text: str, font_px: int = 13, *, bold: bool = False) -> int:
 
 
 def line_height(font_px: int) -> int:
-    return int(font_px * 1.5)
+    return round(font_px * 1.4)
 
 
 _BREAK_AFTER = " /-_.,;:"
@@ -156,7 +218,7 @@ def _tokens(paragraph: str) -> list[str]:
     return tokens
 
 
-def wrap_to_width(text: str, width: int, font_px: int = 13) -> list[str]:
+def wrap_to_width(text: str, width: int, font_px: int = 13, *, bold: bool = False) -> list[str]:
     """Word-aware wrapping; a single token wider than the line is split by character."""
     if width < font_px * 2:
         raise ValueError("Label width is too small")
@@ -164,19 +226,19 @@ def wrap_to_width(text: str, width: int, font_px: int = 13) -> list[str]:
     for paragraph in safe_text(text).splitlines() or [""]:
         current = ""
         for token in _tokens(paragraph):
-            if not current or text_width((current + token).rstrip(), font_px) <= width:
+            if not current or text_width((current + token).rstrip(), font_px, bold=bold) <= width:
                 current += token
-                if text_width(current.rstrip(), font_px) <= width:
+                if text_width(current.rstrip(), font_px, bold=bold) <= width:
                     continue
             else:
                 lines.append(current.rstrip())
                 current = token.lstrip()
-                if text_width(current.rstrip(), font_px) <= width:
+                if text_width(current.rstrip(), font_px, bold=bold) <= width:
                     continue
             # Oversized single token: fall back to character breaks.
             pending, current = current, ""
             for char in pending:
-                if current and text_width(current + char, font_px) > width:
+                if current and text_width(current + char, font_px, bold=bold) > width:
                     lines.append(current.rstrip())
                     current = char.lstrip()
                 else:
@@ -203,28 +265,51 @@ class TextLine:
 
 @dataclass
 class Label:
+    """Measured text with an optional icon: beside left-aligned text, above centred text.
+    `rows` holds the Draw.io template of each logical row, before wrapping."""
+
     lines: list[TextLine] = field(default_factory=list)
     icon: str | None = None
-    icon_size: int = 40
+    icon_size: int = 32
     top_pad: int = 0
+    align: str = "left"
+    rows: list[tuple[str, TextLine]] = field(default_factory=list)
+
+    ICON_GAP = 10
 
     @property
-    def width(self) -> int:
+    def text_width(self) -> int:
         return max((ln.width for ln in self.lines), default=0)
 
     @property
+    def text_height(self) -> int:
+        return sum(ln.height for ln in self.lines)
+
+    @property
+    def beside(self) -> bool:
+        return bool(self.icon) and self.align == "left"
+
+    @property
+    def width(self) -> int:
+        if self.beside:
+            return self.icon_size + self.ICON_GAP + self.text_width
+        return max(self.text_width, self.icon_size if self.icon else 0)
+
+    @property
     def height(self) -> int:
-        return (
-            sum(ln.height for ln in self.lines)
-            + (self.icon_size + 8 if self.icon else 0)
-            + self.top_pad
-        )
+        if self.beside:
+            return max(self.icon_size, self.text_height) + self.top_pad
+        return self.text_height + (self.icon_size + 6 if self.icon else 0) + self.top_pad
+
+    def unwrapped(self) -> str:
+        """The text without line breaks added for width, for formats that wrap it themselves."""
+        return safe_text("\n".join(row.text for _, row in self.rows)) or self.plain()
 
     def plain(self) -> str:
         return "\n".join(ln.text for ln in self.lines)
 
 
-CLAIM_CUES = {"inferred": "«inferred»", "proposed": "«proposed»", "unknown": "«unknown»"}
+CLAIM_CUES = {"inferred": "Not confirmed", "proposed": "Planned", "unknown": "Not confirmed"}
 
 
 def instances_text(node: dict) -> str:
@@ -238,56 +323,126 @@ def claim_cue(status: str | None) -> str:
     return CLAIM_CUES.get(status, "")
 
 
-def _icon_service(element: dict, code_icons: bool = False) -> str | None:
-    """The catalogue key whose icon a box draws; code elements only with code_icons."""
-    if element.get("type") == "code" and not code_icons:
-        return None
-    return element.get("cloud", {}).get("service")
+def service_name(element: dict) -> str:
+    """The full product name of the cloud service an element names; empty without one."""
+    service = (element.get("cloud") or {}).get("service")
+    return service_label(service) if service and icon_provider(service) != "suite" else ""
 
 
-def service_name(element: dict, *, code_icons: bool = False) -> str:
-    """The product name of the service whose icon a box draws; empty without one."""
-    service = _icon_service(element, code_icons)
-    return service_label(service) if service else ""
-
-
-def service_caption(element: dict, *, code_icons: bool = False) -> str:
-    """The product name printed under a provider icon, as Microsoft's icon terms ask for Azure
-    and the suite does for every cloud; empty when the name or technology already says it."""
-    caption = service_name(element, code_icons=code_icons)
-    if not caption:
+def service_caption(element: dict) -> str:
+    """The product name printed on a card, as Microsoft's icon terms ask for Azure and the
+    suite does for every cloud; empty when the element's name already says it."""
+    if not service_name(element):
         return ""
-    said = (element.get("name", ""), element.get("technology", ""))
-    return "" if any(caption.casefold() in text.casefold() for text in said) else caption
+    caption = short_label(element["cloud"]["service"])
+    product = re.sub(r"^(?:Amazon|AWS|Azure|Google)\s+", "", caption)
+    return "" if product.casefold() in element.get("name", "").casefold() else caption
 
 
-def element_label(
-    element: dict, *, compact: bool = False, code_icons: bool = False
-) -> Label:
+def _says(text: str, word: str) -> bool:
+    return bool(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.I))
+
+
+def summary_parts(element: dict, *, inherited: str = "") -> tuple[str, str]:
+    """(technology, service) of a card's one line, each empty when it repeats the other,
+    the name, or the technology of the scope around the card (`inherited`)."""
+    technology, service = element.get("technology", ""), service_caption(element)
+    if element.get("type") == "code":
+        technology = element.get("kind", "") if element.get("kind") != "class" else ""
+    if technology and (technology == inherited or technology.casefold() == element["name"].casefold()):
+        technology = ""
+    if service and technology:
+        if _says(technology, service.split()[-1]) or technology.casefold() in service.casefold():
+            technology = ""
+    return technology, service
+
+
+def element_label(element: dict, look: Look = STANDARD, *, inherited: str = "") -> Label:
+    """A card's text: its name, one muted line, then what `look` asks for."""
+    role = element_role(element)
+    dark = role == "system"
+    ink, muted = (ON_DARK, "#dbe6ff") if dark else (INK, MUTED)
+    technology, service = summary_parts(element, inherited=inherited)
+    summary = " · ".join(x for x in (technology, service) if x)
+    template = " · ".join(
+        t for t, x in (("%c4Technology%", technology), ("%c4Service%", service)) if x
+    )
+    if element.get("type") == "code":
+        template = summary  # the kind, which is no attribute of its own
+    rows = [("%c4Name%", TextLine(element["name"], NAME, True, ink))]
+    line = TextLine(summary, BODY, False, muted)
+    if technology and service and line.width > CARD_TEXT:  # too wide: break between the two
+        rows += [
+            ("%c4Technology%", TextLine(technology, BODY, False, muted)),
+            ("%c4Service%", TextLine(service, BODY, False, muted)),
+        ]
+    elif summary:
+        rows.append((template, line))
+    if (look.full or look.describe) and element.get("description"):
+        rows.append(("%c4Description%", TextLine(element["description"], BODY, False, muted)))
+    rows += [("", TextLine(member, BODY, False, ink)) for member in element.get("members", [])]
+    notes = ["Shown twice"] if element.get("shown_twice") else element.get("notes", [])
+    rows += [("", TextLine(note, BODY, False, muted)) for note in notes]
     cue = claim_cue(element.get("status"))
+    if cue:
+        rows.append(("", TextLine(cue, BODY, True, WARN)))
     lines = [
-        TextLine(t, size)
-        for text, size in (
-            (service_caption(element, code_icons=code_icons), 12),
-            (element["name"], 15),
-            (f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else ""), 12),
-            (element.get("technology", ""), 12),
-            (element.get("description", ""), 13),
+        TextLine(text, row.font, row.bold, row.color)
+        for _, row in rows
+        for text in wrap_to_width(
+            row.text, 320 if role == "code" else CARD_TEXT, row.font, bold=row.bold
         )
-        if text
-        for t in wrap_to_width(text, 240, size)
     ]
-    if not compact:
-        lines.extend(
-            TextLine(t, 12)
-            for member in element.get("members", [])
-            for t in wrap_to_width(member, 240, 12)
-        )
-    service = _icon_service(element, code_icons)
-    # Optional GCP icons may not be installed, and a forced icon style may lack artwork
-    # ("icon": false); the element then renders without one but keeps its service.
-    show = element.get("cloud", {}).get("icon", True)
-    icon = service if show and icon_available(service) else None
-    visual = element_visual(element)
-    pad = CAP_PAD if visual and visual.shape == "cylinder" else 0
-    return Label(lines, icon=icon, top_pad=pad)
+    shape = ROLES[role].shape
+    return Label(
+        lines,
+        icon=element_icon(element),
+        icon_size=44 if shape == "figure" else 32,
+        top_pad=CAP_PAD if shape == "cylinder" else 0,
+        align="center" if shape == "figure" else "left",
+        rows=rows,
+    )
+
+
+def frame_label(node: dict) -> Label:
+    """A frame's title: its name, instance count and claim, for the frame's top left."""
+    rows = [("%c4Name%", TextLine(node["name"], FRAME, True, INK))]
+    if instances_text(node):
+        rows.append(("", TextLine(instances_text(node), BODY, False, MUTED)))
+    rows += [("", TextLine(note, BODY, False, MUTED)) for note in node.get("notes", [])]
+    if claim_cue(node.get("status")):
+        rows.append(("", TextLine(claim_cue(node["status"]), BODY, True, WARN)))
+    lines = [
+        TextLine(text, row.font, row.bold, row.color)
+        for _, row in rows
+        for text in wrap_to_width(row.text, 260, row.font, bold=row.bold)
+    ]
+    return Label(lines, rows=rows)
+
+
+PATH, SIDE = "#1e3a8a", "#8593a8"  # the numbered main path, and the arrows beside it
+
+
+def edge_label(relationship: dict, look: Look = STANDARD) -> Label | None:
+    """An arrow's text: what it does, one line for each merged flow; the protocol only in
+    full detail. None when a deployment link says nothing."""
+    text = relationship.get("description", "")
+    flows = relationship.get("flows") or []
+    parts = list(dict.fromkeys(f["description"] for f in flows if f.get("description")))
+    if "; ".join(parts) != text:
+        parts = [text] if text else []
+    color = INK if flow_steps(relationship) else MUTED
+    rows = [("%c4Description%", TextLine("\n".join(parts), BODY, False, color))] if parts else []
+    if look.full and relationship.get("technology"):
+        rows.append(("[%c4Technology%]", TextLine(f"[{relationship['technology']}]", BODY, False, color)))
+    if not rows:
+        return None
+    return Label(
+        [
+            TextLine(line, BODY, False, color)
+            for _, row in rows
+            for line in wrap_to_width(row.text, EDGE_TEXT, BODY)
+        ],
+        align="center",
+        rows=rows,
+    )

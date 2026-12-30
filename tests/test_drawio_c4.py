@@ -9,7 +9,7 @@ from architecture_suite.emit import render_scene_drawio
 from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.renderers import _scene, evidence_references
 from architecture_suite.scene import Box, Edge, Scene
-from architecture_suite.style import Label, TextLine
+from architecture_suite.style import Label, Look, TextLine, edge_label, element_label, frame_label
 
 
 def evidence_of(model):
@@ -38,12 +38,14 @@ def test_elements_and_relationships_are_c4_objects(model):
         assert data.get("c4Evidence", "") == "; ".join(references)
     claimed = cells[container["id"]][0]
     assert (claimed["c4Status"], claimed["tags"]) == ("inferred", "inferred")
-    assert "«inferred»" in label_text(claimed)
+    assert "Not confirmed" in label_text(claimed)
     relationships = {r["id"]: r for r in model["relationships"]}
     for edge in scene.edges:
         data, _ = cells[edge.id]
         assert (data["c4Type"], data["c4Id"]) == ("Relationship", edge.id)
-        assert data["c4Description"] == relationships[edge.id]["description"]
+        # A merged arrow shows one line for each flow.
+        shown = relationships[edge.id]["description"]
+        assert data["c4Description"].replace("<br>", "; ") == shown
 
 
 def test_deployment_cards_name_the_element_they_run_and_tag_infrastructure():
@@ -69,13 +71,13 @@ def test_deployment_cards_name_the_element_they_run_and_tag_infrastructure():
 def test_text_with_markup_characters_shows_as_typed():
     element = {"id": "api", "name": "A <b> & B", "type": "container",
                "description": "Reads List<Order>\nthen writes", "technology": "C#"}
-    box = Box("api", "card", 0, 100, 300, 120, Label([TextLine("x")]), element=element)
+    box = Box("api", "card", 0, 100, 300, 120, element_label(element, Look("full")), element=element)
     cells = drawio_cells(render_scene_drawio(Scene("t", 400, 300, [box])))
     data = cells["api"][0]
     # draw.io inserts attribute values into the label as HTML, so they are stored escaped.
     assert data["c4Name"] == "A &lt;b&gt; &amp; B"
     assert data["c4Description"] == "Reads List&lt;Order&gt;<br>then writes"
-    assert label_text(data) == "A <b> & B «container» C# Reads List<Order> then writes"
+    assert label_text(data) == "A <b> & B C# Reads List<Order> then writes"
 
 
 def test_cell_ids_never_collide():
@@ -86,7 +88,7 @@ def test_cell_ids_never_collide():
     # A relationship id equal to an element id still gets its own cell.
     edges = [Edge("a", "a", "b", [(100, 180), (100, 200)], element={"id": "a"})]
     cells = drawio_cells(render_scene_drawio(Scene("t", 400, 400, boxes, edges)))
-    assert list(cells) == ["_root", "_layer", "_title", "a", "b", "a_2", "_key"]
+    assert list(cells) == ["_root", "_layer", "_title", "a", "b", "a_2"]
     data, edge = cells["a_2"]
     assert (edge.get("source"), edge.get("target")) == ("a", "b")
     assert data["c4Id"] == "a"  # the model's id, not the cell's
@@ -106,17 +108,18 @@ def test_control_characters_are_dropped_so_the_file_parses():
 
 def test_long_words_break_inside_the_label_as_layout_breaks_them():
     element = {"id": "api", "name": "API", "type": "container"}
-    box = Box("api", "card", 0, 100, 300, 120, Label([TextLine("x")]), element=element)
+    box = Box("api", "card", 0, 100, 300, 120, element_label(element), element=element)
+    relationship = {"id": "r", "description": "a"}
     edge = Edge("r", "api", "api", [(0, 0), (10, 0)],
-                Box("r-label", "edge-label", 0, 0, 60, 20, Label([TextLine("a", 11)])),
-                element={"id": "r", "description": "a"})
+                Box("r-label", "edge-label", 0, 0, 60, 20, edge_label(relationship)),
+                element=relationship)
     cells = drawio_cells(render_scene_drawio(Scene("t", 400, 300, [box], [edge])))
     for ident in ("api", "r"):
         assert "overflow-wrap:anywhere" in cells[ident][0]["label"]
 
 
 def test_a_frame_without_a_type_is_a_named_container():
-    frame = Box("f", "frame", 0, 100, 300, 200, Label([TextLine("Zone", 15)]), element={"name": "Zone"})
+    frame = Box("f", "frame", 0, 100, 300, 200, frame_label({"name": "Zone"}), element={"name": "Zone"})
     data, cell = drawio_cells(render_scene_drawio(Scene("t", 400, 400, [frame])))["f"]
     assert "c4Type" not in data and label_text(data) == "Zone"
     assert "container=1;" in cell.get("style")

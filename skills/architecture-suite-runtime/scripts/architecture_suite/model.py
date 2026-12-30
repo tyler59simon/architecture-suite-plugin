@@ -19,6 +19,12 @@ VIEW_LEVELS = (
     ("components", "component", "03-components"),
     ("code", "code", "04-code"),
 )
+VIEW_NAMES = {
+    "context": "System context",
+    "container": "Containers",
+    "component": "Components",
+    "code": "Code",
+}
 VIEW_FOLDERS = {t: f for _, t, f in VIEW_LEVELS}
 OVERVIEW_ID, OVERVIEW_FOLDER = "overview", "05-overview"
 VALIDATION_PROFILES = ("context", "container", "component", "code")
@@ -186,14 +192,14 @@ def deployment_providers(model: dict, environment_id: str) -> list[str]:
 
 
 def deployment_title(model: dict, environment_id: str) -> str:
-    """`<system> — <environment> deployment (<clouds>)`. Folders are named by environment,
+    """`<system> · <environment> deployment (<clouds>)`. Folders are named by environment,
     which can mix clouds, so the title says which clouds it runs on."""
     env = next(e for e in model["deployment"]["environments"] if e["id"] == environment_id)
     name = model["system"]["name"]
     title = (
-        f"{name} — deployment"
+        f"{name} · Deployment"
         if environment_id == "default"
-        else f"{name} — {env['name']} deployment"
+        else f"{name} · {env['name']} deployment"
     )
     providers = deployment_providers(model, environment_id)
     return title + (f" ({', '.join(providers)})" if providers else "")
@@ -428,7 +434,7 @@ def derive_views(
         if boundary and boundary not in view["element_ids"]:
             view["element_ids"].insert(0, boundary)
         scope = by_id.get(boundary, systems[0])["name"]
-        view["title"] = f"{scope} — {view['type'].title()}"
+        view["title"] = f"{scope} · {VIEW_NAMES[view['type']]}"
         view["direction"] = (
             (layout or {})
             .get("views", {})

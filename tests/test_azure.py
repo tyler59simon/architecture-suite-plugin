@@ -111,7 +111,7 @@ def test_an_azure_environment_compiles_under_a_microsoft_azure_root():
     assert (root["type"], root["name"], root["provider"]) == ("cloud", "Microsoft Azure", "azure")
     assert nodes["contoso"]["parent_id"] == "production-azure-cloud"
     assert nodes["production-rg-payments"]["type"] == "resource-group"
-    assert deployment_title(model, "production") == "PayStream — Production deployment (Azure)"
+    assert deployment_title(model, "production") == "PayStream · Production deployment (Azure)"
     # Each zone's API instance reaches the database, and the gateway reaches both.
     links = {(r["source_id"], r["destination_id"]) for r in model["deployment"]["relationships"]}
     assert ("production-payments-api-1", "production-payments-database-1") in links
@@ -233,8 +233,8 @@ def test_unknown_provider_lists_all_three():
         ("Azure Machine Learning", "ml"),
         ("Azure Key Vault", "security"),
         ("Microsoft Entra ID", "security"),
-        ("Azure App Service", None),
-        ("Central US gateway", None),  # `entra` only as a word
+        ("Azure App Service", "service"),
+        ("Central US gateway", "service"),  # `entra` only as a word
     ],
 )
 def test_azure_services_get_role_based_shapes(service, kind):
@@ -245,7 +245,7 @@ def test_azure_services_get_role_based_shapes(service, kind):
 
 @pytest.mark.parametrize(
     "node_type, stroke",
-    [("subscription", "#0078d4"), ("vnet", "#2e7d32"), ("resource-group", "#80868b"), ("tenant", "#5f6368")],
+    [("subscription", "#a9c3f7"), ("vnet", "#8cc3a0"), ("resource-group", "#cbd5e1"), ("tenant", "#cbd5e1")],
 )
 def test_azure_boundaries_have_frame_styles(node_type, stroke):
     class Frame:

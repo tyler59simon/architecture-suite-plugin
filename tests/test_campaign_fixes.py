@@ -387,8 +387,8 @@ def test_frame_titles_draw_over_edges_and_mermaid_keeps_direction(model):
     scene = _scene(model, view)
     svg = render_scene_svg(scene)
     frame = next(b for b in scene.boxes if b.role == "frame")
-    title = svg.index(f">{frame.label.lines[0].text}</text>")
-    assert svg.rindex("<polyline") < title
+    title = svg.index(f">{frame.label.lines[0].text}</text>", svg.index('<path id="edge-'))
+    assert svg.rindex('<path id="edge-') < title
     assert 'paint-order="stroke"' in svg
     assert "flowchart LR" in render_mermaid(model, {**view, "direction": "right"})
     down = deepcopy(model)
@@ -621,7 +621,7 @@ def test_drawio_title_wraps_like_the_svg_and_clears_the_content(model):
         assert len(scene.title_lines) >= 2
         cells = ET.fromstring(render_scene_drawio(scene)).find(".//root")
         title = next(c for c in cells if c.get("id") == "_title")
-        assert title.get("value").count("<br>") == len(scene.title_lines) - 1
+        assert all(line in title.get("value") for line in scene.title_lines)
         assert "verticalAlign=top" in title.get("style")
         geometry = title.find("mxGeometry")
         bottom = float(geometry.get("y")) + float(geometry.get("height"))

@@ -135,7 +135,7 @@ def test_storage_account_shape_comes_from_the_azure_service_only():
         visual = element_visual({"name": name, "type": "container", "cloud": cloud})
         return visual.kind if visual else None
 
-    assert kind("Storage Account Inventory API", {"provider": "aws", "service": "Elastic-Container-Service"}) is None
+    assert kind("Storage Account Inventory API", {"provider": "aws", "service": "Elastic-Container-Service"}) == "service"
     assert kind("Files", {"provider": "azure", "service": "Azure-Storage-Accounts"}) == "storage"
 
 

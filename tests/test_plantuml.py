@@ -10,6 +10,7 @@ from architecture_suite import renderers
 from architecture_suite.cli import main
 from architecture_suite.plan import compile_plan
 from architecture_suite.scenarios import scenario_plantuml
+from architecture_suite.style import Look
 
 
 def _view(model, kind):
@@ -79,7 +80,8 @@ def test_plantuml_redacts_like_every_other_format(model):
     container = next(e for e in model["elements"] if e["id"] in view["element_ids"]
                      and e["type"] == "container")
     container["description"] = "postgres://app:hunter2@db/orders and token=abcd1234\x0b\x08"
-    text = renderers.render_plantuml(model, view)
+    scene = renderers._scene(model, view, look=Look("full"))  # full detail prints descriptions
+    text = renderers.render_plantuml(model, view, scene=scene)
     assert "hunter2" not in text and "abcd1234" not in text and "[REDACTED]" in text
     assert "\x0b" not in text and "\x08" not in text
 
@@ -95,7 +97,7 @@ def test_claims_get_a_dashed_tag(plan):
     text = renderers.render_plantuml(model, _view(model, "container"))
     assert 'AddElementTag("claim", $borderStyle=DashedLine()' in text
     assert 'AddRelTag("claim", $lineStyle=DashedLine()' in text
-    assert re.search(r'^  Container\w*\(n\d+, ".*«proposed»", \$tags="claim"\)$', text, re.M)
+    assert re.search(r'^  Container\w*\(n\d+, ".*Planned", \$tags="claim"\)$', text, re.M)
     assert re.search(r'^Rel\(n\d+, n\d+, ".*", \$tags="claim"\)$', text, re.M)
 
 
@@ -184,7 +186,7 @@ def test_claimed_boundary_keeps_its_status_cue_and_tag(plan):
     text = renderers.render_plantuml(model, view)
     boundary = re.search(r'^Container_Boundary\(n\d+, (.*)\) \{$', text, re.M)
     assert boundary, text
-    assert "«proposed»" in boundary.group(1) and '$tags="claim"' in boundary.group(1)
+    assert "Planned" in boundary.group(1) and '$tags="claim"' in boundary.group(1)
     assert 'AddBoundaryTag("claim", $borderStyle=DashedLine()' in text
     plain = renderers.render_plantuml(compile_plan(plan)[0], view)
     assert "AddBoundaryTag" not in plain and "«" not in plain

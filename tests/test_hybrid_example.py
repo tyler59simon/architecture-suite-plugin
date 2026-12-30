@@ -39,7 +39,7 @@ def test_one_environment_holds_aws_and_an_on_premises_store():
     terminal = next(n for n in nodes.values() if n["name"] == "POS terminal")
     assert (terminal["type"], nodes[terminal["parent_id"]]["name"]) == ("device", "Fernway store")
     scene = build_cloud_scene(model)
-    assert scene.title == "Fernway Markets — deployment (AWS, on-premises)"
+    assert scene.title == "Fernway Markets · Deployment (AWS, on-premises)"
     frames = {b.element["name"]: b.label.plain() for b in scene.boxes if b.role == "frame"}
     assert frames["Fernway store"] == "Fernway store\n1..400 instances"
     assert frames["POS terminal"] == "POS terminal\n4 instances"

@@ -59,6 +59,7 @@ from .review import (
     review_plan,
 )
 from .runtime_env import check_stamp
+from .style import DETAILS, Look
 from .safety import (
     OUTPUT_MANIFEST,
     SafetyError,
@@ -110,6 +111,10 @@ def _view_types(model):
 def _deepest_profile(model):
     # Every evidenced level: a container-only plan is complete at container depth.
     return next((t for t in ("code", "component") if t in _view_types(model)), "container")
+
+
+def _look(args) -> Look:
+    return Look(detail=args.detail, expand_zones=args.expand_zones)
 
 
 def _apply_direction(model, direction):
@@ -382,7 +387,7 @@ def cmd_verify(args) -> int:
         args.level,
         styles,
     )
-    result = layout_report(model, styles, args.level, args.direction)
+    result = layout_report(model, styles, args.level, args.direction, _look(args))
     result.update(
         operation="verify",
         status="clean" if result["ok"] else "findings",
@@ -499,6 +504,7 @@ def cmd_publish(args) -> int:
             args.level,
             allow_layout_findings=getattr(args, "allow_layout_findings", False),
             direction=args.direction,
+            look=_look(args),
         )
         (stage / "architecture-report.md").write_text(
             render_architecture_report(model, verification=verification),
@@ -574,7 +580,7 @@ def cmd_examples(args) -> int:
             folder.mkdir(exist_ok=True)
             model = _apply_direction(example_model(index), args.direction)
             write_rendered_artifacts(
-                model, folder, args.format, styles, direction=args.direction
+                model, folder, args.format, styles, direction=args.direction, look=_look(args)
             )
             (folder / "architecture-model.json").write_text(
                 json.dumps(model, indent=2), encoding="utf-8", newline="\n"
@@ -765,6 +771,18 @@ def build_parser() -> argparse.ArgumentParser:
                 help="reading direction of every diagram: right (left to right), "
                 "down (top to bottom) or auto (whichever lays out better); overrides "
                 "the plan's layout section and the model's view directions",
+            )
+            p.add_argument(
+                "--detail",
+                choices=DETAILS,
+                default="standard",
+                help="text on the diagrams: standard (a name and one line on each card) or "
+                "full (every description and protocol too)",
+            )
+            p.add_argument(
+                "--expand-zones",
+                action="store_true",
+                help="draw every availability zone, also when several hold the same things",
             )
             if name != "examples":
                 p.add_argument(

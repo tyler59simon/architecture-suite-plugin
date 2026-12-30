@@ -13,6 +13,7 @@ from architecture_suite.emit import render_scene_drawio
 from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.plan import compile_plan
 from architecture_suite.renderers import diagram_specs, render_mermaid, render_plantuml
+from architecture_suite.style import Look
 from test_plan_deployment import DR, PRODUCTION, paystream
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,14 +61,15 @@ def test_the_shorthand_writes_one_unnamed_deployment_view():
     )
     model = model_of(plan)
     assert list(deployment_specs(model)) == ["06-deployment/deployment"]
-    assert build_cloud_scene(model).title == "PayStream — deployment (AWS)"
+    assert build_cloud_scene(model).title == "PayStream · Deployment (AWS)"
 
 
 def test_the_production_scene_draws_its_own_nodes_infrastructure_and_instances():
     model = production()
     deployment = model["deployment"]
-    scene = build_cloud_scene(model, environment="production")
-    assert scene.title == "PayStream — Production deployment (AWS)"
+    # Every zone on its own; the standard view draws equal zones once (test_lanes.py).
+    scene = build_cloud_scene(model, environment="production", look=Look(expand_zones=True))
+    assert scene.title == "PayStream · Production deployment (AWS)"
     boxes = {b.id: b for b in scene.boxes}
     assert len(boxes) == len(scene.boxes)
     assert len({e.id for e in scene.edges}) == len(scene.edges)
@@ -89,7 +91,7 @@ def test_the_production_scene_draws_its_own_nodes_infrastructure_and_instances()
     assert sorted(b.parent_id for b in api) == ["app-subnet-a", "app-subnet-b"]
     assert all(b.label.lines[0].text == "Payments API" for b in api)
     alb = boxes["production-public-alb"]
-    assert "«load-balancer»" in alb.label.plain()
+    assert "«" not in alb.label.plain()
     service = next(i for i in items("infrastructure_nodes") if i["id"] == alb.id)["cloud"]["service"]
     assert alb.label.icon == service
 
@@ -98,10 +100,10 @@ def test_the_view_selects_its_environment():
     model = production()
     specs = deployment_specs(model)
     dr = renderers._scene(model, specs["06-deployment-dr/deployment-dr"])
-    assert dr.title == "PayStream — DR deployment (AWS)"
+    assert dr.title == "PayStream · DR deployment (AWS)"
     assert {e.id for e in dr.edges} == {"dr-d1"}
     # Without an environment, the first one is drawn.
-    assert build_cloud_scene(model).title == "PayStream — Production deployment (AWS)"
+    assert build_cloud_scene(model).title == "PayStream · Production deployment (AWS)"
 
 
 def test_link_labels_use_only_the_parts_a_link_has():
@@ -111,11 +113,14 @@ def test_link_labels_use_only_the_parts_a_link_has():
             {"from": "Route 53", "to": "CloudFront"},
         ]
     )
-    scene = build_cloud_scene(model, environment="production")
+    scene = build_cloud_scene(model, environment="production", look=Look("full"))
     edges = {(e.source_id, e.destination_id): e for e in scene.edges}
     tech_only = edges[("production-cloudfront", "production-edge-waf")]
     assert tech_only.label.label.plain() == "[HTTPS]"
     assert edges[("production-route-53", "production-cloudfront")].label is None
+    # Without --detail full the protocol stays off the arrow.
+    plain = build_cloud_scene(model, environment="production")
+    assert all(e.label is None for e in plain.edges if e.id == tech_only.id)
     # The text formats draw it bare instead of inventing a label.
     ids = {b.id: f"n{i}" for i, b in enumerate(scene.boxes)}
     route53, cloudfront = ids["production-route-53"], ids["production-cloudfront"]
@@ -163,7 +168,7 @@ def test_text_formats_name_schema_3_and_draw_infrastructure_as_nodes():
     assert "' Architecture Suite schema 3.0;" in plantuml
     assert re.search(r'(?<!_)Node\(n\d+, "Public ALB", "load-balancer", "Elastic Load Balancing"\)', plantuml)
     assert len(re.findall(r"(?<!_)Node\(n\d+, ", plantuml)) == 4
-    assert len(re.findall(r"Container(Db)?\(n\d+, ", plantuml)) == 5
+    assert len(re.findall(r"Container(Db)?\(n\d+, ", plantuml)) == 3  # equal zones share a frame
     assert "%% Architecture Suite schema 3.0;" in render_mermaid(model, view)
 
 
@@ -178,7 +183,7 @@ def test_environments_take_the_organizations_own_names():
     specs = deployment_specs(model)
     assert list(specs) == ["06-deployment-uat/deployment-uat", "06-deployment-qa/deployment-qa"]
     titles = [renderers._scene(model, view).title for view in specs.values()]
-    assert titles == ["PayStream — UAT deployment (AWS)", "PayStream — Quality assurance deployment (AWS)"]
+    assert titles == ["PayStream · UAT deployment (AWS)", "PayStream · Quality assurance deployment (AWS)"]
 
 
 def test_the_title_names_every_cloud_an_environment_runs_on():
@@ -199,16 +204,16 @@ def test_the_title_names_every_cloud_an_environment_runs_on():
                "placements": [{"element": "Checkout Web SDK", "node": "Shopper browser"}]}
     model = model_of(paystream({"environments": [hybrid, devices]}))
     assert build_cloud_scene(model, environment="production").title == (
-        "PayStream — Production deployment (AWS, Google Cloud)"
+        "PayStream · Production deployment (AWS, Google Cloud)"
     )
     # Only a device: no cloud to name.
-    assert build_cloud_scene(model, environment="field").title == "PayStream — Field deployment"
+    assert build_cloud_scene(model, environment="field").title == "PayStream · Field deployment"
 
 
 def test_text_formats_carry_the_view_title():
     model = production()
     view = deployment_specs(model)["06-deployment-production/deployment-production"]
-    title = "PayStream — Production deployment (AWS)"
+    title = "PayStream · Production deployment (AWS)"
     assert render_mermaid(model, view).startswith(f'---\ntitle: "{title}"\n---\n')
     assert render_plantuml(model, view).splitlines()[2] == f"title {title}"
 
@@ -304,10 +309,10 @@ def test_an_on_premises_site_is_named_in_the_title():
             "placements": [{"element": "Payments API", "node": "Branch"}]}
     model = model_of(paystream({"environments": [hybrid, site]}))
     assert build_cloud_scene(model, environment="production").title == (
-        "PayStream — Production deployment (AWS, on-premises)"
+        "PayStream · Production deployment (AWS, on-premises)"
     )
     assert build_cloud_scene(model, environment="branch-only").title == (
-        "PayStream — Branch only deployment (on-premises)"
+        "PayStream · Branch only deployment (on-premises)"
     )
 
 
@@ -317,13 +322,13 @@ def test_every_format_names_the_service_under_its_icon():
     scene = build_cloud_scene(model, environment="production")
     cards = {b.element["name"]: b for b in scene.boxes if b.role != "frame" and b.element}
     assert [ln.text for ln in cards["Public ALB"].label.lines[:2]] == [
-        "Elastic Load Balancing", "Public ALB"
+        "Public ALB", "Elastic Load Balancing"
     ]
     cells = drawio_cells(render_scene_drawio(scene))
     data, _ = cells[cards["Public ALB"].id]
     assert data["c4Service"] == "Elastic Load Balancing"
     assert label_text(data) == " ".join(ln.text for ln in cards["Public ALB"].label.lines)
-    assert "Elastic Load Balancing#10;Public ALB" in render_mermaid(model, view)
+    assert "Public ALB#10;Elastic Load Balancing" in render_mermaid(model, view)
     # A box without a provider service gets no caption attribute.
     plain = next(b for b in cards.values() if not b.element.get("cloud"))
     assert "c4Service" not in cells[plain.id][0]

@@ -14,6 +14,8 @@ from architecture_suite.scenarios import (
 from architecture_suite.distribution import install_host, HOSTS
 from host_packaging import package_hosts
 from architecture_suite.renderers import browser_page, validate_png
+from architecture_suite.scene import PAGE_MARGIN
+from architecture_suite.style import TITLE, line_height
 from architecture_suite.plan import compile_plan, lint_plan
 from architecture_suite.emit import render_scene_svg, render_scene_drawio
 
@@ -1074,14 +1076,13 @@ def test_scenario_cards_clear_a_long_title_and_lifelines_start_at_the_card(model
     assert len(scene.title_lines) >= 3
     cards = [b for b in scene.boxes if b.role == "card"]
     assert len({b.height for b in cards}) > 1 or cards[0].height > 80
-    # The last title baseline sits at 65 + 33 * (lines - 1); cards start below its descent.
-    title_bottom = 65 + 33 * (len(scene.title_lines) - 1) + 8
+    title_bottom = PAGE_MARGIN - 8 + len(scene.title_lines) * line_height(TITLE)
     assert all(b.y >= title_bottom and b.y >= scene.content_top for b in cards)
     for card in cards:
         lifeline = next(e for e in scene.edges if e.id == "lifeline-" + card.id)
         assert lifeline.points[0][1] == card.y + card.height
     short = scenario_scene({**scenario, "name": "Submit"}, model)
-    assert min(b.y for b in short.boxes if b.role == "card") == 120
+    assert min(b.y for b in short.boxes if b.role == "card") == short.content_top
 
 
 def test_scenario_branch_ids_stay_out_of_the_element_id_namespace(model, nested):
@@ -1240,12 +1241,10 @@ def test_explore_rejects_non_diff_documents(model, tmp_path):
         assert main(command) == 2
 
 
-def test_scenario_key_describes_messages(model, nested):
-    from architecture_suite.emit import _key
-
-    lines = _key(scenario_scene(nested, model))
-    assert any(line.startswith("Arrow = message") for line in lines)
-    assert not any("directed dependency" in line for line in lines)
+def test_scenario_legend_shows_participant_roles_only(model, nested):
+    legend = [item.text for item in scenario_scene(nested, model).legend]
+    assert legend and len(legend) == len(set(legend))
+    assert not any("path" in text for text in legend)  # message numbers are the order
 
 
 def test_check_reports_each_flow_once_per_rule(model):

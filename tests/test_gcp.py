@@ -103,7 +103,7 @@ def test_ridepulse_plan_compiles_and_validates():
         legacy = e["cloud"]["service"].startswith("GCP-Legacy-")
         assert e["cloud"].get("icon", True) is not legacy
     iconless = [e for e in clouds if e["cloud"].get("icon") is False]
-    assert iconless and all(element_label(e).icon is None for e in iconless)
+    assert iconless and all(element_label(e).icon.startswith("Suite-") for e in iconless)
     assert not validate_model(modern)
 
 
@@ -142,7 +142,7 @@ def test_infrastructure_services_count_toward_the_provider_guess():
     assert plan_provider(plan) == "gcp"
     model, _ = compile_plan(plan)
     assert {n["id"] for n in model["deployment"]["nodes"] if n["type"] == "cloud"} == {"gcp-cloud"}
-    assert build_cloud_scene(model).title == "Shop — deployment (Google Cloud)"
+    assert build_cloud_scene(model).title == "Shop · Deployment (Google Cloud)"
     # The same inside an environment, under a child listed with the `nodes` alias.
     child = {"name": "europe-west1", "type": "region", "infrastructure": [balancer]}
     env = {"name": "Production", "nodes": [{"name": "Shop project", "type": "project", "nodes": [child]}],
@@ -219,7 +219,7 @@ def test_gcp_deployment_rendering():
     specs = dict(renderers.diagram_specs(model, ["executive"]))
     assert "06-deployment/deployment" in specs
     scene = build_cloud_scene(model)
-    assert scene.title == "RidePulse — deployment (Google Cloud)"
+    assert scene.title == "RidePulse · Deployment (Google Cloud)"
     assert build_cloud_scene(model).as_dict() == scene.as_dict()
     assert any(b.element.get("type") == "project" for b in scene.boxes if b.element)
     svg = renderers.render_svg(model, {"type": "deployment"})
@@ -303,6 +303,7 @@ def test_cli_cloud_profile_and_icon_style(tmp_path, capsys):
 
 @pytest.mark.browser
 def test_role_shapes_across_exporters():
+    from architecture_suite.emit import PILL_RADIUS
     from architecture_suite.examples import example_model
     from architecture_suite.style import Label, box_style, element_visual
 
@@ -314,27 +315,31 @@ def test_role_shapes_across_exporters():
     }
     assert kinds["Trip Store"] == "database" and kinds["Location Archive"] == "storage"
     assert kinds["Event Bus"] == "messaging" and kinds["ETA Model"] == "ml"
-    assert "Dispatch Service" not in kinds  # compute keeps the C4 rectangle
-    assert element_visual({"type": "code", "cloud": {"service": "x"}}) is None
-    assert element_visual({"type": "container", "name": "Plain"}) is None
+    assert kinds["Dispatch Service"] == "service"  # compute keeps the C4 rectangle
+    assert element_visual({"type": "code", "cloud": {"service": "x"}}).kind == "code"
+    assert element_visual({"type": "container", "name": "Plain"}).kind == "service"
+    assert element_visual({"type": "group", "name": "Plain"}) is None
     scene = build_cloud_scene(model)
     svg = render_scene_svg(scene)
-    assert svg.count("<ellipse") == 5  # Trip Store, Location Cache, Fleet Time Series, Telemetry Lake, Location Archive
-    assert 'rx="28"' in svg  # messaging pill
+    # Trip Store, Location Cache, Fleet Time Series, Telemetry Lake, Location Archive, and
+    # the legend's database and storage swatches.
+    assert svg.count("<ellipse") == 5 + 2
+    pill = f'rx="{PILL_RADIUS}"'
+    assert pill in svg  # messaging
     mermaid = renderers.render_mermaid(model, {"type": "deployment"})
-    assert "[(" in mermaid and "([" in mermaid and "style n" in mermaid
+    assert "[(" in mermaid and "([" in mermaid and "classDef database" in mermaid
     drawio = render_scene_drawio(build_cloud_scene(model))
-    assert "shape=cylinder3" in drawio and "arcSize=25" in drawio
+    assert "shape=cylinder3" in drawio and f"arcSize={2 * PILL_RADIUS};" in drawio
     # Cylinder labels reserve room for the cap, and frames get boundary colours.
     cylinder = next(b for b in scene.boxes if box_style(b)[0] == "cylinder")
     assert cylinder.label.top_pad > 0 and isinstance(cylinder.label, Label)
     project = next(
         b for b in scene.boxes if b.element and b.element.get("type") == "project"
     )
-    assert box_style(project)[1] == "#4285f4"
+    assert box_style(project)[1] == "#a9c3f7"
     # AWS models use the same role shapes (DynamoDB -> cylinder, SQS -> pill).
     aws_svg = renderers.render_svg(example_model(), {"type": "deployment"})
-    assert "<ellipse" in aws_svg and 'rx="28"' in aws_svg
+    assert "<ellipse" in aws_svg and pill in aws_svg
 
 
 def test_empty_flow_ids_keep_relationships_in_overviews(model):
@@ -376,6 +381,6 @@ def test_the_icon_style_applies_to_infrastructure_nodes():
     model, cloud = armor("modern")
     assert cloud["icon"] is False  # the service is kept, as on elements
     edge = next(b for b in build_cloud_scene(model).boxes if b.id == "edge-policy")
-    assert edge.label.icon is None
+    assert edge.label.icon == "Suite-security"  # the suite's own glyph
     advisories = [f for f in lint_plan(plan) if f.code == "gcp-icon-unavailable"]
     assert [(f.where, f.severity) for f in advisories] == [("Edge policy", "advisory")]

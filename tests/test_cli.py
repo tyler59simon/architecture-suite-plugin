@@ -509,9 +509,9 @@ def test_publish_builds_each_scene_once(inputs, tmp_path, monkeypatch):
     real = renderers._scene
     built = []
 
-    def counting(model, view, view_scenes=None):
+    def counting(model, view, *args, **kwargs):
         built.append(view["type"] + ":" + str(view.get("style", view.get("level", ""))))
-        return real(model, view, view_scenes)
+        return real(model, view, *args, **kwargs)
 
     monkeypatch.setattr(renderers, "_scene", counting)
     argv = [
@@ -532,9 +532,9 @@ def test_small_multiples_publish_lays_out_each_view_once(inputs, tmp_path, monke
     real = renderers.build_view_scene_elk
     laid_out = []
 
-    def counting(model, view):
+    def counting(model, view, *args):
         laid_out.append(view["id"])
-        return real(model, view)
+        return real(model, view, *args)
 
     monkeypatch.setattr(renderers, "build_view_scene_elk", counting)
     monkeypatch.setattr(overview_layout, "build_view_scene_elk", counting)

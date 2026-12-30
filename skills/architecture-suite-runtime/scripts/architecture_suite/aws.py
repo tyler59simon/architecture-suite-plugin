@@ -35,6 +35,8 @@ def verify_assets() -> dict[str, str]:
 PROVIDERS = ("aws", "gcp", "azure")
 # Providers with a bundled icon catalogue and `<provider>_service` fields.
 CATALOG_PROVIDERS = ("aws", "gcp", "azure")
+# The suite's own icons (tools/build_glyphs.py); keys are `Suite-<role>`, not a provider.
+GLYPHS = "suite"
 # Providers with repository signals, so `--cloud-profile` can name them.
 PROFILE_PROVIDERS = ("aws", "gcp", "azure")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
@@ -140,7 +142,7 @@ def azure_key(value: str) -> str:
 
 
 def catalog(provider: str = "aws") -> dict:
-    if provider not in CATALOG_PROVIDERS:
+    if provider not in (*CATALOG_PROVIDERS, GLYPHS):
         raise ValueError(f"provider must be {', '.join(CATALOG_PROVIDERS)}")
     return _read_json(ASSETS / f"{provider}-catalog.json")
 
@@ -165,6 +167,8 @@ def icon_provider(service: str) -> str:
     """The catalogue a service key belongs to, from its prefix."""
     if service.startswith("GCP-"):
         return "gcp"
+    if service.startswith("Suite-"):
+        return GLYPHS
     return "azure" if service.startswith("Azure-") else "aws"
 
 
@@ -176,6 +180,33 @@ def service_label(service: str) -> str:
         return entry["label"]
     name = re.sub(r"_\d+(_Dark)?$", "", service).removeprefix("Res_")
     return re.sub(r"[-_]+", " ", name).strip()
+
+
+# Names people use for services whose official name is long: "Amazon ECS".
+SHORT_NAMES = {
+    "Elastic Container Service": "ECS",
+    "Elastic Kubernetes Service": "EKS",
+    "Elastic Container Registry": "ECR",
+    "Elastic Compute Cloud": "EC2",
+    "Simple Storage Service": "S3",
+    "Simple Queue Service": "SQS",
+    "Simple Notification Service": "SNS",
+    "Simple Email Service": "SES",
+    "Relational Database Service": "RDS",
+    "Key Management Service": "KMS",
+    "Managed Streaming for Apache Kafka": "MSK",
+    "Identity and Access Management": "IAM",
+    "Google Kubernetes Engine": "GKE",
+    "Pubsub": "Pub/Sub",
+}
+
+
+def short_label(service: str) -> str:
+    """The service's product name with the usual short form: Amazon ECS, GKE."""
+    label = service_label(service)
+    for long, short in SHORT_NAMES.items():
+        label = label.replace(long, short)
+    return label
 
 
 def icon_available(service: str | None) -> bool:
@@ -303,9 +334,7 @@ def icon_bytes(service: str, provider: str | None = None) -> bytes:
         expected = gcp_manifest()[relative]
     else:
         path = contained_path(ASSETS / provider, relative)
-        expected = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))[
-            f"{provider}/{relative}"
-        ]
+        expected = _read_json(ASSETS / "manifest.json")[f"{provider}/{relative}"]
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != expected:
         raise SafetyError(f"{provider_label(provider)} icon checksum mismatch")

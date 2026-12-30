@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+Every diagram changes on its next render. Plans and models from 2.1.0 still work.
+
+### Changed
+
+- **Cards say less:** a card shows an icon, a bold name and one line with its technology and cloud service. Descriptions appear only on the system context and executive views. Type names such as `«container»` are gone. `--detail full` brings back every description and protocol, and `architecture-report.md` now has a table of all elements and flows.
+- **New look:** Inter replaces Roboto, in two weights. People are figures, the described system is a dark box, and outside systems are grey. Each view states what its subject does under the title. The legend shows real swatches, and only for shapes that the view uses.
+- **Flows read from caller to result:** callers come first, the system is in the middle, and the systems it calls come last. A system that calls and is called gets a card on each side, marked `Shown twice`.
+- **Numbered main path:** flows with an `order` are drawn as a thick, numbered line, and the other arrows fade. A view that hides a step shows no numbers.
+- **Equal availability zones share one frame** in deployment views. `--expand-zones` draws each zone.
+- **An icon on every card:** elements without a cloud icon get one of 25 glyphs that the suite draws itself. Class cards stay without an icon.
+- **The service decides a card's shape, not its name:** an AWS KMS key store is no longer drawn as a database.
+- **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed.
+- **View titles** read `PayStream · Containers` (was `PayStream — Container`).
+- **Visio text uses Arial**, because a Visio file cannot carry a font.
+
 ## 2.1.0 - Azure
 
 Azure joins AWS and Google Cloud: deployments under tenant, management group, subscription, resource group, region, VNet, zone and subnet boundaries, the official Azure icons, repository signals, and `import-infra` drafts from Terraform `azurerm` plans, ARM templates and Bicep files. A new `c4-azure` skill covers the workflow, PayStream has an Azure edition, and provider icons now carry their service name. Azure secrets are redacted before any Azure file is read. Model schema 3.0 is unchanged.

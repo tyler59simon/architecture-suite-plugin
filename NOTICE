@@ -13,8 +13,9 @@ and manifest.json.
   (assets/elk.bundled.js). Eclipse Public License 2.0; see
   assets/licenses/ELK-LICENSE.md.
 
-- Roboto Regular font, googlefonts/roboto-2 v2.138 (assets/font.ttf).
-  Apache License 2.0; see assets/licenses/FONT-LICENSE.txt.
+- Inter 4.1 fonts, Regular and SemiBold, by The Inter Project Authors
+  (assets/font.ttf, assets/font-semibold.ttf and the embedded subsets).
+  SIL Open Font License 1.1; see assets/licenses/FONT-LICENSE.txt.
 
 - AWS Architecture Icons, release 2026-07-31 (assets/aws/, aws-catalog.json).
   Provided by Amazon Web Services for creating architecture diagrams; AWS and

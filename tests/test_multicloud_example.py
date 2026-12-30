@@ -37,7 +37,7 @@ def test_one_environment_holds_an_aws_account_and_a_google_cloud_project():
     owners = {n["name"]: nodes[n["parent_id"]]["name"] for n in nodes.values()
               if n["type"] in ("account", "project")}
     assert owners == {"Quillmoor AWS account": "AWS Cloud", "quillmoor-insights": "Google Cloud"}
-    assert build_cloud_scene(model).title == "Quillmoor Learning — deployment (AWS, Google Cloud)"
+    assert build_cloud_scene(model).title == "Quillmoor Learning · Deployment (AWS, Google Cloud)"
 
 
 def test_the_clouds_meet_only_through_the_vpn():

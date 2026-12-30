@@ -14,6 +14,10 @@ from build_manifest import main as build_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "skills/architecture-suite-runtime/scripts/architecture_suite/assets"
+# Inter 4.1, pinned by checksum. The OFL permits embedding and redistribution.
+FONT_URL = "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip"
+FONT_SHA256 = "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
+FONT_WEIGHTS = {"font": "Regular", "font-semibold": "SemiBold"}  # asset stem -> Inter weight
 AWS_URL = "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip"
 
 
@@ -29,23 +33,37 @@ EMBED_UNICODES = (
 
 
 def build_font_embed():
-    """Build font-embed.woff, the unhinted subset embedded in SVG, from font.ttf.
+    """Build the unhinted font subsets embedded in SVG, one for each weight.
 
-    Needs fontTools (maintainer-only). font.ttf stays whole for Pillow text metrics.
+    Needs fontTools (maintainer-only). The TTF files stay whole for Pillow text metrics.
     """
     from fontTools import subset
 
-    options = subset.Options()
-    options.flavor = "woff"
-    options.hinting = False
-    options.layout_features = ["*"]
-    options.notdef_outline = True
-    options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
-    font = subset.load_font(str(ASSETS / "font.ttf"), options)
-    subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=subset.parse_unicodes(EMBED_UNICODES))
-    subsetter.subset(font)
-    subset.save_font(font, str(ASSETS / "font-embed.woff"), options)
+    for stem in FONT_WEIGHTS:
+        options = subset.Options()
+        options.flavor = "woff"
+        options.hinting = False
+        options.layout_features = ["kern", "mark", "mkmk", "ccmp"]
+        options.notdef_outline = True
+        options.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]
+        font = subset.load_font(str(ASSETS / f"{stem}.ttf"), options)
+        subsetter = subset.Subsetter(options)
+        subsetter.populate(unicodes=subset.parse_unicodes(EMBED_UNICODES))
+        subsetter.subset(font)
+        subset.save_font(font, str(ASSETS / f"{stem}-embed.woff"), options)
+
+
+def install_fonts(archive: bytes):
+    """Write the Inter weights and their licence from the pinned release archive."""
+    if hashlib.sha256(archive).hexdigest() != FONT_SHA256:
+        raise SystemExit("Inter archive checksum mismatch")
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        for stem, weight in FONT_WEIGHTS.items():
+            (ASSETS / f"{stem}.ttf").write_bytes(bundle.read(f"extras/ttf/Inter-{weight}.ttf"))
+        (ASSETS / "licenses/FONT-LICENSE.txt").write_bytes(
+            bundle.read("LICENSE.txt").replace(b"\r\n", b"\n")
+        )
+    build_font_embed()
 
 
 def main():
@@ -59,15 +77,7 @@ def main():
             source,
             ASSETS / (name if name.endswith("js") else "licenses/ELK-LICENSE.md"),
         )
-    # Pinned upstream font; Apache-2.0 permits embedding and redistribution.
-    font_url = "https://raw.githubusercontent.com/googlefonts/roboto-2/v2.138/src/hinted/Roboto-Regular.ttf"
-    (ASSETS / "font.ttf").write_bytes(download(font_url))
-    (ASSETS / "licenses/FONT-LICENSE.txt").write_bytes(
-        download(
-            "https://raw.githubusercontent.com/googlefonts/roboto-2/v2.138/LICENSE"
-        )
-    )
-    build_font_embed()
+    install_fonts(download(FONT_URL))
     archive = download(AWS_URL)
     aws_dir = ASSETS / "aws"
     aws_dir.mkdir(exist_ok=True)
@@ -109,7 +119,7 @@ def main():
             "source": "https://registry.npmjs.org/elkjs/-/elkjs-0.9.3.tgz",
             "license": "EPL-2.0",
         },
-        "font": {"source": font_url, "license": "Apache-2.0"},
+        "font": {"source": FONT_URL, "license": "OFL-1.1", "archive_sha256": FONT_SHA256},
         "aws": {
             "source": AWS_URL,
             "release": "2026-07-31",
@@ -132,7 +142,7 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--font-only"]:  # offline: rebuild the subset from font.ttf
+    if sys.argv[1:] == ["--font-only"]:  # offline: rebuild the subsets from the TTF files
         build_font_embed()
     else:
         main()

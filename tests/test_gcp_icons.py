@@ -24,13 +24,13 @@ def test_bundled_icons_are_complete_and_verified():
     assert not aws.icon_available(None) and not aws.icon_available("GCP-unknown")
 
 
-def test_missing_override_folder_renders_without_icons(tmp_path, monkeypatch):
+def test_missing_override_folder_falls_back_to_the_suite_glyph(tmp_path, monkeypatch):
     element = {"name": "Rider", "type": "container", "cloud": {"provider": "gcp", "service": GKE}}
     assert element_label(element).icon == GKE
     monkeypatch.setenv(aws.GCP_ICON_ENV, str(tmp_path / "empty"))
     assert aws.gcp_icon_status().startswith("missing")
     assert not aws.icon_available(GKE)
-    assert element_label(element).icon is None
+    assert element_label(element).icon == "Suite-service"
     with pytest.raises(SafetyError, match="not installed"):
         aws.icon_bytes(GKE)
 

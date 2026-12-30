@@ -1,10 +1,21 @@
 """Five overview styles derived from the canonical C4 model, never a fifth C4 level."""
 
 from copy import deepcopy
+from dataclasses import replace
 import math
 import re
+from .lanes import merge_zones
 from .model import ELEMENT_TYPE_DEPTH, deployment_title, merge_flows
-from .scene import Box, Scene, build_view_scene_elk, choose_scene
+from .scene import (
+    Box,
+    Scene,
+    build_view_scene_elk,
+    choose_scene,
+    header,
+    place_frame_titles,
+    place_legend,
+)
+from .style import FRAME, INK, STANDARD, Label, Look, TextLine, wrap_to_width
 
 # Below the 6000 px PNG cap, leaving room for the page margin.
 SMALL_MULTIPLES_MAX_WIDTH = 5600
@@ -41,21 +52,6 @@ def overview_data(model: dict, style: str):
     parents, frames = {}, {}
     visible = {e["id"] for e in elements}
     for e in elements:
-        descendants = []
-        for child in model["elements"]:
-            current = child.get("parent_id")
-            while current in by_id:
-                if current == e["id"]:
-                    descendants.append(child)
-                    break
-                current = by_id[current].get("parent_id")
-        if style in {"executive", "progressive"} and descendants:
-            counts = ", ".join(
-                f"{sum(d['type'] == t for d in descendants)} {t}"
-                for t in ("component", "code")
-                if any(d["type"] == t for d in descendants)
-            )
-            e["description"] += ("\nDrill-down: " + counts) if counts else ""
         if e.get("parent_id") in visible:
             parents[e["id"]] = e["parent_id"]
     # Model order, not set order: frame order feeds ELK and must not depend on hash seeds.
@@ -99,21 +95,26 @@ def build_overview_scene(
     style: str = "progressive",
     view_scenes: dict | None = None,
     direction: str = "auto",
+    look: Look = STANDARD,
 ) -> Scene:
     """`view_scenes` maps view IDs to scenes already built for this model; panels use
     copies of them, since building a panel moves and renames its boxes. `direction`
     lays out the other styles; panels keep their own views' directions."""
     title = (
-        model["system"]["name"] + " — " + style.replace("-", " ").title() + " overview"
+        model["system"]["name"] + " · " + style.replace("-", " ").capitalize() + " overview"
     )
     if style != "small-multiples":
         elements, relationships, parents, frames = overview_data(model, style)
-        return choose_scene(title, elements, relationships, parents, frames, direction)
+        return choose_scene(
+            title, elements, relationships, parents, frames, direction,
+            subtitle=model["system"]["description"],
+            look=replace(look, describe=True) if style == "executive" else look,
+        )
     view_scenes = view_scenes or {}
     scenes = [
         deepcopy(view_scenes[v["id"]])
         if v["id"] in view_scenes
-        else build_view_scene_elk(model, v)
+        else build_view_scene_elk(model, v, look)
         for v in model["views"]
     ]
     # Every expanded scope gets a panel; retain all repeated L3/L4 scopes. Panels fill
@@ -138,15 +139,17 @@ def build_overview_scene(
     heights = [max(scenes[i].height for i in row) for row in rows]
     # Text formats read like the panels when they all run the same way.
     panel_directions = {s.direction for s in scenes}
+    titles, subtitles, top = header(title, model["system"]["description"], width - 96)
     result = Scene(
         title,
         width,
-        sum(heights) + 260,
-        title_lines=[title],
-        content_top=100,
+        0,
+        title_lines=titles,
+        subtitle_lines=subtitles,
+        content_top=top,
         direction=panel_directions.pop() if len(panel_directions) == 1 else "",
     )
-    y = 100
+    y = top
     offsets = {}
     for row in rows:
         x = 0
@@ -168,14 +171,14 @@ def build_overview_scene(
             edge.source_id = prefix + edge.source_id
             edge.destination_id = prefix + edge.destination_id
             edge.points = [(x + x_offset, py + y) for x, py in edge.points]
+            if edge.step_at:
+                edge.step_at = (edge.step_at[0] + x_offset, edge.step_at[1] + y)
             if edge.label:
                 edge.label.id = prefix + edge.label.id
                 edge.label.y += y
                 edge.label.x += x_offset
         # Panel titles are measured labels and live in the panel's reserved title area.
         # Their ID never reuses a box ID (an element may be called `title`).
-        from .style import Label, TextLine, wrap_to_width
-
         title_id, suffix = prefix + "title", 2
         taken = {box.id for box in scene.boxes}
         while title_id in taken:
@@ -185,13 +188,13 @@ def build_overview_scene(
                 title_id,
                 "panel-title",
                 48 + x_offset,
-                y + 12,
+                y + 4,
                 column_width - 96,
-                80,
+                scene.content_top - 12,
                 Label(
                     [
-                        TextLine(t, 18)
-                        for t in wrap_to_width(scene.title, column_width - 110, 18)
+                        TextLine(t, FRAME + 4, True, INK)
+                        for t in wrap_to_width(scene.title, column_width - 140, FRAME + 4, bold=True)
                     ]
                 ),
             )
@@ -200,7 +203,9 @@ def build_overview_scene(
         result.edges.extend(scene.edges)
         if index in row_end:
             y += row_end[index]
-    result.key_y = y + 30
+    result.key_y = y
+    place_frame_titles(result, roles=("panel-title",))
+    place_legend(result)
     return result
 
 
@@ -222,11 +227,15 @@ def panel_groups(scene: Scene) -> list[tuple[Box, list[Box]]]:
 
 
 def build_cloud_scene(
-    model: dict, direction: str = "auto", environment: str | None = None
+    model: dict,
+    direction: str = "auto",
+    environment: str | None = None,
+    look: Look = STANDARD,
 ) -> Scene:
     """One environment's deployment view: its nodes are frames; its infrastructure
     nodes and instances are cards, and its deployment relationships are the arrows.
-    Without an `environment` id, the model's first environment is drawn."""
+    Without an `environment` id, the model's first environment is drawn. Availability zones
+    that hold the same things share one frame unless `look.expand_zones`."""
     deployment = model["deployment"]
     env = next(
         e
@@ -242,7 +251,7 @@ def build_cloud_scene(
     parents = {n["id"]: n["parent_id"] for n in frames.values() if n.get("parent_id")}
     cards = []
     for infra in mine("infrastructure_nodes"):
-        # `kind` is the stereotype element_label prints: «load-balancer».
+        # `kind` is the infrastructure role: load-balancer.
         cards.append(
             {
                 "id": infra["id"],
@@ -267,8 +276,20 @@ def build_cloud_scene(
                 card[key] = instance[key]
         cards.append(card)
         parents[instance["id"]] = instance["node_id"]
+    # A link implied by a merged arrow keeps that arrow's flows, one label line for each.
+    flows = {r["id"]: r.get("flows", []) for r in model["relationships"]}
     relationships = [
-        {**r, "description": r.get("description", "")} for r in mine("relationships")
+        {
+            **r,
+            "description": r.get("description", ""),
+            "flows": flows.get(r.get("linked_relationship_id"), []),
+        }
+        for r in mine("relationships")
     ]
+    if not look.expand_zones:
+        frames, parents, cards, relationships = merge_zones(frames, parents, cards, relationships)
     title = deployment_title(model, env["id"])
-    return choose_scene(title, cards, relationships, parents, frames, direction)
+    return choose_scene(
+        title, cards, relationships, parents, frames, direction,
+        subtitle=model["system"]["description"], look=look,
+    )

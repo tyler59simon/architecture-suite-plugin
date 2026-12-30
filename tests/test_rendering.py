@@ -25,7 +25,7 @@ from architecture_suite.readability import (
     score_scene,
 )
 from architecture_suite.safety import SafetyError
-from architecture_suite.scene import Box, Edge, Scene, build_scene, scene_collisions
+from architecture_suite.scene import Box, Edge, Scene, build_scene, scene_collisions, text_top
 from architecture_suite.style import (
     Label,
     TextLine,
@@ -51,7 +51,8 @@ def test_measured_labels_and_unicode():
     assert "".join(lines).replace(" ", "") == text.replace(" ", "")
     assert line_height(12) >= 12
     label = Label([TextLine("text", 12)], icon="AWS-Lambda")
-    assert label.height > label.lines[0].height and label.width == label.lines[0].width
+    # The icon sits beside the text, 10 px away.
+    assert label.height == label.icon_size and label.width == label.icon_size + 10 + label.lines[0].width
     assert label.plain() == "text"
     with pytest.raises(ValueError):
         wrap_to_width("tiny", 1)
@@ -62,16 +63,9 @@ def test_measured_labels_and_unicode():
             "description": "A class",
             "type": "code",
             "members": ["+run(): Result"],
-            "cloud": {"service": "AWS-Lambda"},
         }
     )
     assert code.icon is None and any("run()" in ln.text for ln in code.lines)
-    assert not any(
-        "run()" in ln.text
-        for ln in element_label(
-            {"name": "Type", "type": "code", "members": ["+run()"]}, compact=True
-        ).lines
-    )
 
 
 def test_all_views_geometry_and_determinism(model):
@@ -96,7 +90,7 @@ def test_all_views_geometry_and_determinism(model):
     assert all(e["name"] in render_scene_svg(complete) for e in model["elements"])
     executive = build_overview_scene(model, "executive")
     assert "RequestHandler" not in render_scene_svg(executive)
-    assert "Drill-down" in render_scene_svg(executive)
+    assert "Drill-down" not in render_scene_svg(executive)
     aws = build_cloud_scene(model)
     assert any(b.element.get("type") == "subnet" for b in aws.boxes if b.element)
 
@@ -172,7 +166,7 @@ def test_collision_detection_identifies_actual_failures():
         Edge("e", "a", "o", [(50, 200), (400, 200)], label),
         Edge("f", "o", "a", [(150, 120), (150, 300)], deepcopy(label)),
     ]
-    scene = Scene("Bad", 700, 500, [parent, a, b, outside], edges, ["Bad"], 100, 450)
+    scene = Scene("Bad", 700, 500, [parent, a, b, outside], edges, ["Bad"], content_top=100, key_y=450)
     codes = {f["code"] for f in scene_collisions(scene)}
     assert {
         "page-bounds",
@@ -198,7 +192,7 @@ def test_shared_tracks_and_readability_gates():
         Edge("first", "a", "b", [(100, 130), (300, 130)], middle),
         Edge("second", "a", "b", [(100, 130), (300, 130)]),
     ]
-    scene = Scene("tracks", 500, 400, [a, b], edges, ["tracks"], 100, 350)
+    scene = Scene("tracks", 500, 400, [a, b], edges, ["tracks"], content_top=100, key_y=350)
     codes = {f["code"] for f in scene_collisions(scene)}
     assert {"edge-shared-track", "edge-through-label"} <= codes
     assert not readability_findings(scene)
@@ -237,7 +231,7 @@ def test_layout_warnings_for_long_detours_and_far_labels():
     label = Label([TextLine("edge")])
     a = Box("a", "card", 0, 0, 100, 100, label)
     b = Box("b", "card", 300, 0, 100, 100, label)
-    scene = Scene("warn", 3000, 3000, [a, b], [], ["warn"], 100, 2900)
+    scene = Scene("warn", 3000, 3000, [a, b], [], ["warn"], content_top=100, key_y=2900)
 
     def u_turn(depth):
         # Down from a, across, up into b: the route exceeds the direct 200 px by 2 * depth.
@@ -272,7 +266,7 @@ def test_layout_warnings_for_long_detours_and_far_labels():
         [(150, 300), (150, 1200), (1250, 1200), (1250, 300)],
         Box("dip-label", "edge-label", 680, 1190, 40, 20, label),
     )
-    clean = Scene("warn", 1400, 1400, [a, b], [dip], ["warn"], 100, 1350)
+    clean = Scene("warn", 1400, 1400, [a, b], [dip], ["warn"], content_top=100, key_y=1350)
     report = renderers._layout_report([("view", {}, clean)])
     diagram = report["diagrams"]["view"]
     assert diagram["findings"] == [] and report["ok"]
@@ -282,7 +276,7 @@ def test_layout_warnings_for_long_detours_and_far_labels():
     }
 
 
-def test_payments_containers_view_warns_only_about_the_webhook_detour():
+def test_payments_containers_view_has_no_layout_warnings():
     from architecture_suite.cli import _selected_model
     from architecture_suite.plan import compile_plan, parse_plan_document
 
@@ -293,10 +287,8 @@ def test_payments_containers_view_warns_only_about_the_webhook_detour():
     report = renderers.layout_report(model, (), "container")
     assert report["ok"]
     warnings = report["diagrams"]["02-containers/containers"]["warnings"]
-    # Its label sat 913 px from either box until far labels moved to an end (LY-TUNE).
-    assert {(w["code"], w["elements"][0]) for w in warnings} == {
-        ("readability-long-detour", "containers-r6"),
-    }
+    # The webhook arrow went around the page until callers and called systems got lanes.
+    assert warnings == []
 
 
 @pytest.mark.browser
@@ -375,7 +367,7 @@ def test_export_xml_and_shared_geometry(model):
     source = renderers.render_mermaid(model, view)
     # Front matter carries the view title, then the schema header.
     header = f"---\ntitle: {json.dumps(scene.title, ensure_ascii=False)}\n---\n%% Architecture Suite"
-    assert source.startswith(header) and "«container»" in source
+    assert source.startswith(header) and "«" not in source
 
 
 def test_drawio_labels_belong_to_their_boxes_and_edges(model):
@@ -390,18 +382,18 @@ def test_drawio_labels_belong_to_their_boxes_and_edges(model):
         assert label_text(data) == " ".join(ln.text for ln in box.label.lines)
         assert unresolved(data) == set()
         assert "html=1;" in cell.get("style")
-    # The only page-level text is the title and the key: frames hold their own titles.
+    # The only page-level text is the title and the legend: frames hold their own titles.
     loose = {
         i for i, (_, c) in cells.items() if c.get("parent") == "_layer" and c.get("vertex") == "1"
     } - {b.id for b in scene.boxes}
-    assert loose == {"_title", "_key"}
+    assert "_title" in loose and loose == {"_title", "_key"}
     for edge in scene.edges:
         data, cell = cells[edge.id]
         if not edge.label:
             assert data["label"] == ""
             continue
         assert label_text(data) == " ".join(ln.text for ln in edge.label.label.lines)
-        assert "labelBackgroundColor=#ffffff" in cell.get("style")
+        assert f"labelBackgroundColor={emit._backdrop(scene, edge.label)};" in cell.get("style")
         offset = cell.find("mxGeometry/mxPoint[@as='offset']")
         mx, my = emit._midpoint(edge.points)
         b = edge.label
@@ -420,7 +412,7 @@ def test_drawio_label_insets_and_blank_lines(model):
         style = cells[box.id][1].get("style")
         # boundedLbl would add twice the cap height on top of spacingTop.
         assert "boundedLbl" not in style
-        assert f"spacingTop={emit._text_top(box)};" in style
+        assert f"spacingTop={text_top(box)};" in style
     blank = TextLine("", 13)
     assert f"min-height:{blank.height}px" in emit._html_lines([blank])
 
@@ -573,7 +565,7 @@ def test_claim_status_cues_in_every_format(plan):
     from architecture_suite.style import claim_cue
 
     assert claim_cue(None) == claim_cue("observed") == ""
-    assert claim_cue("proposed") == "«proposed»"
+    assert claim_cue("proposed") == "Planned"
     plain, _ = compile_plan(plan)
     container_view = next(v for v in plain["views"] if v["type"] == "container")
     baseline = {
@@ -600,23 +592,23 @@ def test_claim_status_cues_in_every_format(plan):
     model, _ = compile_plan(claimed)
     ident = next(e["id"] for e in model["elements"] if e["name"] == target)
     svg = renderers.render_svg(model, container_view)
-    assert "«container» «proposed»" in svg and "«inferred»" in svg
-    assert re.search(rf'id="box-{ident}"[^>]*stroke-dasharray="2 3"', svg)
-    assert re.search(r'<polyline id="edge-[^"]+"[^>]*stroke-dasharray="2 3"', svg)
-    assert "claim not observed" in svg
+    assert ">Planned</text>" in svg
+    assert re.search(rf'id="box-{ident}"[^>]*stroke-dasharray="4 4"', svg)
+    assert re.search(r'<path id="edge-[^"]+"[^>]*stroke-dasharray="4 4"', svg)
+    assert ">Not confirmed</text>" in svg  # the legend explains the dashed outline
     drawio = render_scene_drawio(build_view_scene_elk(model, container_view))
-    assert drawio.count("dashPattern=2 3") >= 2 and "claim not observed" in drawio
+    assert drawio.count("dashPattern=4 4") >= 2 and "Not confirmed" in drawio
     mermaid = renderers.render_mermaid(model, container_view)
     assert "classDef claim stroke-dasharray:3 3" in mermaid
     assert re.search(r"^  class n\d+ claim$", mermaid, re.M)
     assert re.search(r"^  linkStyle \d+(,\d+)* stroke-dasharray:3 3$", mermaid, re.M)
-    assert "claim not observed" in mermaid
+    assert "Planned" in mermaid
     for scene in (
         build_overview_scene(model, "executive"),
         build_overview_scene(model, "small-multiples"),
         build_cloud_scene(model),
     ):
-        assert "«proposed»" in render_scene_svg(scene)
+        assert ">Planned</text>" in render_scene_svg(scene)
     report = render_architecture_report(model)
     assert "## Claim status" in report and "- proposed: 1 elements" in report
     script = ROOT / "node_modules/mermaid/dist/mermaid.min.js"
@@ -635,9 +627,9 @@ def test_measurement_matches_embedded_font_coverage():
     assets = Path(architecture_suite.__file__).parent / "assets"
     embedded = TTFont(assets / "font-embed.woff").getBestCmap()
     full = TTFont(assets / "font.ttf").getBestCmap()
-    # Everything measured as Roboto is in the embedded subset...
+    # Everything measured as Inter is in the embedded subset...
     assert not [hex(c) for c in full if 0x20 <= c <= EMBEDDED_MAX and c not in embedded]
-    # ...and text outside it (here Cyrillic, which full Roboto has) gets the fallback bound.
+    # ...and text outside it (here Cyrillic, which full Inter has) gets the fallback bound.
     assert 0x0416 in full and 0x0416 not in embedded
     assert text_width("ЖЖЖЖЖЖ", 13) >= 6 * 13 * 1.3
 
@@ -811,7 +803,7 @@ def test_a_trial_must_improve_something():
 
 def test_service_caption_names_the_product_under_the_icon():
     """Every provider icon is captioned with its product name (Microsoft's icon terms ask
-    for it on Azure; the suite does it for every cloud), once, before the element name."""
+    for it on Azure; the suite does it for every cloud), once, under the element name."""
     def label(**extra):
         return element_label({"name": "Store", "type": "container", **extra})
 
@@ -824,26 +816,23 @@ def test_service_caption_names_the_product_under_the_icon():
     ):
         assert service_label(service) == caption
         lines = label(cloud={"service": service}).lines
-        top = [ln.text for ln in lines[: [ln.text for ln in lines].index("Store")]]
-        assert " ".join(top) == caption and {ln.font for ln in lines[: len(top)]} == {12}
+        assert lines[0].text == "Store" and " ".join(ln.text for ln in lines[1:]) == caption
+        assert lines[0].font > lines[1].font and lines[0].bold
     assert service_label("Unknown-Service_32") == "Unknown Service"
-    # No caption without a service, or when the name or technology already says it.
-    assert label().lines[0].text == "Store"
+    # No caption without a service, or when the name already says it. A technology that says
+    # the same gives way to the product name.
+    assert [ln.text for ln in label().lines] == ["Store"]
     assert service_caption({"name": "Amazon Aurora cluster", "cloud": {"service": "Amazon-Aurora"}}) == ""
-    assert service_caption(
-        {"name": "Ledger", "technology": "amazon aurora", "cloud": {"service": "Amazon-Aurora"}}
-    ) == ""
-    # A missing optional icon keeps its caption, as the text formats print it too.
+    same = label(technology="amazon aurora", cloud={"service": "Amazon-Aurora"})
+    assert [ln.text for ln in same.lines] == ["Store", "Amazon Aurora"]
+    # A missing optional icon keeps its caption, beside the suite's own glyph.
     missing = label(cloud={"service": "GCP-Cloud-SQL", "icon": False})
-    assert missing.icon is None and missing.lines[0].text == "Cloud SQL"
-    # Code boxes draw no icon by default, so no caption either.
-    assert service_caption({"name": "T", "type": "code", "cloud": {"service": "AWS-Lambda"}}) == ""
+    assert missing.icon.startswith("Suite-") and missing.lines[1].text == "Cloud SQL"
 
 
 def test_service_name_reaches_systems_and_editable_data_when_the_caption_is_left_out(model):
     """PlantUML's Person and System macros take no technology, so the product leads the
-    description; Draw.io and Visio keep the product as data even when the visible line is
-    left out because the technology already says it."""
+    description; Draw.io and Visio keep the product as data too."""
     model = deepcopy(model)
     provider = next(e for e in model["elements"] if e["id"] == "payment-provider")
     provider["cloud"] = {"provider": "azure", "service": "Azure-Cosmos-DB"}
@@ -859,9 +848,9 @@ def test_service_name_reaches_systems_and_editable_data_when_the_caption_is_left
     view = next(v for v in model["views"] if v["type"] == "container")
     scene = build_view_scene_elk(model, view)
     box = next(b for b in scene.boxes if b.id == container["id"])
-    assert "Azure Cosmos DB" not in box.label.lines[0].text  # no repeated caption
+    assert [ln.text for ln in box.label.lines].count("Azure Cosmos DB") == 1  # said once
     data, _ = drawio_cells(render_scene_drawio(scene))[box.id]
-    assert data["c4Service"] == "Azure Cosmos DB" and "%c4Service%" not in data["label"]
+    assert data["c4Service"] == "Azure Cosmos DB" and "%c4Technology%" not in data["label"]
     from test_visio import _data, _page, _shapes
 
     rows = _data(_shapes(_page(emit.render_scene_vsdx(scene)))[box.id])
