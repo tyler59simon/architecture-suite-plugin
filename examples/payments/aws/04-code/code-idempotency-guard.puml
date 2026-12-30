@@ -1,10 +1,10 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Idempotency Guard — Code
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Idempotency Guard · Code
 !include <C4/C4_Component>
-LAYOUT_TOP_DOWN()
+LAYOUT_LEFT_RIGHT()
 Boundary(n0, "Idempotency Guard", "component") {
-  Component(n1, "IdempotencyGuard", "class", "Illustrative implementation\n+reserve(key, requestHash): Reservation\n+complete(key, response)")
+  Component(n1, "IdempotencyGuard", "", "+reserve(key, requestHash): Reservation\n+complete(key, response)")
 }
 SHOW_LEGEND()
 @enduml

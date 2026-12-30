@@ -1,12 +1,14 @@
 ---
-title: "Auth Middleware — Code"
+title: "Auth Middleware · Code"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-  style n0 fill:#eaf6ec,stroke:#2e7d32
+  n0[("Trip Store#10;Cloud Spanner")]
   subgraph n1["Auth Middleware"]
-    n2["AuthMiddleware#10;«class»#10;Illustrative implementation#10;+authenticate(token): Principal"]
+    n2["AuthMiddleware#10;+authenticate(token): Principal"]
   end
-  n2 -->|"Verifies rider accounts #91;Spanner API#93;"| n0
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n2 -->|"Verifies rider accounts"| n0
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n0 database
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n2 code

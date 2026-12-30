@@ -1,52 +1,59 @@
 ---
-title: "RidePulse — Container"
+title: "RidePulse · Containers"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  n0["Rider#10;«person»#10;Requests and takes trips"]
-  n1["Driver#10;«person»#10;Accepts offers and drives trips"]
-  n2["Operations Analyst#10;«person»#10;Monitors fleet health and demand"]
-  n3["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-  n4["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-  n5["SMS Gateway#10;«software_system»#10;Text message delivery"]
+  n0(["Rider"])
+  n1["Maps Provider"]
+  n2["SMS Gateway"]
+  n3["Payment Gateway"]
+  n4(["Driver"])
+  n5(["Operations Analyst"])
   subgraph n6["RidePulse"]
-    n7["Google Kubernetes Engine#10;Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic"]
-    n8["Dispatch Service#10;«container»#10;Java on Cloud Run#10;Matches riders with nearby drivers and#10;prices fares"]
-    n9["Location Ingest#10;«container»#10;Rust on Cloud Run#10;Accepts driver GPS pings at high volume"]
-    n10["Cloud Functions#10;Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
-    n11(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-    style n11 fill:#fff3e6,stroke:#e65100
-    n12[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-    style n12 fill:#eaf6ec,stroke:#2e7d32
-    n13[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
-    style n13 fill:#eaf6ec,stroke:#2e7d32
-    n14[("Fleet Time Series#10;«container»#10;Bigtable#10;High-rate telemetry history")]
-    style n14 fill:#eaf6ec,stroke:#2e7d32
-    n15[("Telemetry Lake#10;«container»#10;BigQuery#10;Analytics warehouse")]
-    style n15 fill:#eaf6ec,stroke:#2e7d32
-    n16[("Cloud Storage#10;Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
-    style n16 fill:#e4f5f7,stroke:#00838f
-    n17["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
-    style n17 fill:#f5eafa,stroke:#7b1fa2
+    n7["Rider Gateway#10;Go gRPC and HTTPS · GKE"]
+    n8(["Event Bus#10;Pub/Sub"])
+    n9["Dispatch Service#10;Cloud Run"]
+    n10[("Location Cache#10;Redis · Memorystore")]
+    n11[("Trip Store#10;Cloud Spanner")]
+    n12["ETA Model#10;Vertex AI"]
+    n13["Notification Worker#10;Node.js · Cloud Functions"]
+    n14[("Telemetry Lake#10;BigQuery")]
+    n15["Location Ingest#10;Cloud Run"]
+    n16[("Fleet Time Series#10;Bigtable")]
+    n17[("Location Archive#10;Cloud Storage")]
   end
-  n0 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n7
-  n8 -->|"Requests arrival estimates #91;HTTPS#93;"| n17
-  n8 -->|"Fetches road routes #91;HTTPS#93;"| n3
-  n8 -->|"Records quoted fare and assignment #91;Spanner API#93;"| n12
-  n8 -->|"Publishes driver assignments #91;Pub/Sub#93;"| n11
-  n9 -->|"Updates driver position #91;Redis#93;"| n13
-  n9 -->|"Appends telemetry samples #91;Bigtable API#93;"| n14
-  n9 -->|"Publishes location samples #91;Pub/Sub#93;"| n11
-  n11 -->|"Delivers assignment events #91;event#93;"| n10
-  n10 -->|"Sends rider and driver alerts #91;HTTPS#93;"| n5
-  n11 -->|"Streams events for analytics #91;BigQuery subscription#93;"| n15
-  n1 -->|"Accepts offers and reports trip status #91;gRPC#93;"| n7
-  n14 -->|"Exports daily snapshots #91;Dataflow template#93;"| n16
-  n1 -->|"Streams GPS pings #91;HTTPS#93;"| n9
-  n2 -->|"Runs fleet reports #91;SQL#93;"| n15
-  n7 -->|"Verifies rider accounts #91;Spanner API#93;"| n12
-  n7 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n11
-  n7 -->|"Charges completed trips #91;HTTPS#93;"| n4
-  n11 -->|"Delivers trip events #91;push subscription#93;"| n8
-  n8 -->|"Finds nearby drivers #91;Redis#93;"| n13
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0 -->|"1. Requests a trip"| n7
+  n7 -->|"2. Publishes trip requests"| n8
+  n7 -->|"Verifies rider accounts"| n11
+  n7 -->|"Charges completed trips"| n3
+  n8 -->|"3. Delivers trip events"| n9
+  n8 -->|"7. Delivers assignment events"| n13
+  n8 -->|"Streams events for analytics"| n14
+  n9 -->|"6. Publishes driver assignments"| n8
+  n9 -->|"4. Finds nearby drivers"| n10
+  n9 -->|"5. Records the assignment"| n11
+  n9 -->|"Requests arrival estimates"| n12
+  n9 -->|"Fetches road routes"| n1
+  n13 -->|"8. Alerts rider and driver"| n2
+  n4 -->|"Accepts trip offers"| n7
+  n4 -->|"Streams GPS pings"| n15
+  n15 -->|"Publishes location samples"| n8
+  n15 -->|"Updates driver position"| n10
+  n15 -->|"Appends telemetry samples"| n16
+  n16 -->|"Exports daily snapshots"| n17
+  n5 -->|"Runs fleet reports"| n14
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0,n4,n5 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n1,n2,n3 external
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n7,n9,n13,n15 service
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n8 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n10,n11,n14,n16 database
+  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
+  class n12 ml
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n17 storage
+  linkStyle 0,1,4,5,7,8,9,12 stroke:#1e3a8a,stroke-width:2.75px

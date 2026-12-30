@@ -1,27 +1,27 @@
 ---
-title: "Imported Infrastructure — deployment (AWS)"
+title: "Imported Infrastructure · Deployment (AWS) · Draft: nothing in this diagram is confirmed yet"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
   subgraph n0["AWS Cloud"]
     subgraph n1["AWS account"]
       subgraph n2["eu-west-1"]
-        subgraph n3["input-0-aws-vpc-main"]
-          n4["Elastic Load Balancing#10;input-0-aws-lb-web#10;«load-balancer» «inferred»"]
+        subgraph n3["main (vpc)"]
+          n4["web (load balancer)#10;Elastic Load Balancing"]
           subgraph n5["eu-west-1a"]
-            subgraph n6["input-0-aws-subnet-app-a"]
-              subgraph n7["input-0-aws-autoscaling-group-web<br/>instances"]
-                n8["input-0-aws-autoscaling-group-web#10;«container» «inferred»#10;aws_autoscaling_group#10;aws_autoscaling_group"]
+            subgraph n6["app_a"]
+              subgraph n7["web (Amazon EC2 Auto Scaling)<br/>instances"]
+                n8["web (Amazon EC2 Auto Scaling)"]
               end
-              subgraph n9["input-0-aws-ecs-service-worker tasks<br/>3 instances"]
-                n10["input-0-aws-ecs-service-worker#10;«container» «inferred»#10;aws_ecs_service#10;aws_ecs_service"]
+              subgraph n9["worker tasks<br/>3 instances"]
+                n10["worker#10;Amazon ECS"]
               end
             end
           end
           subgraph n11["eu-west-1b"]
-            subgraph n12["input-0-aws-subnet-app-b"]
-              subgraph n13["input-0-aws-autoscaling-group-web<br/>instances"]
-                n14["input-0-aws-autoscaling-group-web#10;«container» «inferred»#10;aws_autoscaling_group#10;aws_autoscaling_group"]
+            subgraph n12["app_b"]
+              subgraph n13["web (Amazon EC2 Auto Scaling)<br/>instances"]
+                n14["web (Amazon EC2 Auto Scaling)"]
               end
             end
           end
@@ -31,6 +31,7 @@ flowchart LR
   end
   n4 -->|"Routes requests"| n8
   n4 -->|"Routes requests"| n14
-  classDef claim stroke-dasharray:3 3
-  class n4,n8,n10,n14 claim
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n4 network
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n8,n10,n14 service

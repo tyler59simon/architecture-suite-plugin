@@ -91,13 +91,20 @@
     "diagrams": {
       "05-overview/overview-small-multiples": {
         "findings": [],
-        "warnings": [],
+        "warnings": [
+          {
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 9.7
+          }
+        ],
         "crossings": 3,
         "bends": 58,
-        "detour_excess_max": 1420,
-        "label_reach_max": 634,
-        "aspect_ratio": 1.559,
-        "score": 475.5591234140715,
+        "detour_excess_max": 139,
+        "label_reach_max": 553,
+        "aspect_ratio": 1.324,
+        "name_px_on_screen": 9.7,
+        "score": 527.009320481778,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]
@@ -105,12 +112,13 @@
       "05-overview/overview-complete": {
         "findings": [],
         "warnings": [],
-        "crossings": 10,
-        "bends": 36,
-        "detour_excess_max": 152,
-        "label_reach_max": 478,
-        "aspect_ratio": 1.835,
-        "score": 1109.8354236769653,
+        "crossings": 3,
+        "bends": 32,
+        "detour_excess_max": 88,
+        "label_reach_max": 609,
+        "aspect_ratio": 2.13,
+        "name_px_on_screen": 10.9,
+        "score": 398.12963891675025,
         "advisories": []
       }
     }

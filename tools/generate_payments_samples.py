@@ -24,6 +24,7 @@ environment. A Google Cloud or Azure file that is byte-identical to its AWS coun
 kept. Every fact here is fictional.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import shutil
 import subprocess
@@ -148,40 +149,63 @@ CONTAINERS = [
 ]
 
 FLOWS = [
-    ("Shopper", "Checkout Web SDK", "Enters card details at checkout", "HTTPS"),
-    ("Checkout Web SDK", "Card Tokenizer", "Submits card data for a token", "HTTPS"),
-    ("Checkout Web SDK", "Payment Intents Controller", "Confirms the payment with the card token", "HTTPS"),
-    ("Merchant", "Merchant Dashboard", "Reviews payments, refunds and payouts", "HTTPS"),
-    ("Merchant Dashboard", "Payment Intents Controller", "Lists payments and issues refunds", "HTTPS"),
-    ("Merchant Webhook Endpoint", "Merchant Authenticator", "Calls the API server-side with a secret key", "HTTPS"),
-    ("Merchant Authenticator", "Payments Database", "Looks up API keys", "SQL"),
+    ("Shopper", "Checkout Web SDK", "Enters card details", "HTTPS"),
+    ("Checkout Web SDK", "Card Tokenizer", "Exchanges the card for a token", "HTTPS"),
+    ("Checkout Web SDK", "Payment Intents Controller", "Confirms the payment", "HTTPS"),
+    ("Merchant", "Merchant Dashboard", "Reviews payments and payouts", "HTTPS"),
+    ("Merchant Dashboard", "Payment Intents Controller", "Lists and refunds payments", "HTTPS"),
+    ("Merchant Webhook Endpoint", "Merchant Authenticator", "Calls the API", "HTTPS"),
+    ("Merchant Authenticator", "Payments Database", "Checks API keys", "SQL"),
     ("Payment Intents Controller", "Idempotency Guard", "Reserves the idempotency key", "in-process"),
-    ("Idempotency Guard", "Idempotency Cache", "Stores request keys and responses", "Redis"),
-    ("Payment Intents Controller", "Payments Database", "Persists payment intents", "SQL"),
+    ("Idempotency Guard", "Idempotency Cache", "Stores request keys", "Redis"),
+    ("Payment Intents Controller", "Payments Database", "Saves payments", "SQL"),
     ("Payment Intents Controller", "Payment State Machine", "Starts authorization", "gRPC"),
     ("Payment State Machine", "Risk Scorer", "Requests a fraud score", "gRPC"),
-    ("PaymentStateMachine", "PaymentState", "Delegates each transition to the current state", "in-process"),
+    ("PaymentStateMachine", "PaymentState", "Delegates each state change", "in-process"),
     ("Risk Scorer", "Rules Engine", "Applies block and review rules", "in-process"),
-    ("Risk Analyst", "Rules Engine", "Reviews flagged payments and tunes rules", "HTTPS"),
+    ("Risk Analyst", "Rules Engine", "Tunes the fraud rules", "HTTPS"),
     ("Payment State Machine", "3DS Handler", "Requests cardholder authentication", "in-process"),
     ("3DS Handler", "3-D Secure Directory Server", "Authenticates the cardholder", "EMV 3DS over HTTPS"),
     ("Payment State Machine", "Acquirer Router", "Sends authorization and capture", "in-process"),
-    ("Acquirer Router", "Card Tokenizer", "Detokenizes the card for the network request", "mTLS"),
-    ("Acquirer Router", "Acquirer Processor", "Authorizes, captures and refunds", "ISO 8583 over TLS"),
+    ("Acquirer Router", "Card Tokenizer", "Reads the card number", "mTLS"),
+    ("Acquirer Router", "Acquirer Processor", "Authorizes and captures", "ISO 8583 over TLS"),
     ("Card Tokenizer", "Envelope Encryptor", "Encrypts card records", "in-process"),
-    ("Envelope Encryptor", "Vault Key Store", "Wraps and unwraps data keys", "KMS API"),
-    ("Payment State Machine", "Payment Event Stream", "Publishes payment lifecycle events", "events"),
-    ("Payment Event Stream", "Journal Writer", "Delivers captured, refunded and fee events", "events"),
-    ("Journal Writer", "Ledger Store", "Posts double-entry journal entries", "SQL"),
+    ("Envelope Encryptor", "Vault Key Store", "Wraps data keys", "KMS API"),
+    ("Payment State Machine", "Payment Event Stream", "Publishes payment events", "events"),
+    ("Payment Event Stream", "Journal Writer", "Delivers payment events", "events"),
+    ("Journal Writer", "Ledger Store", "Posts journal entries", "SQL"),
     ("Journal Writer", "Reporting Warehouse", "Streams journal entries", "batch export"),
-    ("Payment Event Stream", "Webhook Dispatcher", "Delivers merchant-facing events", "events"),
+    ("Payment Event Stream", "Webhook Dispatcher", "Delivers merchant events", "events"),
     ("Webhook Dispatcher", "Merchant Webhook Endpoint", "Delivers signed webhooks", "HTTPS"),
+    ("Daily settlement run", "Settlement Worker", "Starts settlement", "schedule"),
     ("Settlement Worker", "Acquirer Processor", "Downloads settlement files", "SFTP"),
     ("Settlement Worker", "Settlement Archive", "Archives settlement files", "object API"),
-    ("Settlement Worker", "Balance Calculator", "Reconciles merchant balances", "gRPC"),
-    ("Settlement Worker", "Bank Payout Rail", "Initiates merchant payouts", "ISO 20022"),
-    ("Finance Operations", "Reporting Warehouse", "Runs reconciliation and payout reports", "SQL"),
+    ("Settlement Worker", "Balance Calculator", "Reconciles balances", "gRPC"),
+    ("Settlement Worker", "Bank Payout Rail", "Starts payouts", "ISO 20022"),
+    ("Finance Operations", "Reporting Warehouse", "Runs payout reports", "SQL"),
 ]
+
+# The numbered main path, from the shopper to the merchant.
+MAIN_PATH = [
+    ("Shopper", "Checkout Web SDK"),
+    ("Checkout Web SDK", "Card Tokenizer"),
+    ("Checkout Web SDK", "Payment Intents Controller"),
+    ("Payment Intents Controller", "Payment State Machine"),
+    ("Payment State Machine", "Risk Scorer"),
+    ("Acquirer Router", "Acquirer Processor"),
+    ("Payment State Machine", "Payment Event Stream"),
+    ("Payment Event Stream", "Webhook Dispatcher"),
+    ("Webhook Dispatcher", "Merchant Webhook Endpoint"),
+]
+# What the system does: one card for each in the executive overview.
+CAPABILITIES = {
+    "Checkout": ("Checkout Web SDK", "Card Vault", "Vault Key Store"),
+    "Payment processing": ("Payments API", "Payment Orchestrator", "Fraud Scoring",
+                           "Payments Database", "Idempotency Cache"),
+    "Merchant tools": ("Merchant Dashboard", "Payment Event Stream", "Webhook Dispatcher"),
+    "Ledger and reports": ("Ledger Service", "Ledger Store", "Reporting Warehouse"),
+    "Payouts": ("Settlement Worker", "Settlement Archive"),
+}
 
 
 # On AWS, Production runs these containers once per availability zone (deployment groups
@@ -354,11 +378,15 @@ def production(cloud):
         {"from": dns, "to": cdn, "description": "Resolves pay.paystream.example",
          "technology": "DNS"},
         {"from": "Checkout Web SDK", "to": cdn,
-         "description": "Sends card data and payment confirmations", "technology": "HTTPS"},
+         "description": "Sends payments", "technology": "HTTPS"},
+        {"from": "Merchant", "to": cdn, "description": "Opens the dashboard",
+         "technology": "HTTPS"},
+        {"from": "Merchant Webhook Endpoint", "to": cdn, "description": "Calls the API",
+         "technology": "HTTPS"},
         {"from": cdn, "to": "Merchant Dashboard", "description": "Serves the dashboard app",
          "technology": "HTTPS"},
         {"from": "Merchant Dashboard", "to": cdn,
-         "description": "Lists payments and issues refunds through the API",
+         "description": "Calls the API",
          "technology": "HTTPS"},
         {"from": cdn, "to": waf, "description": "Forwards API traffic", "technology": "HTTPS"},
         {"from": waf, "to": balancer, "description": "Passes allowed requests",
@@ -428,7 +456,8 @@ def payments_plan(cloud):
     containers = []
     for name, description, technology, services, components in CONTAINERS:
         item = {"name": name, "description": description, "technology": technology,
-                "evidence": BRIEF}
+                "evidence": BRIEF,
+                "group": next(g for g, names in CAPABILITIES.items() if name in names)}
         if cloud in services:
             item[field] = services[cloud]
         if components:
@@ -448,6 +477,10 @@ def payments_plan(cloud):
             {"name": "Risk Analyst", "description": "Reviews flagged payments and fraud rules", "evidence": BRIEF},
             {"name": "Finance Operations", "description": "Reconciles settlements and payouts", "evidence": BRIEF},
         ],
+        "triggers": [
+            {"name": "Daily settlement run", "kind": "schedule",
+             "description": "Starts after the card networks close the day", "evidence": BRIEF},
+        ],
         "external_systems": [
             {"name": "Acquirer Processor", "description": "Card authorization, capture and settlement", "evidence": BRIEF},
             {"name": "3-D Secure Directory Server", "description": "Card network cardholder authentication", "evidence": BRIEF},
@@ -456,7 +489,8 @@ def payments_plan(cloud):
         ],
         "containers": containers,
         "flows": [
-            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF}
+            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF,
+             **({"order": MAIN_PATH.index((a, b)) + 1} if (a, b) in MAIN_PATH else {})}
             for a, b, d, t in FLOWS
         ],
         "assumptions": ["All architecture and deployment facts in this example are fictional."],
@@ -468,7 +502,7 @@ def payments_plan(cloud):
     return plan
 
 
-DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 3.0 C4 views.
+DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from the C4 views.
 sequenceDiagram
   actor Shopper
   participant SDK as Checkout Web SDK
@@ -537,8 +571,13 @@ at the same path is byte-identical.
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) | [azure/06-deployment-dr](azure/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) | [azure/large-overviews](azure/large-overviews) |
 
+The plan numbers its main path: nine steps from the shopper's card details to the merchant's
+webhook. Five capabilities group the containers in the executive overview, and a daily schedule
+starts the settlement.
+
 The three clouds place Production differently. The AWS plan runs the API and the services once in
-each of two availability zones. The database and cache each have one writer in zone a that both
+each of two availability zones. Both zones hold the same services, so the diagram draws them in one
+frame (`--expand-zones` draws each). The database and cache each have one writer in zone a that both
 zones use through the cluster's primary endpoint, and a replica in zone b that takes over on
 failover. Aurora keeps the data in cluster storage shared across zones, and ElastiCache copies
 from the primary to the replica; the one link between the data subnets stands for both. The Google Cloud
@@ -585,25 +624,31 @@ def readme():
     return chr(10).join(lines) + chr(10)
 
 
+def render_cloud(cloud):
+    folder = OUT / cloud
+    if folder.exists():
+        shutil.rmtree(folder)
+    plan_path = OUT / "plans" / f"{cloud}-architecture-plan.md"
+    plan_path.write_bytes(render_plan(payments_plan(cloud)).encode("utf-8"))
+    run("plan-lint", "--plan", plan_path, "--strict", label=f"{cloud} plan-lint")
+    for job, extra in JOBS.items():
+        target = folder if job == "." else folder / job
+        formats = (
+            "mermaid,drawio,svg,plantuml"
+            if job == "large-overviews"
+            else "mermaid,drawio,png,svg,plantuml"
+        )
+        run("plan-render", "--plan", plan_path, "--output", target, "--format", formats,
+            "--confirm-write", *extra, label=f"{cloud} {job} render")
+    (folder / "c4-dynamic.mmd").write_bytes(DYNAMIC_SEQUENCE.encode("utf-8"))
+
+
 def main():
     (OUT / "plans").mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor() as pool:  # each cloud has its own folder
+        list(pool.map(render_cloud, CLOUDS))
     for cloud in CLOUDS:
         folder = OUT / cloud
-        if folder.exists():
-            shutil.rmtree(folder)
-        plan_path = OUT / "plans" / f"{cloud}-architecture-plan.md"
-        plan_path.write_bytes(render_plan(payments_plan(cloud)).encode("utf-8"))
-        run("plan-lint", "--plan", plan_path, "--strict", label=f"{cloud} plan-lint")
-        for job, extra in JOBS.items():
-            target = folder if job == "." else folder / job
-            formats = (
-                "mermaid,drawio,svg,plantuml"
-                if job == "large-overviews"
-                else "mermaid,drawio,png,svg,plantuml"
-            )
-            run("plan-render", "--plan", plan_path, "--output", target, "--format", formats,
-                "--confirm-write", *extra, label=f"{cloud} {job} render")
-        (folder / "c4-dynamic.mmd").write_bytes(DYNAMIC_SEQUENCE.encode("utf-8"))
         if cloud != "aws":
             drop_identical(OUT / "aws", folder)
         print(f"{cloud}: {sum(1 for p in folder.rglob('*') if p.is_file())} files")

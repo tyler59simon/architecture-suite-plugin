@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import ast
+from collections import Counter
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
@@ -349,6 +350,21 @@ def _as_list(value: str | list[str]) -> list[str]:
     return [value] if isinstance(value, str) else value
 
 
+def _give_names(named: list[tuple[dict, list[str]]], taken: set[str]) -> None:
+    """Give each item the first of its names, short to long, that no other item has."""
+    while named:
+        counts = Counter(slugify(names[0]) for _, names in named)
+        longer = []
+        for item, names in named:
+            ident = slugify(names[0])
+            if len(names) > 1 and (not ident or counts[ident] > 1 or ident in taken):
+                longer.append((item, names[1:]))
+            else:
+                item["name"] = names[0]
+        taken |= {slugify(item["name"]) for item, _ in named if item["name"]}
+        named = longer
+
+
 def draft_plan(
     root: Path, scan: ScanResult, classification: str, cloud_profile: str | None = None
 ) -> dict:
@@ -383,13 +399,13 @@ def draft_plan(
             else "No recognized manifest; source language signals only, packaging ambiguous."
         )
     tests = set(tests)
-    modules = {}
+    modules, named = {}, []
     for (folder, stack), info in sorted(roots.items()):
         prefix = "" if folder == "." else folder + "/"
         name = f"{system_name} {stack} {folder if folder != '.' else 'Application'}"
         evidence = info["manifest"] or info["files"][0]
         container = {
-            "name": name,
+            "name": "",  # keeps the name first in the file; _give_names fills it
             "description": f"Candidate {stack} application from {info['manifest']}"
             if info["manifest"]
             else f"Candidate {stack} source group {prefix or 'at the repository root'} "
@@ -426,7 +442,7 @@ def draft_plan(
                 continue
             component_name = f"{name} {path}"
             component = {
-                "name": component_name,
+                "name": "",
                 "description": f"Source module {path}; responsibility requires review",
                 "technology": stack,
                 "evidence": f"{path}:1",
@@ -455,7 +471,7 @@ def draft_plan(
                     existing["evidence"] = [*_as_list(existing["evidence"]), reference]
                     continue
                 overload_sets[declared] = {
-                    "name": f"{component_name} {declared}",
+                    "name": "",
                     "description": f"Declared {declaration['kind']} {declared}",
                     "kind": declaration["kind"],
                     "members": members,
@@ -463,10 +479,25 @@ def draft_plan(
                     # The declaration itself was read from source.
                     "status": "observed",
                 }
+                named.append(
+                    (
+                        overload_sets[declared],
+                        [
+                            declared,
+                            f"{declared} ({PurePosixPath(path).name})",
+                            f"{declared} ({path})",
+                            f"{component_name} {declared}",
+                        ],
+                    )
+                )
                 component["code"].append(overload_sets[declared])
             container["components"].append(component)
-            modules[path] = component_name
+            named.append((component, [PurePosixPath(path).name, path, component_name]))
+            modules[path] = component
+        own = f"{stack} application" if folder == "." else PurePosixPath(folder).name
+        named.append((container, [own, f"{own} ({stack})", f"{folder} ({stack})", name]))
         plan["containers"].append(container)
+    _give_names(named, {slugify(system_name)})
     if tests:
         plan["gaps"].append(
             f"Test code under {', '.join(t + '/' for t in sorted(tests))} "
@@ -474,7 +505,7 @@ def draft_plan(
         )
     # Imports establish a source dependency, not an invented runtime request.
     keys = {p: _module_keys(p) for p in modules}
-    for path, component_name in modules.items():
+    for path, component in modules.items():
         text = files[path]
         linked = set()
         language = _language(path)
@@ -496,8 +527,8 @@ def draft_plan(
             linked.add(candidates[0])
             plan["flows"].append(
                 {
-                    "from": component_name,
-                    "to": modules[candidates[0]],
+                    "from": component["name"],
+                    "to": modules[candidates[0]]["name"],
                     "description": "Imports source module",
                     "technology": "static dependency",
                     "evidence": f"{path}:{line}",

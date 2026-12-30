@@ -15,6 +15,36 @@ Illustrative store systems on premises and on AWS
 ## Gaps
 
 
+## Elements
+
+| Name | Type | Technology | Cloud service | Description | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Back Office Web | container | React single-page app | Amazon CloudFront | Head-office web app for prices and promotions |  | evidence-1 |
+| Card Acquirer | external software system |  |  | Authorizes card payments at the till |  | evidence-1 |
+| Cashier | person |  |  | Rings up purchases at the till |  | evidence-1 |
+| Catalog Service | container | Python | AWS Lambda | Prices, promotions and product data |  | evidence-1 |
+| Fernway Markets | software system |  |  | Store tills, store servers and head-office sales for a grocery chain |  |  |
+| Merchandiser | person |  |  | Sets prices and promotions at head office |  | evidence-1 |
+| POS App | container | Kotlin on Android |  | Till software: scans items, takes payment and prints receipts |  | evidence-1 |
+| Sales API | container | Java | Amazon Elastic Container Service | Receives sales from every store and serves price updates |  | evidence-1 |
+| Sales Database | container | PostgreSQL | Amazon Aurora | Sales from every store |  | evidence-1 |
+| Store Database | container | PostgreSQL |  | The store's copy of prices and its unsent sales |  | evidence-1 |
+| Store Hub | container | Go service |  | Store server: prices, stock and a queue of sales to send when the link is down |  | evidence-1 |
+
+## Flows
+
+| From | To | Description | Technology | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Cashier | POS App | 1. Rings up purchases | Touch screen |  | evidence-1 |
+| POS App | Store Hub | 2. Looks up prices and records sales | HTTPS |  | evidence-1 |
+| POS App | Card Acquirer | 3. Authorizes card payments | ISO 8583 over TLS |  | evidence-1 |
+| Store Hub | Store Database | Reads prices and queues sales | SQL |  | evidence-1 |
+| Store Hub | Sales API | 4. Sends sales, fetches prices | HTTPS |  | evidence-1 |
+| Sales API | Sales Database | 5. Stores sales | SQL |  | evidence-1 |
+| Sales API | Catalog Service | Reads current prices | HTTPS |  | evidence-1 |
+| Merchandiser | Back Office Web | Sets prices and promotions | HTTPS |  | evidence-1 |
+| Back Office Web | Catalog Service | Updates prices and promotions | HTTPS |  | evidence-1 |
+
 ## Deployment views
 
 - `06-deployment/`: Default (AWS, on-premises)
@@ -31,20 +61,22 @@ Illustrative store systems on premises and on AWS
       "crossings": 0,
       "bends": 2,
       "detour_excess_max": 0,
-      "label_reach_max": 113,
-      "aspect_ratio": 1.281,
-      "score": 7.280575539568345,
+      "label_reach_max": 78,
+      "aspect_ratio": 1.291,
+      "name_px_on_screen": 16,
+      "score": 7.290909090909091,
       "advisories": []
     },
     "02-containers/containers": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 6,
+      "bends": 8,
       "detour_excess_max": 0,
-      "label_reach_max": 224,
-      "aspect_ratio": 3.524,
-      "score": 21.52420185375901,
+      "label_reach_max": 92,
+      "aspect_ratio": 1.323,
+      "name_px_on_screen": 16,
+      "score": 25.323368211260586,
       "advisories": []
     },
     "05-overview/overview-executive": {
@@ -53,20 +85,22 @@ Illustrative store systems on premises and on AWS
       "crossings": 0,
       "bends": 6,
       "detour_excess_max": 0,
-      "label_reach_max": 224,
-      "aspect_ratio": 3.524,
-      "score": 21.52420185375901,
+      "label_reach_max": 78,
+      "aspect_ratio": 1.848,
+      "name_px_on_screen": 16,
+      "score": 19.847701149425287,
       "advisories": []
     },
     "06-deployment/deployment": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 6,
+      "bends": 4,
       "detour_excess_max": 0,
-      "label_reach_max": 146,
-      "aspect_ratio": 3.462,
-      "score": 21.461767626613703,
+      "label_reach_max": 532,
+      "aspect_ratio": 3.364,
+      "name_px_on_screen": 12.1,
+      "score": 15.363849765258216,
       "advisories": []
     }
   }

@@ -10,30 +10,34 @@ system:
   classification: Internal
   scope: Imported declarations; ownership requires review
 containers:
-- name: input-0-aws-autoscaling-group-web
+- id: input-0-aws-autoscaling-group-web
+  name: web (Amazon EC2 Auto Scaling)
   description: aws_autoscaling_group
-  technology: aws_autoscaling_group
+  aws_service: EC2 Auto Scaling
   evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
   status: inferred
-- name: input-0-aws-ecs-service-worker
+- id: input-0-aws-ecs-service-worker
+  name: worker
   description: aws_ecs_service
-  technology: aws_ecs_service
+  aws_service: Amazon Elastic Container Service
   evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
   status: inferred
-- name: input-0-aws-db-subnet-group-orders
+- id: input-0-aws-db-subnet-group-orders
+  name: orders (db subnet group)
   description: aws_db_subnet_group
   technology: aws_db_subnet_group
   evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
   status: inferred
-- name: input-0-aws-db-instance-orders
+- id: input-0-aws-db-instance-orders
+  name: orders (Amazon RDS)
   description: aws_db_instance
-  technology: aws_db_instance
+  aws_service: Amazon Relational Database Service
   evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
   status: inferred
 flows:
 - from: input-0-aws-db-instance-orders
   to: input-0-aws-db-subnet-group-orders
-  description: explicit-reference
+  description: Refers to
   evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
   status: inferred
 assumptions: []
@@ -55,11 +59,11 @@ deployment:
       type: region
       children:
       - id: input-0-aws-vpc-main
-        name: input-0-aws-vpc-main
+        name: main (vpc)
         type: vpc
         infrastructure:
         - id: input-0-aws-lb-web
-          name: input-0-aws-lb-web
+          name: web (load balancer)
           role: load-balancer
           status: inferred
           aws_service: Elastic Load Balancing
@@ -69,14 +73,14 @@ deployment:
           type: availability-zone
           children:
           - id: input-0-aws-subnet-app-a
-            name: input-0-aws-subnet-app-a
+            name: app_a
             type: subnet
             children:
             - id: ee-input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
-              name: input-0-aws-autoscaling-group-web instances
+              name: web (Amazon EC2 Auto Scaling) instances
               type: execution-environment
             - id: ee-input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
-              name: input-0-aws-ecs-service-worker tasks
+              name: worker tasks
               type: execution-environment
               instances: 3
         - id: zone-input-0-aws-vpc-main-eu-west-1b
@@ -84,11 +88,11 @@ deployment:
           type: availability-zone
           children:
           - id: input-0-aws-subnet-app-b
-            name: input-0-aws-subnet-app-b
+            name: app_b
             type: subnet
             children:
             - id: ee-input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
-              name: input-0-aws-autoscaling-group-web instances
+              name: web (Amazon EC2 Auto Scaling) instances
               type: execution-environment
   placements:
   - element: input-0-aws-autoscaling-group-web

@@ -1,22 +1,24 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title PayStream — DR deployment (AWS)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title PayStream · DR deployment (AWS)
 !include <C4/C4_Deployment>
-LAYOUT_LEFT_RIGHT()
-Deployment_Node(n0, "AWS Cloud", "cloud") {
-  Deployment_Node(n1, "PayStream DR account", "account") {
-    Deployment_Node(n2, "eu-central-1", "region") {
-      Deployment_Node(n3, "dr-vpc", "vpc") {
-        Deployment_Node(n4, "dr-app-subnet", "subnet") {
-          Container(n5, "Payments API", "Go, Amazon Elastic Container Service", "Public REST API for payment intents, captures and refunds")
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "Merchant Webhook Endpoint", "")
+Deployment_Node(n1, "AWS Cloud", "cloud") {
+  Deployment_Node(n2, "PayStream DR account", "account") {
+    Deployment_Node(n3, "eu-central-1", "region") {
+      Deployment_Node(n4, "dr-vpc", "vpc") {
+        Deployment_Node(n5, "dr-app-subnet", "subnet") {
+          Container(n6, "Payments API", "Go, Amazon ECS", "")
         }
-        Deployment_Node(n6, "dr-data-subnet", "subnet") {
-          ContainerDb(n7, "Payments Database", "PostgreSQL, Amazon Aurora", "Payment intents, merchants and API keys")
+        Deployment_Node(n7, "dr-data-subnet", "subnet") {
+          ContainerDb(n8, "Payments Database", "PostgreSQL, Amazon Aurora", "")
         }
       }
     }
   }
 }
-Rel(n5, n7, "Looks up API keys; Persists payment intents [SQL]")
+Rel(n0, n6, "Calls the API")
+Rel(n6, n8, "Checks API keys\nSaves payments")
 SHOW_LEGEND()
 @enduml

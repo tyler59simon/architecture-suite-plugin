@@ -22,6 +22,11 @@ people:
 - name: Finance Operations
   description: Reconciles settlements and payouts
   evidence: fictional brief
+triggers:
+- name: Daily settlement run
+  kind: schedule
+  description: Starts after the card networks close the day
+  evidence: fictional brief
 external_systems:
 - name: Acquirer Processor
   description: Card authorization, capture and settlement
@@ -40,15 +45,18 @@ containers:
   description: Hosted payment fields embedded in merchant checkout pages
   technology: TypeScript in the shopper's browser
   evidence: fictional brief
+  group: Checkout
 - name: Merchant Dashboard
   description: Payments, refunds, disputes and payouts for merchants
   technology: React single-page app
   evidence: fictional brief
+  group: Merchant tools
   azure_service: Azure Static Web Apps
 - name: Payments API
   description: Public REST API for payment intents, captures and refunds
   technology: Go
   evidence: fictional brief
+  group: Payment processing
   azure_service: Azure Container Apps
   components:
   - name: Merchant Authenticator
@@ -92,6 +100,7 @@ containers:
   description: Tokenizes card numbers inside the cardholder data environment
   technology: Rust
   evidence: fictional brief
+  group: Checkout
   azure_service: Azure Kubernetes Service
   components:
   - name: Card Tokenizer
@@ -122,6 +131,7 @@ containers:
   description: Drives each payment through authorization, capture and refund
   technology: Java
   evidence: fictional brief
+  group: Payment processing
   azure_service: Azure Kubernetes Service
   components:
   - name: Payment State Machine
@@ -169,6 +179,7 @@ containers:
   description: Scores each payment for fraud risk before authorization
   technology: Python ML model
   evidence: fictional brief
+  group: Payment processing
   azure_service: Azure Machine Learning
   components:
   - name: Risk Scorer
@@ -197,6 +208,7 @@ containers:
   description: Double-entry ledger of balances, fees and payouts
   technology: Kotlin
   evidence: fictional brief
+  group: Ledger and reports
   azure_service: Azure Container Apps
   components:
   - name: Journal Writer
@@ -225,81 +237,93 @@ containers:
   description: Signs and delivers payment events to merchants, with retries
   technology: Node.js
   evidence: fictional brief
+  group: Merchant tools
   azure_service: Azure Functions
 - name: Settlement Worker
   description: Reconciles acquirer settlement files and initiates payouts
   technology: Python batch jobs
   evidence: fictional brief
+  group: Payouts
   azure_service: Batch Accounts
 - name: Payments Database
   description: Payment intents, merchants and API keys
   technology: PostgreSQL
   evidence: fictional brief
+  group: Payment processing
   azure_service: Azure Database for PostgreSQL
 - name: Ledger Store
   description: Strongly consistent journal and balance records
   technology: Distributed SQL
   evidence: fictional brief
+  group: Ledger and reports
   azure_service: Azure SQL Database
 - name: Idempotency Cache
   description: Short-lived idempotency keys and responses
   technology: Redis
   evidence: fictional brief
+  group: Payment processing
   azure_service: Azure Managed Redis
 - name: Payment Event Stream
   description: Ordered payment lifecycle events
   technology: Event bus
   evidence: fictional brief
+  group: Merchant tools
   azure_service: Service Bus
 - name: Vault Key Store
   description: Key-encryption keys for the card vault
   technology: Managed KMS
   evidence: fictional brief
+  group: Checkout
   azure_service: Key Vaults
 - name: Reporting Warehouse
   description: Reconciliation and finance analytics
   technology: Columnar warehouse
   evidence: fictional brief
+  group: Ledger and reports
   azure_service: Azure Synapse Analytics
 - name: Settlement Archive
   description: Raw acquirer settlement files
   technology: Object storage
   evidence: fictional brief
+  group: Payouts
   azure_service: Storage Accounts
 flows:
 - from: Shopper
   to: Checkout Web SDK
-  description: Enters card details at checkout
+  description: Enters card details
   technology: HTTPS
   evidence: fictional brief
+  order: 1
 - from: Checkout Web SDK
   to: Card Tokenizer
-  description: Submits card data for a token
+  description: Exchanges the card for a token
   technology: HTTPS
   evidence: fictional brief
+  order: 2
 - from: Checkout Web SDK
   to: Payment Intents Controller
-  description: Confirms the payment with the card token
+  description: Confirms the payment
   technology: HTTPS
   evidence: fictional brief
+  order: 3
 - from: Merchant
   to: Merchant Dashboard
-  description: Reviews payments, refunds and payouts
+  description: Reviews payments and payouts
   technology: HTTPS
   evidence: fictional brief
 - from: Merchant Dashboard
   to: Payment Intents Controller
-  description: Lists payments and issues refunds
+  description: Lists and refunds payments
   technology: HTTPS
   evidence: fictional brief
 - from: Merchant Webhook Endpoint
   to: Merchant Authenticator
-  description: Calls the API server-side with a secret key
+  description: Calls the API
   technology: HTTPS
   evidence: fictional brief
 - from: Merchant Authenticator
   to: Payments Database
-  description: Looks up API keys
+  description: Checks API keys
   technology: SQL
   evidence: fictional brief
 - from: Payment Intents Controller
@@ -309,12 +333,12 @@ flows:
   evidence: fictional brief
 - from: Idempotency Guard
   to: Idempotency Cache
-  description: Stores request keys and responses
+  description: Stores request keys
   technology: Redis
   evidence: fictional brief
 - from: Payment Intents Controller
   to: Payments Database
-  description: Persists payment intents
+  description: Saves payments
   technology: SQL
   evidence: fictional brief
 - from: Payment Intents Controller
@@ -322,14 +346,16 @@ flows:
   description: Starts authorization
   technology: gRPC
   evidence: fictional brief
+  order: 4
 - from: Payment State Machine
   to: Risk Scorer
   description: Requests a fraud score
   technology: gRPC
   evidence: fictional brief
+  order: 5
 - from: PaymentStateMachine
   to: PaymentState
-  description: Delegates each transition to the current state
+  description: Delegates each state change
   technology: in-process
   evidence: fictional brief
 - from: Risk Scorer
@@ -339,7 +365,7 @@ flows:
   evidence: fictional brief
 - from: Risk Analyst
   to: Rules Engine
-  description: Reviews flagged payments and tunes rules
+  description: Tunes the fraud rules
   technology: HTTPS
   evidence: fictional brief
 - from: Payment State Machine
@@ -359,14 +385,15 @@ flows:
   evidence: fictional brief
 - from: Acquirer Router
   to: Card Tokenizer
-  description: Detokenizes the card for the network request
+  description: Reads the card number
   technology: mTLS
   evidence: fictional brief
 - from: Acquirer Router
   to: Acquirer Processor
-  description: Authorizes, captures and refunds
+  description: Authorizes and captures
   technology: ISO 8583 over TLS
   evidence: fictional brief
+  order: 6
 - from: Card Tokenizer
   to: Envelope Encryptor
   description: Encrypts card records
@@ -374,22 +401,23 @@ flows:
   evidence: fictional brief
 - from: Envelope Encryptor
   to: Vault Key Store
-  description: Wraps and unwraps data keys
+  description: Wraps data keys
   technology: KMS API
   evidence: fictional brief
 - from: Payment State Machine
   to: Payment Event Stream
-  description: Publishes payment lifecycle events
+  description: Publishes payment events
   technology: events
   evidence: fictional brief
+  order: 7
 - from: Payment Event Stream
   to: Journal Writer
-  description: Delivers captured, refunded and fee events
+  description: Delivers payment events
   technology: events
   evidence: fictional brief
 - from: Journal Writer
   to: Ledger Store
-  description: Posts double-entry journal entries
+  description: Posts journal entries
   technology: SQL
   evidence: fictional brief
 - from: Journal Writer
@@ -399,13 +427,20 @@ flows:
   evidence: fictional brief
 - from: Payment Event Stream
   to: Webhook Dispatcher
-  description: Delivers merchant-facing events
+  description: Delivers merchant events
   technology: events
   evidence: fictional brief
+  order: 8
 - from: Webhook Dispatcher
   to: Merchant Webhook Endpoint
   description: Delivers signed webhooks
   technology: HTTPS
+  evidence: fictional brief
+  order: 9
+- from: Daily settlement run
+  to: Settlement Worker
+  description: Starts settlement
+  technology: schedule
   evidence: fictional brief
 - from: Settlement Worker
   to: Acquirer Processor
@@ -419,17 +454,17 @@ flows:
   evidence: fictional brief
 - from: Settlement Worker
   to: Balance Calculator
-  description: Reconciles merchant balances
+  description: Reconciles balances
   technology: gRPC
   evidence: fictional brief
 - from: Settlement Worker
   to: Bank Payout Rail
-  description: Initiates merchant payouts
+  description: Starts payouts
   technology: ISO 20022
   evidence: fictional brief
 - from: Finance Operations
   to: Reporting Warehouse
-  description: Runs reconciliation and payout reports
+  description: Runs payout reports
   technology: SQL
   evidence: fictional brief
 assumptions:
@@ -613,7 +648,15 @@ deployment:
       technology: DNS
     - from: Checkout Web SDK
       to: Front Door
-      description: Sends card data and payment confirmations
+      description: Sends payments
+      technology: HTTPS
+    - from: Merchant
+      to: Front Door
+      description: Opens the dashboard
+      technology: HTTPS
+    - from: Merchant Webhook Endpoint
+      to: Front Door
+      description: Calls the API
       technology: HTTPS
     - from: Front Door
       to: Merchant Dashboard
@@ -621,7 +664,7 @@ deployment:
       technology: HTTPS
     - from: Merchant Dashboard
       to: Front Door
-      description: Lists payments and issues refunds through the API
+      description: Calls the API
       technology: HTTPS
     - from: Front Door
       to: Front Door WAF

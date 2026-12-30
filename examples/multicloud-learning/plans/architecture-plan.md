@@ -27,41 +27,49 @@ containers:
 - name: Course Web App
   description: Course catalogue, lesson player and instructor tools
   technology: React single-page app
+  group: Course delivery
   evidence: fictional brief
   aws_service: Amazon CloudFront
 - name: Course API
   description: Courses, enrolments, progress and subscriptions
   technology: Go
+  group: Course delivery
   evidence: fictional brief
   aws_service: Amazon ECS
 - name: Course Database
   description: Courses, learners and progress
   technology: PostgreSQL
+  group: Course delivery
   evidence: fictional brief
   aws_service: Amazon Aurora
 - name: Video Library
   description: Lesson videos and course files
   technology: Object storage
+  group: Course delivery
   evidence: fictional brief
   aws_service: Amazon S3
 - name: Recommendation Service
   description: Suggests the next course and lesson for each learner
   technology: Python
+  group: Recommendations
   evidence: fictional brief
   gcp_service: Cloud Run
 - name: Recommendation Model
   description: Ranks courses for a learner
   technology: Python ML model
+  group: Recommendations
   evidence: fictional brief
   gcp_service: Vertex AI
 - name: Activity Events
   description: Lesson, quiz and enrolment events
   technology: Event bus
+  group: Learning insights
   evidence: fictional brief
   gcp_service: Pub/Sub
 - name: Learning Analytics
   description: Activity history, learner features and reports
   technology: Columnar warehouse
+  group: Learning insights
   evidence: fictional brief
   gcp_service: BigQuery
 flows:
@@ -70,6 +78,7 @@ flows:
   description: Takes courses and watches lessons
   technology: HTTPS
   evidence: fictional brief
+  order: 1
 - from: Instructor
   to: Course Web App
   description: Publishes courses and lessons
@@ -77,17 +86,18 @@ flows:
   evidence: fictional brief
 - from: Course Web App
   to: Course API
-  description: Loads courses, progress and recommendations
+  description: Loads courses and recommendations
   technology: HTTPS
   evidence: fictional brief
+  order: 2
 - from: Course Web App
   to: Video Library
-  description: Streams lesson videos through signed URLs
+  description: Streams lesson videos
   technology: HTTPS
   evidence: fictional brief
 - from: Course API
   to: Course Database
-  description: Reads and writes courses and progress
+  description: Stores courses and progress
   technology: SQL
   evidence: fictional brief
 - from: Course API
@@ -102,24 +112,28 @@ flows:
   evidence: fictional brief
 - from: Course API
   to: Recommendation Service
-  description: Requests next-course recommendations
+  description: Requests recommendations
   technology: gRPC
   evidence: fictional brief
+  order: 3
 - from: Course API
   to: Activity Events
-  description: Publishes lesson and quiz activity
+  description: Publishes learning activity
   technology: Pub/Sub API
   evidence: fictional brief
+  order: 5
 - from: Activity Events
   to: Learning Analytics
   description: Writes activity to tables
   technology: BigQuery subscription
   evidence: fictional brief
+  order: 6
 - from: Recommendation Service
   to: Recommendation Model
   description: Gets course rankings
   technology: Vertex AI API
   evidence: fictional brief
+  order: 4
 - from: Recommendation Service
   to: Learning Analytics
   description: Reads learner features
@@ -127,7 +141,7 @@ flows:
   evidence: fictional brief
 - from: Data Analyst
   to: Learning Analytics
-  description: Runs engagement and completion reports
+  description: Runs engagement reports
   technology: SQL
   evidence: fictional brief
 assumptions:
@@ -205,7 +219,7 @@ deployment:
   links:
   - from: Course API
     to: AWS VPN gateway
-    description: Sends recommendation requests and activity events
+    description: Sends requests and activity events
     technology: HTTPS
   - from: AWS VPN gateway
     to: Cloud VPN gateway
@@ -217,11 +231,10 @@ deployment:
     technology: gRPC
   - from: Internal Application Load Balancer
     to: Recommendation Service
-    description: Forwards recommendation requests through a serverless NEG
+    description: Forwards recommendation requests
     technology: gRPC
   - from: Cloud VPN gateway
     to: Activity Events
-    description: Forwards activity events to the Private Service Connect endpoint
-      for Google APIs
+    description: Forwards activity events
     technology: Pub/Sub API
 ```

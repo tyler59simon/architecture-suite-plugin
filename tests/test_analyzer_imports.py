@@ -97,8 +97,13 @@ def test_import_flows_follow_real_imports(tmp_path):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
     plan = draft_plan(tmp_path, scan_repository(tmp_path), "Internal")
+    path_of = {
+        c["name"]: c["evidence"].split(":")[0]
+        for container in plan["containers"]
+        for c in container["components"]
+    }
     flows = {
-        (f["evidence"], f["to"].rsplit(" ", 1)[-1])
+        (f["evidence"], path_of[f["to"]])
         for f in plan["flows"]
         if f["description"] == "Imports source module"
     }

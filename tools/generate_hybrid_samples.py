@@ -48,12 +48,25 @@ FLOWS = [
     ("POS App", "Store Hub", "Looks up prices and records sales", "HTTPS"),
     ("POS App", "Card Acquirer", "Authorizes card payments", "ISO 8583 over TLS"),
     ("Store Hub", "Store Database", "Reads prices and queues sales", "SQL"),
-    ("Store Hub", "Sales API", "Sends sales and fetches price updates", "HTTPS"),
+    ("Store Hub", "Sales API", "Sends sales, fetches prices", "HTTPS"),
     ("Sales API", "Sales Database", "Stores sales", "SQL"),
     ("Sales API", "Catalog Service", "Reads current prices", "HTTPS"),
     ("Merchandiser", "Back Office Web", "Sets prices and promotions", "HTTPS"),
     ("Back Office Web", "Catalog Service", "Updates prices and promotions", "HTTPS"),
 ]
+# The numbered main path, and what the system does (one card for each in the executive overview).
+MAIN_PATH = [
+    ("Cashier", "POS App"),
+    ("POS App", "Store Hub"),
+    ("POS App", "Card Acquirer"),
+    ("Store Hub", "Sales API"),
+    ("Sales API", "Sales Database"),
+]
+CAPABILITIES = {
+    "Store checkout": ("POS App", "Store Hub", "Store Database"),
+    "Sales": ("Sales API", "Sales Database"),
+    "Pricing": ("Catalog Service", "Back Office Web"),
+}
 # Each site is one deployment group, so flows become instance links only inside a site.
 STORE = {"POS App": "POS runtime", "Store Hub": "Store server", "Store Database": "Store server"}
 CLOUD = {"Sales API": "app-subnet", "Catalog Service": "eu-west-2",
@@ -88,7 +101,7 @@ def deployment():
     placements += [{"element": e, "node": n, "groups": ["cloud"]} for e, n in CLOUD.items()]
     links = [
         {"from": "Store Hub", "to": "Store router",
-         "description": "Sends sales and fetches price updates", "technology": "HTTPS"},
+         "description": "Sends sales, fetches prices", "technology": "HTTPS"},
         {"from": "Store router", "to": "AWS VPN gateway", "description": "Site-to-site tunnel",
          "technology": "IPsec"},
         {"from": "AWS VPN gateway", "to": "Sales API", "description": "Forwards store traffic",
@@ -101,7 +114,8 @@ def hybrid_plan():
     containers = []
     for name, description, technology, service in CONTAINERS:
         item = {"name": name, "description": description, "technology": technology,
-                "evidence": BRIEF}
+                "evidence": BRIEF,
+                "group": next(g for g, names in CAPABILITIES.items() if name in names)}
         if service:
             item["aws_service"] = service
         containers.append(item)
@@ -124,7 +138,8 @@ def hybrid_plan():
         ],
         "containers": containers,
         "flows": [
-            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF}
+            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF,
+             **({"order": MAIN_PATH.index((a, b)) + 1} if (a, b) in MAIN_PATH else {})}
             for a, b, d, t in FLOWS
         ],
         "assumptions": ["All architecture and deployment facts in this example are fictional."],

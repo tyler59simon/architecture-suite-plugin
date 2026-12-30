@@ -1,0 +1,100 @@
+---
+title: "PayStream · Production deployment (AWS)"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart LR
+  n0(["Daily settlement run#10;Schedule"])
+  n1(["Finance Operations"])
+  n2(["Merchant"])
+  n3["Merchant Webhook Endpoint"]
+  n4(["Risk Analyst"])
+  n5(["Shopper"])
+  subgraph n6["AWS Cloud"]
+    subgraph n7["PayStream production account"]
+      n8["CloudFront"]
+      n9["Merchant Dashboard#10;React single-page app#10;Amazon CloudFront"]
+      n10["Route 53"]
+      subgraph n11["eu-west-1"]
+        n12["Settlement Worker#10;AWS Batch"]
+        n13[("Ledger Store#10;Distributed SQL · Amazon Aurora")]
+        n14[("Reporting Warehouse#10;Columnar warehouse#10;Amazon Redshift")]
+        n15[("Settlement Archive#10;Object storage · Amazon S3")]
+        n16["Edge WAF"]
+        n17["Vault Key Store#10;AWS KMS"]
+        n18["Fraud Scoring#10;Python ML model#10;Amazon SageMaker"]
+        n19(["Payment Event Stream#10;Event bus · Amazon EventBridge"])
+        n20["Webhook Dispatcher#10;Node.js · AWS Lambda"]
+        subgraph n21["payments-vpc"]
+          n22["Public ALB#10;Elastic Load Balancing"]
+          subgraph n23["eu-west-1a, eu-west-1b"]
+            subgraph n24["app-subnet-a, app-subnet-b"]
+              n25["Ledger Service#10;Kotlin · Amazon ECS"]
+              n26["Payments API#10;Go · Amazon ECS"]
+              subgraph n27["orchestrator-cluster-a, orchestrator-<br/>cluster-b"]
+                n28["Payment Orchestrator#10;Java · Amazon EKS"]
+              end
+            end
+            subgraph n29["cde-subnet-a (cardholder data), cde-<br/>subnet-b (cardholder data)"]
+              n30["Card Vault#10;Rust · Amazon ECS"]
+            end
+            subgraph n31["data-subnet-a, data-subnet-b<br/>Managed replication to the failover<br/>replicas"]
+              n32[("Idempotency Cache#10;Redis · Amazon ElastiCache")]
+              n33[("Payments Database#10;PostgreSQL · Amazon Aurora")]
+            end
+          end
+        end
+      end
+    end
+  end
+  subgraph n34["Shopper browser"]
+    subgraph n35["Web browser"]
+      n36["Checkout Web SDK#10;TypeScript in the shopper's browser"]
+    end
+  end
+  n0 -->|"Starts settlement"| n12
+  n12 -->|"Reconciles balances"| n25
+  n12 -->|"Archives settlement files"| n15
+  n25 -->|"Posts journal entries"| n13
+  n25 -->|"Streams journal entries"| n14
+  n1 -->|"Runs payout reports"| n14
+  n2 -->|"Opens the dashboard"| n8
+  n8 -->|"Serves the dashboard app"| n9
+  n8 -->|"Forwards API traffic"| n16
+  n9 -->|"Calls the API"| n8
+  n16 -->|"Passes allowed requests"| n22
+  n22 -->|"Forwards tokenization requests"| n30
+  n22 -->|"Forwards API requests"| n26
+  n30 -->|"Wraps data keys"| n17
+  n26 -->|"Stores request keys"| n32
+  n26 -->|"Starts authorization"| n28
+  n26 -->|"Checks API keys#10;Saves payments"| n33
+  n28 -->|"Reads the card number"| n30
+  n28 -->|"Requests a fraud score"| n18
+  n28 -->|"Publishes payment events"| n19
+  n19 -->|"Delivers payment events"| n25
+  n19 -->|"Delivers merchant events"| n20
+  n3 -->|"Calls the API"| n8
+  n4 -->|"Tunes the fraud rules"| n18
+  n5 -->|"Enters card details"| n36
+  n36 -->|"Sends payments"| n8
+  n10 -->|"Resolves pay.paystream.example"| n8
+  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0 trigger
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n2,n4,n5 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n3 external
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n8,n10,n22 network
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n9,n12,n20,n25,n26,n28,n30,n36 service
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n13,n14,n32,n33 database
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n15 storage
+  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
+  class n16,n17 security
+  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
+  class n18 ml
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n19 messaging

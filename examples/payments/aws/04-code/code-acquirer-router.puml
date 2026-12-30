@@ -1,10 +1,10 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Acquirer Router — Code
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Acquirer Router · Code
 !include <C4/C4_Component>
-LAYOUT_TOP_DOWN()
+LAYOUT_LEFT_RIGHT()
 Boundary(n0, "Acquirer Router", "component") {
-  Component(n1, "AcquirerRouter", "class", "Illustrative implementation\n+route(payment): AcquirerConnection")
+  Component(n1, "AcquirerRouter", "", "+route(payment): AcquirerConnection")
 }
 SHOW_LEGEND()
 @enduml

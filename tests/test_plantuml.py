@@ -98,7 +98,7 @@ def test_claims_get_a_dashed_tag(plan):
     assert 'AddElementTag("claim", $borderStyle=DashedLine()' in text
     assert 'AddRelTag("claim", $lineStyle=DashedLine()' in text
     assert re.search(r'^  Container\w*\(n\d+, ".*Planned", \$tags="claim"\)$', text, re.M)
-    assert re.search(r'^Rel\(n\d+, n\d+, ".*", \$tags="claim"\)$', text, re.M)
+    assert re.search(r'^Rel\(n\d+, n\d+, ".*", \$tags="(path\+)?claim"\)$', text, re.M)
 
 
 def test_cli_publishes_plantuml_on_request(inputs, tmp_path, capsys):

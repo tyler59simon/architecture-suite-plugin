@@ -1,50 +1,56 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Quillmoor Learning — deployment (AWS, Google Cloud)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Quillmoor Learning · Deployment (AWS, Google Cloud)
 !include <C4/C4_Deployment>
 LAYOUT_TOP_DOWN()
-Deployment_Node(n0, "AWS Cloud", "cloud") {
-  Deployment_Node(n1, "Quillmoor AWS account", "account") {
-    Container(n2, "Course Web App", "React single-page app, Amazon CloudFront", "Course catalogue, lesson player and instructor tools")
-    Deployment_Node(n3, "eu-west-2", "region") {
-      ContainerDb(n4, "Video Library", "Object storage, Amazon Simple Storage Service", "Lesson videos and course files")
-      Deployment_Node(n5, "courses-vpc", "vpc") {
-        Node(n6, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
-        Deployment_Node(n7, "app-subnet", "subnet") {
-          Container(n8, "Course API", "Go, Amazon Elastic Container Service", "Courses, enrolments, progress and subscriptions")
+Person(n0, "Data Analyst", "")
+Person(n1, "Instructor", "")
+Person(n2, "Learner", "")
+Deployment_Node(n3, "AWS Cloud", "cloud") {
+  Deployment_Node(n4, "Quillmoor AWS account", "account") {
+    Container(n5, "Course Web App", "React single-page app, Amazon CloudFront", "")
+    Deployment_Node(n6, "eu-west-2", "region") {
+      ContainerDb(n7, "Video Library", "Object storage, Amazon S3", "")
+      Deployment_Node(n8, "courses-vpc", "vpc") {
+        Node(n9, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
+        Deployment_Node(n10, "app-subnet", "subnet") {
+          Container(n11, "Course API", "Go, Amazon ECS", "")
         }
-        Deployment_Node(n9, "data-subnet", "subnet") {
-          ContainerDb(n10, "Course Database", "PostgreSQL, Amazon Aurora", "Courses, learners and progress")
+        Deployment_Node(n12, "data-subnet", "subnet") {
+          ContainerDb(n13, "Course Database", "PostgreSQL, Amazon Aurora", "")
         }
       }
     }
   }
 }
-Deployment_Node(n11, "Google Cloud", "cloud") {
-  Deployment_Node(n12, "quillmoor-insights", "project") {
-    ContainerQueue(n13, "Activity Events", "Event bus, Pubsub", "Lesson, quiz and enrolment events")
-    Deployment_Node(n14, "europe-west2", "region") {
-      ContainerDb(n15, "Learning Analytics", "Columnar warehouse, BigQuery", "Activity history, learner features and reports")
-      Container(n16, "Recommendation Model", "Python ML model, Vertex AI", "Ranks courses for a learner")
-      Container(n17, "Recommendation Service", "Python, Cloud Run", "Suggests the next course and lesson for each learner")
+Deployment_Node(n14, "Google Cloud", "cloud") {
+  Deployment_Node(n15, "quillmoor-insights", "project") {
+    ContainerQueue(n16, "Activity Events", "Event bus, Pub/Sub", "")
+    Deployment_Node(n17, "europe-west2", "region") {
+      ContainerDb(n18, "Learning Analytics", "Columnar warehouse, BigQuery", "")
+      Container(n19, "Recommendation Service", "Python, Cloud Run", "")
+      Container(n20, "Recommendation Model", "Python ML model, Vertex AI", "")
     }
-    Deployment_Node(n18, "insights-vpc", "vpc") {
-      Node(n19, "Cloud VPN gateway", "vpn-gateway", "")
-      Node(n20, "Internal Application Load Balancer", "load-balancer", "Serverless NEG, HTTP/2, Cloud Load Balancing")
+    Deployment_Node(n21, "insights-vpc", "vpc") {
+      Node(n22, "Cloud VPN gateway", "vpn-gateway", "")
+      Node(n23, "Internal Application Load Balancer", "load-balancer", "Serverless NEG, HTTP/2, Cloud Load Balancing")
     }
   }
 }
-Rel(n6, n19, "Site-to-site tunnels [IPsec]")
-Rel(n17, n15, "Reads learner features [SQL]")
-Rel(n17, n16, "Gets course rankings [Vertex AI API]")
-Rel(n20, n17, "Forwards recommendation requests through a serverless\nNEG [gRPC]")
-Rel(n19, n13, "Forwards activity events to the Private Service Connect\nendpoint for Google APIs [Pub/Sub API]")
-Rel(n19, n20, "Forwards recommendation requests [gRPC]")
-Rel(n13, n15, "Writes activity to tables [BigQuery subscription]")
-Rel(n8, n6, "Sends recommendation requests and activity events\n[HTTPS]")
-Rel(n8, n10, "Reads and writes courses and progress [SQL]")
-Rel(n8, n4, "Signs lesson video URLs [S3 API]")
-Rel(n2, n8, "Loads courses, progress and recommendations [HTTPS]")
-Rel(n2, n4, "Streams lesson videos through signed URLs [HTTPS]")
+Rel(n0, n18, "Runs engagement reports")
+Rel(n1, n5, "Publishes courses and lessons")
+Rel(n5, n7, "Streams lesson videos")
+Rel(n5, n11, "Loads courses and recommendations")
+Rel(n11, n7, "Signs lesson video URLs")
+Rel(n11, n9, "Sends requests and activity events")
+Rel(n11, n13, "Stores courses and progress")
+Rel(n9, n22, "Site-to-site tunnels")
+Rel(n22, n16, "Forwards activity events")
+Rel(n22, n23, "Forwards recommendation requests")
+Rel(n16, n18, "Writes activity to tables")
+Rel(n23, n19, "Forwards recommendation requests")
+Rel(n19, n18, "Reads learner features")
+Rel(n19, n20, "Gets course rankings")
+Rel(n2, n5, "Takes courses and watches lessons")
 SHOW_LEGEND()
 @enduml

@@ -22,16 +22,18 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **No unsupported facts:** an element or flow with neither evidence nor a status is `unknown`, and its card says "Not confirmed".
 - **One draft banner:** when everything in a diagram is unconfirmed or planned, one line under the title says so in place of a cue on every card.
 - **Real names in scans and imports:** `aws_ecs_service.worker` becomes "worker", with the service only where names repeat. Ids do not change, so `--bindings` files still work.
+- **Short names in repository scans:** a component is `matching.py` and a class is `MatchingEngine`, with the path only where names repeat (was `Ridepulse Repo Python dispatch dispatch/dispatch/matching.py MatchingEngine`). The ids of a new `plan-draft` follow the new names.
 - **Unconnected parts form a grid**, grouped by role, in place of one long column.
 - **Skills ask for what a reader needs:** what the system does, what starts it, its main steps and its cloud. Before delivery the agent opens each PNG and checks that the image alone answers those questions. The plan template has a caller, a trigger, a numbered flow and groups.
 - **New executive overview:** who starts the system, its capabilities (the containers' `group`), the outside systems and the numbered main path, in at most 12 boxes. A large system without groups shows its context, and `plan-review` asks for the groups.
 - **Hierarchy overview in rows and columns**, with people above the system and outside systems below it.
-- **Deployment views prefer top to bottom** where that keeps the text readable on a screen that scrolls once.
+- **Large views stay readable:** the layout no longer trades readable names for a shorter arrow. PayStream's AWS deployment went from 5,438 px wide to 2,572 px.
+- **Cycles start at the first step:** when the main path returns to an earlier card, only the return arrow points back.
 
 ### Added
 
 - **Group pages:** a containers view with more than 20 containers also gets one page for each `group`, with its neighbours in grey.
-- **`readability-text-too-small`:** a layout warning when names fall below 10 px on a 1920 px wide screen, or on a page higher than two screens.
+- **`readability-text-too-small`:** a layout warning when names fall below 10 px when the page is fitted to a 1920 px wide screen and two screen heights.
 - **More questions in `plan-review`:** `no-main-path`, `main-path-gap`, `no-capabilities`, `long-arrow-labels` and `long-names`.
 - **`triggers` section:** a schedule, event, webhook, manual start or device that starts a flow. It is drawn beside the people, outside the system.
 - **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).

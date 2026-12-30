@@ -36,6 +36,7 @@ containers:
   technology: Go gRPC and HTTPS
   gcp_service: Google Kubernetes Engine
   evidence: fictional brief
+  group: Trips
   components:
   - name: Auth Middleware
     description: Authenticates callers and enforces quotas
@@ -62,6 +63,7 @@ containers:
   technology: Java on Cloud Run
   gcp_service: Cloud Run
   evidence: fictional brief
+  group: Driver matching
   components:
   - name: Matching Engine
     description: Scores candidate drivers
@@ -88,6 +90,7 @@ containers:
   technology: Rust on Cloud Run
   gcp_service: Cloud Run
   evidence: fictional brief
+  group: Live locations
 - name: Notification Worker
   description: Sends push and SMS alerts
   technology: Node.js
@@ -98,45 +101,53 @@ containers:
   technology: Pub/Sub
   gcp_service: Pub/Sub
   evidence: fictional brief
+  group: Driver matching
 - name: Trip Store
   description: Transactional trip and account records
   technology: Spanner
   gcp_service: Cloud Spanner
   evidence: fictional brief
+  group: Trips
 - name: Location Cache
   description: Latest driver positions
   technology: Redis
   gcp_service: Memorystore
   evidence: fictional brief
+  group: Live locations
 - name: Fleet Time Series
   description: High-rate telemetry history
   technology: Bigtable
   gcp_service: Bigtable
   evidence: fictional brief
+  group: Fleet analytics
 - name: Telemetry Lake
   description: Analytics warehouse
   technology: BigQuery
   gcp_service: BigQuery
   evidence: fictional brief
+  group: Fleet analytics
 - name: Location Archive
   description: Daily telemetry snapshots
   technology: Object storage
   gcp_service: Cloud Storage
   evidence: fictional brief
+  group: Fleet analytics
 - name: ETA Model
   description: Arrival time predictions
   technology: Vertex AI endpoint
   gcp_service: Vertex AI
   evidence: fictional brief
+  group: Driver matching
 flows:
 - from: Rider
   to: Trip Controller
-  description: Requests trips and tracks arrival
+  description: Requests a trip
   technology: HTTPS
   evidence: fictional brief
+  order: 1
 - from: Driver
   to: Trip Controller
-  description: Accepts offers and reports trip status
+  description: Accepts trip offers
   technology: gRPC
   evidence: fictional brief
 - from: Driver
@@ -156,9 +167,10 @@ flows:
   evidence: fictional brief
 - from: TripController
   to: Event Bus
-  description: Publishes trip requested events
+  description: Publishes trip requests
   technology: Pub/Sub
   evidence: fictional brief
+  order: 2
 - from: TripController
   to: Payment Gateway
   description: Charges completed trips
@@ -169,11 +181,13 @@ flows:
   description: Delivers trip events
   technology: push subscription
   evidence: fictional brief
+  order: 3
 - from: MatchingEngine
   to: Location Cache
   description: Finds nearby drivers
   technology: Redis
   evidence: fictional brief
+  order: 4
 - from: MatchingEngine
   to: ETA Model
   description: Requests arrival estimates
@@ -186,14 +200,16 @@ flows:
   evidence: fictional brief
 - from: FarePricer
   to: Trip Store
-  description: Records quoted fare and assignment
+  description: Records the assignment
   technology: Spanner API
   evidence: fictional brief
+  order: 5
 - from: Matching Engine
   to: Event Bus
   description: Publishes driver assignments
   technology: Pub/Sub
   evidence: fictional brief
+  order: 6
 - from: Location Ingest
   to: Location Cache
   description: Updates driver position
@@ -214,11 +230,13 @@ flows:
   description: Delivers assignment events
   technology: event
   evidence: fictional brief
+  order: 7
 - from: Notification Worker
   to: SMS Gateway
-  description: Sends rider and driver alerts
+  description: Alerts rider and driver
   technology: HTTPS
   evidence: fictional brief
+  order: 8
 - from: Event Bus
   to: Telemetry Lake
   description: Streams events for analytics

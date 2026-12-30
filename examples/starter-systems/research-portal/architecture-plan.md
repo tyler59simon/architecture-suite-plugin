@@ -6,7 +6,7 @@ Drafted by bounded static analysis. Review candidate boundaries and gaps before 
 schema_version: architecture-plan/v1
 system:
   name: Research Portal
-  description: Portal and query service
+  description: Takes paid research requests and answers them in the background
   classification: Synthetic, non-production example
   scope: Illustrative owned applications
 people:
@@ -82,6 +82,7 @@ flows:
   description: Submits request
   technology: HTTPS
   evidence: fictional brief
+  order: 1
 - from: RequestHandler
   to: RequestValidator
   description: Validates input
@@ -97,21 +98,25 @@ flows:
   description: Authorizes payment
   technology: HTTPS
   evidence: fictional brief
+  order: 2
 - from: RequestHandler
   to: Order Queue
   description: Queues accepted work
   technology: SQS
   evidence: fictional brief
+  order: 3
 - from: Order Queue
   to: FulfillmentJob
   description: Delivers work
   technology: event
   evidence: fictional brief
+  order: 4
 - from: FulfillmentJob
   to: Order Store
   description: Stores result
   technology: DynamoDB
   evidence: fictional brief
+  order: 5
 assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []

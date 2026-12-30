@@ -58,8 +58,8 @@ def test_manifestless_repo_groups_by_top_level_folder(tmp_path):
     repo = build_repo(tmp_path / "notes-service")
     plan = draft_plan(repo, scan_repository(repo), "Internal")
     found = containers(plan)
-    assert set(found) == {"Application", "core", "hooks", "integrations"}
-    components = {c["evidence"].split(":")[0] for c in found["Application"]["components"]}
+    assert set(found) == {"application", "core", "hooks", "integrations"}
+    components = {c["evidence"].split(":")[0] for c in found["application"]["components"]}
     assert components == {"install.py", "notes.py"}
     assert {c["evidence"].split(":")[0] for c in found["integrations"]["components"]} == {
         "integrations/setup.py",
@@ -72,13 +72,33 @@ def test_manifestless_repo_groups_by_top_level_folder(tmp_path):
     assert any(f["description"] == "Imports source module" for f in plan["flows"])
 
 
+def test_names_are_short_and_add_the_path_only_where_they_repeat(tmp_path):
+    repo = tmp_path / "shop-repo"
+    for path, text in {
+        "orders/pyproject.toml": "[project]\nname = 'orders'\n",
+        "orders/main.py": "class Basket:\n    def add(self):\n        pass\n\n\nclass Order:\n    def add(self):\n        pass\n",
+        "orders/prices.py": "import main\n",
+        "billing/pyproject.toml": "[project]\nname = 'billing'\n",
+        "billing/main.py": "class Order:\n    def add(self):\n        pass\n",
+    }.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text, encoding="utf-8")
+    plan = draft_plan(repo, scan_repository(repo), "Internal")
+    parts = [c for container in plan["containers"] for c in container["components"]]
+    assert {c["name"] for c in plan["containers"]} == {"orders", "billing"}
+    assert {c["name"] for c in parts} == {"orders/main.py", "billing/main.py", "prices.py"}
+    assert {c["name"] for part in parts for c in part["code"]} == {
+        "Basket", "Order (orders/main.py)", "Order (billing/main.py)"
+    }
+
+
 def test_uncovered_source_beside_a_manifest_is_kept(tmp_path):
     repo = build_repo(tmp_path / "repo")
     (repo / "core/pyproject.toml").write_text("[project]\nname = 'core'\n")
     plan = draft_plan(repo, scan_repository(repo), "Internal")
     found = containers(plan)
     assert found["core"]["description"].startswith("Candidate Python application from core/")
-    assert {"Application", "hooks", "integrations"} <= set(found)
+    assert {"application", "hooks", "integrations"} <= set(found)
     gap = next(g for g in plan["gaps"] if "grouped by top-level folder" in g)
     assert "hooks/" in gap and "repository root" in gap
     model, _ = analyze_repository(repo, profile="container")

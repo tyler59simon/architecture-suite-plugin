@@ -3,6 +3,7 @@
   "resources": [
     {
       "id": "input-0-api",
+      "name": "api",
       "type": "compose/service",
       "properties": {
         "depends_on": [
@@ -17,6 +18,7 @@
     },
     {
       "id": "input-0-database",
+      "name": "database",
       "type": "compose/service",
       "properties": {
         "image": "postgres:16"

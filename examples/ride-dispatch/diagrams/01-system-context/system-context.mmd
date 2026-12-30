@@ -1,19 +1,24 @@
 ---
-title: "RidePulse — Context"
+title: "RidePulse · System context"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0["RidePulse#10;«software_system»#10;Real-time ride dispatch and fleet telemetry#10;platform"]
-  n1["Rider#10;«person»#10;Requests and takes trips"]
-  n2["Driver#10;«person»#10;Accepts offers and drives trips"]
-  n3["Operations Analyst#10;«person»#10;Monitors fleet health and demand"]
-  n4["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-  n5["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-  n6["SMS Gateway#10;«software_system»#10;Text message delivery"]
-  n1 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n0
-  n2 -->|"Accepts offers and reports trip status; Streams GPS pings#10;#91;gRPC; HTTPS#93;"| n0
-  n3 -->|"Runs fleet reports #91;SQL#93;"| n0
-  n0 -->|"Charges completed trips #91;HTTPS#93;"| n5
-  n0 -->|"Fetches road routes #91;HTTPS#93;"| n4
-  n0 -->|"Sends rider and driver alerts #91;HTTPS#93;"| n6
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0(["Rider#10;Requests and takes trips"])
+  n1["RidePulse#10;Real-time ride dispatch and fleet telemetry platform"]
+  n2["Payment Gateway#10;Card authorization and capture"]
+  n3["Maps Provider#10;Routing and geocoding"]
+  n4["SMS Gateway#10;Text message delivery"]
+  n5(["Driver#10;Accepts offers and drives trips"])
+  n6(["Operations Analyst#10;Monitors fleet health and demand"])
+  n0 -->|"Requests a trip"| n1
+  n1 -->|"Charges completed trips"| n2
+  n1 -->|"Fetches road routes"| n3
+  n1 -->|"Alerts rider and driver"| n4
+  n5 -->|"Accepts trip offers#10;Streams GPS pings"| n1
+  n6 -->|"Runs fleet reports"| n1
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0,n5,n6 person
+  classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
+  class n1 system
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n2,n3,n4 external

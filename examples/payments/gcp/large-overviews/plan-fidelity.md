@@ -3,32 +3,34 @@
 ```json
 {
   "declared": {
-    "elements": 50,
+    "elements": 51,
     "element_types": {
       "code": 13,
       "component": 12,
       "container": 16,
       "person": 4,
-      "software_system": 5
+      "software_system": 5,
+      "trigger": 1
     },
-    "flows": 33,
+    "flows": 34,
     "views": 19
   },
   "compiled": {
-    "elements": 50,
+    "elements": 51,
     "element_types": {
       "code": 13,
       "component": 12,
       "container": 16,
       "person": 4,
-      "software_system": 5
+      "software_system": 5,
+      "trigger": 1
     },
-    "flows": 33,
-    "arrows": 63,
+    "flows": 34,
+    "arrows": 65,
     "views": 19
   },
   "merged": [
-    "system-context-r6: flow-20, flow-29",
+    "system-context-r6: flow-20, flow-30",
     "containers-r7: flow-7, flow-10"
   ],
   "dropped": [],
@@ -56,13 +58,13 @@
   ],
   "per_view": {
     "system-context": {
-      "elements": 9,
-      "arrows": 9,
+      "elements": 10,
+      "arrows": 10,
       "hidden_flows": 23
     },
     "containers": {
-      "elements": 24,
-      "arrows": 26,
+      "elements": 25,
+      "arrows": 27,
       "hidden_flows": 6
     },
     "component-card-vault": {
@@ -158,21 +160,14 @@
     "diagrams": {
       "05-overview/overview-progressive": {
         "findings": [],
-        "warnings": [
-          {
-            "code": "readability-long-detour",
-            "elements": [
-              "component-payments-api-r3"
-            ],
-            "value": 2037
-          }
-        ],
+        "warnings": [],
         "crossings": 1,
-        "bends": 54,
-        "detour_excess_max": 2037,
-        "label_reach_max": 700,
-        "aspect_ratio": 3.56,
-        "score": 265.56021580229725,
+        "bends": 56,
+        "detour_excess_max": 407,
+        "label_reach_max": 619,
+        "aspect_ratio": 1.085,
+        "name_px_on_screen": 13.1,
+        "score": 269.0849578615817,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]
@@ -181,19 +176,18 @@
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
-            "elements": [
-              "panel-1-containers-r6"
-            ],
-            "value": 2116
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 7.1
           }
         ],
-        "crossings": 7,
-        "bends": 102,
-        "detour_excess_max": 2116,
-        "label_reach_max": 646,
-        "aspect_ratio": 1.158,
-        "score": 1007.1582384973079,
+        "crossings": 2,
+        "bends": 96,
+        "detour_excess_max": 507,
+        "label_reach_max": 415,
+        "aspect_ratio": 1.141,
+        "name_px_on_screen": 7.1,
+        "score": 919.503006822152,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]
@@ -202,19 +196,25 @@
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
+            "code": "readability-label-reach",
             "elements": [
-              "component-payments-api-r3"
+              "component-card-vault-r1"
             ],
-            "value": 2050
+            "value": 889
+          },
+          {
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 9.5
           }
         ],
         "crossings": 3,
-        "bends": 52,
-        "detour_excess_max": 2050,
-        "label_reach_max": 785,
-        "aspect_ratio": 3.681,
-        "score": 459.6808157457908,
+        "bends": 50,
+        "detour_excess_max": 141,
+        "label_reach_max": 889,
+        "aspect_ratio": 1.419,
+        "name_px_on_screen": 9.5,
+        "score": 531.1453404238318,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

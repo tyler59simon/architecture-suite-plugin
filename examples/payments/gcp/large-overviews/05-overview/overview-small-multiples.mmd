@@ -1,238 +1,251 @@
 ---
-title: "PayStream — Small Multiples overview"
+title: "PayStream · Small multiples overview"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  subgraph panel_0["PayStream — Context"]
-    n1["PayStream#10;«software_system»#10;Online payments platform: checkout, card#10;processing, ledger and payouts"]
-    n2["Shopper#10;«person»#10;Pays for orders at merchant checkouts"]
-    n3["Merchant#10;«person»#10;Accepts payments and receives payouts"]
-    n4["Risk Analyst#10;«person»#10;Reviews flagged payments and fraud#10;rules"]
-    n5["Finance Operations#10;«person»#10;Reconciles settlements and payouts"]
-    n6["Acquirer Processor#10;«software_system»#10;Card authorization, capture and settlement"]
-    n7["3-D Secure Directory Server#10;«software_system»#10;Card network cardholder authentication"]
-    n8["Bank Payout Rail#10;«software_system»#10;Bank transfers for merchant payouts"]
-    n9["Merchant Webhook Endpoint#10;«software_system»#10;Merchant back-end that calls the API and#10;receives events"]
+  subgraph panel_0["PayStream · System context"]
+    n1(["Shopper#10;Pays for orders at merchant checkouts"])
+    n2["PayStream#10;Online payments platform: checkout, card processing, ledger and payouts"]
+    n3["3-D Secure Directory Server#10;Card network cardholder authentication"]
+    n4["Acquirer Processor#10;Card authorization, capture and settlement"]
+    n5["Merchant Webhook Endpoint#10;Merchant back-end that calls the API and receives events"]
+    n6["Bank Payout Rail#10;Bank transfers for merchant payouts"]
+    n7(["Merchant#10;Accepts payments and receives payouts"])
+    n8(["Risk Analyst#10;Reviews flagged payments and fraud rules"])
+    n9(["Finance Operations#10;Reconciles settlements and payouts"])
+    n10(["Daily settlement run#10;Schedule#10;Starts after the card networks close the day"])
   end
-  subgraph panel_1["PayStream — Container"]
-    n11["Shopper#10;«person»#10;Pays for orders at merchant checkouts"]
-    n12["Merchant#10;«person»#10;Accepts payments and receives payouts"]
-    n13["Risk Analyst#10;«person»#10;Reviews flagged payments and fraud#10;rules"]
-    n14["Finance Operations#10;«person»#10;Reconciles settlements and payouts"]
-    n15["Acquirer Processor#10;«software_system»#10;Card authorization, capture and settlement"]
-    n16["3-D Secure Directory Server#10;«software_system»#10;Card network cardholder authentication"]
-    n17["Bank Payout Rail#10;«software_system»#10;Bank transfers for merchant payouts"]
-    n18["Merchant Webhook Endpoint#10;«software_system»#10;Merchant back-end that calls the API and#10;receives events"]
-    subgraph n19["PayStream"]
-      n20["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
-      n21["Cloud Cdn#10;Merchant Dashboard#10;«container»#10;React single-page app#10;Payments, refunds, disputes and payouts#10;for merchants"]
-      n22["Cloud Run#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
-      n23["Google Kubernetes Engine#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
-      n24["Google Kubernetes Engine#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
-      n25["Vertex AI#10;Fraud Scoring#10;«container»#10;Python ML model#10;Scores each payment for fraud risk before#10;authorization"]
-      style n25 fill:#f5eafa,stroke:#7b1fa2
-      n26["Cloud Run#10;Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
-      n27["Cloud Functions#10;Webhook Dispatcher#10;«container»#10;Node.js#10;Signs and delivers payment events to#10;merchants, with retries"]
-      n28["Settlement Worker#10;«container»#10;Python batch jobs#10;Reconciles acquirer settlement files and#10;initiates payouts"]
-      n29[("Cloud SQL#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
-      style n29 fill:#eaf6ec,stroke:#2e7d32
-      n30[("Cloud Spanner#10;Ledger Store#10;«container»#10;Distributed SQL#10;Strongly consistent journal and balance#10;records")]
-      style n30 fill:#eaf6ec,stroke:#2e7d32
-      n31[("Memorystore#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
-      style n31 fill:#eaf6ec,stroke:#2e7d32
-      n32(["Pubsub#10;Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
-      style n32 fill:#fff3e6,stroke:#e65100
-      n33[("Key Management Service#10;Vault Key Store#10;«container»#10;Managed KMS#10;Key-encryption keys for the card vault")]
-      style n33 fill:#eaf6ec,stroke:#2e7d32
-      n34[("BigQuery#10;Reporting Warehouse#10;«container»#10;Columnar warehouse#10;Reconciliation and finance analytics")]
-      style n34 fill:#eaf6ec,stroke:#2e7d32
-      n35[("Cloud Storage#10;Settlement Archive#10;«container»#10;Object storage#10;Raw acquirer settlement files")]
-      style n35 fill:#e4f5f7,stroke:#00838f
+  subgraph panel_1["PayStream · Containers"]
+    n12(["Shopper"])
+    n13["Acquirer Processor"]
+    n14["Merchant Webhook Endpoint#10;Shown twice"]
+    n15["3-D Secure Directory Server"]
+    n16(["Merchant"])
+    n17(["Risk Analyst"])
+    n18(["Finance Operations"])
+    n19(["Daily settlement run#10;Schedule"])
+    n20["Bank Payout Rail"]
+    n21["Merchant Webhook Endpoint#10;Shown twice"]
+    subgraph n22["PayStream"]
+      n23["Checkout Web SDK#10;TypeScript in the shopper's browser"]
+      n24["Card Vault#10;Rust · GKE"]
+      n25["Vault Key Store#10;KMS"]
+      n26["Payments API#10;Go · Cloud Run"]
+      n27["Payment Orchestrator#10;Java · GKE"]
+      n28["Fraud Scoring#10;Python ML model · Vertex AI"]
+      n29(["Payment Event Stream#10;Event bus · Pub/Sub"])
+      n30["Webhook Dispatcher#10;Node.js · Cloud Functions"]
+      n31["Ledger Service#10;Kotlin · Cloud Run"]
+      n32[("Ledger Store#10;Distributed SQL · Cloud Spanner")]
+      n33[("Reporting Warehouse#10;Columnar warehouse · BigQuery")]
+      n34[("Payments Database#10;PostgreSQL · Cloud SQL")]
+      n35[("Idempotency Cache#10;Redis · Memorystore")]
+      n36["Merchant Dashboard#10;React single-page app#10;Cloud Cdn"]
+      n37["Settlement Worker#10;Batch"]
+      n38[("Settlement Archive#10;Cloud Storage")]
     end
   end
-  subgraph panel_2["Card Vault — Component"]
-    n37["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
-    n38["Google Kubernetes Engine#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
-    n39[("Key Management Service#10;Vault Key Store#10;«container»#10;Managed KMS#10;Key-encryption keys for the card vault")]
-    style n39 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n40["Card Vault"]
-      n41["Card Tokenizer#10;«component»#10;Rust#10;Swaps card numbers for single-purpose#10;tokens"]
-      n42["Envelope Encryptor#10;«component»#10;Rust#10;Encrypts card data with per-record data#10;keys"]
+  subgraph panel_2["Card Vault · Components"]
+    n40["Checkout Web SDK#10;TypeScript in the shopper's browser"]
+    n41["Vault Key Store#10;KMS"]
+    n42["Payment Orchestrator#10;Java · GKE"]
+    subgraph n43["Card Vault"]
+      n44["Card Tokenizer"]
+      n45["Envelope Encryptor"]
     end
   end
-  subgraph panel_3["Fraud Scoring — Component"]
-    n44["Risk Analyst#10;«person»#10;Reviews flagged payments and fraud#10;rules"]
-    n45["Google Kubernetes Engine#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
-    subgraph n46["Fraud Scoring"]
-      n47["Risk Scorer#10;«component»#10;Python#10;Returns a risk score from the hosted#10;model"]
-      n48["Rules Engine#10;«component»#10;Python#10;Applies merchant and platform block rules"]
+  subgraph panel_3["Fraud Scoring · Components"]
+    n47(["Risk Analyst"])
+    n48["Payment Orchestrator#10;Java · GKE"]
+    subgraph n49["Fraud Scoring"]
+      n50["Rules Engine#10;Python"]
+      n51["Risk Scorer#10;Python"]
     end
   end
-  subgraph panel_4["Ledger Service — Component"]
-    n50["Settlement Worker#10;«container»#10;Python batch jobs#10;Reconciles acquirer settlement files and#10;initiates payouts"]
-    n51[("Cloud Spanner#10;Ledger Store#10;«container»#10;Distributed SQL#10;Strongly consistent journal and balance#10;records")]
-    style n51 fill:#eaf6ec,stroke:#2e7d32
-    n52(["Pubsub#10;Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
-    style n52 fill:#fff3e6,stroke:#e65100
-    n53[("BigQuery#10;Reporting Warehouse#10;«container»#10;Columnar warehouse#10;Reconciliation and finance analytics")]
-    style n53 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n54["Ledger Service"]
-      n55["Journal Writer#10;«component»#10;Kotlin#10;Posts balanced journal entries for money#10;movements"]
-      n56["Balance Calculator#10;«component»#10;Kotlin#10;Computes available and pending#10;merchant balances"]
+  subgraph panel_4["Ledger Service · Components"]
+    n53["Settlement Worker#10;Batch"]
+    n54(["Payment Event Stream#10;Event bus · Pub/Sub"])
+    n55[("Ledger Store#10;Distributed SQL · Cloud Spanner")]
+    n56[("Reporting Warehouse#10;Columnar warehouse · BigQuery")]
+    subgraph n57["Ledger Service"]
+      n58["Balance Calculator"]
+      n59["Journal Writer"]
     end
   end
-  subgraph panel_5["Payment Orchestrator — Component"]
-    n58["Acquirer Processor#10;«software_system»#10;Card authorization, capture and settlement"]
-    n59["3-D Secure Directory Server#10;«software_system»#10;Card network cardholder authentication"]
-    n60["Cloud Run#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
-    n61["Google Kubernetes Engine#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
-    n62["Vertex AI#10;Fraud Scoring#10;«container»#10;Python ML model#10;Scores each payment for fraud risk before#10;authorization"]
-    style n62 fill:#f5eafa,stroke:#7b1fa2
-    n63(["Pubsub#10;Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
-    style n63 fill:#fff3e6,stroke:#e65100
-    subgraph n64["Payment Orchestrator"]
-      n65["Payment State Machine#10;«component»#10;Java#10;Owns payment state transitions and#10;retries"]
-      n66["Acquirer Router#10;«component»#10;Java#10;Chooses the acquiring connection by card#10;and region"]
-      n67["3DS Handler#10;«component»#10;Java#10;Runs 3-D Secure cardholder#10;authentication"]
+  subgraph panel_5["Payment Orchestrator · Components"]
+    n61["Payments API#10;Go · Cloud Run"]
+    n62["Fraud Scoring#10;Python ML model · Vertex AI"]
+    n63["3-D Secure Directory Server"]
+    n64["Card Vault#10;Rust · GKE"]
+    n65["Acquirer Processor"]
+    n66(["Payment Event Stream#10;Event bus · Pub/Sub"])
+    subgraph n67["Payment Orchestrator"]
+      n68["Payment State Machine"]
+      n69["3DS Handler"]
+      n70["Acquirer Router"]
     end
   end
-  subgraph panel_6["Payments API — Component"]
-    n69["Merchant Webhook Endpoint#10;«software_system»#10;Merchant back-end that calls the API and#10;receives events"]
-    n70["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
-    n71["Cloud Cdn#10;Merchant Dashboard#10;«container»#10;React single-page app#10;Payments, refunds, disputes and payouts#10;for merchants"]
-    n72["Google Kubernetes Engine#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
-    n73[("Cloud SQL#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
-    style n73 fill:#eaf6ec,stroke:#2e7d32
-    n74[("Memorystore#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
-    style n74 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n75["Payments API"]
-      n76["Merchant Authenticator#10;«component»#10;Go#10;Validates secret API keys and scopes"]
-      n77["Idempotency Guard#10;«component»#10;Go#10;Makes retried requests return the original#10;result"]
-      n78["Payment Intents Controller#10;«component»#10;Go#10;Creates and confirms payment intents"]
+  subgraph panel_6["Payments API · Components"]
+    n72["Merchant Webhook Endpoint"]
+    n73[("Payments Database#10;PostgreSQL · Cloud SQL")]
+    n74["Checkout Web SDK#10;TypeScript in the shopper's browser"]
+    n75[("Idempotency Cache#10;Redis · Memorystore")]
+    n76["Payment Orchestrator#10;Java · GKE"]
+    n77["Merchant Dashboard#10;React single-page app#10;Cloud Cdn"]
+    subgraph n78["Payments API"]
+      n79["Merchant Authenticator"]
+      n80["Payment Intents Controller"]
+      n81["Idempotency Guard"]
     end
   end
-  subgraph panel_7["3DS Handler — Code"]
-    subgraph n80["3DS Handler"]
-      n81["ThreeDSecureClient#10;«class»#10;Illustrative implementation#10;+authenticate(payment):#10;AuthenticationResult"]
+  subgraph panel_7["3DS Handler · Code"]
+    subgraph n83["3DS Handler"]
+      n84["ThreeDSecureClient#10;+authenticate(payment): AuthenticationResult"]
     end
   end
-  subgraph panel_8["Acquirer Router — Code"]
-    subgraph n83["Acquirer Router"]
-      n84["AcquirerRouter#10;«class»#10;Illustrative implementation#10;+route(payment): AcquirerConnection"]
+  subgraph panel_8["Acquirer Router · Code"]
+    subgraph n86["Acquirer Router"]
+      n87["AcquirerRouter#10;+route(payment): AcquirerConnection"]
     end
   end
-  subgraph panel_9["Balance Calculator — Code"]
-    subgraph n86["Balance Calculator"]
-      n87["BalanceCalculator#10;«class»#10;Illustrative implementation#10;+balance(merchantId, currency): Balance"]
+  subgraph panel_9["Balance Calculator · Code"]
+    subgraph n89["Balance Calculator"]
+      n90["BalanceCalculator#10;+balance(merchantId, currency): Balance"]
     end
   end
-  subgraph panel_10["Card Tokenizer — Code"]
-    subgraph n89["Card Tokenizer"]
-      n90["CardTokenizer#10;«class»#10;Illustrative implementation#10;+tokenize(pan, expiry): CardToken#10;+detokenize(token): CardData"]
+  subgraph panel_10["Card Tokenizer · Code"]
+    subgraph n92["Card Tokenizer"]
+      n93["CardTokenizer#10;+tokenize(pan, expiry): CardToken#10;+detokenize(token): CardData"]
     end
   end
-  subgraph panel_11["Envelope Encryptor — Code"]
-    subgraph n92["Envelope Encryptor"]
-      n93["EnvelopeEncryptor#10;«class»#10;Illustrative implementation#10;+encrypt(plaintext, keyId): Ciphertext#10;+decrypt(ciphertext): Bytes"]
+  subgraph panel_11["Envelope Encryptor · Code"]
+    subgraph n95["Envelope Encryptor"]
+      n96["EnvelopeEncryptor#10;+encrypt(plaintext, keyId): Ciphertext#10;+decrypt(ciphertext): Bytes"]
     end
   end
-  subgraph panel_12["Idempotency Guard — Code"]
-    subgraph n95["Idempotency Guard"]
-      n96["IdempotencyGuard#10;«class»#10;Illustrative implementation#10;+reserve(key, requestHash): Reservation#10;+complete(key, response)"]
+  subgraph panel_12["Idempotency Guard · Code"]
+    subgraph n98["Idempotency Guard"]
+      n99["IdempotencyGuard#10;+reserve(key, requestHash): Reservation#10;+complete(key, response)"]
     end
   end
-  subgraph panel_13["Journal Writer — Code"]
-    subgraph n98["Journal Writer"]
-      n99["JournalWriter#10;«class»#10;Illustrative implementation#10;+post(entries): JournalId"]
+  subgraph panel_13["Journal Writer · Code"]
+    subgraph n101["Journal Writer"]
+      n102["JournalWriter#10;+post(entries): JournalId"]
     end
   end
-  subgraph panel_14["Merchant Authenticator — Code"]
-    subgraph n101["Merchant Authenticator"]
-      n102["ApiKeyAuthenticator#10;«class»#10;Illustrative implementation#10;+authenticate(apiKey): Merchant#10;+requireScope(merchant, scope)"]
+  subgraph panel_14["Merchant Authenticator · Code"]
+    subgraph n104["Merchant Authenticator"]
+      n105["ApiKeyAuthenticator#10;+authenticate(apiKey): Merchant#10;+requireScope(merchant, scope)"]
     end
   end
-  subgraph panel_15["Payment Intents Controller — Code"]
-    subgraph n104["Payment Intents Controller"]
-      n105["PaymentIntentController#10;«class»#10;Illustrative implementation#10;+create(request): PaymentIntent#10;+confirm(id, cardToken): PaymentIntent#10;+refund(id, amount): Refund"]
+  subgraph panel_15["Payment Intents Controller · Code"]
+    subgraph n107["Payment Intents Controller"]
+      n108["PaymentIntentController#10;+create(request): PaymentIntent#10;+confirm(id, cardToken): PaymentIntent#10;+refund(id, amount): Refund"]
     end
   end
-  subgraph panel_16["Payment State Machine — Code"]
-    subgraph n107["Payment State Machine"]
-      n108["PaymentStateMachine#10;«class»#10;Illustrative implementation#10;+authorize(payment): Authorization#10;+capture(payment, amount): Capture#10;+refund(payment, amount): Refund"]
-      n109["PaymentState#10;«interface»#10;Illustrative implementation#10;+next(event): PaymentState"]
+  subgraph panel_16["Payment State Machine · Code"]
+    subgraph n110["Payment State Machine"]
+      n111["PaymentStateMachine#10;+authorize(payment): Authorization#10;+capture(payment, amount): Capture#10;+refund(payment, amount): Refund"]
+      n112["PaymentState#10;interface#10;+next(event): PaymentState"]
     end
   end
-  subgraph panel_17["Risk Scorer — Code"]
-    subgraph n111["Risk Scorer"]
-      n112["RiskScorer#10;«class»#10;Illustrative implementation#10;+score(payment): RiskScore"]
+  subgraph panel_17["Risk Scorer · Code"]
+    subgraph n114["Risk Scorer"]
+      n115["RiskScorer#10;+score(payment): RiskScore"]
     end
   end
-  subgraph panel_18["Rules Engine — Code"]
-    subgraph n114["Rules Engine"]
-      n115["RuleSet#10;«class»#10;Illustrative implementation#10;+evaluate(payment, score): Decision"]
+  subgraph panel_18["Rules Engine · Code"]
+    subgraph n117["Rules Engine"]
+      n118["RuleSet#10;+evaluate(payment, score): Decision"]
     end
   end
-  n2 -->|"Enters card details at checkout #91;HTTPS#93;"| n1
-  n3 -->|"Reviews payments, refunds and payouts #91;HTTPS#93;"| n1
-  n9 -->|"Calls the API server-side with a secret key #91;HTTPS#93;"| n1
-  n4 -->|"Reviews flagged payments and tunes rules #91;HTTPS#93;"| n1
-  n1 -->|"Authenticates the cardholder #91;EMV 3DS over HTTPS#93;"| n7
-  n1 -->|"Authorizes, captures and refunds; Downloads settlement#10;files #91;ISO 8583 over TLS; SFTP#93;"| n6
-  n1 -->|"Delivers signed webhooks #91;HTTPS#93;"| n9
-  n1 -->|"Initiates merchant payouts #91;ISO 20022#93;"| n8
-  n5 -->|"Runs reconciliation and payout reports #91;SQL#93;"| n1
-  n11 -->|"Enters card details at checkout #91;HTTPS#93;"| n20
-  n24 -->|"Requests a fraud score #91;gRPC#93;"| n25
-  n13 -->|"Reviews flagged payments and tunes rules #91;HTTPS#93;"| n25
-  n24 -->|"Authenticates the cardholder #91;EMV 3DS over HTTPS#93;"| n16
-  n24 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n23
-  n24 -->|"Authorizes, captures and refunds #91;ISO 8583 over TLS#93;"| n15
-  n23 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n33
-  n24 -->|"Publishes payment lifecycle events #91;events#93;"| n32
-  n32 -->|"Delivers captured, refunded and fee events #91;events#93;"| n26
-  n26 -->|"Posts double-entry journal entries #91;SQL#93;"| n30
-  n26 -->|"Streams journal entries #91;batch export#93;"| n34
-  n20 -->|"Submits card data for a token #91;HTTPS#93;"| n23
-  n32 -->|"Delivers merchant-facing events #91;events#93;"| n27
-  n27 -->|"Delivers signed webhooks #91;HTTPS#93;"| n18
-  n28 -->|"Downloads settlement files #91;SFTP#93;"| n15
-  n28 -->|"Archives settlement files #91;object API#93;"| n35
-  n28 -->|"Reconciles merchant balances #91;gRPC#93;"| n26
-  n28 -->|"Initiates merchant payouts #91;ISO 20022#93;"| n17
-  n14 -->|"Runs reconciliation and payout reports #91;SQL#93;"| n34
-  n20 -->|"Confirms the payment with the card token #91;HTTPS#93;"| n22
-  n12 -->|"Reviews payments, refunds and payouts #91;HTTPS#93;"| n21
-  n21 -->|"Lists payments and issues refunds #91;HTTPS#93;"| n22
-  n18 -->|"Calls the API server-side with a secret key #91;HTTPS#93;"| n22
-  n22 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n29
-  n22 -->|"Stores request keys and responses #91;Redis#93;"| n31
-  n22 -->|"Starts authorization #91;gRPC#93;"| n24
-  n37 -->|"Submits card data for a token #91;HTTPS#93;"| n41
-  n38 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n41
-  n41 -->|"Encrypts card records #91;in-process#93;"| n42
-  n42 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n39
-  n45 -->|"Requests a fraud score #91;gRPC#93;"| n47
-  n47 -->|"Applies block and review rules #91;in-process#93;"| n48
-  n44 -->|"Reviews flagged payments and tunes rules #91;HTTPS#93;"| n48
-  n52 -->|"Delivers captured, refunded and fee events #91;events#93;"| n55
-  n55 -->|"Posts double-entry journal entries #91;SQL#93;"| n51
-  n55 -->|"Streams journal entries #91;batch export#93;"| n53
-  n50 -->|"Reconciles merchant balances #91;gRPC#93;"| n56
-  n60 -->|"Starts authorization #91;gRPC#93;"| n65
-  n65 -->|"Requests a fraud score #91;gRPC#93;"| n62
-  n65 -->|"Requests cardholder authentication #91;in-process#93;"| n67
-  n67 -->|"Authenticates the cardholder #91;EMV 3DS over HTTPS#93;"| n59
-  n65 -->|"Sends authorization and capture #91;in-process#93;"| n66
-  n66 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n61
-  n66 -->|"Authorizes, captures and refunds #91;ISO 8583 over TLS#93;"| n58
-  n65 -->|"Publishes payment lifecycle events #91;events#93;"| n63
-  n70 -->|"Confirms the payment with the card token #91;HTTPS#93;"| n78
-  n71 -->|"Lists payments and issues refunds #91;HTTPS#93;"| n78
-  n69 -->|"Calls the API server-side with a secret key #91;HTTPS#93;"| n76
-  n76 -->|"Looks up API keys #91;SQL#93;"| n73
-  n78 -->|"Reserves the idempotency key #91;in-process#93;"| n77
-  n77 -->|"Stores request keys and responses #91;Redis#93;"| n74
-  n78 -->|"Persists payment intents #91;SQL#93;"| n73
-  n78 -->|"Starts authorization #91;gRPC#93;"| n72
-  n108 -->|"Delegates each transition to the current state #91;in-process#93;"| n109
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n1 -->|"Enters card details"| n2
+  n2 -->|"Authenticates the cardholder"| n3
+  n2 -->|"Authorizes and captures#10;Downloads settlement files"| n4
+  n2 -->|"Delivers signed webhooks"| n5
+  n2 -->|"Starts payouts"| n6
+  n5 -->|"Calls the API"| n2
+  n7 -->|"Reviews payments and payouts"| n2
+  n8 -->|"Tunes the fraud rules"| n2
+  n9 -->|"Runs payout reports"| n2
+  n10 -->|"Starts settlement"| n2
+  n12 -->|"1. Enters card details"| n23
+  n23 -->|"2. Exchanges the card for a token"| n24
+  n23 -->|"3. Confirms the payment"| n26
+  n24 -->|"Wraps data keys"| n25
+  n26 -->|"4. Starts authorization"| n27
+  n26 -->|"Checks API keys#10;Saves payments"| n34
+  n26 -->|"Stores request keys"| n35
+  n27 -->|"Reads the card number"| n24
+  n27 -->|"5. Requests a fraud score"| n28
+  n27 -->|"6. Authorizes and captures"| n13
+  n27 -->|"7. Publishes payment events"| n29
+  n27 -->|"Authenticates the cardholder"| n15
+  n29 -->|"8. Delivers merchant events"| n30
+  n29 -->|"Delivers payment events"| n31
+  n30 -->|"9. Delivers signed webhooks"| n14
+  n31 -->|"Posts journal entries"| n32
+  n31 -->|"Streams journal entries"| n33
+  n16 -->|"Reviews payments and payouts"| n36
+  n36 -->|"Lists and refunds payments"| n26
+  n17 -->|"Tunes the fraud rules"| n28
+  n18 -->|"Runs payout reports"| n33
+  n19 -->|"Starts settlement"| n37
+  n37 -->|"Downloads settlement files"| n13
+  n37 -->|"Reconciles balances"| n31
+  n37 -->|"Archives settlement files"| n38
+  n37 -->|"Starts payouts"| n20
+  n21 -->|"Calls the API"| n26
+  n40 -->|"Exchanges the card for a token"| n44
+  n44 -->|"Encrypts card records"| n45
+  n45 -->|"Wraps data keys"| n41
+  n42 -->|"Reads the card number"| n44
+  n47 -->|"Tunes the fraud rules"| n50
+  n48 -->|"Requests a fraud score"| n51
+  n51 -->|"Applies block and review rules"| n50
+  n53 -->|"Reconciles balances"| n58
+  n54 -->|"Delivers payment events"| n59
+  n59 -->|"Posts journal entries"| n55
+  n59 -->|"Streams journal entries"| n56
+  n61 -->|"Starts authorization"| n68
+  n68 -->|"Requests a fraud score"| n62
+  n68 -->|"Requests cardholder authentication"| n69
+  n68 -->|"Sends authorization and capture"| n70
+  n68 -->|"Publishes payment events"| n66
+  n69 -->|"Authenticates the cardholder"| n63
+  n70 -->|"Reads the card number"| n64
+  n70 -->|"Authorizes and captures"| n65
+  n72 -->|"Calls the API"| n79
+  n79 -->|"Checks API keys"| n73
+  n74 -->|"Confirms the payment"| n80
+  n80 -->|"Saves payments"| n73
+  n80 -->|"Reserves the idempotency key"| n81
+  n80 -->|"Starts authorization"| n76
+  n81 -->|"Stores request keys"| n75
+  n77 -->|"Lists and refunds payments"| n80
+  n111 -->|"Delegates each state change"| n112
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n7,n8,n9,n12,n16,n17,n18,n47 person
+  classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
+  class n2 system
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n3,n4,n5,n6,n13,n14,n15,n20,n21,n63,n65,n72 external
+  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n10,n19 trigger
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n23,n24,n26,n27,n30,n31,n36,n37,n40,n42,n48,n53,n61,n64,n74,n76,n77 service
+  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
+  class n25,n41 security
+  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
+  class n28,n62 ml
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n29,n54,n66 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n32,n33,n34,n35,n55,n56,n73,n75 database
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n38 storage
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n44,n45,n50,n51,n58,n59,n68,n69,n70,n79,n80,n81 component
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n84,n87,n90,n93,n96,n99,n102,n105,n108,n111,n112,n115,n118 code
+  linkStyle 10,11,12,14,18,19,20,22,24 stroke:#1e3a8a,stroke-width:2.75px

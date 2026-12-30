@@ -1,68 +1,80 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title PayStream — Production deployment (Google Cloud)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title PayStream · Production deployment (Google Cloud)
 !include <C4/C4_Deployment>
-LAYOUT_LEFT_RIGHT()
-Deployment_Node(n0, "Google Cloud", "cloud") {
-  Deployment_Node(n1, "paystream-prod", "project") {
-    Node(n2, "Cloud Armor", "waf", "")
-    Node(n3, "Cloud CDN", "cdn", "")
-    Node(n4, "Cloud DNS", "dns", "")
-    Node(n5, "Global external load balancer", "load-balancer", "Cloud Load Balancing")
-    Container(n6, "Merchant Dashboard", "React single-page app, Cloud Cdn", "Payments, refunds, disputes and payouts for merchants")
-    Deployment_Node(n7, "payments-vpc", "vpc") {
-      Deployment_Node(n8, "app-subnet (europe-west1)", "subnet") {
-        Deployment_Node(n9, "orchestrator-cluster", "cluster") {
-          Container(n10, "Payment Orchestrator", "Java, Google Kubernetes Engine", "Drives each payment through authorization, capture and refund")
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "Daily settlement run", "Schedule")
+Person(n1, "Finance Operations", "")
+Person(n2, "Merchant", "")
+System_Ext(n3, "Merchant Webhook Endpoint", "")
+Person(n4, "Risk Analyst", "")
+Person(n5, "Shopper", "")
+Deployment_Node(n6, "Google Cloud", "cloud") {
+  Deployment_Node(n7, "paystream-prod", "project") {
+    Node(n8, "Cloud CDN", "cdn", "")
+    Node(n9, "Cloud Armor", "waf", "")
+    Node(n10, "Global external load balancer", "load-balancer", "Cloud Load Balancing")
+    Container(n11, "Merchant Dashboard", "React single-page app, Cloud Cdn", "")
+    Node(n12, "Cloud DNS", "dns", "")
+    Deployment_Node(n13, "payments-vpc", "vpc") {
+      Deployment_Node(n14, "app-subnet (europe-west1)", "subnet") {
+        Deployment_Node(n15, "orchestrator-cluster", "cluster") {
+          Container(n16, "Payment Orchestrator", "Java, GKE", "")
         }
       }
-      Deployment_Node(n11, "cde-subnet (europe-west1, cardholder data)", "subnet") {
-        Deployment_Node(n12, "vault-cluster", "cluster") {
-          Container(n13, "Card Vault", "Rust, Google Kubernetes Engine", "Tokenizes card numbers inside the cardholder data environment")
+      Deployment_Node(n17, "cde-subnet (europe-west1, cardholder data)", "subnet") {
+        Deployment_Node(n18, "vault-cluster", "cluster") {
+          Container(n19, "Card Vault", "Rust, GKE", "")
         }
       }
     }
-    Deployment_Node(n14, "europe-west1", "region") {
-      Container(n15, "Fraud Scoring", "Python ML model, Vertex AI", "Scores each payment for fraud risk before authorization")
-      ContainerDb(n16, "Idempotency Cache", "Redis, Memorystore", "Short-lived idempotency keys and responses")
-      Container(n17, "Ledger Service", "Kotlin, Cloud Run", "Double-entry ledger of balances, fees and payouts")
-      ContainerDb(n18, "Ledger Store", "Distributed SQL, Cloud Spanner", "Strongly consistent journal and balance records")
-      ContainerQueue(n19, "Payment Event Stream", "Event bus, Pubsub", "Ordered payment lifecycle events")
-      Container(n20, "Payments API", "Go, Cloud Run", "Public REST API for payment intents, captures and refunds")
-      ContainerDb(n21, "Payments Database", "PostgreSQL, Cloud SQL", "Payment intents, merchants and API keys")
-      ContainerDb(n22, "Reporting Warehouse", "Columnar warehouse, BigQuery", "Reconciliation and finance analytics")
-      ContainerDb(n23, "Settlement Archive", "Object storage, Cloud Storage", "Raw acquirer settlement files")
-      Container(n24, "Settlement Worker", "Python batch jobs", "Reconciles acquirer settlement files and initiates payouts")
-      ContainerDb(n25, "Vault Key Store", "Managed KMS, Key Management Service", "Key-encryption keys for the card vault")
-      Container(n26, "Webhook Dispatcher", "Node.js, Cloud Functions", "Signs and delivers payment events to merchants, with retries")
+    Deployment_Node(n20, "europe-west1", "region") {
+      Container(n21, "Settlement Worker", "Batch", "")
+      Container(n22, "Ledger Service", "Kotlin, Cloud Run", "")
+      ContainerDb(n23, "Ledger Store", "Distributed SQL, Cloud Spanner", "")
+      ContainerDb(n24, "Reporting Warehouse", "Columnar warehouse, BigQuery", "")
+      ContainerDb(n25, "Settlement Archive", "Cloud Storage", "")
+      Container(n26, "Vault Key Store", "KMS", "")
+      Container(n27, "Payments API", "Go, Cloud Run", "")
+      ContainerDb(n28, "Idempotency Cache", "Redis, Memorystore", "")
+      Container(n29, "Fraud Scoring", "Python ML model, Vertex AI", "")
+      ContainerQueue(n30, "Payment Event Stream", "Event bus, Pub/Sub", "")
+      Container(n31, "Webhook Dispatcher", "Node.js, Cloud Functions", "")
+      ContainerDb(n32, "Payments Database", "PostgreSQL, Cloud SQL", "")
     }
   }
 }
-Deployment_Node(n27, "Shopper browser", "device") {
-  Deployment_Node(n28, "Web browser", "execution-environment") {
-    Container(n29, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
+Deployment_Node(n33, "Shopper browser", "device") {
+  Deployment_Node(n34, "Web browser", "execution-environment") {
+    Container(n35, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
   }
 }
-Rel(n13, n25, "Wraps and unwraps data keys [KMS API]")
-Rel(n17, n22, "Streams journal entries [batch export]")
-Rel(n6, n3, "Lists payments and issues refunds through the API\n[HTTPS]")
-Rel(n19, n17, "Delivers captured, refunded and fee events [events]")
-Rel(n19, n26, "Delivers merchant-facing events [events]")
-Rel(n10, n13, "Detokenizes the card for the network request [mTLS]")
-Rel(n10, n15, "Requests a fraud score [gRPC]")
-Rel(n10, n19, "Publishes payment lifecycle events [events]")
-Rel(n20, n16, "Stores request keys and responses [Redis]")
-Rel(n20, n10, "Starts authorization [gRPC]")
-Rel(n20, n21, "Looks up API keys; Persists payment intents [SQL]")
-Rel(n29, n3, "Sends card data and payment confirmations [HTTPS]")
-Rel(n24, n17, "Reconciles merchant balances [gRPC]")
-Rel(n24, n23, "Archives settlement files [object API]")
-Rel(n2, n5, "Passes allowed requests [HTTPS]")
-Rel(n3, n2, "Forwards API traffic [HTTPS]")
-Rel(n3, n6, "Serves the dashboard app [HTTPS]")
-Rel(n4, n3, "Resolves pay.paystream.example [DNS]")
-Rel(n5, n13, "Forwards tokenization requests [HTTPS]")
-Rel(n5, n20, "Forwards API requests [HTTPS]")
-Rel(n17, n18, "Posts double-entry journal entries [SQL]")
+Rel(n0, n21, "Starts settlement")
+Rel(n21, n22, "Reconciles balances")
+Rel(n21, n25, "Archives settlement files")
+Rel(n22, n23, "Posts journal entries")
+Rel(n22, n24, "Streams journal entries")
+Rel(n1, n24, "Runs payout reports")
+Rel(n2, n8, "Opens the dashboard")
+Rel(n8, n9, "Forwards API traffic")
+Rel(n8, n11, "Serves the dashboard app")
+Rel(n9, n10, "Passes allowed requests")
+Rel(n10, n19, "Forwards tokenization requests")
+Rel(n10, n27, "Forwards API requests")
+Rel(n19, n26, "Wraps data keys")
+Rel(n27, n28, "Stores request keys")
+Rel(n27, n16, "Starts authorization")
+Rel(n27, n32, "Checks API keys\nSaves payments")
+Rel(n16, n19, "Reads the card number")
+Rel(n16, n29, "Requests a fraud score")
+Rel(n16, n30, "Publishes payment events")
+Rel(n30, n22, "Delivers payment events")
+Rel(n30, n31, "Delivers merchant events")
+Rel(n11, n8, "Calls the API")
+Rel(n3, n8, "Calls the API")
+Rel(n4, n29, "Tunes the fraud rules")
+Rel(n5, n35, "Enters card details")
+Rel(n35, n8, "Sends payments")
+Rel(n12, n8, "Resolves pay.paystream.example")
 SHOW_LEGEND()
 @enduml

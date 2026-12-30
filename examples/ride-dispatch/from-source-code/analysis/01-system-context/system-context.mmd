@@ -1,7 +1,8 @@
 ---
-title: "Ridepulse Repo — Context"
+title: "Ridepulse Repo · System context"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  n0["Ridepulse Repo#10;«software_system»#10;Source repository under static analysis"]
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0["Ridepulse Repo#10;Source repository under static analysis#10;Caller not confirmed"]
+  classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
+  class n0 system

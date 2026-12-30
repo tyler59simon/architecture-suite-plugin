@@ -1,100 +1,82 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title PayStream — Production deployment (AWS)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title PayStream · Production deployment (AWS)
 !include <C4/C4_Deployment>
-LAYOUT_LEFT_RIGHT()
-Deployment_Node(n0, "AWS Cloud", "cloud") {
-  Deployment_Node(n1, "PayStream production account", "account") {
-    Node(n2, "CloudFront", "cdn", "Amazon CloudFront")
-    Node(n3, "Route 53", "dns", "Amazon Route 53")
-    Container(n4, "Merchant Dashboard", "React single-page app, Amazon CloudFront", "Payments, refunds, disputes and payouts for merchants")
-    Deployment_Node(n5, "eu-west-1", "region") {
-      Node(n6, "Edge WAF", "waf", "AWS WAF")
-      Container(n7, "Fraud Scoring", "Python ML model, Amazon SageMaker", "Scores each payment for fraud risk before authorization")
-      ContainerDb(n8, "Ledger Store", "Distributed SQL, Amazon Aurora", "Strongly consistent journal and balance records")
-      ContainerQueue(n9, "Payment Event Stream", "Event bus, Amazon EventBridge", "Ordered payment lifecycle events")
-      ContainerDb(n10, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "Reconciliation and finance analytics")
-      ContainerDb(n11, "Settlement Archive", "Object storage, Amazon Simple Storage Service", "Raw acquirer settlement files")
-      Container(n12, "Settlement Worker", "Python batch jobs, AWS Batch", "Reconciles acquirer settlement files and initiates payouts")
-      ContainerDb(n13, "Vault Key Store", "Managed KMS, AWS Key Management Service", "Key-encryption keys for the card vault")
-      Container(n14, "Webhook Dispatcher", "Node.js, AWS Lambda", "Signs and delivers payment events to merchants, with retries")
-      Deployment_Node(n15, "payments-vpc", "vpc") {
-        Node(n16, "Public ALB", "load-balancer", "Elastic Load Balancing")
-        Deployment_Node(n17, "eu-west-1a", "availability-zone") {
-          Deployment_Node(n18, "app-subnet-a", "subnet") {
-            Container(n19, "Ledger Service", "Kotlin, Amazon Elastic Container Service", "Double-entry ledger of balances, fees and payouts")
-            Container(n20, "Payments API", "Go, Amazon Elastic Container Service", "Public REST API for payment intents, captures and refunds")
-            Deployment_Node(n21, "orchestrator-cluster-a", "cluster") {
-              Container(n22, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "Daily settlement run", "Schedule")
+Person(n1, "Finance Operations", "")
+Person(n2, "Merchant", "")
+System_Ext(n3, "Merchant Webhook Endpoint", "")
+Person(n4, "Risk Analyst", "")
+Person(n5, "Shopper", "")
+Deployment_Node(n6, "AWS Cloud", "cloud") {
+  Deployment_Node(n7, "PayStream production account", "account") {
+    Node(n8, "CloudFront", "cdn", "")
+    Container(n9, "Merchant Dashboard", "React single-page app, Amazon CloudFront", "")
+    Node(n10, "Route 53", "dns", "")
+    Deployment_Node(n11, "eu-west-1", "region") {
+      Container(n12, "Settlement Worker", "AWS Batch", "")
+      ContainerDb(n13, "Ledger Store", "Distributed SQL, Amazon Aurora", "")
+      ContainerDb(n14, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "")
+      ContainerDb(n15, "Settlement Archive", "Object storage, Amazon S3", "")
+      Node(n16, "Edge WAF", "waf", "")
+      Container(n17, "Vault Key Store", "AWS KMS", "")
+      Container(n18, "Fraud Scoring", "Python ML model, Amazon SageMaker", "")
+      ContainerQueue(n19, "Payment Event Stream", "Event bus, Amazon EventBridge", "")
+      Container(n20, "Webhook Dispatcher", "Node.js, AWS Lambda", "")
+      Deployment_Node(n21, "payments-vpc", "vpc") {
+        Node(n22, "Public ALB", "load-balancer", "Elastic Load Balancing")
+        Deployment_Node(n23, "eu-west-1a, eu-west-1b", "availability-zone") {
+          Deployment_Node(n24, "app-subnet-a, app-subnet-b", "subnet") {
+            Container(n25, "Ledger Service", "Kotlin, Amazon ECS", "")
+            Container(n26, "Payments API", "Go, Amazon ECS", "")
+            Deployment_Node(n27, "orchestrator-cluster-a, orchestrator-cluster-b", "cluster") {
+              Container(n28, "Payment Orchestrator", "Java, Amazon EKS", "")
             }
           }
-          Deployment_Node(n23, "cde-subnet-a (cardholder data)", "subnet") {
-            Container(n24, "Card Vault", "Rust, Amazon Elastic Container Service", "Tokenizes card numbers inside the cardholder data environment")
+          Deployment_Node(n29, "cde-subnet-a (cardholder data), cde-subnet-b (cardholder data)", "subnet") {
+            Container(n30, "Card Vault", "Rust, Amazon ECS", "")
           }
-          Deployment_Node(n25, "data-subnet-a", "subnet") {
-            ContainerDb(n26, "Idempotency Cache", "Redis, Amazon ElastiCache", "Short-lived idempotency keys and responses")
-            ContainerDb(n27, "Payments Database", "PostgreSQL, Amazon Aurora", "Payment intents, merchants and API keys")
-          }
-        }
-        Deployment_Node(n28, "eu-west-1b", "availability-zone") {
-          Deployment_Node(n29, "app-subnet-b", "subnet") {
-            Container(n30, "Ledger Service", "Kotlin, Amazon Elastic Container Service", "Double-entry ledger of balances, fees and payouts")
-            Container(n31, "Payments API", "Go, Amazon Elastic Container Service", "Public REST API for payment intents, captures and refunds")
-            Deployment_Node(n32, "orchestrator-cluster-b", "cluster") {
-              Container(n33, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
-            }
-          }
-          Deployment_Node(n34, "cde-subnet-b (cardholder data)", "subnet") {
-            Container(n35, "Card Vault", "Rust, Amazon Elastic Container Service", "Tokenizes card numbers inside the cardholder data environment")
-          }
-          Deployment_Node(n36, "data-subnet-b", "subnet") {
-            ContainerDb(n37, "Idempotency Cache", "Redis, Amazon ElastiCache", "Short-lived idempotency keys and responses")
-            ContainerDb(n38, "Payments Database", "PostgreSQL, Amazon Aurora", "Payment intents, merchants and API keys")
+          Deployment_Node(n31, "data-subnet-a, data-subnet-b", "subnet", "Managed replication to the failover replicas") {
+            ContainerDb(n32, "Idempotency Cache", "Redis, Amazon ElastiCache", "")
+            ContainerDb(n33, "Payments Database", "PostgreSQL, Amazon Aurora", "")
           }
         }
       }
     }
   }
 }
-Deployment_Node(n39, "Shopper browser", "device") {
-  Deployment_Node(n40, "Web browser", "execution-environment") {
-    Container(n41, "Checkout Web SDK", "TypeScript in the shopper's browser", "Hosted payment fields embedded in merchant checkout pages")
+Deployment_Node(n34, "Shopper browser", "device") {
+  Deployment_Node(n35, "Web browser", "execution-environment") {
+    Container(n36, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
   }
 }
-Rel(n25, n36, "Managed replication to the failover replicas [Aurora cluster\nstorage, ElastiCache replication]")
-Rel(n30, n8, "Posts double-entry journal entries [SQL]")
-Rel(n30, n10, "Streams journal entries [batch export]")
-Rel(n4, n2, "Lists payments and issues refunds through the API\n[HTTPS]")
-Rel(n9, n19, "Delivers captured, refunded and fee events [events]")
-Rel(n9, n30, "Delivers captured, refunded and fee events [events]")
-Rel(n9, n14, "Delivers merchant-facing events [events]")
-Rel(n22, n24, "Detokenizes the card for the network request [mTLS]")
-Rel(n22, n7, "Requests a fraud score [gRPC]")
-Rel(n22, n9, "Publishes payment lifecycle events [events]")
-Rel(n33, n35, "Detokenizes the card for the network request [mTLS]")
-Rel(n24, n13, "Wraps and unwraps data keys [KMS API]")
-Rel(n33, n7, "Requests a fraud score [gRPC]")
-Rel(n33, n9, "Publishes payment lifecycle events [events]")
-Rel(n20, n26, "Stores request keys and responses [Redis]")
-Rel(n20, n22, "Starts authorization [gRPC]")
-Rel(n20, n27, "Looks up API keys; Persists payment intents [SQL]")
-Rel(n31, n26, "Stores request keys and responses [Redis]")
-Rel(n31, n33, "Starts authorization [gRPC]")
-Rel(n31, n27, "Looks up API keys; Persists payment intents [SQL]")
-Rel(n16, n24, "Forwards tokenization requests [HTTPS]")
-Rel(n16, n35, "Forwards tokenization requests [HTTPS]")
-Rel(n35, n13, "Wraps and unwraps data keys [KMS API]")
-Rel(n16, n20, "Forwards API requests [HTTPS]")
-Rel(n16, n31, "Forwards API requests [HTTPS]")
-Rel(n3, n2, "Resolves pay.paystream.example [DNS]")
-Rel(n12, n19, "Reconciles merchant balances [gRPC]")
-Rel(n12, n30, "Reconciles merchant balances [gRPC]")
-Rel(n12, n11, "Archives settlement files [object API]")
-Rel(n41, n2, "Sends card data and payment confirmations [HTTPS]")
-Rel(n2, n6, "Forwards API traffic [HTTPS]")
-Rel(n2, n4, "Serves the dashboard app [HTTPS]")
-Rel(n6, n16, "Passes allowed requests [HTTPS]")
-Rel(n19, n8, "Posts double-entry journal entries [SQL]")
-Rel(n19, n10, "Streams journal entries [batch export]")
+Rel(n0, n12, "Starts settlement")
+Rel(n12, n25, "Reconciles balances")
+Rel(n12, n15, "Archives settlement files")
+Rel(n25, n13, "Posts journal entries")
+Rel(n25, n14, "Streams journal entries")
+Rel(n1, n14, "Runs payout reports")
+Rel(n2, n8, "Opens the dashboard")
+Rel(n8, n9, "Serves the dashboard app")
+Rel(n8, n16, "Forwards API traffic")
+Rel(n9, n8, "Calls the API")
+Rel(n16, n22, "Passes allowed requests")
+Rel(n22, n30, "Forwards tokenization requests")
+Rel(n22, n26, "Forwards API requests")
+Rel(n30, n17, "Wraps data keys")
+Rel(n26, n32, "Stores request keys")
+Rel(n26, n28, "Starts authorization")
+Rel(n26, n33, "Checks API keys\nSaves payments")
+Rel(n28, n30, "Reads the card number")
+Rel(n28, n18, "Requests a fraud score")
+Rel(n28, n19, "Publishes payment events")
+Rel(n19, n25, "Delivers payment events")
+Rel(n19, n20, "Delivers merchant events")
+Rel(n3, n8, "Calls the API")
+Rel(n4, n18, "Tunes the fraud rules")
+Rel(n5, n36, "Enters card details")
+Rel(n36, n8, "Sends payments")
+Rel(n10, n8, "Resolves pay.paystream.example")
 SHOW_LEGEND()
 @enduml

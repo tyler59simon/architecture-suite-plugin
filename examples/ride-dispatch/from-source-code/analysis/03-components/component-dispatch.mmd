@@ -1,0 +1,13 @@
+---
+title: "dispatch · Components · Draft: nothing in this diagram is confirmed yet"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  subgraph n0["dispatch"]
+    n1["matching.py"]
+    n2["pricing.py"]
+    n3["__init__.py"]
+  end
+  n1 -->|"Imports source module"| n2
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n1,n2,n3 component

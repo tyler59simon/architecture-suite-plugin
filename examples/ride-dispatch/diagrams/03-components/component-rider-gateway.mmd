@@ -1,22 +1,30 @@
 ---
-title: "Rider Gateway — Component"
+title: "Rider Gateway · Components"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0["Rider#10;«person»#10;Requests and takes trips"]
-  n1["Driver#10;«person»#10;Accepts offers and drives trips"]
-  n2["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-  n3(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-  style n3 fill:#fff3e6,stroke:#e65100
-  n4[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-  style n4 fill:#eaf6ec,stroke:#2e7d32
+  n0(["Rider"])
+  n1(["Event Bus#10;Pub/Sub"])
+  n2["Payment Gateway"]
+  n3(["Driver"])
+  n4[("Trip Store#10;Cloud Spanner")]
   subgraph n5["Rider Gateway"]
-    n6["Auth Middleware#10;«component»#10;Authenticates callers and enforces#10;quotas"]
-    n7["Trip Controller#10;«component»#10;Accepts trip requests and publishes#10;events"]
+    n6["Trip Controller"]
+    n7["Auth Middleware"]
   end
-  n0 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n7
-  n1 -->|"Accepts offers and reports trip status #91;gRPC#93;"| n7
-  n6 -->|"Verifies rider accounts #91;Spanner API#93;"| n4
-  n7 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n3
-  n7 -->|"Charges completed trips #91;HTTPS#93;"| n2
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0 -->|"1. Requests a trip"| n6
+  n6 -->|"2. Publishes trip requests"| n1
+  n6 -->|"Charges completed trips"| n2
+  n3 -->|"Accepts trip offers"| n6
+  n7 -->|"Verifies rider accounts"| n4
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0,n3 person
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n1 messaging
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n2 external
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n4 database
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n6,n7 component
+  linkStyle 0,1 stroke:#1e3a8a,stroke-width:2.75px

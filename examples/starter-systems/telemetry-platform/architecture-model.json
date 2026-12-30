@@ -1,15 +1,15 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "3.1",
   "system": {
     "name": "Telemetry Platform",
-    "description": "Ingestion and processing",
+    "description": "Takes paid telemetry jobs and processes them in the background",
     "classification": "Synthetic, non-production example",
     "scope": "Illustrative owned applications"
   },
   "elements": [
     {
       "name": "Telemetry Platform",
-      "description": "Ingestion and processing",
+      "description": "Takes paid telemetry jobs and processes them in the background",
       "id": "telemetry-platform",
       "type": "software_system",
       "evidence_ids": []
@@ -185,7 +185,7 @@
       "id": "system-context-r1",
       "source_id": "customer",
       "destination_id": "telemetry-platform",
-      "description": "Submits request",
+      "description": "1. Submits request",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -198,7 +198,7 @@
       "id": "system-context-r2",
       "source_id": "telemetry-platform",
       "destination_id": "payment-provider",
-      "description": "Authorizes payment",
+      "description": "2. Authorizes payment",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -211,7 +211,7 @@
       "id": "containers-r1",
       "source_id": "customer",
       "destination_id": "api",
-      "description": "Submits request",
+      "description": "1. Submits request",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -224,7 +224,7 @@
       "id": "containers-r2",
       "source_id": "api",
       "destination_id": "payment-provider",
-      "description": "Authorizes payment",
+      "description": "2. Authorizes payment",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -237,7 +237,7 @@
       "id": "containers-r3",
       "source_id": "api",
       "destination_id": "order-queue",
-      "description": "Queues accepted work",
+      "description": "3. Queues accepted work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -250,7 +250,7 @@
       "id": "containers-r4",
       "source_id": "order-queue",
       "destination_id": "worker",
-      "description": "Delivers work",
+      "description": "4. Delivers work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -263,7 +263,7 @@
       "id": "containers-r5",
       "source_id": "worker",
       "destination_id": "order-store",
-      "description": "Stores result",
+      "description": "5. Stores result",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -276,7 +276,7 @@
       "id": "component-api-r1",
       "source_id": "customer",
       "destination_id": "request-controller",
-      "description": "Submits request",
+      "description": "1. Submits request",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -302,7 +302,7 @@
       "id": "component-api-r3",
       "source_id": "payment-adapter",
       "destination_id": "payment-provider",
-      "description": "Authorizes payment",
+      "description": "2. Authorizes payment",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -315,7 +315,7 @@
       "id": "component-api-r4",
       "source_id": "request-controller",
       "destination_id": "order-queue",
-      "description": "Queues accepted work",
+      "description": "3. Queues accepted work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -328,7 +328,7 @@
       "id": "component-worker-r1",
       "source_id": "order-queue",
       "destination_id": "fulfillment",
-      "description": "Delivers work",
+      "description": "4. Delivers work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -341,7 +341,7 @@
       "id": "component-worker-r2",
       "source_id": "fulfillment",
       "destination_id": "order-store",
-      "description": "Stores result",
+      "description": "5. Stores result",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -354,7 +354,7 @@
       "id": "code-request-controller-r1",
       "source_id": "customer",
       "destination_id": "requesthandler",
-      "description": "Submits request",
+      "description": "1. Submits request",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -393,7 +393,7 @@
       "id": "code-request-controller-r4",
       "source_id": "requesthandler",
       "destination_id": "order-queue",
-      "description": "Queues accepted work",
+      "description": "3. Queues accepted work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -419,7 +419,7 @@
       "id": "code-payment-adapter-r2",
       "source_id": "paymentclient",
       "destination_id": "payment-provider",
-      "description": "Authorizes payment",
+      "description": "2. Authorizes payment",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -432,7 +432,7 @@
       "id": "code-fulfillment-r1",
       "source_id": "order-queue",
       "destination_id": "fulfillmentjob",
-      "description": "Delivers work",
+      "description": "4. Delivers work",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -445,7 +445,7 @@
       "id": "code-fulfillment-r2",
       "source_id": "fulfillmentjob",
       "destination_id": "order-store",
-      "description": "Stores result",
+      "description": "5. Stores result",
       "evidence_ids": [
         "evidence-1"
       ],
@@ -468,7 +468,7 @@
         "system-context-r1",
         "system-context-r2"
       ],
-      "title": "Telemetry Platform \u2014 Context",
+      "title": "Telemetry Platform \u00b7 System context",
       "direction": "auto"
     },
     {
@@ -491,7 +491,7 @@
         "containers-r4",
         "containers-r5"
       ],
-      "title": "Telemetry Platform \u2014 Container",
+      "title": "Telemetry Platform \u00b7 Containers",
       "direction": "auto"
     },
     {
@@ -512,7 +512,7 @@
         "component-api-r3",
         "component-api-r4"
       ],
-      "title": "API \u2014 Component",
+      "title": "API \u00b7 Components",
       "direction": "auto"
     },
     {
@@ -529,7 +529,7 @@
         "component-worker-r1",
         "component-worker-r2"
       ],
-      "title": "Worker \u2014 Component",
+      "title": "Worker \u00b7 Components",
       "direction": "auto"
     },
     {
@@ -550,7 +550,7 @@
         "code-request-controller-r3",
         "code-request-controller-r4"
       ],
-      "title": "Request Controller \u2014 Code",
+      "title": "Request Controller \u00b7 Code",
       "direction": "auto"
     },
     {
@@ -567,7 +567,7 @@
         "code-payment-adapter-r1",
         "code-payment-adapter-r2"
       ],
-      "title": "Payment Adapter \u2014 Code",
+      "title": "Payment Adapter \u00b7 Code",
       "direction": "auto"
     },
     {
@@ -584,7 +584,7 @@
         "code-fulfillment-r1",
         "code-fulfillment-r2"
       ],
-      "title": "Fulfillment \u2014 Code",
+      "title": "Fulfillment \u00b7 Code",
       "direction": "auto"
     }
   ],
@@ -679,27 +679,36 @@
       {
         "id": "default-d1",
         "environment": "default",
-        "source_id": "default-api-1",
-        "destination_id": "default-order-queue-1",
-        "description": "Queues accepted work",
-        "technology": "SQS",
-        "linked_relationship_id": "containers-r3"
+        "source_id": "customer",
+        "destination_id": "default-api-1",
+        "description": "1. Submits request",
+        "technology": "HTTPS",
+        "linked_relationship_id": "containers-r1"
       },
       {
         "id": "default-d2",
         "environment": "default",
-        "source_id": "default-order-queue-1",
-        "destination_id": "default-worker-1",
-        "description": "Delivers work",
-        "technology": "event",
-        "linked_relationship_id": "containers-r4"
+        "source_id": "default-api-1",
+        "destination_id": "default-order-queue-1",
+        "description": "3. Queues accepted work",
+        "technology": "SQS",
+        "linked_relationship_id": "containers-r3"
       },
       {
         "id": "default-d3",
         "environment": "default",
+        "source_id": "default-order-queue-1",
+        "destination_id": "default-worker-1",
+        "description": "4. Delivers work",
+        "technology": "event",
+        "linked_relationship_id": "containers-r4"
+      },
+      {
+        "id": "default-d4",
+        "environment": "default",
         "source_id": "default-worker-1",
         "destination_id": "default-order-store-1",
-        "description": "Stores result",
+        "description": "5. Stores result",
         "technology": "DynamoDB",
         "linked_relationship_id": "containers-r5"
       }

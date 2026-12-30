@@ -14,8 +14,25 @@ Imported declarations; ownership requires review
 ## Gaps
 
 - AWS account: the input does not name it; rename the `AWS account` node
+- Caller not confirmed: orders (Amazon RDS)
 - input-0-aws-autoscaling-group-web: 2 instances across 2 subnets; the count per subnet is not stated
 - input-0-aws-db-subnet-group-orders refers to input-0-aws-subnet-app-a, input-0-aws-subnet-app-b, now in the deployment; place or link it by hand
+
+## Elements
+
+| Name | Type | Technology | Cloud service | Description | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Imported Infrastructure | software system |  |  | Reviewable infrastructure candidates |  |  |
+| web (Amazon EC2 Auto Scaling) | container |  | Amazon EC2 Auto Scaling | aws_autoscaling_group | inferred | evidence-1 |
+| orders (Amazon RDS) | container |  | Amazon RDS | aws_db_instance | inferred | evidence-1 |
+| orders (db subnet group) | container | aws_db_subnet_group |  | aws_db_subnet_group | inferred | evidence-1 |
+| worker | container |  | Amazon Elastic Container Service | aws_ecs_service | inferred | evidence-1 |
+
+## Flows
+
+| From | To | Description | Technology | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| orders (Amazon RDS) | orders (db subnet group) | Refers to |  | inferred | evidence-1 |
 
 ## Claim status
 
@@ -39,8 +56,9 @@ Imported declarations; ownership requires review
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.59,
-      "score": 1.5903614457831325,
+      "aspect_ratio": 2.185,
+      "name_px_on_screen": 16,
+      "score": 2.185430463576159,
       "advisories": []
     },
     "02-containers/containers": {
@@ -49,9 +67,10 @@ Imported declarations; ownership requires review
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
-      "label_reach_max": 98,
-      "aspect_ratio": 1.202,
-      "score": 1.2023346303501945,
+      "label_reach_max": 55,
+      "aspect_ratio": 1.403,
+      "name_px_on_screen": 16,
+      "score": 1.4027303754266212,
       "advisories": []
     },
     "05-overview/overview-progressive": {
@@ -60,9 +79,10 @@ Imported declarations; ownership requires review
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
-      "label_reach_max": 98,
-      "aspect_ratio": 1.202,
-      "score": 1.2023346303501945,
+      "label_reach_max": 55,
+      "aspect_ratio": 1.403,
+      "name_px_on_screen": 16,
+      "score": 1.4027303754266212,
       "advisories": []
     },
     "06-deployment/deployment": {
@@ -71,9 +91,10 @@ Imported declarations; ownership requires review
       "crossings": 0,
       "bends": 2,
       "detour_excess_max": 0,
-      "label_reach_max": 168,
-      "aspect_ratio": 1.446,
-      "score": 7.446412754650133,
+      "label_reach_max": 164,
+      "aspect_ratio": 1.223,
+      "name_px_on_screen": 16,
+      "score": 7.2227151730257315,
       "advisories": []
     }
   }

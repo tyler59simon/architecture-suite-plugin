@@ -1,9 +1,10 @@
 ---
-title: "Merchant Authenticator — Code"
+title: "Merchant Authenticator · Code"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
-flowchart TB
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart LR
   subgraph n0["Merchant Authenticator"]
-    n1["ApiKeyAuthenticator#10;«class»#10;Illustrative implementation#10;+authenticate(apiKey): Merchant#10;+requireScope(merchant, scope)"]
+    n1["ApiKeyAuthenticator#10;+authenticate(apiKey): Merchant#10;+requireScope(merchant, scope)"]
   end
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n1 code

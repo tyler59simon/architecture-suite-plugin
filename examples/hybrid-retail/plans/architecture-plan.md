@@ -25,34 +25,41 @@ containers:
   description: 'Till software: scans items, takes payment and prints receipts'
   technology: Kotlin on Android
   evidence: fictional brief
+  group: Store checkout
 - name: Store Hub
   description: 'Store server: prices, stock and a queue of sales to send when the
     link is down'
   technology: Go service
   evidence: fictional brief
+  group: Store checkout
 - name: Store Database
   description: The store's copy of prices and its unsent sales
   technology: PostgreSQL
   evidence: fictional brief
+  group: Store checkout
 - name: Sales API
   description: Receives sales from every store and serves price updates
   technology: Java
   evidence: fictional brief
+  group: Sales
   aws_service: Amazon ECS
 - name: Catalog Service
   description: Prices, promotions and product data
   technology: Python
   evidence: fictional brief
+  group: Pricing
   aws_service: AWS Lambda
 - name: Sales Database
   description: Sales from every store
   technology: PostgreSQL
   evidence: fictional brief
+  group: Sales
   aws_service: Amazon Aurora
 - name: Back Office Web
   description: Head-office web app for prices and promotions
   technology: React single-page app
   evidence: fictional brief
+  group: Pricing
   aws_service: Amazon CloudFront
 flows:
 - from: Cashier
@@ -60,16 +67,19 @@ flows:
   description: Rings up purchases
   technology: Touch screen
   evidence: fictional brief
+  order: 1
 - from: POS App
   to: Store Hub
   description: Looks up prices and records sales
   technology: HTTPS
   evidence: fictional brief
+  order: 2
 - from: POS App
   to: Card Acquirer
   description: Authorizes card payments
   technology: ISO 8583 over TLS
   evidence: fictional brief
+  order: 3
 - from: Store Hub
   to: Store Database
   description: Reads prices and queues sales
@@ -77,14 +87,16 @@ flows:
   evidence: fictional brief
 - from: Store Hub
   to: Sales API
-  description: Sends sales and fetches price updates
+  description: Sends sales, fetches prices
   technology: HTTPS
   evidence: fictional brief
+  order: 4
 - from: Sales API
   to: Sales Database
   description: Stores sales
   technology: SQL
   evidence: fictional brief
+  order: 5
 - from: Sales API
   to: Catalog Service
   description: Reads current prices
@@ -172,7 +184,7 @@ deployment:
   links:
   - from: Store Hub
     to: Store router
-    description: Sends sales and fetches price updates
+    description: Sends sales, fetches prices
     technology: HTTPS
   - from: Store router
     to: AWS VPN gateway

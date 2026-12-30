@@ -1,19 +1,19 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Ledger Service — Component
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Ledger Service · Components
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
-Container(n0, "Settlement Worker", "Python batch jobs, Batch Accounts", "Reconciles acquirer settlement files and initiates payouts")
-ContainerDb(n1, "Ledger Store", "Distributed SQL, SQL Database", "Strongly consistent journal and balance records")
-ContainerQueue(n2, "Payment Event Stream", "Event bus, Azure Service Bus", "Ordered payment lifecycle events")
-ContainerDb(n3, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "Reconciliation and finance analytics")
+Container(n0, "Settlement Worker", "Python batch jobs, Batch Accounts", "")
+ContainerQueue(n1, "Payment Event Stream", "Azure Service Bus", "")
+ContainerDb(n2, "Ledger Store", "Distributed SQL, SQL Database", "")
+ContainerDb(n3, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "")
 Container_Boundary(n4, "Ledger Service") {
-  Component(n5, "Journal Writer", "Kotlin", "Posts balanced journal entries for money movements")
-  Component(n6, "Balance Calculator", "Kotlin", "Computes available and pending merchant balances")
+  Component(n5, "Balance Calculator", "Kotlin", "")
+  Component(n6, "Journal Writer", "Kotlin", "")
 }
-Rel(n2, n5, "Delivers captured, refunded and fee events [events]")
-Rel(n5, n1, "Posts double-entry journal entries [SQL]")
-Rel(n5, n3, "Streams journal entries [batch export]")
-Rel(n0, n6, "Reconciles merchant balances [gRPC]")
+Rel(n0, n5, "Reconciles balances")
+Rel(n1, n6, "Delivers payment events")
+Rel(n6, n2, "Posts journal entries")
+Rel(n6, n3, "Streams journal entries")
 SHOW_LEGEND()
 @enduml

@@ -1,6 +1,8 @@
 # RidePulse: ride dispatch on Google Cloud (fictional)
 
-A real-time ride dispatch and fleet telemetry platform on Google Cloud.
+A real-time ride dispatch and fleet telemetry platform on Google Cloud. Eight numbered steps show
+the main path, from the trip request to the alert, and four capabilities group the containers in
+the executive overview.
 
 | What | Where |
 | --- | --- |

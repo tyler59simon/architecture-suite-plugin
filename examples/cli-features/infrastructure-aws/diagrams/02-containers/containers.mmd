@@ -1,16 +1,16 @@
 ---
-title: "Imported Infrastructure — Container"
+title: "Imported Infrastructure · Containers · Draft: nothing in this diagram is confirmed yet"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
   subgraph n0["Imported Infrastructure"]
-    n1["input-0-aws-autoscaling-group-web#10;«container» «inferred»#10;aws_autoscaling_group#10;aws_autoscaling_group"]
-    n2["input-0-aws-ecs-service-worker#10;«container» «inferred»#10;aws_ecs_service#10;aws_ecs_service"]
-    n3["input-0-aws-db-subnet-group-orders#10;«container» «inferred»#10;aws_db_subnet_group#10;aws_db_subnet_group"]
-    n4["input-0-aws-db-instance-orders#10;«container» «inferred»#10;aws_db_instance#10;aws_db_instance"]
+    n1[("orders (Amazon RDS)#10;Caller not confirmed")]
+    n2["orders (db subnet group)#10;aws_db_subnet_group"]
+    n3["web (Amazon EC2 Auto Scaling)"]
+    n4["worker#10;Amazon ECS"]
   end
-  n4 -->|"explicit-reference «inferred»"| n3
-  classDef claim stroke-dasharray:3 3
-  class n1,n2,n3,n4 claim
-  linkStyle 0 stroke-dasharray:3 3
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  n1 -->|"Refers to"| n2
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n1 database
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n2,n3,n4 service

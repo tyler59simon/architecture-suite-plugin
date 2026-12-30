@@ -1,15 +1,18 @@
 ---
-title: "Worker — Component"
+title: "Worker · Components"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-  style n0 fill:#fff3e6,stroke:#e65100
-  n1[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
-  style n1 fill:#eaf6ec,stroke:#2e7d32
+  n0(["Order Queue#10;Amazon SQS"])
+  n1[("Order Store#10;Amazon DynamoDB")]
   subgraph n2["Worker"]
-    n3["Fulfillment#10;«component»#10;Dispatches fulfillment work"]
+    n3["Fulfillment"]
   end
-  n0 -->|"Delivers work #91;event#93;"| n3
-  n3 -->|"Stores result #91;DynamoDB#93;"| n1
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0 -->|"Delivers work"| n3
+  n3 -->|"Stores result"| n1
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n0 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n1 database
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n3 component

@@ -40,6 +40,38 @@ Repository boundary; runtime ownership unconfirmed
 - dispatch/dispatch/pricing.py:2: SDK usage of GCP-Cloud-Spanner; deployment and call semantics unconfirmed.
 - ingest/handler.js:2: SDK usage of GCP-Legacy-bigtable; deployment and call semantics unconfirmed.
 
+## Elements
+
+| Name | Type | Technology | Cloud service | Description | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| archive | container |  | Cloud Storage | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-12 |
+| dispatch | container | Python |  | Candidate Python application from dispatch/pyproject.toml | inferred | evidence-1 |
+| dispatch (Cloud Run) | container |  | Cloud Run | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-13 |
+| events | container |  | Pubsub | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-15 |
+| FarePricer | code |  |  | Declared class FarePricer | observed | evidence-6 |
+| gateway | container |  | Google Kubernetes Engine | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-19 |
+| handler.js | component | Node |  | Source module ingest/handler.js; responsibility requires review | inferred | evidence-8 |
+| ingest | container | Node |  | Candidate Node application from ingest/package.json | inferred | evidence-7 |
+| ingest (Cloud Run) | container |  | Cloud Run | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-14 |
+| __init__.py | component | Python |  | Source module dispatch/dispatch/__init__.py; responsibility requires review | inferred | evidence-2 |
+| lake | container |  | BigQuery | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-17 |
+| locations | container |  | Memorystore | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-20 |
+| main | code |  |  | Declared function main | observed | evidence-11 |
+| main.go | component | Go |  | Source module notifier/main.go; responsibility requires review | inferred | evidence-10 |
+| matching.py | component | Python |  | Source module dispatch/dispatch/matching.py; responsibility requires review | inferred | evidence-3 |
+| MatchingEngine | code |  |  | Declared class MatchingEngine | observed | evidence-4 |
+| notifier | container | Go |  | Candidate Go application from notifier/go.mod | inferred | evidence-9 |
+| pricing.py | component | Python |  | Source module dispatch/dispatch/pricing.py; responsibility requires review | inferred | evidence-5 |
+| Ridepulse Repo | software system |  |  | Source repository under static analysis |  |  |
+| telemetry | container |  | Bigtable | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-18 |
+| trips | container |  | Cloud Spanner | Infrastructure resource declaration; runtime ownership requires review | inferred | evidence-16 |
+
+## Flows
+
+| From | To | Description | Technology | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| matching.py | pricing.py | Imports source module | static dependency | inferred | evidence-21 |
+
 ## Claim status
 
 - observed: 3 elements, 0 relationships (counted per view; a flow can appear at several levels)
@@ -59,8 +91,9 @@ Repository boundary; runtime ownership unconfirmed
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.59,
-      "score": 1.5903614457831325,
+      "aspect_ratio": 2.185,
+      "name_px_on_screen": 16,
+      "score": 2.185430463576159,
       "advisories": []
     },
     "02-containers/containers": {
@@ -70,74 +103,81 @@ Repository boundary; runtime ownership unconfirmed
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 4.455,
-      "score": 4.454545454545454,
+      "aspect_ratio": 1.031,
+      "name_px_on_screen": 16,
+      "score": 1.03125,
       "advisories": []
     },
-    "03-components/component-ridepulse-repo-go-notifier": {
+    "03-components/component-dispatch": {
+      "findings": [],
+      "warnings": [],
+      "crossings": 0,
+      "bends": 0,
+      "detour_excess_max": 0,
+      "label_reach_max": 33,
+      "aspect_ratio": 1.387,
+      "name_px_on_screen": 16,
+      "score": 1.3865546218487395,
+      "advisories": []
+    },
+    "03-components/component-ingest": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.026,
-      "score": 1.0257575757575759,
+      "aspect_ratio": 1.864,
+      "name_px_on_screen": 16,
+      "score": 1.8644067796610169,
       "advisories": []
     },
-    "03-components/component-ridepulse-repo-node-ingest": {
+    "03-components/component-notifier": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.026,
-      "score": 1.0257575757575759,
+      "aspect_ratio": 1.864,
+      "name_px_on_screen": 16,
+      "score": 1.8644067796610169,
       "advisories": []
     },
-    "03-components/component-ridepulse-repo-python-dispatch": {
-      "findings": [],
-      "warnings": [],
-      "crossings": 0,
-      "bends": 0,
-      "detour_excess_max": 0,
-      "label_reach_max": 34,
-      "aspect_ratio": 1.034,
-      "score": 1.0341207349081365,
-      "advisories": []
-    },
-    "04-code/code-ridepulse-repo-go-notifier-notifier-main-go": {
+    "04-code/code-main-go": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.026,
-      "score": 1.0257575757575759,
+      "aspect_ratio": 1.579,
+      "name_px_on_screen": 16,
+      "score": 1.5789473684210527,
       "advisories": []
     },
-    "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py": {
+    "04-code/code-matching-py": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.026,
-      "score": 1.0257575757575759,
+      "aspect_ratio": 1.65,
+      "name_px_on_screen": 16,
+      "score": 1.65,
       "advisories": []
     },
-    "04-code/code-ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py": {
+    "04-code/code-pricing-py": {
       "findings": [],
       "warnings": [],
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.026,
-      "score": 1.0257575757575759,
+      "aspect_ratio": 1.65,
+      "name_px_on_screen": 16,
+      "score": 1.65,
       "advisories": []
     },
     "05-overview/overview-progressive": {
@@ -146,9 +186,10 @@ Repository boundary; runtime ownership unconfirmed
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
-      "label_reach_max": 162,
-      "aspect_ratio": 3.124,
-      "score": 3.123775601068566,
+      "label_reach_max": 98,
+      "aspect_ratio": 1.197,
+      "name_px_on_screen": 16,
+      "score": 1.196911196911197,
       "advisories": []
     }
   }

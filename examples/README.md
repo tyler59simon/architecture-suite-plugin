@@ -18,6 +18,9 @@ Each file is stored once. Where a variant (the Google Cloud and Azure payments p
 ride-dispatch views, the second and third starter systems) would repeat a byte-identical file, it
 keeps only the files that differ; the README of that example says where the rest is.
 
+Numbered arrows are the main path of a system. A plan sets them with `order`, and `group` names the
+capabilities in the executive overview.
+
 None of this ships in the plugin. All systems and facts are invented.
 
 ## Systems

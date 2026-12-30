@@ -46,11 +46,12 @@
         "findings": [],
         "warnings": [],
         "crossings": 0,
-        "bends": 4,
+        "bends": 2,
         "detour_excess_max": 0,
-        "label_reach_max": 109,
-        "aspect_ratio": 1.116,
-        "score": 13.115822130299897,
+        "label_reach_max": 78,
+        "aspect_ratio": 1.039,
+        "name_px_on_screen": 16,
+        "score": 7.038795986622073,
         "advisories": []
       }
     }

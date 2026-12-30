@@ -128,10 +128,17 @@ def test_empty_cycles_disconnected_long_labels_and_groups(model):
     for e in model["elements"]:
         if e["id"] in {"order-queue", "order-store"}:
             e["group"] = "Data"
+    drop_steps(model)  # a numbered path has no group frames
     view = next(v for v in model["views"] if v["type"] == "container")
     scene = build_view_scene_elk(model, view)
     assert any(b.element.get("type") == "group" for b in scene.boxes if b.element)
     assert not scene_collisions(scene)
+
+
+def drop_steps(model):
+    for r in model["relationships"]:
+        for item in (r, *r.get("flows", [])):
+            item["description"] = item["description"].split(". ", 1)[-1]
 
 
 @pytest.mark.browser
@@ -143,6 +150,7 @@ def test_group_frame_ids_stay_out_of_the_element_id_namespace(model):
     for e in model["elements"]:
         if e["id"] in {"order-queue", "order-store"}:
             e["group"] = "Data"
+    drop_steps(model)  # a numbered path has no group frames
     view = next(v for v in model["views"] if v["type"] == "container")
     view["element_ids"].append("group-1")
     scene = build_view_scene_elk(model, view)
@@ -678,7 +686,7 @@ def test_overview_shows_each_flow_once_across_coarse_and_fine_arrows(plan):
         descriptions = [
             d for r in relationships for d in r["description"].split("; ")
         ]
-        assert descriptions.count("Submits request") == 1
+        assert descriptions.count("1. Submits request") == 1
         assert descriptions.count("Opens portal") == 1
         scene = build_overview_scene(model, style)
         labels = [
@@ -772,11 +780,13 @@ def test_feedback_routing_is_taken_when_it_removes_a_crossing():
 
 
 def _pick(baseline, *trials):
-    """preferred_scene over stub layouts: (collisions, findings, warnings, crossings, score)."""
+    """preferred_scene over stub layouts: (collisions, findings, warnings, crossings, score),
+    and how far names are below the readable size when that is not 0."""
     from architecture_suite.scene import preferred_scene
 
     def measure(layout):
-        return dict(zip(("collisions", "findings", "warnings", "crossings", "score"), layout))
+        keys = ("collisions", "findings", "warnings", "crossings", "score", "too_small")
+        return dict(zip(keys, (*layout, 0)))
 
     return preferred_scene(baseline, list(trials), measure)
 
@@ -784,6 +794,11 @@ def _pick(baseline, *trials):
 def test_a_trial_never_adds_crossings_to_the_baseline():
     # MS13-A1: a label retry with fewer warnings but more crossings than the old winner.
     assert _pick((0, 0, 1, 1, 220), (0, 0, 0, 2, 215)) == (0, 0, 1, 1, 220)
+
+
+def test_a_trial_never_makes_names_unreadable():
+    # A 5,400 px wide page without a detour is worse than one that fits the screen with one.
+    assert _pick((0, 0, 1, 7, 800), (0, 0, 0, 7, 1400, 4)) == (0, 0, 1, 7, 800)
 
 
 def test_a_trial_never_trades_a_finding_for_a_collision():

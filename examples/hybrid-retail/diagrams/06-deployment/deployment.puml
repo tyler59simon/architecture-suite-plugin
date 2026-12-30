@@ -1,44 +1,48 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Fernway Markets — deployment (AWS, on-premises)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Fernway Markets · Deployment (AWS, on-premises)
 !include <C4/C4_Deployment>
 LAYOUT_TOP_DOWN()
-Deployment_Node(n0, "AWS Cloud", "cloud") {
-  Deployment_Node(n1, "Fernway AWS account", "account") {
-    Container(n2, "Back Office Web", "React single-page app, Amazon CloudFront", "Head-office web app for prices and promotions")
-    Deployment_Node(n3, "eu-west-2", "region") {
-      Container(n4, "Catalog Service", "Python, AWS Lambda", "Prices, promotions and product data")
-      Deployment_Node(n5, "stores-vpc", "vpc") {
-        Node(n6, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
-        Deployment_Node(n7, "app-subnet", "subnet") {
-          Container(n8, "Sales API", "Java, Amazon Elastic Container Service", "Receives sales from every store and serves price updates")
+Person(n0, "Cashier", "")
+Person(n1, "Merchandiser", "")
+Deployment_Node(n2, "AWS Cloud", "cloud") {
+  Deployment_Node(n3, "Fernway AWS account", "account") {
+    Container(n4, "Back Office Web", "React single-page app, Amazon CloudFront", "")
+    Deployment_Node(n5, "eu-west-2", "region") {
+      Container(n6, "Catalog Service", "Python, AWS Lambda", "")
+      Deployment_Node(n7, "stores-vpc", "vpc") {
+        Node(n8, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
+        Deployment_Node(n9, "app-subnet", "subnet") {
+          Container(n10, "Sales API", "Java, Amazon ECS", "")
         }
-        Deployment_Node(n9, "data-subnet", "subnet") {
-          ContainerDb(n10, "Sales Database", "PostgreSQL, Amazon Aurora", "Sales from every store")
+        Deployment_Node(n11, "data-subnet", "subnet") {
+          ContainerDb(n12, "Sales Database", "PostgreSQL, Amazon Aurora", "")
         }
       }
     }
   }
 }
-Deployment_Node(n11, "Fernway store", "off-cloud", "1..400 instances") {
-  Node(n12, "Store router", "vpn-gateway", "IPsec router")
-  Deployment_Node(n13, "POS terminal", "device", "4 instances") {
-    Deployment_Node(n14, "POS runtime", "execution-environment") {
-      Container(n15, "POS App", "Kotlin on Android", "Till software: scans items, takes payment and prints receipts")
+Deployment_Node(n13, "Fernway store", "off-cloud", "1..400 instances") {
+  Node(n14, "Store router", "vpn-gateway", "IPsec router")
+  Deployment_Node(n15, "POS terminal", "device", "4 instances") {
+    Deployment_Node(n16, "POS runtime", "execution-environment") {
+      Container(n17, "POS App", "Kotlin on Android", "")
     }
   }
-  Deployment_Node(n16, "Store server", "execution-environment") {
-    Container(n17, "Store Database", "PostgreSQL", "The store's copy of prices and its unsent sales")
-    Container(n18, "Store Hub", "Go service", "Store server: prices, stock and a queue of sales to send when the link is down")
+  Deployment_Node(n18, "Store server", "execution-environment") {
+    Container(n19, "Store Hub", "Go service", "")
+    ContainerDb(n20, "Store Database", "PostgreSQL", "")
   }
 }
-Rel(n6, n8, "Forwards store traffic [HTTPS]")
-Rel(n2, n4, "Updates prices and promotions [HTTPS]")
-Rel(n15, n18, "Looks up prices and records sales [HTTPS]")
-Rel(n8, n4, "Reads current prices [HTTPS]")
-Rel(n8, n10, "Stores sales [SQL]")
-Rel(n18, n17, "Reads prices and queues sales [SQL]")
-Rel(n18, n12, "Sends sales and fetches price updates [HTTPS]")
-Rel(n12, n6, "Site-to-site tunnel [IPsec]")
+Rel(n0, n17, "Rings up purchases")
+Rel(n17, n19, "Looks up prices and records sales")
+Rel(n19, n20, "Reads prices and queues sales")
+Rel(n19, n14, "Sends sales, fetches prices")
+Rel(n14, n8, "Site-to-site tunnel")
+Rel(n8, n10, "Forwards store traffic")
+Rel(n10, n6, "Reads current prices")
+Rel(n10, n12, "Stores sales")
+Rel(n1, n4, "Sets prices and promotions")
+Rel(n4, n6, "Updates prices and promotions")
 SHOW_LEGEND()
 @enduml

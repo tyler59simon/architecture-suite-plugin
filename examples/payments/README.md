@@ -19,8 +19,13 @@ at the same path is byte-identical.
 | DR deployment | [aws/06-deployment-dr](aws/06-deployment-dr) | [gcp/06-deployment-dr](gcp/06-deployment-dr) | [azure/06-deployment-dr](azure/06-deployment-dr) |
 | Progressive, small-multiples, complete (SVG/Draw.io) | [aws/large-overviews](aws/large-overviews) | [gcp/large-overviews](gcp/large-overviews) | [azure/large-overviews](azure/large-overviews) |
 
+The plan numbers its main path: nine steps from the shopper's card details to the merchant's
+webhook. Five capabilities group the containers in the executive overview, and a daily schedule
+starts the settlement.
+
 The three clouds place Production differently. The AWS plan runs the API and the services once in
-each of two availability zones. The database and cache each have one writer in zone a that both
+each of two availability zones. Both zones hold the same services, so the diagram draws them in one
+frame (`--expand-zones` draws each). The database and cache each have one writer in zone a that both
 zones use through the cluster's primary endpoint, and a replica in zone b that takes over on
 failover. Aurora keeps the data in cluster storage shared across zones, and ElastiCache copies
 from the primary to the replica; the one link between the data subnets stands for both. The Google Cloud

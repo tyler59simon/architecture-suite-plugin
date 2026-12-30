@@ -1,10 +1,10 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Journal Writer — Code
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Journal Writer · Code
 !include <C4/C4_Component>
-LAYOUT_TOP_DOWN()
+LAYOUT_LEFT_RIGHT()
 Boundary(n0, "Journal Writer", "component") {
-  Component(n1, "JournalWriter", "class", "Illustrative implementation\n+post(entries): JournalId")
+  Component(n1, "JournalWriter", "", "+post(entries): JournalId")
 }
 SHOW_LEGEND()
 @enduml

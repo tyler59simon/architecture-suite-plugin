@@ -1,150 +1,152 @@
 ---
-title: "RidePulse — Small Multiples overview"
+title: "RidePulse · Small multiples overview"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  subgraph panel_0["RidePulse — Context"]
-    n1["RidePulse#10;«software_system»#10;Real-time ride dispatch and fleet telemetry#10;platform"]
-    n2["Rider#10;«person»#10;Requests and takes trips"]
-    n3["Driver#10;«person»#10;Accepts offers and drives trips"]
-    n4["Operations Analyst#10;«person»#10;Monitors fleet health and demand"]
-    n5["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n6["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n7["SMS Gateway#10;«software_system»#10;Text message delivery"]
+  subgraph panel_0["RidePulse · System context"]
+    n1(["Rider#10;Requests and takes trips"])
+    n2["RidePulse#10;Real-time ride dispatch and fleet telemetry platform"]
+    n3["Payment Gateway#10;Card authorization and capture"]
+    n4["Maps Provider#10;Routing and geocoding"]
+    n5["SMS Gateway#10;Text message delivery"]
+    n6(["Driver#10;Accepts offers and drives trips"])
+    n7(["Operations Analyst#10;Monitors fleet health and demand"])
   end
-  subgraph panel_1["RidePulse — Container"]
-    n9["Rider#10;«person»#10;Requests and takes trips"]
-    n10["Driver#10;«person»#10;Accepts offers and drives trips"]
-    n11["Operations Analyst#10;«person»#10;Monitors fleet health and demand"]
-    n12["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n13["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n14["SMS Gateway#10;«software_system»#10;Text message delivery"]
+  subgraph panel_1["RidePulse · Containers"]
+    n9(["Rider"])
+    n10["Maps Provider"]
+    n11["SMS Gateway"]
+    n12["Payment Gateway"]
+    n13(["Driver"])
+    n14(["Operations Analyst"])
     subgraph n15["RidePulse"]
-      n16["Google Kubernetes Engine#10;Rider Gateway#10;«container»#10;Go gRPC and HTTPS#10;Terminates rider and driver mobile traffic"]
-      n17["Dispatch Service#10;«container»#10;Java on Cloud Run#10;Matches riders with nearby drivers and#10;prices fares"]
-      n18["Location Ingest#10;«container»#10;Rust on Cloud Run#10;Accepts driver GPS pings at high volume"]
-      n19["Cloud Functions#10;Notification Worker#10;«container»#10;Node.js#10;Sends push and SMS alerts"]
-      n20(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-      style n20 fill:#fff3e6,stroke:#e65100
-      n21[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-      style n21 fill:#eaf6ec,stroke:#2e7d32
-      n22[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
-      style n22 fill:#eaf6ec,stroke:#2e7d32
-      n23[("Fleet Time Series#10;«container»#10;Bigtable#10;High-rate telemetry history")]
-      style n23 fill:#eaf6ec,stroke:#2e7d32
-      n24[("Telemetry Lake#10;«container»#10;BigQuery#10;Analytics warehouse")]
-      style n24 fill:#eaf6ec,stroke:#2e7d32
-      n25[("Cloud Storage#10;Location Archive#10;«container»#10;Object storage#10;Daily telemetry snapshots")]
-      style n25 fill:#e4f5f7,stroke:#00838f
-      n26["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
-      style n26 fill:#f5eafa,stroke:#7b1fa2
+      n16["Rider Gateway#10;Go gRPC and HTTPS · GKE"]
+      n17(["Event Bus#10;Pub/Sub"])
+      n18["Dispatch Service#10;Cloud Run"]
+      n19[("Location Cache#10;Redis · Memorystore")]
+      n20[("Trip Store#10;Cloud Spanner")]
+      n21["ETA Model#10;Vertex AI"]
+      n22["Notification Worker#10;Node.js · Cloud Functions"]
+      n23[("Telemetry Lake#10;BigQuery")]
+      n24["Location Ingest#10;Cloud Run"]
+      n25[("Fleet Time Series#10;Bigtable")]
+      n26[("Location Archive#10;Cloud Storage")]
     end
   end
-  subgraph panel_2["Dispatch Service — Component"]
-    n28["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n29(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-    style n29 fill:#fff3e6,stroke:#e65100
-    n30[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-    style n30 fill:#eaf6ec,stroke:#2e7d32
-    n31[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
-    style n31 fill:#eaf6ec,stroke:#2e7d32
-    n32["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
-    style n32 fill:#f5eafa,stroke:#7b1fa2
-    subgraph n33["Dispatch Service"]
-      n34["Matching Engine#10;«component»#10;Scores candidate drivers"]
-      n35["Fare Pricer#10;«component»#10;Quotes surge-aware fares"]
+  subgraph panel_2["Dispatch Service · Components"]
+    n28(["Event Bus#10;Pub/Sub#10;Shown twice"])
+    n29[("Location Cache#10;Redis · Memorystore")]
+    n30["ETA Model#10;Vertex AI"]
+    n31["Maps Provider"]
+    n32(["Event Bus#10;Pub/Sub#10;Shown twice"])
+    n33[("Trip Store#10;Cloud Spanner")]
+    subgraph n34["Dispatch Service"]
+      n35["Matching Engine"]
+      n36["Fare Pricer"]
     end
   end
-  subgraph panel_3["Rider Gateway — Component"]
-    n37["Rider#10;«person»#10;Requests and takes trips"]
-    n38["Driver#10;«person»#10;Accepts offers and drives trips"]
-    n39["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n40(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-    style n40 fill:#fff3e6,stroke:#e65100
-    n41[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-    style n41 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n42["Rider Gateway"]
-      n43["Auth Middleware#10;«component»#10;Authenticates callers and enforces#10;quotas"]
-      n44["Trip Controller#10;«component»#10;Accepts trip requests and publishes#10;events"]
+  subgraph panel_3["Rider Gateway · Components"]
+    n38(["Rider"])
+    n39(["Event Bus#10;Pub/Sub"])
+    n40["Payment Gateway"]
+    n41(["Driver"])
+    n42[("Trip Store#10;Cloud Spanner")]
+    subgraph n43["Rider Gateway"]
+      n44["Trip Controller"]
+      n45["Auth Middleware"]
     end
   end
-  subgraph panel_4["Auth Middleware — Code"]
-    n46[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-    style n46 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n47["Auth Middleware"]
-      n48["AuthMiddleware#10;«class»#10;Illustrative implementation#10;+authenticate(token): Principal"]
+  subgraph panel_4["Auth Middleware · Code"]
+    n47[("Trip Store#10;Cloud Spanner")]
+    subgraph n48["Auth Middleware"]
+      n49["AuthMiddleware#10;+authenticate(token): Principal"]
     end
   end
-  subgraph panel_5["Fare Pricer — Code"]
-    n50[("Cloud Spanner#10;Trip Store#10;«container»#10;Spanner#10;Transactional trip and account records")]
-    style n50 fill:#eaf6ec,stroke:#2e7d32
-    subgraph n51["Fare Pricer"]
-      n52["FarePricer#10;«class»#10;Illustrative implementation#10;+quote(trip): Fare"]
+  subgraph panel_5["Fare Pricer · Code"]
+    n51[("Trip Store#10;Cloud Spanner")]
+    subgraph n52["Fare Pricer"]
+      n53["FarePricer#10;+quote(trip): Fare"]
     end
   end
-  subgraph panel_6["Matching Engine — Code"]
-    n54["Maps Provider#10;«software_system»#10;Routing and geocoding"]
-    n55(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-    style n55 fill:#fff3e6,stroke:#e65100
-    n56[("Memorystore#10;Location Cache#10;«container»#10;Redis#10;Latest driver positions")]
-    style n56 fill:#eaf6ec,stroke:#2e7d32
-    n57["ETA Model#10;«container»#10;Vertex AI endpoint#10;Arrival time predictions"]
-    style n57 fill:#f5eafa,stroke:#7b1fa2
-    subgraph n58["Matching Engine"]
-      n59["MatchingEngine#10;«class»#10;Illustrative implementation#10;+match(trip): Assignment"]
+  subgraph panel_6["Matching Engine · Code"]
+    n55(["Event Bus#10;Pub/Sub"])
+    n56[("Location Cache#10;Redis · Memorystore")]
+    n57["ETA Model#10;Vertex AI"]
+    n58["Maps Provider"]
+    subgraph n59["Matching Engine"]
+      n60["MatchingEngine#10;+match(trip): Assignment"]
     end
   end
-  subgraph panel_7["Trip Controller — Code"]
-    n61["Payment Gateway#10;«software_system»#10;Card authorization and capture"]
-    n62(["Pubsub#10;Event Bus#10;«container»#10;Pub/Sub#10;Carries trip and location events"])
-    style n62 fill:#fff3e6,stroke:#e65100
-    subgraph n63["Trip Controller"]
-      n64["TripController#10;«class»#10;Illustrative implementation#10;+requestTrip(request): TripId"]
+  subgraph panel_7["Trip Controller · Code"]
+    n62(["Event Bus#10;Pub/Sub"])
+    n63["Payment Gateway"]
+    subgraph n64["Trip Controller"]
+      n65["TripController#10;+requestTrip(request): TripId"]
     end
   end
-  n2 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n1
-  n3 -->|"Accepts offers and reports trip status; Streams GPS pings#10;#91;gRPC; HTTPS#93;"| n1
-  n4 -->|"Runs fleet reports #91;SQL#93;"| n1
-  n1 -->|"Charges completed trips #91;HTTPS#93;"| n6
-  n1 -->|"Fetches road routes #91;HTTPS#93;"| n5
-  n1 -->|"Sends rider and driver alerts #91;HTTPS#93;"| n7
-  n9 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n16
-  n17 -->|"Requests arrival estimates #91;HTTPS#93;"| n26
-  n17 -->|"Fetches road routes #91;HTTPS#93;"| n12
-  n17 -->|"Records quoted fare and assignment #91;Spanner API#93;"| n21
-  n17 -->|"Publishes driver assignments #91;Pub/Sub#93;"| n20
-  n18 -->|"Updates driver position #91;Redis#93;"| n22
-  n18 -->|"Appends telemetry samples #91;Bigtable API#93;"| n23
-  n18 -->|"Publishes location samples #91;Pub/Sub#93;"| n20
-  n20 -->|"Delivers assignment events #91;event#93;"| n19
-  n19 -->|"Sends rider and driver alerts #91;HTTPS#93;"| n14
-  n20 -->|"Streams events for analytics #91;BigQuery subscription#93;"| n24
-  n10 -->|"Accepts offers and reports trip status #91;gRPC#93;"| n16
-  n23 -->|"Exports daily snapshots #91;Dataflow template#93;"| n25
-  n10 -->|"Streams GPS pings #91;HTTPS#93;"| n18
-  n11 -->|"Runs fleet reports #91;SQL#93;"| n24
-  n16 -->|"Verifies rider accounts #91;Spanner API#93;"| n21
-  n16 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n20
-  n16 -->|"Charges completed trips #91;HTTPS#93;"| n13
-  n20 -->|"Delivers trip events #91;push subscription#93;"| n17
-  n17 -->|"Finds nearby drivers #91;Redis#93;"| n22
-  n29 -->|"Delivers trip events #91;push subscription#93;"| n34
-  n34 -->|"Finds nearby drivers #91;Redis#93;"| n31
-  n34 -->|"Requests arrival estimates #91;HTTPS#93;"| n32
-  n34 -->|"Fetches road routes #91;HTTPS#93;"| n28
-  n35 -->|"Records quoted fare and assignment #91;Spanner API#93;"| n30
-  n34 -->|"Publishes driver assignments #91;Pub/Sub#93;"| n29
-  n37 -->|"Requests trips and tracks arrival #91;HTTPS#93;"| n44
-  n38 -->|"Accepts offers and reports trip status #91;gRPC#93;"| n44
-  n43 -->|"Verifies rider accounts #91;Spanner API#93;"| n41
-  n44 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n40
-  n44 -->|"Charges completed trips #91;HTTPS#93;"| n39
-  n48 -->|"Verifies rider accounts #91;Spanner API#93;"| n46
-  n52 -->|"Records quoted fare and assignment #91;Spanner API#93;"| n50
-  n55 -->|"Delivers trip events #91;push subscription#93;"| n59
-  n59 -->|"Finds nearby drivers #91;Redis#93;"| n56
-  n59 -->|"Requests arrival estimates #91;HTTPS#93;"| n57
-  n59 -->|"Fetches road routes #91;HTTPS#93;"| n54
-  n64 -->|"Publishes trip requested events #91;Pub/Sub#93;"| n62
-  n64 -->|"Charges completed trips #91;HTTPS#93;"| n61
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n1 -->|"Requests a trip"| n2
+  n2 -->|"Charges completed trips"| n3
+  n2 -->|"Fetches road routes"| n4
+  n2 -->|"Alerts rider and driver"| n5
+  n6 -->|"Accepts trip offers#10;Streams GPS pings"| n2
+  n7 -->|"Runs fleet reports"| n2
+  n9 -->|"1. Requests a trip"| n16
+  n16 -->|"2. Publishes trip requests"| n17
+  n16 -->|"Verifies rider accounts"| n20
+  n16 -->|"Charges completed trips"| n12
+  n17 -->|"3. Delivers trip events"| n18
+  n17 -->|"7. Delivers assignment events"| n22
+  n17 -->|"Streams events for analytics"| n23
+  n18 -->|"6. Publishes driver assignments"| n17
+  n18 -->|"4. Finds nearby drivers"| n19
+  n18 -->|"5. Records the assignment"| n20
+  n18 -->|"Requests arrival estimates"| n21
+  n18 -->|"Fetches road routes"| n10
+  n22 -->|"8. Alerts rider and driver"| n11
+  n13 -->|"Accepts trip offers"| n16
+  n13 -->|"Streams GPS pings"| n24
+  n24 -->|"Publishes location samples"| n17
+  n24 -->|"Updates driver position"| n19
+  n24 -->|"Appends telemetry samples"| n25
+  n25 -->|"Exports daily snapshots"| n26
+  n14 -->|"Runs fleet reports"| n23
+  n28 -->|"Delivers trip events"| n35
+  n35 -->|"Finds nearby drivers"| n29
+  n35 -->|"Requests arrival estimates"| n30
+  n35 -->|"Fetches road routes"| n31
+  n35 -->|"Publishes driver assignments"| n32
+  n36 -->|"Records the assignment"| n33
+  n38 -->|"1. Requests a trip"| n44
+  n44 -->|"2. Publishes trip requests"| n39
+  n44 -->|"Charges completed trips"| n40
+  n41 -->|"Accepts trip offers"| n44
+  n45 -->|"Verifies rider accounts"| n42
+  n49 -->|"Verifies rider accounts"| n47
+  n53 -->|"Records the assignment"| n51
+  n55 -->|"Delivers trip events"| n60
+  n60 -->|"Finds nearby drivers"| n56
+  n60 -->|"Requests arrival estimates"| n57
+  n60 -->|"Fetches road routes"| n58
+  n65 -->|"Publishes trip requests"| n62
+  n65 -->|"Charges completed trips"| n63
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n6,n7,n9,n13,n14,n38,n41 person
+  classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
+  class n2 system
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n3,n4,n5,n10,n11,n12,n31,n40,n58,n63 external
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n16,n18,n22,n24 service
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n17,n28,n32,n39,n55,n62 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n19,n20,n23,n25,n29,n33,n42,n47,n51,n56 database
+  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
+  class n21,n30,n57 ml
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n26 storage
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n35,n36,n44,n45 component
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n49,n53,n60,n65 code
+  linkStyle 6,7,10,11,13,14,15,18,32,33 stroke:#1e3a8a,stroke-width:2.75px

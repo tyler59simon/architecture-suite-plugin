@@ -1,28 +1,27 @@
 ---
-title: "Ridepulse Repo — Container"
+title: "Ridepulse Repo · Containers · Draft: nothing in this diagram is confirmed yet"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
   subgraph n0["Ridepulse Repo"]
-    n1["Ridepulse Repo Python dispatch#10;«container» «inferred»#10;Python#10;Candidate Python application from#10;dispatch/pyproject.toml"]
-    n2["Ridepulse Repo Node ingest#10;«container» «inferred»#10;Node#10;Candidate Node application from ingest/#10;package.json"]
-    n3["Ridepulse Repo Go notifier#10;«container» «inferred»#10;Go#10;Candidate Go application from notifier/go.#10;mod"]
-    n4[("Cloud Storage#10;GCP resource infra/main.tf line 39#10;GCP-Cloud-Storage#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review")]
-    style n4 fill:#e4f5f7,stroke:#00838f
-    n5["Cloud Run#10;GCP resource infra/main.tf line 7#10;GCP-Cloud-Run#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review"]
-    n6["Cloud Run#10;GCP resource infra/main.tf line 12#10;GCP-Cloud-Run#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review"]
-    n7(["GCP resource infra/main.tf line 17#10;GCP-Legacy-pubsub#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review"])
-    style n7 fill:#fff3e6,stroke:#e65100
-    n8[("Cloud Spanner#10;GCP resource infra/main.tf line 21#10;GCP-Cloud-Spanner#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review")]
-    style n8 fill:#eaf6ec,stroke:#2e7d32
-    n9[("GCP resource infra/main.tf line 35#10;GCP-BigQuery#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review")]
-    style n9 fill:#eaf6ec,stroke:#2e7d32
-    n10[("GCP resource infra/main.tf line 31#10;GCP-Legacy-bigtable#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review")]
-    style n10 fill:#eaf6ec,stroke:#2e7d32
-    n11["Google Kubernetes Engine#10;GCP resource infra/main.tf line 2#10;GCP-Google-Kubernetes-Engine#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review"]
-    n12[("GCP resource infra/main.tf line 26#10;GCP-Legacy-memorystore#10;«container» «inferred»#10;GCP infrastructure#10;Infrastructure resource declaration;#10;runtime ownership requires review")]
-    style n12 fill:#eaf6ec,stroke:#2e7d32
+    n1["dispatch#10;Python"]
+    n2["ingest#10;Node"]
+    n3["notifier#10;Go"]
+    n4[("archive#10;Cloud Storage")]
+    n5["dispatch (Cloud Run)"]
+    n6["ingest (Cloud Run)"]
+    n7(["events#10;Pub/Sub"])
+    n8[("trips#10;Cloud Spanner")]
+    n9[("lake#10;BigQuery")]
+    n10[("telemetry#10;Bigtable")]
+    n11["gateway#10;GKE"]
+    n12[("locations#10;Memorystore")]
   end
-  classDef claim stroke-dasharray:3 3
-  class n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12 claim
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n1,n2,n3,n5,n6,n11 service
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n4 storage
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n7 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n8,n9,n10,n12 database

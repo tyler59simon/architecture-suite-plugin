@@ -37,7 +37,7 @@
       "before": {
         "source_id": "fulfillmentjob",
         "destination_id": "order-store",
-        "description": "Stores result",
+        "description": "5. Stores result",
         "technology": "DynamoDB"
       },
       "after": null

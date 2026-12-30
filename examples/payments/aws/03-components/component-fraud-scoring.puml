@@ -1,16 +1,16 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Fraud Scoring — Component
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Fraud Scoring · Components
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
-Person(n0, "Risk Analyst", "Reviews flagged payments and fraud rules")
-Container(n1, "Payment Orchestrator", "Java, Amazon Elastic Kubernetes Service", "Drives each payment through authorization, capture and refund")
+Person(n0, "Risk Analyst", "")
+Container(n1, "Payment Orchestrator", "Java, Amazon EKS", "")
 Container_Boundary(n2, "Fraud Scoring") {
-  Component(n3, "Risk Scorer", "Python", "Returns a risk score from the hosted model")
-  Component(n4, "Rules Engine", "Python", "Applies merchant and platform block rules")
+  Component(n3, "Rules Engine", "Python", "")
+  Component(n4, "Risk Scorer", "Python", "")
 }
-Rel(n1, n3, "Requests a fraud score [gRPC]")
-Rel(n3, n4, "Applies block and review rules [in-process]")
-Rel(n0, n4, "Reviews flagged payments and tunes rules [HTTPS]")
+Rel(n0, n3, "Tunes the fraud rules")
+Rel(n1, n4, "Requests a fraud score")
+Rel(n4, n3, "Applies block and review rules")
 SHOW_LEGEND()
 @enduml

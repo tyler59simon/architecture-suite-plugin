@@ -3,6 +3,7 @@
   "resources": [
     {
       "id": "input-0-azurerm-resource-group-main",
+      "name": "main",
       "type": "azurerm_resource_group",
       "properties": {
         "name": "rg-paystream",
@@ -16,6 +17,7 @@
     },
     {
       "id": "input-0-azurerm-virtual-network-main",
+      "name": "main",
       "type": "azurerm_virtual_network",
       "properties": {
         "name": "paystream-vnet",
@@ -33,6 +35,7 @@
     },
     {
       "id": "input-0-azurerm-subnet-gateway",
+      "name": "gateway",
       "type": "azurerm_subnet",
       "properties": {
         "name": "snet-gateway",
@@ -49,6 +52,7 @@
     },
     {
       "id": "input-0-azurerm-subnet-app",
+      "name": "app",
       "type": "azurerm_subnet",
       "properties": {
         "name": "snet-app",
@@ -65,6 +69,7 @@
     },
     {
       "id": "input-0-azurerm-subnet-aks",
+      "name": "aks",
       "type": "azurerm_subnet",
       "properties": {
         "name": "snet-aks",
@@ -81,6 +86,7 @@
     },
     {
       "id": "input-0-azurerm-public-ip-gateway",
+      "name": "gateway",
       "type": "azurerm_public_ip",
       "properties": {
         "name": "pip-gateway",
@@ -96,6 +102,7 @@
     },
     {
       "id": "input-0-azurerm-web-application-firewall-policy-main",
+      "name": "main",
       "type": "azurerm_web_application_firewall_policy",
       "properties": {
         "name": "waf-paystream",
@@ -110,6 +117,7 @@
     },
     {
       "id": "input-0-azurerm-application-gateway-main",
+      "name": "main",
       "type": "azurerm_application_gateway",
       "properties": {
         "name": "agw-paystream",
@@ -129,6 +137,7 @@
     },
     {
       "id": "input-0-azurerm-linux-virtual-machine-scale-set-api",
+      "name": "api",
       "type": "azurerm_linux_virtual_machine_scale_set",
       "properties": {
         "name": "vmss-payments-api",
@@ -150,6 +159,7 @@
     },
     {
       "id": "input-0-azurerm-network-interface-worker",
+      "name": "worker",
       "type": "azurerm_network_interface",
       "properties": {
         "name": "nic-worker",
@@ -164,6 +174,7 @@
     },
     {
       "id": "input-0-azurerm-linux-virtual-machine-worker",
+      "name": "worker",
       "type": "azurerm_linux_virtual_machine",
       "properties": {
         "name": "vm-settlement-worker",
@@ -179,6 +190,7 @@
     },
     {
       "id": "input-0-azurerm-kubernetes-cluster-main",
+      "name": "main",
       "type": "azurerm_kubernetes_cluster",
       "properties": {
         "name": "aks-paystream",
@@ -194,6 +206,7 @@
     },
     {
       "id": "input-0-azurerm-service-plan-portal",
+      "name": "portal",
       "type": "azurerm_service_plan",
       "properties": {
         "name": "asp-portal",
@@ -210,6 +223,7 @@
     },
     {
       "id": "input-0-azurerm-linux-web-app-portal",
+      "name": "portal",
       "type": "azurerm_linux_web_app",
       "properties": {
         "name": "app-merchant-portal",
@@ -224,6 +238,7 @@
     },
     {
       "id": "input-0-azurerm-cdn-frontdoor-profile-main",
+      "name": "main",
       "type": "azurerm_cdn_frontdoor_profile",
       "properties": {
         "name": "afd-paystream",
@@ -238,6 +253,7 @@
     },
     {
       "id": "input-0-azurerm-cdn-frontdoor-endpoint-main",
+      "name": "main",
       "type": "azurerm_cdn_frontdoor_endpoint",
       "properties": {
         "name": "paystream"
@@ -250,6 +266,7 @@
     },
     {
       "id": "input-0-azurerm-cdn-frontdoor-origin-group-portal",
+      "name": "portal",
       "type": "azurerm_cdn_frontdoor_origin_group",
       "properties": {
         "name": "portal"
@@ -262,6 +279,7 @@
     },
     {
       "id": "input-0-azurerm-cdn-frontdoor-origin-portal",
+      "name": "portal",
       "type": "azurerm_cdn_frontdoor_origin",
       "properties": {
         "name": "portal"
@@ -274,6 +292,7 @@
     },
     {
       "id": "input-0-azurerm-cdn-frontdoor-route-portal",
+      "name": "portal",
       "type": "azurerm_cdn_frontdoor_route",
       "properties": {
         "name": "portal"
@@ -286,6 +305,7 @@
     },
     {
       "id": "input-0-azurerm-cosmosdb-account-ledger",
+      "name": "ledger",
       "type": "azurerm_cosmosdb_account",
       "properties": {
         "name": "cosmos-ledger",
@@ -301,6 +321,7 @@
     },
     {
       "id": "input-0-azurerm-key-vault-main",
+      "name": "main",
       "type": "azurerm_key_vault",
       "properties": {
         "name": "kv-paystream",

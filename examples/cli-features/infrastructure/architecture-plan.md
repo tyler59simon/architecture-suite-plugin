@@ -10,12 +10,14 @@ system:
   classification: Internal
   scope: Imported declarations; ownership requires review
 containers:
-- name: input-0-api
+- id: input-0-api
+  name: api
   description: compose/service
   technology: compose/service
   evidence: examples/cli-features/compose.json
   status: inferred
-- name: input-0-database
+- id: input-0-database
+  name: database
   description: compose/service
   technology: compose/service
   evidence: examples/cli-features/compose.json
@@ -23,7 +25,7 @@ containers:
 flows:
 - from: input-0-api
   to: input-0-database
-  description: depends-on
+  description: Deploys after
   evidence: examples/cli-features/compose.json
   status: inferred
 assumptions: []

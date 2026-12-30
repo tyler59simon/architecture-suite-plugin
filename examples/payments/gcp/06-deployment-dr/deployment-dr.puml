@@ -1,16 +1,18 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title PayStream — DR deployment (Google Cloud)
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title PayStream · DR deployment (Google Cloud)
 !include <C4/C4_Deployment>
 LAYOUT_TOP_DOWN()
-Deployment_Node(n0, "Google Cloud", "cloud") {
-  Deployment_Node(n1, "paystream-dr", "project") {
-    Deployment_Node(n2, "europe-west4", "region") {
-      Container(n3, "Payments API", "Go, Cloud Run", "Public REST API for payment intents, captures and refunds")
-      ContainerDb(n4, "Payments Database", "PostgreSQL, Cloud SQL", "Payment intents, merchants and API keys")
+System_Ext(n0, "Merchant Webhook Endpoint", "")
+Deployment_Node(n1, "Google Cloud", "cloud") {
+  Deployment_Node(n2, "paystream-dr", "project") {
+    Deployment_Node(n3, "europe-west4", "region") {
+      Container(n4, "Payments API", "Go, Cloud Run", "")
+      ContainerDb(n5, "Payments Database", "PostgreSQL, Cloud SQL", "")
     }
   }
 }
-Rel(n3, n4, "Looks up API keys; Persists payment intents [SQL]")
+Rel(n0, n4, "Calls the API")
+Rel(n4, n5, "Checks API keys\nSaves payments")
 SHOW_LEGEND()
 @enduml

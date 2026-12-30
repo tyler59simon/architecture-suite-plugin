@@ -187,3 +187,16 @@ def merge_zones(frames, parents, cards, relationships):
         ],
         list(arrows.values()),
     )
+
+
+def path_direction(relationships: list[dict]) -> dict[str, int]:
+    """How strongly each arrow of the main path points forward. A step that reaches a card
+    for the first time does, and an earlier step more than all later ones together, so that
+    a cycle is drawn from its first step. A step back to an earlier card is not in the result."""
+    steps = sorted((min(flow_steps(r)), r["id"], r) for r in relationships if flow_steps(r))
+    seen, forward = set(), {}
+    for step, ident, r in steps:
+        if r["destination_id"] not in seen:
+            forward[ident] = 2 ** max(0, 24 - step)
+        seen |= {r["source_id"], r["destination_id"]}
+    return forward

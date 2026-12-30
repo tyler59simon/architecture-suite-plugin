@@ -6,13 +6,13 @@ Offline, evidence-backed C4 architecture diagrams for coding agents and the comm
 
 ## Gallery
 
-PayStream, a fictional online payments system from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). Every diagram comes from one plan file.
+PayStream, a fictional online payments system from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). Every diagram comes from one plan file. People, schedules and other systems that start a flow come first, numbered steps mark the main path, and anything that the plan does not know says "Not confirmed" or "Caller not confirmed".
 
-| System context | Containers |
+| Executive overview | Containers |
 | --- | --- |
-| [![PayStream system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![PayStream containers](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/02-containers) |
-| **AWS deployment** | **Executive overview** |
-| [![PayStream AWS production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/06-deployment-production) | [![PayStream executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) |
+| [![PayStream executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) | [![PayStream containers](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/02-containers) |
+| **System context** | **AWS deployment** |
+| [![PayStream system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![PayStream AWS production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/06-deployment-production) |
 
 ## From a brief to diagrams
 
@@ -26,7 +26,7 @@ reminders through SendGrid. Inside the Loans API, a LoanController handles HTTP 
 a LoanService applies lending rules and a LoanRepository reads and writes PostgreSQL.
 ```
 
-The agent writes `plan.md`: people, external systems, containers, components and flows in a YAML block, each citing its source, with anything the brief leaves open listed under `gaps`. You can read and edit the plan before anything is drawn. Then the skill runs:
+The agent first makes sure that it knows what the system does, what starts it and what the main steps are, and asks you when the brief does not say. Then it writes `plan.md`: people, external systems, containers, components and flows in a YAML block, each citing its source, with anything the brief leaves open listed under `gaps`. You can read and edit the plan before anything is drawn. Then the skill runs:
 
 ```text
 architecture-suite plan-review --plan plan.md

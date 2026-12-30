@@ -16,6 +16,17 @@ Imported declarations; ownership requires review
 - Azure subscription: the input does not name it; rename the `Azure subscription` node
 - input-0-azurerm-linux-virtual-machine-scale-set-api: 6 instances across 3 zones; the count per zone is not stated
 
+## Elements
+
+| Name | Type | Technology | Cloud service | Description | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Imported Infrastructure | software system |  |  | Reviewable infrastructure candidates |  |  |
+| ledger | container |  | Azure Cosmos DB | azurerm_cosmosdb_account | inferred | evidence-1 |
+| main (Key Vaults) | container |  | Key Vaults | azurerm_key_vault | inferred | evidence-1 |
+| api | container |  | VM Scale Sets | azurerm_linux_virtual_machine_scale_set | inferred | evidence-1 |
+| worker (Virtual Machine) | container |  | Virtual Machine | azurerm_linux_virtual_machine | inferred | evidence-1 |
+| portal (App Services) | container |  | App Services | azurerm_linux_web_app | inferred | evidence-1 |
+
 ## Claim status
 
 - inferred: 5 elements, 0 relationships (counted per view; a flow can appear at several levels)
@@ -35,11 +46,12 @@ Imported declarations; ownership requires review
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 4,
+      "bends": 2,
       "detour_excess_max": 0,
-      "label_reach_max": 109,
-      "aspect_ratio": 1.116,
-      "score": 13.115822130299897,
+      "label_reach_max": 78,
+      "aspect_ratio": 1.039,
+      "name_px_on_screen": 16,
+      "score": 7.038795986622073,
       "advisories": []
     }
   }

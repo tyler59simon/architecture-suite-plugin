@@ -3,32 +3,34 @@
 ```json
 {
   "declared": {
-    "elements": 50,
+    "elements": 51,
     "element_types": {
       "code": 13,
       "component": 12,
       "container": 16,
       "person": 4,
-      "software_system": 5
+      "software_system": 5,
+      "trigger": 1
     },
-    "flows": 33,
+    "flows": 34,
     "views": 19
   },
   "compiled": {
-    "elements": 50,
+    "elements": 51,
     "element_types": {
       "code": 13,
       "component": 12,
       "container": 16,
       "person": 4,
-      "software_system": 5
+      "software_system": 5,
+      "trigger": 1
     },
-    "flows": 33,
-    "arrows": 63,
+    "flows": 34,
+    "arrows": 65,
     "views": 19
   },
   "merged": [
-    "system-context-r6: flow-20, flow-29",
+    "system-context-r6: flow-20, flow-30",
     "containers-r7: flow-7, flow-10"
   ],
   "dropped": [],
@@ -56,13 +58,13 @@
   ],
   "per_view": {
     "system-context": {
-      "elements": 9,
-      "arrows": 9,
+      "elements": 10,
+      "arrows": 10,
       "hidden_flows": 23
     },
     "containers": {
-      "elements": 24,
-      "arrows": 26,
+      "elements": 25,
+      "arrows": 27,
       "hidden_flows": 6
     },
     "component-card-vault": {
@@ -160,30 +162,30 @@
         "findings": [],
         "warnings": [],
         "crossings": 0,
-        "bends": 14,
+        "bends": 16,
         "detour_excess_max": 0,
-        "label_reach_max": 249,
-        "aspect_ratio": 1.82,
-        "score": 43.820245979186375,
+        "label_reach_max": 146,
+        "aspect_ratio": 1.251,
+        "name_px_on_screen": 16,
+        "score": 49.25124378109453,
         "advisories": []
       },
       "02-containers/containers": {
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
-            "elements": [
-              "containers-r6"
-            ],
-            "value": 2099
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 8.2
           }
         ],
-        "crossings": 5,
-        "bends": 52,
-        "detour_excess_max": 2099,
-        "label_reach_max": 788,
-        "aspect_ratio": 2.843,
-        "score": 658.8426653154295,
+        "crossings": 2,
+        "bends": 48,
+        "detour_excess_max": 116,
+        "label_reach_max": 495,
+        "aspect_ratio": 3.569,
+        "name_px_on_screen": 8.2,
+        "score": 620.4056100104804,
         "advisories": []
       },
       "03-components/component-card-vault": {
@@ -192,31 +194,34 @@
         "crossings": 0,
         "bends": 2,
         "detour_excess_max": 0,
-        "label_reach_max": 240,
-        "aspect_ratio": 3.303,
-        "score": 9.303116147308781,
+        "label_reach_max": 140,
+        "aspect_ratio": 3.924,
+        "name_px_on_screen": 16,
+        "score": 9.924287856071963,
         "advisories": []
       },
       "03-components/component-fraud-scoring": {
         "findings": [],
         "warnings": [],
-        "crossings": 1,
+        "crossings": 0,
         "bends": 4,
-        "detour_excess_max": 75,
-        "label_reach_max": 238,
-        "aspect_ratio": 2.454,
-        "score": 114.45389048991355,
+        "detour_excess_max": 0,
+        "label_reach_max": 135,
+        "aspect_ratio": 2.812,
+        "name_px_on_screen": 16,
+        "score": 14.812217194570135,
         "advisories": []
       },
       "03-components/component-ledger-service": {
         "findings": [],
         "warnings": [],
-        "crossings": 1,
+        "crossings": 0,
         "bends": 4,
         "detour_excess_max": 0,
-        "label_reach_max": 236,
-        "aspect_ratio": 2.072,
-        "score": 114.07178354500276,
+        "label_reach_max": 139,
+        "aspect_ratio": 3.338,
+        "name_px_on_screen": 16,
+        "score": 15.3375,
         "advisories": []
       },
       "03-components/component-payment-orchestrator": {
@@ -224,10 +229,11 @@
         "warnings": [],
         "crossings": 0,
         "bends": 14,
-        "detour_excess_max": 344,
-        "label_reach_max": 241,
-        "aspect_ratio": 1.817,
-        "score": 43.81741787624141,
+        "detour_excess_max": 0,
+        "label_reach_max": 144,
+        "aspect_ratio": 2.565,
+        "name_px_on_screen": 16,
+        "score": 44.56491712707182,
         "advisories": []
       },
       "03-components/component-payments-api": {
@@ -235,10 +241,11 @@
         "warnings": [],
         "crossings": 0,
         "bends": 14,
-        "detour_excess_max": 0,
-        "label_reach_max": 236,
-        "aspect_ratio": 2.269,
-        "score": 44.269340974212035,
+        "detour_excess_max": 50,
+        "label_reach_max": 132,
+        "aspect_ratio": 3.332,
+        "name_px_on_screen": 15.9,
+        "score": 45.331805157593124,
         "advisories": []
       },
       "04-code/code-3ds-handler": {
@@ -248,8 +255,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.243,
-        "score": 1.2429378531073447,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "04-code/code-acquirer-router": {
@@ -259,8 +267,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.287,
-        "score": 1.286549707602339,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "04-code/code-balance-calculator": {
@@ -270,8 +279,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.287,
-        "score": 1.286549707602339,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "04-code/code-card-tokenizer": {
@@ -281,8 +291,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.243,
-        "score": 1.2429378531073447,
+        "aspect_ratio": 1.844,
+        "name_px_on_screen": 16,
+        "score": 1.8435754189944134,
         "advisories": []
       },
       "04-code/code-envelope-encryptor": {
@@ -292,8 +303,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.243,
-        "score": 1.2429378531073447,
+        "aspect_ratio": 1.844,
+        "name_px_on_screen": 16,
+        "score": 1.8435754189944134,
         "advisories": []
       },
       "04-code/code-idempotency-guard": {
@@ -303,8 +315,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.243,
-        "score": 1.2429378531073447,
+        "aspect_ratio": 1.844,
+        "name_px_on_screen": 16,
+        "score": 1.8435754189944134,
         "advisories": []
       },
       "04-code/code-journal-writer": {
@@ -314,8 +327,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.287,
-        "score": 1.286549707602339,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "04-code/code-merchant-authenticator": {
@@ -325,8 +339,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.243,
-        "score": 1.2429378531073447,
+        "aspect_ratio": 1.844,
+        "name_px_on_screen": 16,
+        "score": 1.8435754189944134,
         "advisories": []
       },
       "04-code/code-payment-intents-controller": {
@@ -336,8 +351,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.202,
-        "score": 1.2021857923497268,
+        "aspect_ratio": 1.755,
+        "name_px_on_screen": 16,
+        "score": 1.7553191489361701,
         "advisories": []
       },
       "04-code/code-payment-state-machine": {
@@ -346,9 +362,10 @@
         "crossings": 0,
         "bends": 0,
         "detour_excess_max": 0,
-        "label_reach_max": 173,
-        "aspect_ratio": 1.754,
-        "score": 1.7540983606557377,
+        "label_reach_max": 92,
+        "aspect_ratio": 2.226,
+        "name_px_on_screen": 16,
+        "score": 2.226063829787234,
         "advisories": []
       },
       "04-code/code-risk-scorer": {
@@ -358,8 +375,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.287,
-        "score": 1.286549707602339,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "04-code/code-rules-engine": {
@@ -369,19 +387,21 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.287,
-        "score": 1.286549707602339,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
         "advisories": []
       },
       "05-overview/overview-executive": {
         "findings": [],
         "warnings": [],
-        "crossings": 6,
-        "bends": 44,
-        "detour_excess_max": 1404,
-        "label_reach_max": 718,
-        "aspect_ratio": 3.203,
-        "score": 735.2030722484808,
+        "crossings": 3,
+        "bends": 50,
+        "detour_excess_max": 0,
+        "label_reach_max": 146,
+        "aspect_ratio": 3.356,
+        "name_px_on_screen": 10.3,
+        "score": 453.35585585585585,
         "advisories": []
       },
       "06-deployment-dr/deployment-dr": {
@@ -390,84 +410,35 @@
         "crossings": 0,
         "bends": 0,
         "detour_excess_max": 0,
-        "label_reach_max": 188,
-        "aspect_ratio": 1.451,
-        "score": 1.4509803921568627,
+        "label_reach_max": 108,
+        "aspect_ratio": 2.156,
+        "name_px_on_screen": 16,
+        "score": 2.1555232558139537,
         "advisories": []
       },
       "06-deployment-production/deployment-production": {
         "findings": [],
         "warnings": [
           {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d1"
-            ],
-            "value": 1428
-          },
-          {
             "code": "readability-long-detour",
-            "elements": [
-              "production-d13"
-            ],
-            "value": 5046
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d13"
-            ],
-            "value": 1786
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d14"
-            ],
-            "value": 1638
-          },
-          {
-            "code": "readability-label-reach",
             "elements": [
               "production-d17"
             ],
-            "value": 1043
+            "value": 1511
           },
           {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d25"
-            ],
-            "value": 1450
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d27"
-            ],
-            "value": 1453
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d28"
-            ],
-            "value": 1076
-          },
-          {
-            "code": "readability-label-reach",
-            "elements": [
-              "production-d30"
-            ],
-            "value": 1090
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 5.6
           }
         ],
-        "crossings": 20,
-        "bends": 108,
-        "detour_excess_max": 5046,
-        "label_reach_max": 1786,
-        "aspect_ratio": 2.691,
-        "score": 2326.690563027126,
+        "crossings": 7,
+        "bends": 64,
+        "detour_excess_max": 1511,
+        "label_reach_max": 496,
+        "aspect_ratio": 3.908,
+        "name_px_on_screen": 5.6,
+        "score": 1548.5381243245063,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

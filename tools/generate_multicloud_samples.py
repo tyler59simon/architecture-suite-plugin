@@ -48,18 +48,32 @@ CONTAINERS = [
 FLOWS = [
     ("Learner", "Course Web App", "Takes courses and watches lessons", "HTTPS"),
     ("Instructor", "Course Web App", "Publishes courses and lessons", "HTTPS"),
-    ("Course Web App", "Course API", "Loads courses, progress and recommendations", "HTTPS"),
-    ("Course Web App", "Video Library", "Streams lesson videos through signed URLs", "HTTPS"),
-    ("Course API", "Course Database", "Reads and writes courses and progress", "SQL"),
+    ("Course Web App", "Course API", "Loads courses and recommendations", "HTTPS"),
+    ("Course Web App", "Video Library", "Streams lesson videos", "HTTPS"),
+    ("Course API", "Course Database", "Stores courses and progress", "SQL"),
     ("Course API", "Video Library", "Signs lesson video URLs", "S3 API"),
     ("Course API", "Payment Provider", "Charges subscriptions", "HTTPS"),
-    ("Course API", "Recommendation Service", "Requests next-course recommendations", "gRPC"),
-    ("Course API", "Activity Events", "Publishes lesson and quiz activity", "Pub/Sub API"),
+    ("Course API", "Recommendation Service", "Requests recommendations", "gRPC"),
+    ("Course API", "Activity Events", "Publishes learning activity", "Pub/Sub API"),
     ("Activity Events", "Learning Analytics", "Writes activity to tables", "BigQuery subscription"),
     ("Recommendation Service", "Recommendation Model", "Gets course rankings", "Vertex AI API"),
     ("Recommendation Service", "Learning Analytics", "Reads learner features", "SQL"),
-    ("Data Analyst", "Learning Analytics", "Runs engagement and completion reports", "SQL"),
+    ("Data Analyst", "Learning Analytics", "Runs engagement reports", "SQL"),
 ]
+# The numbered main path, and what the system does (one card for each in the executive overview).
+MAIN_PATH = [
+    ("Learner", "Course Web App"),
+    ("Course Web App", "Course API"),
+    ("Course API", "Recommendation Service"),
+    ("Recommendation Service", "Recommendation Model"),
+    ("Course API", "Activity Events"),
+    ("Activity Events", "Learning Analytics"),
+]
+CAPABILITIES = {
+    "Course delivery": ("Course Web App", "Course API", "Course Database", "Video Library"),
+    "Recommendations": ("Recommendation Service", "Recommendation Model"),
+    "Learning insights": ("Activity Events", "Learning Analytics"),
+}
 # Each cloud is one deployment group, so flows become instance links only inside a cloud.
 AWS = {"Course Web App": "Quillmoor AWS account", "Course API": "app-subnet",
        "Course Database": "data-subnet", "Video Library": "eu-west-2"}
@@ -94,17 +108,16 @@ def deployment():
     placements += [{"element": e, "node": n, "groups": ["gcp"]} for e, n in GCP.items()]
     links = [
         {"from": "Course API", "to": "AWS VPN gateway",
-         "description": "Sends recommendation requests and activity events", "technology": "HTTPS"},
+         "description": "Sends requests and activity events", "technology": "HTTPS"},
         {"from": "AWS VPN gateway", "to": "Cloud VPN gateway", "description": "Site-to-site tunnels",
          "technology": "IPsec"},
         {"from": "Cloud VPN gateway", "to": "Internal Application Load Balancer",
          "description": "Forwards recommendation requests", "technology": "gRPC"},
         {"from": "Internal Application Load Balancer", "to": "Recommendation Service",
-         "description": "Forwards recommendation requests through a serverless NEG",
+         "description": "Forwards recommendation requests",
          "technology": "gRPC"},
         {"from": "Cloud VPN gateway", "to": "Activity Events",
-         "description": "Forwards activity events to the Private Service Connect endpoint "
-                        "for Google APIs",
+         "description": "Forwards activity events",
          "technology": "Pub/Sub API"},
     ]
     return {"nodes": [account, project], "placements": placements, "links": links}
@@ -114,6 +127,7 @@ def multicloud_plan():
     containers = []
     for name, description, technology, (provider, service) in CONTAINERS:
         containers.append({"name": name, "description": description, "technology": technology,
+                           "group": next(g for g, names in CAPABILITIES.items() if name in names),
                            "evidence": BRIEF, f"{provider}_service": service})
     return {
         "schema_version": "architecture-plan/v1",
@@ -135,7 +149,8 @@ def multicloud_plan():
         ],
         "containers": containers,
         "flows": [
-            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF}
+            {"from": a, "to": b, "description": d, "technology": t, "evidence": BRIEF,
+             **({"order": MAIN_PATH.index((a, b)) + 1} if (a, b) in MAIN_PATH else {})}
             for a, b, d, t in FLOWS
         ],
         "assumptions": ["All architecture and deployment facts in this example are fictional."],

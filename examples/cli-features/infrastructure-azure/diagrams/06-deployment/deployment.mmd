@@ -1,54 +1,50 @@
 ---
-title: "Imported Infrastructure — deployment (Azure)"
+title: "Imported Infrastructure · Deployment (Azure) · Draft: nothing in this diagram is confirmed yet"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
-flowchart LR
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
   subgraph n0["Microsoft Azure"]
     subgraph n1["Azure subscription"]
       subgraph n2["rg-paystream"]
-        n3["Front Door and CDN Profiles#10;input-0-azurerm-cdn-frontdoor-#10;profile-main#10;«cdn» «inferred»"]
+        n3["main (cdn)#10;Front Door and CDN Profiles"]
         subgraph n4["westeurope"]
-          n5["Web Application Firewall Policies (WAF)#10;input-0-azurerm-web-application-#10;firewall-policy-main#10;«waf» «inferred»"]
-          style n5 fill:#fdecec,stroke:#c62828
-          n6["input-0-azurerm-linux-web-app-#10;portal#10;«container» «inferred»#10;azurerm_linux_web_app#10;azurerm_linux_web_app"]
-          subgraph n7["input-0-azurerm-virtual-network-main"]
-            n8["Application Gateways#10;input-0-azurerm-application-#10;gateway-main#10;«load-balancer» «inferred»"]
-            subgraph n9["input-0-azurerm-subnet-aks"]
-              subgraph n10["input-0-azurerm-kubernetes-cluster-<br/>main"]
+          n5["portal (App Services)"]
+          n6["main (waf)#10;Web Application Firewall Policies (WAF)"]
+          subgraph n7["main (virtual network)"]
+            n8["main (load balancer)#10;Application Gateways"]
+            subgraph n9["aks"]
+              subgraph n10["main (Kubernetes Services)"]
                 n10_empty["No established contents"]
               end
             end
-            subgraph n11["input-0-azurerm-subnet-app"]
+            subgraph n11["app"]
               subgraph n12["Zone 1"]
-                n13["input-0-azurerm-linux-virtual-#10;machine-worker#10;«container» «inferred»#10;azurerm_linux_virtual_machine#10;azurerm_linux_virtual_machine"]
-                subgraph n14["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
-                  n15["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
+                n13["worker (Virtual Machine)"]
+                subgraph n14["api instances"]
+                  n15["api#10;VM Scale Sets"]
                 end
               end
-              subgraph n16["Zone 2"]
-                subgraph n17["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
-                  n18["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
-                end
-              end
-              subgraph n19["Zone 3"]
-                subgraph n20["input-0-azurerm-linux-virtual-machine-<br/>scale-set-api instances"]
-                  n21["input-0-azurerm-linux-virtual-#10;machine-scale-set-api#10;«container» «inferred»#10;azurerm_linux_virtual_machine_scale_set#10;azurerm_linux_virtual_machine_scale_set"]
+              subgraph n16["Zone 2, Zone 3"]
+                subgraph n17["api instances"]
+                  n18["api#10;VM Scale Sets"]
                 end
               end
             end
-            subgraph n22["input-0-azurerm-subnet-gateway"]
-              n22_empty["No established contents"]
+            subgraph n19["gateway (subnet)"]
+              n19_empty["No established contents"]
             end
           end
         end
       end
     end
   end
+  n3 -->|"Routes requests"| n5
+  n6 -->|"Filters requests"| n8
   n8 -->|"Routes requests"| n15
   n8 -->|"Routes requests"| n18
-  n8 -->|"Routes requests"| n21
-  n3 -->|"Routes requests"| n6
-  n5 -->|"Filters requests"| n8
-  classDef claim stroke-dasharray:3 3
-  class n3,n5,n6,n8,n13,n15,n18,n21 claim
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency#10;Dotted or «inferred/proposed/unknown» = claim not observed"]
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n3,n8 network
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n5,n13,n15,n18 service
+  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
+  class n6 security

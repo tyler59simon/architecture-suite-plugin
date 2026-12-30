@@ -49,8 +49,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.59,
-        "score": 1.5903614457831325,
+        "aspect_ratio": 2.185,
+        "name_px_on_screen": 16,
+        "score": 2.185430463576159,
         "advisories": []
       },
       "02-containers/containers": {
@@ -59,9 +60,10 @@
         "crossings": 0,
         "bends": 0,
         "detour_excess_max": 0,
-        "label_reach_max": 98,
-        "aspect_ratio": 1.202,
-        "score": 1.2023346303501945,
+        "label_reach_max": 55,
+        "aspect_ratio": 1.403,
+        "name_px_on_screen": 16,
+        "score": 1.4027303754266212,
         "advisories": []
       },
       "05-overview/overview-progressive": {
@@ -70,9 +72,10 @@
         "crossings": 0,
         "bends": 0,
         "detour_excess_max": 0,
-        "label_reach_max": 98,
-        "aspect_ratio": 1.202,
-        "score": 1.2023346303501945,
+        "label_reach_max": 55,
+        "aspect_ratio": 1.403,
+        "name_px_on_screen": 16,
+        "score": 1.4027303754266212,
         "advisories": []
       },
       "06-deployment/deployment": {
@@ -81,9 +84,10 @@
         "crossings": 0,
         "bends": 2,
         "detour_excess_max": 0,
-        "label_reach_max": 168,
-        "aspect_ratio": 1.446,
-        "score": 7.446412754650133,
+        "label_reach_max": 164,
+        "aspect_ratio": 1.223,
+        "name_px_on_screen": 16,
+        "score": 7.2227151730257315,
         "advisories": []
       }
     }

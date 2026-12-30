@@ -1,13 +1,18 @@
 ---
-title: "Payment Adapter — Code"
+title: "Payment Adapter · Code"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0["Payment Provider#10;«software_system»#10;Authorizes payments"]
-  n1["Request Controller#10;«component»#10;Validates and routes requests"]
+  n0["Request Controller"]
+  n1["Payment Provider"]
   subgraph n2["Payment Adapter"]
-    n3["PaymentClient#10;«class»#10;Illustrative implementation#10;+authorize(order): Result"]
+    n3["PaymentClient#10;+authorize(order): Result"]
   end
-  n1 -->|"Requests authorization #91;method#93;"| n3
-  n3 -->|"Authorizes payment #91;HTTPS#93;"| n0
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0 -->|"Requests authorization"| n3
+  n3 -->|"Authorizes payment"| n1
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n0 component
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n1 external
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n3 code

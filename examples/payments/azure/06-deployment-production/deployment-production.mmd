@@ -1,67 +1,52 @@
 ---
-title: "PayStream — Production deployment (Azure)"
+title: "PayStream · Production deployment (Azure)"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
-flowchart LR
-  subgraph n0["Microsoft Azure"]
-    subgraph n1["PayStream production subscription"]
-      subgraph n2["rg-paystream-prod"]
-        n3["DNS Zones#10;Azure DNS#10;«dns»"]
-        n4["Front Door and CDN Profiles#10;Front Door#10;«cdn»"]
-        n5["Web Application Firewall Policies (WAF)#10;Front Door WAF#10;«waf»"]
-        style n5 fill:#fdecec,stroke:#c62828
-        n6["Static Apps#10;Merchant Dashboard#10;«container»#10;React single-page app#10;Payments, refunds, disputes and payouts#10;for merchants"]
-        subgraph n7["northeurope"]
-          n8["Azure Machine Learning#10;Fraud Scoring#10;«container»#10;Python ML model#10;Scores each payment for fraud risk before#10;authorization"]
-          style n8 fill:#f5eafa,stroke:#7b1fa2
-          n9[("Azure Managed Redis#10;Idempotency Cache#10;«container»#10;Redis#10;Short-lived idempotency keys and#10;responses")]
-          style n9 fill:#eaf6ec,stroke:#2e7d32
-          n10[("SQL Database#10;Ledger Store#10;«container»#10;Distributed SQL#10;Strongly consistent journal and balance#10;records")]
-          style n10 fill:#eaf6ec,stroke:#2e7d32
-          n11(["Azure Service Bus#10;Payment Event Stream#10;«container»#10;Event bus#10;Ordered payment lifecycle events"])
-          style n11 fill:#fff3e6,stroke:#e65100
-          n12[("Azure Synapse Analytics#10;Reporting Warehouse#10;«container»#10;Columnar warehouse#10;Reconciliation and finance analytics")]
-          style n12 fill:#eaf6ec,stroke:#2e7d32
-          n13[("Storage Accounts#10;Settlement Archive#10;«container»#10;Object storage#10;Raw acquirer settlement files")]
-          style n13 fill:#e4f5f7,stroke:#00838f
-          n14["Batch Accounts#10;Settlement Worker#10;«container»#10;Python batch jobs#10;Reconciles acquirer settlement files and#10;initiates payouts"]
-          n15[("Key Vaults#10;Vault Key Store#10;«container»#10;Managed KMS#10;Key-encryption keys for the card vault")]
-          style n15 fill:#eaf6ec,stroke:#2e7d32
-          n16["Function Apps#10;Webhook Dispatcher#10;«container»#10;Node.js#10;Signs and delivers payment events to#10;merchants, with retries"]
-          subgraph n17["payments-vnet"]
-            n18["Application Gateways#10;Application Gateway#10;«load-balancer»"]
-            subgraph n19["aks-subnet"]
-              subgraph n20["zone 1"]
-                subgraph n21["orchestrator-cluster (zone 1 pool)"]
-                  n22["Kubernetes Services#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
-                end
-              end
-              subgraph n23["zone 2"]
-                subgraph n24["orchestrator-cluster (zone 2 pool)"]
-                  n25["Kubernetes Services#10;Payment Orchestrator#10;«container»#10;Java#10;Drives each payment through#10;authorization, capture and refund"]
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  n0(["Daily settlement run#10;Schedule"])
+  n1(["Finance Operations"])
+  n2(["Merchant"])
+  n3["Merchant Webhook Endpoint"]
+  n4(["Risk Analyst"])
+  n5(["Shopper"])
+  subgraph n6["Microsoft Azure"]
+    subgraph n7["PayStream production subscription"]
+      subgraph n8["rg-paystream-prod"]
+        n9["Front Door#10;Front Door and CDN Profiles"]
+        n10["Front Door WAF#10;Web Application Firewall Policies (WAF)"]
+        n11["Merchant Dashboard#10;React single-page app#10;Static Apps"]
+        n12["Azure DNS#10;DNS Zones"]
+        subgraph n13["northeurope"]
+          n14["Settlement Worker#10;Python batch jobs#10;Batch Accounts"]
+          n15[("Ledger Store#10;Distributed SQL · SQL Database")]
+          n16[("Reporting Warehouse#10;Columnar warehouse#10;Azure Synapse Analytics")]
+          n17[("Settlement Archive#10;Object storage#10;Storage Accounts")]
+          n18["Vault Key Store#10;Managed KMS · Key Vaults"]
+          n19[("Idempotency Cache#10;Azure Managed Redis")]
+          n20["Fraud Scoring#10;Python ML model#10;Azure Machine Learning"]
+          n21(["Payment Event Stream#10;Azure Service Bus"])
+          n22["Webhook Dispatcher#10;Node.js · Function Apps"]
+          subgraph n23["payments-vnet"]
+            n24["Application Gateway#10;Application Gateways"]
+            subgraph n25["aks-subnet"]
+              subgraph n26["zone 1, zone 2"]
+                subgraph n27["orchestrator-cluster (zone 1 pool),<br/>orchestrator-cluster (zone 2 pool)"]
+                  n28["Payment Orchestrator#10;Java · Kubernetes Services"]
                 end
               end
             end
-            subgraph n26["apps-subnet (Container Apps)"]
-              n27["Container Apps Environments#10;Ledger Service#10;«container»#10;Kotlin#10;Double-entry ledger of balances, fees and#10;payouts"]
-              n28["Container Apps Environments#10;Payments API#10;«container»#10;Go#10;Public REST API for payment intents,#10;captures and refunds"]
+            subgraph n29["apps-subnet (Container Apps)"]
+              n30["Ledger Service#10;Kotlin#10;Container Apps Environments"]
+              n31["Payments API#10;Go#10;Container Apps Environments"]
             end
-            subgraph n29["cde-subnet (cardholder data)"]
-              subgraph n30["zone 1"]
-                n31["Kubernetes Services#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
-              end
-              subgraph n32["zone 2"]
-                n33["Kubernetes Services#10;Card Vault#10;«container»#10;Rust#10;Tokenizes card numbers inside the#10;cardholder data environment"]
+            subgraph n32["cde-subnet (cardholder data)"]
+              subgraph n33["zone 1, zone 2"]
+                n34["Card Vault#10;Rust · Kubernetes Services"]
               end
             end
-            subgraph n34["postgres-subnet (delegated)"]
-              subgraph n35["zone 1"]
-                n36[("Azure Database PostgreSQL Server#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
-                style n36 fill:#eaf6ec,stroke:#2e7d32
-              end
-              subgraph n37["zone 2"]
-                n38[("Azure Database PostgreSQL Server#10;Payments Database#10;«container»#10;PostgreSQL#10;Payment intents, merchants and API keys")]
-                style n38 fill:#eaf6ec,stroke:#2e7d32
+            subgraph n35["postgres-subnet (delegated)"]
+              subgraph n36["zone 1, zone 2<br/>Managed replication to the zone 2<br/>standby"]
+                n37[("Payments Database#10;Azure Database PostgreSQL Server")]
               end
             end
           end
@@ -69,37 +54,55 @@ flowchart LR
       end
     end
   end
-  subgraph n39["Shopper browser"]
-    subgraph n40["Web browser"]
-      n41["Checkout Web SDK#10;«container»#10;TypeScript in the shopper's browser#10;Hosted payment fields embedded in#10;merchant checkout pages"]
+  subgraph n38["Shopper browser"]
+    subgraph n39["Web browser"]
+      n40["Checkout Web SDK#10;TypeScript in the shopper's browser"]
     end
   end
-  n35 -->|"Managed replication to the zone 2 standby #91;PostgreSQL#10;zone-redundant HA#93;"| n37
-  n4 -->|"Serves the dashboard app #91;HTTPS#93;"| n6
-  n5 -->|"Passes allowed requests #91;HTTPS#93;"| n18
-  n27 -->|"Posts double-entry journal entries #91;SQL#93;"| n10
-  n27 -->|"Streams journal entries #91;batch export#93;"| n12
-  n6 -->|"Lists payments and issues refunds through the API#10;#91;HTTPS#93;"| n4
-  n11 -->|"Delivers captured, refunded and fee events #91;events#93;"| n27
-  n11 -->|"Delivers merchant-facing events #91;events#93;"| n16
-  n22 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n31
-  n22 -->|"Requests a fraud score #91;gRPC#93;"| n8
-  n22 -->|"Publishes payment lifecycle events #91;events#93;"| n11
-  n18 -->|"Forwards tokenization requests #91;HTTPS#93;"| n31
-  n25 -->|"Detokenizes the card for the network request #91;mTLS#93;"| n33
-  n25 -->|"Requests a fraud score #91;gRPC#93;"| n8
-  n25 -->|"Publishes payment lifecycle events #91;events#93;"| n11
-  n28 -->|"Stores request keys and responses #91;Redis#93;"| n9
-  n28 -->|"Starts authorization #91;gRPC#93;"| n22
-  n28 -->|"Starts authorization #91;gRPC#93;"| n25
-  n28 -->|"Looks up API keys; Persists payment intents #91;SQL#93;"| n36
-  n14 -->|"Reconciles merchant balances #91;gRPC#93;"| n27
-  n14 -->|"Archives settlement files #91;object API#93;"| n13
-  n18 -->|"Forwards tokenization requests #91;HTTPS#93;"| n33
-  n18 -->|"Forwards API requests #91;HTTPS#93;"| n28
-  n3 -->|"Resolves pay.paystream.example #91;DNS#93;"| n4
-  n31 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n15
-  n33 -->|"Wraps and unwraps data keys #91;KMS API#93;"| n15
-  n41 -->|"Sends card data and payment confirmations #91;HTTPS#93;"| n4
-  n4 -->|"Forwards API traffic #91;HTTPS#93;"| n5
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n0 -->|"Starts settlement"| n14
+  n14 -->|"Reconciles balances"| n30
+  n14 -->|"Archives settlement files"| n17
+  n30 -->|"Posts journal entries"| n15
+  n30 -->|"Streams journal entries"| n16
+  n1 -->|"Runs payout reports"| n16
+  n2 -->|"Opens the dashboard"| n9
+  n9 -->|"Forwards API traffic"| n10
+  n9 -->|"Serves the dashboard app"| n11
+  n10 -->|"Passes allowed requests"| n24
+  n24 -->|"Forwards tokenization requests"| n34
+  n24 -->|"Forwards API requests"| n31
+  n34 -->|"Wraps data keys"| n18
+  n31 -->|"Stores request keys"| n19
+  n31 -->|"Starts authorization"| n28
+  n31 -->|"Checks API keys#10;Saves payments"| n37
+  n28 -->|"Reads the card number"| n34
+  n28 -->|"Requests a fraud score"| n20
+  n28 -->|"Publishes payment events"| n21
+  n21 -->|"Delivers payment events"| n30
+  n21 -->|"Delivers merchant events"| n22
+  n11 -->|"Calls the API"| n9
+  n3 -->|"Calls the API"| n9
+  n4 -->|"Tunes the fraud rules"| n20
+  n5 -->|"Enters card details"| n40
+  n40 -->|"Sends payments"| n9
+  n12 -->|"Resolves pay.paystream.example"| n9
+  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0 trigger
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n2,n4,n5 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n3 external
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n9,n12,n24 network
+  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
+  class n10,n18 security
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n11,n14,n22,n28,n30,n31,n34,n40 service
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n15,n16,n19,n37 database
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n17 storage
+  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
+  class n20 ml
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n21 messaging

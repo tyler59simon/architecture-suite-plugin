@@ -118,3 +118,18 @@ def test_step_numbers_sit_on_their_arrows_in_every_panel(plan):
             min(ax, bx) - 1 <= x <= max(ax, bx) + 1 and min(ay, by) - 1 <= y <= max(ay, by) + 1
             for (ax, ay), (bx, by) in zip(edge.points, edge.points[1:])
         )
+
+
+def test_only_the_first_visit_of_a_step_points_forward():
+    from architecture_suite.lanes import path_direction
+
+    def arrow(ident, a, b, text):
+        return {"id": ident, "source_id": a, "destination_id": b, "description": text}
+
+    found = path_direction([
+        arrow("r1", "rider", "trips", "1. Requests"), arrow("r2", "trips", "match", "2. Publishes"),
+        arrow("r3", "match", "trips", "3. Records"), arrow("r4", "match", "notify", "4. Tells"),
+        arrow("r5", "notify", "match", "Reads"),
+    ])
+    assert found.keys() == {"r1", "r2", "r4"}  # r3 returns to an earlier card; r5 has no step
+    assert found["r1"] > found["r2"] + found["r4"]

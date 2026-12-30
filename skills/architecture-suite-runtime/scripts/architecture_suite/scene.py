@@ -22,7 +22,7 @@ from .style import (
     text_width,
     wrap_to_width,
 )
-from .lanes import flow_steps, lanes, reading_order, split_callers, whole_path
+from .lanes import flow_steps, lanes, path_direction, reading_order, split_callers, whole_path
 from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
@@ -33,7 +33,7 @@ FRAME_TITLE_INSET = 16  # side gap of a title at a frame's left or right
 TITLE_LINE, SUBTITLE_LINE = 32, 22  # header line heights
 LEGEND_ROW, SWATCH = 26, (24, 16)
 BADGE = 11  # radius of a step number
-PRIORITIES = ("straightness", "shortness", "direction")  # what the main path gets first
+PRIORITIES = ("straightness", "shortness")  # what the main path gets first
 
 
 @dataclass
@@ -282,6 +282,7 @@ def _laid_out(
     for ident, node in nodes.items():
         parent = parents.get(ident)
         (nodes[parent] if parent in frames else root)["children"].append(node)
+    forward = path_direction(relationships)
     edge_labels = {}
     by_relationship = {r["id"]: r for r in relationships}
     for r in relationships:
@@ -308,7 +309,12 @@ def _laid_out(
                 "targets": [r["destination_id"]],
                 "labels": elk_labels,
                 **(
-                    {"layoutOptions": {f"elk.layered.priority.{k}": "10" for k in PRIORITIES}}
+                    {
+                        "layoutOptions": {
+                            **{f"elk.layered.priority.{k}": "10" for k in PRIORITIES},
+                            "elk.layered.priority.direction": str(forward.get(r["id"], 0)),
+                        }
+                    }
                     if flow_steps(r)
                     else {}
                 ),
@@ -736,10 +742,10 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
         )
     groups = {}
     # A numbered path leads the reader; frames around its stages would bend it. The groups
-    # are then in the executive overview.
+    # are then in the executive overview. Neighbours of the subject get no frames either.
     numbered = any(flow_steps(r) for r in whole_path(relationships))
     for e in elements:
-        if e.get("group") and not numbered:
+        if e.get("group") and not numbered and e.get("parent_id") == boundary:
             groups.setdefault((parents.get(e["id"]), e["group"]), []).append(e["id"])
     # Synthetic group IDs never reuse an element ID (an element may be called `group-1`).
     taken = set(by_id)
@@ -770,6 +776,7 @@ def layout_counts(scene: Scene) -> dict:
     """What choose_scene compares: blocking collisions and findings, non-blocking
     warnings, crossings, and the overall score."""
     from .readability import (  # readability imports this module
+        READABLE_PX,
         TOO_SMALL,
         layout_warnings,
         readability_findings,
@@ -780,9 +787,10 @@ def layout_counts(scene: Scene) -> dict:
     return {
         "collisions": len(scene_collisions(scene)),
         "findings": len(readability_findings(scene)),
-        # The score already weighs small text; more trials do not make a page smaller.
+        # Counted as too_small: it rules out a trial, but starts none.
         "warnings": sum(w["code"] != TOO_SMALL for w in layout_warnings(scene)),
         "crossings": score["crossings"],
+        "too_small": max(0, READABLE_PX - round(score["name_px_on_screen"])),
         "score": score["score"],
     }
 
@@ -792,14 +800,17 @@ COMPARED = ("collisions", "findings", "warnings", "crossings")
 
 def preferred_scene(baseline, trials, measure=layout_counts):
     """The baseline, or the trial that improves on it without being worse anywhere: no
-    more collisions, findings, warnings or crossings, and fewer of at least one. Among
-    such trials, fewer warnings win, then fewer crossings, the score, and the earlier
+    more collisions, findings, warnings or crossings, and fewer of at least one, with names
+    no further below the readable size. Among such trials, fewer warnings win, then fewer crossings, the score, and the earlier
     trial."""
     base = measure(baseline)
     eligible = []
     for order, trial in enumerate(trials):
         found = measure(trial)
-        if all(found[k] <= base[k] for k in COMPARED) and any(found[k] < base[k] for k in COMPARED):
+        if (
+            all(found[k] <= base[k] for k in (*COMPARED, "too_small"))
+            and any(found[k] < base[k] for k in COMPARED)
+        ):
             key = (found["collisions"] + found["findings"], found["warnings"], found["crossings"],
                    found["score"], order)
             eligible.append((key, trial))

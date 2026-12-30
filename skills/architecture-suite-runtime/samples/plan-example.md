@@ -22,6 +22,7 @@ external_systems:
   evidence: design brief section 4
 containers:
 - name: Booking API
+  group: Booking
   description: Accepts reservation and unlock requests from the mobile app
   technology: Python, FastAPI
   aws_service: Amazon ECS
@@ -54,6 +55,7 @@ containers:
       - '+authorize(rider, amount): Result'
       evidence: design brief section 4
 - name: Ride Worker
+  group: Rides
   description: Processes queued reservations and closes finished rides
   technology: Go
   aws_service: AWS Lambda
@@ -70,11 +72,13 @@ containers:
       - '+run(ride): Result'
       evidence: design brief section 3
 - name: Reservation Queue
+  group: Booking
   description: Buffers accepted reservations for the worker
   technology: SQS
   aws_service: Amazon SQS
   evidence: design brief section 3
 - name: Ride Store
+  group: Rides
   description: Persists reservations, rides and their cost
   technology: DynamoDB
   aws_service: Amazon DynamoDB
@@ -83,6 +87,7 @@ flows:
 - from: Rider
   to: ReservationHandler
   description: Requests a bike
+  order: 1
   technology: HTTPS
   evidence: design brief section 2
 - from: Station Operator
@@ -103,21 +108,25 @@ flows:
 - from: PaymentClient
   to: Payment Provider
   description: Authorizes the deposit
+  order: 2
   technology: HTTPS
   evidence: design brief section 4
 - from: ReservationHandler
   to: Reservation Queue
-  description: Queues the accepted reservation
+  description: Queues the reservation
+  order: 3
   technology: SQS
   evidence: design brief section 3
 - from: Reservation Queue
   to: CloseRideJob
   description: Delivers reservation events
+  order: 4
   technology: event
   evidence: design brief section 3
 - from: CloseRideJob
   to: Ride Store
   description: Stores the finished ride
+  order: 5
   technology: DynamoDB
   evidence: design brief section 3
 assumptions:
@@ -169,6 +178,15 @@ deployment:
       node: us-east-1
       groups: [zone-a, zone-b]
     links:
+    # People and outside systems enter through the load balancer, not straight to the API.
+    - from: Rider
+      to: Public Load Balancer
+      description: Requests a bike
+      technology: HTTPS
+    - from: Station Operator
+      to: Public Load Balancer
+      description: Views bike availability
+      technology: HTTPS
     - from: Public Load Balancer
       to: Booking API
       description: Forwards rider requests

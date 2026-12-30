@@ -1,28 +1,29 @@
 @startuml
-' Architecture Suite schema 3.0; PlantUML computes its own layout
-title Fernway Markets — Container
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Fernway Markets · Containers
 !include <C4/C4_Container>
-LAYOUT_LEFT_RIGHT()
-Person(n0, "Cashier", "Rings up purchases at the till")
-Person(n1, "Merchandiser", "Sets prices and promotions at head office")
-System_Ext(n2, "Card Acquirer", "Authorizes card payments at the till")
+LAYOUT_TOP_DOWN()
+AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3", $legendText="main path, in order")
+Person(n0, "Cashier", "")
+System_Ext(n1, "Card Acquirer", "")
+Person(n2, "Merchandiser", "")
 System_Boundary(n3, "Fernway Markets") {
-  Container(n4, "POS App", "Kotlin on Android", "Till software: scans items, takes payment and prints receipts")
-  Container(n5, "Store Hub", "Go service", "Store server: prices, stock and a queue of sales to send when the link is down")
-  Container(n6, "Store Database", "PostgreSQL", "The store's copy of prices and its unsent sales")
-  Container(n7, "Sales API", "Java, Amazon Elastic Container Service", "Receives sales from every store and serves price updates")
-  Container(n8, "Catalog Service", "Python, AWS Lambda", "Prices, promotions and product data")
-  ContainerDb(n9, "Sales Database", "PostgreSQL, Amazon Aurora", "Sales from every store")
-  Container(n10, "Back Office Web", "React single-page app, Amazon CloudFront", "Head-office web app for prices and promotions")
+  Container(n4, "POS App", "Kotlin on Android", "")
+  Container(n5, "Store Hub", "Go service", "")
+  Container(n6, "Sales API", "Java, Amazon ECS", "")
+  ContainerDb(n7, "Sales Database", "PostgreSQL, Amazon Aurora", "")
+  Container(n8, "Catalog Service", "Python, AWS Lambda", "")
+  ContainerDb(n9, "Store Database", "PostgreSQL", "")
+  Container(n10, "Back Office Web", "React single-page app, Amazon CloudFront", "")
 }
-Rel(n0, n4, "Rings up purchases [Touch screen]")
-Rel(n4, n5, "Looks up prices and records sales [HTTPS]")
-Rel(n4, n2, "Authorizes card payments [ISO 8583 over TLS]")
-Rel(n5, n6, "Reads prices and queues sales [SQL]")
-Rel(n5, n7, "Sends sales and fetches price updates [HTTPS]")
-Rel(n7, n9, "Stores sales [SQL]")
-Rel(n7, n8, "Reads current prices [HTTPS]")
-Rel(n1, n10, "Sets prices and promotions [HTTPS]")
-Rel(n10, n8, "Updates prices and promotions [HTTPS]")
+Rel(n0, n4, "1. Rings up purchases", $tags="path")
+Rel(n4, n5, "2. Looks up prices and records sales", $tags="path")
+Rel(n4, n1, "3. Authorizes card payments", $tags="path")
+Rel(n5, n6, "4. Sends sales, fetches prices", $tags="path")
+Rel(n5, n9, "Reads prices and queues sales")
+Rel(n6, n7, "5. Stores sales", $tags="path")
+Rel(n6, n8, "Reads current prices")
+Rel(n2, n10, "Sets prices and promotions")
+Rel(n10, n8, "Updates prices and promotions")
 SHOW_LEGEND()
 @enduml

@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "3.1",
   "system": {
     "name": "Ridepulse Repo",
     "description": "Source repository under static analysis",
@@ -8,122 +8,9 @@
   },
   "elements": [
     {
-      "name": "GCP resource infra/main.tf line 12 GCP-Cloud-Run",
+      "name": "archive",
       "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-12-gcp-cloud-run",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Cloud-Run"
-      },
-      "evidence_ids": [
-        "evidence-14"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 17 GCP-Legacy-pubsub",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-17-gcp-legacy-pubsub",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Legacy-pubsub"
-      },
-      "evidence_ids": [
-        "evidence-15"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 2 GCP-Google-Kubernetes-Engine",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-2-gcp-google-kubernetes-engine",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Google-Kubernetes-Engine"
-      },
-      "evidence_ids": [
-        "evidence-19"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 21 GCP-Cloud-Spanner",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-21-gcp-cloud-spanner",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Cloud-Spanner"
-      },
-      "evidence_ids": [
-        "evidence-16"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 26 GCP-Legacy-memorystore",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-26-gcp-legacy-memorystore",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Legacy-memorystore"
-      },
-      "evidence_ids": [
-        "evidence-20"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 31 GCP-Legacy-bigtable",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-31-gcp-legacy-bigtable",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-Legacy-bigtable"
-      },
-      "evidence_ids": [
-        "evidence-18"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 35 GCP-BigQuery",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-35-gcp-bigquery",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "cloud": {
-        "provider": "gcp",
-        "service": "GCP-BigQuery"
-      },
-      "evidence_ids": [
-        "evidence-17"
-      ]
-    },
-    {
-      "name": "GCP resource infra/main.tf line 39 GCP-Cloud-Storage",
-      "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-39-gcp-cloud-storage",
+      "id": "archive",
       "type": "container",
       "parent_id": "ridepulse-repo",
       "status": "inferred",
@@ -136,10 +23,21 @@
       ]
     },
     {
-      "name": "GCP resource infra/main.tf line 7 GCP-Cloud-Run",
+      "name": "dispatch",
+      "description": "Candidate Python application from dispatch/pyproject.toml",
+      "technology": "Python",
+      "id": "dispatch",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "evidence_ids": [
+        "evidence-1"
+      ]
+    },
+    {
+      "name": "dispatch (Cloud Run)",
       "description": "Infrastructure resource declaration; runtime ownership requires review",
-      "technology": "GCP infrastructure",
-      "id": "gcp-resource-infra-main-tf-line-7-gcp-cloud-run",
+      "id": "dispatch-cloud-run",
       "type": "container",
       "parent_id": "ridepulse-repo",
       "status": "inferred",
@@ -152,43 +50,138 @@
       ]
     },
     {
-      "name": "Ridepulse Repo",
-      "description": "Source repository under static analysis",
-      "id": "ridepulse-repo",
-      "type": "software_system",
-      "evidence_ids": []
+      "name": "events",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "events",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Legacy-pubsub"
+      },
+      "evidence_ids": [
+        "evidence-15"
+      ]
     },
     {
-      "name": "Ridepulse Repo Go notifier",
-      "description": "Candidate Go application from notifier/go.mod",
-      "technology": "Go",
-      "id": "ridepulse-repo-go-notifier",
+      "name": "FarePricer",
+      "description": "Declared class FarePricer",
+      "kind": "class",
+      "id": "farepricer",
+      "type": "code",
+      "parent_id": "pricing-py",
+      "members": [
+        "+quote(self, trip): unspecified"
+      ],
+      "status": "observed",
+      "evidence_ids": [
+        "evidence-6"
+      ]
+    },
+    {
+      "name": "gateway",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "gateway",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Google-Kubernetes-Engine"
+      },
+      "evidence_ids": [
+        "evidence-19"
+      ]
+    },
+    {
+      "name": "handler.js",
+      "description": "Source module ingest/handler.js; responsibility requires review",
+      "technology": "Node",
+      "id": "handler-js",
+      "type": "component",
+      "parent_id": "ingest",
+      "status": "inferred",
+      "evidence_ids": [
+        "evidence-8"
+      ]
+    },
+    {
+      "name": "ingest",
+      "description": "Candidate Node application from ingest/package.json",
+      "technology": "Node",
+      "id": "ingest",
       "type": "container",
       "parent_id": "ridepulse-repo",
       "status": "inferred",
       "evidence_ids": [
-        "evidence-9"
+        "evidence-7"
       ]
     },
     {
-      "name": "Ridepulse Repo Go notifier notifier/main.go",
-      "description": "Source module notifier/main.go; responsibility requires review",
-      "technology": "Go",
-      "id": "ridepulse-repo-go-notifier-notifier-main-go",
+      "name": "ingest (Cloud Run)",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "ingest-cloud-run",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Cloud-Run"
+      },
+      "evidence_ids": [
+        "evidence-14"
+      ]
+    },
+    {
+      "name": "__init__.py",
+      "description": "Source module dispatch/dispatch/__init__.py; responsibility requires review",
+      "technology": "Python",
+      "id": "init-py",
       "type": "component",
-      "parent_id": "ridepulse-repo-go-notifier",
+      "parent_id": "dispatch",
       "status": "inferred",
       "evidence_ids": [
-        "evidence-10"
+        "evidence-2"
       ]
     },
     {
-      "name": "Ridepulse Repo Go notifier notifier/main.go main",
+      "name": "lake",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "lake",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-BigQuery"
+      },
+      "evidence_ids": [
+        "evidence-17"
+      ]
+    },
+    {
+      "name": "locations",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "locations",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Legacy-memorystore"
+      },
+      "evidence_ids": [
+        "evidence-20"
+      ]
+    },
+    {
+      "name": "main",
       "description": "Declared function main",
       "kind": "function",
-      "id": "ridepulse-repo-go-notifier-notifier-main-go-main",
+      "id": "main",
       "type": "code",
-      "parent_id": "ridepulse-repo-go-notifier-notifier-main-go",
+      "parent_id": "main-go",
       "members": [
         "+main()"
       ],
@@ -198,72 +191,36 @@
       ]
     },
     {
-      "name": "Ridepulse Repo Node ingest",
-      "description": "Candidate Node application from ingest/package.json",
-      "technology": "Node",
-      "id": "ridepulse-repo-node-ingest",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "evidence_ids": [
-        "evidence-7"
-      ]
-    },
-    {
-      "name": "Ridepulse Repo Node ingest ingest/handler.js",
-      "description": "Source module ingest/handler.js; responsibility requires review",
-      "technology": "Node",
-      "id": "ridepulse-repo-node-ingest-ingest-handler-js",
+      "name": "main.go",
+      "description": "Source module notifier/main.go; responsibility requires review",
+      "technology": "Go",
+      "id": "main-go",
       "type": "component",
-      "parent_id": "ridepulse-repo-node-ingest",
+      "parent_id": "notifier",
       "status": "inferred",
       "evidence_ids": [
-        "evidence-8"
+        "evidence-10"
       ]
     },
     {
-      "name": "Ridepulse Repo Python dispatch",
-      "description": "Candidate Python application from dispatch/pyproject.toml",
-      "technology": "Python",
-      "id": "ridepulse-repo-python-dispatch",
-      "type": "container",
-      "parent_id": "ridepulse-repo",
-      "status": "inferred",
-      "evidence_ids": [
-        "evidence-1"
-      ]
-    },
-    {
-      "name": "Ridepulse Repo Python dispatch dispatch/dispatch/__init__.py",
-      "description": "Source module dispatch/dispatch/__init__.py; responsibility requires review",
-      "technology": "Python",
-      "id": "ridepulse-repo-python-dispatch-dispatch-dispatch-init-py",
-      "type": "component",
-      "parent_id": "ridepulse-repo-python-dispatch",
-      "status": "inferred",
-      "evidence_ids": [
-        "evidence-2"
-      ]
-    },
-    {
-      "name": "Ridepulse Repo Python dispatch dispatch/dispatch/matching.py",
+      "name": "matching.py",
       "description": "Source module dispatch/dispatch/matching.py; responsibility requires review",
       "technology": "Python",
-      "id": "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
+      "id": "matching-py",
       "type": "component",
-      "parent_id": "ridepulse-repo-python-dispatch",
+      "parent_id": "dispatch",
       "status": "inferred",
       "evidence_ids": [
         "evidence-3"
       ]
     },
     {
-      "name": "Ridepulse Repo Python dispatch dispatch/dispatch/matching.py MatchingEngine",
+      "name": "MatchingEngine",
       "description": "Declared class MatchingEngine",
       "kind": "class",
-      "id": "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py-matchingengine",
+      "id": "matchingengine",
       "type": "code",
-      "parent_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
+      "parent_id": "matching-py",
       "members": [
         "+match(self, trip): unspecified"
       ],
@@ -273,38 +230,73 @@
       ]
     },
     {
-      "name": "Ridepulse Repo Python dispatch dispatch/dispatch/pricing.py",
+      "name": "notifier",
+      "description": "Candidate Go application from notifier/go.mod",
+      "technology": "Go",
+      "id": "notifier",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "evidence_ids": [
+        "evidence-9"
+      ]
+    },
+    {
+      "name": "pricing.py",
       "description": "Source module dispatch/dispatch/pricing.py; responsibility requires review",
       "technology": "Python",
-      "id": "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
+      "id": "pricing-py",
       "type": "component",
-      "parent_id": "ridepulse-repo-python-dispatch",
+      "parent_id": "dispatch",
       "status": "inferred",
       "evidence_ids": [
         "evidence-5"
       ]
     },
     {
-      "name": "Ridepulse Repo Python dispatch dispatch/dispatch/pricing.py FarePricer",
-      "description": "Declared class FarePricer",
-      "kind": "class",
-      "id": "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py-farepricer",
-      "type": "code",
-      "parent_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
-      "members": [
-        "+quote(self, trip): unspecified"
-      ],
-      "status": "observed",
+      "name": "Ridepulse Repo",
+      "description": "Source repository under static analysis",
+      "id": "ridepulse-repo",
+      "type": "software_system",
+      "evidence_ids": [],
+      "unstarted": true
+    },
+    {
+      "name": "telemetry",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "telemetry",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Legacy-bigtable"
+      },
       "evidence_ids": [
-        "evidence-6"
+        "evidence-18"
+      ]
+    },
+    {
+      "name": "trips",
+      "description": "Infrastructure resource declaration; runtime ownership requires review",
+      "id": "trips",
+      "type": "container",
+      "parent_id": "ridepulse-repo",
+      "status": "inferred",
+      "cloud": {
+        "provider": "gcp",
+        "service": "GCP-Cloud-Spanner"
+      },
+      "evidence_ids": [
+        "evidence-16"
       ]
     }
   ],
   "relationships": [
     {
-      "id": "component-ridepulse-repo-python-dispatch-r1",
-      "source_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
-      "destination_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
+      "id": "component-dispatch-r1",
+      "source_id": "matching-py",
+      "destination_id": "pricing-py",
       "description": "Imports source module",
       "evidence_ids": [
         "evidence-21"
@@ -324,7 +316,7 @@
         "ridepulse-repo"
       ],
       "relationship_ids": [],
-      "title": "Ridepulse Repo — Context",
+      "title": "Ridepulse Repo · System context",
       "direction": "auto"
     },
     {
@@ -333,97 +325,97 @@
       "boundary_id": "ridepulse-repo",
       "element_ids": [
         "ridepulse-repo",
-        "ridepulse-repo-python-dispatch",
-        "ridepulse-repo-node-ingest",
-        "ridepulse-repo-go-notifier",
-        "gcp-resource-infra-main-tf-line-39-gcp-cloud-storage",
-        "gcp-resource-infra-main-tf-line-7-gcp-cloud-run",
-        "gcp-resource-infra-main-tf-line-12-gcp-cloud-run",
-        "gcp-resource-infra-main-tf-line-17-gcp-legacy-pubsub",
-        "gcp-resource-infra-main-tf-line-21-gcp-cloud-spanner",
-        "gcp-resource-infra-main-tf-line-35-gcp-bigquery",
-        "gcp-resource-infra-main-tf-line-31-gcp-legacy-bigtable",
-        "gcp-resource-infra-main-tf-line-2-gcp-google-kubernetes-engine",
-        "gcp-resource-infra-main-tf-line-26-gcp-legacy-memorystore"
+        "dispatch",
+        "ingest",
+        "notifier",
+        "archive",
+        "dispatch-cloud-run",
+        "ingest-cloud-run",
+        "events",
+        "trips",
+        "lake",
+        "telemetry",
+        "gateway",
+        "locations"
       ],
       "relationship_ids": [],
-      "title": "Ridepulse Repo — Container",
+      "title": "Ridepulse Repo · Containers",
       "direction": "auto"
     },
     {
-      "id": "component-ridepulse-repo-go-notifier",
+      "id": "component-dispatch",
       "type": "component",
-      "boundary_id": "ridepulse-repo-go-notifier",
+      "boundary_id": "dispatch",
       "element_ids": [
-        "ridepulse-repo-go-notifier",
-        "ridepulse-repo-go-notifier-notifier-main-go"
-      ],
-      "relationship_ids": [],
-      "title": "Ridepulse Repo Go notifier — Component",
-      "direction": "auto"
-    },
-    {
-      "id": "component-ridepulse-repo-node-ingest",
-      "type": "component",
-      "boundary_id": "ridepulse-repo-node-ingest",
-      "element_ids": [
-        "ridepulse-repo-node-ingest",
-        "ridepulse-repo-node-ingest-ingest-handler-js"
-      ],
-      "relationship_ids": [],
-      "title": "Ridepulse Repo Node ingest — Component",
-      "direction": "auto"
-    },
-    {
-      "id": "component-ridepulse-repo-python-dispatch",
-      "type": "component",
-      "boundary_id": "ridepulse-repo-python-dispatch",
-      "element_ids": [
-        "ridepulse-repo-python-dispatch",
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-init-py",
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py"
+        "dispatch",
+        "init-py",
+        "matching-py",
+        "pricing-py"
       ],
       "relationship_ids": [
-        "component-ridepulse-repo-python-dispatch-r1"
+        "component-dispatch-r1"
       ],
-      "title": "Ridepulse Repo Python dispatch — Component",
+      "title": "dispatch · Components",
       "direction": "auto"
     },
     {
-      "id": "code-ridepulse-repo-go-notifier-notifier-main-go",
-      "type": "code",
-      "boundary_id": "ridepulse-repo-go-notifier-notifier-main-go",
+      "id": "component-ingest",
+      "type": "component",
+      "boundary_id": "ingest",
       "element_ids": [
-        "ridepulse-repo-go-notifier-notifier-main-go",
-        "ridepulse-repo-go-notifier-notifier-main-go-main"
+        "ingest",
+        "handler-js"
       ],
       "relationship_ids": [],
-      "title": "Ridepulse Repo Go notifier notifier/main.go — Code",
+      "title": "ingest · Components",
       "direction": "auto"
     },
     {
-      "id": "code-ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
-      "type": "code",
-      "boundary_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
+      "id": "component-notifier",
+      "type": "component",
+      "boundary_id": "notifier",
       "element_ids": [
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py",
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-matching-py-matchingengine"
+        "notifier",
+        "main-go"
       ],
       "relationship_ids": [],
-      "title": "Ridepulse Repo Python dispatch dispatch/dispatch/matching.py — Code",
+      "title": "notifier · Components",
       "direction": "auto"
     },
     {
-      "id": "code-ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
+      "id": "code-main-go",
       "type": "code",
-      "boundary_id": "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
+      "boundary_id": "main-go",
       "element_ids": [
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py",
-        "ridepulse-repo-python-dispatch-dispatch-dispatch-pricing-py-farepricer"
+        "main-go",
+        "main"
       ],
       "relationship_ids": [],
-      "title": "Ridepulse Repo Python dispatch dispatch/dispatch/pricing.py — Code",
+      "title": "main.go · Code",
+      "direction": "auto"
+    },
+    {
+      "id": "code-matching-py",
+      "type": "code",
+      "boundary_id": "matching-py",
+      "element_ids": [
+        "matching-py",
+        "matchingengine"
+      ],
+      "relationship_ids": [],
+      "title": "matching.py · Code",
+      "direction": "auto"
+    },
+    {
+      "id": "code-pricing-py",
+      "type": "code",
+      "boundary_id": "pricing-py",
+      "element_ids": [
+        "pricing-py",
+        "farepricer"
+      ],
+      "relationship_ids": [],
+      "title": "pricing.py · Code",
       "direction": "auto"
     }
   ],

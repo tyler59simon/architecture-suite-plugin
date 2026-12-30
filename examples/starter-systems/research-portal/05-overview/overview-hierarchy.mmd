@@ -1,28 +1,35 @@
 ---
-title: "Research Portal — Hierarchy overview"
+title: "Research Portal · Hierarchy overview"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
-flowchart TB
-  n0["Customer#10;«person»#10;Submits requests"]
-  n1["Payment Provider#10;«software_system»#10;Authorizes payments"]
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart LR
+  n0(["Customer"])
+  n1["Payment Provider"]
   subgraph n2["Research Portal"]
-    n3(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-    style n3 fill:#fff3e6,stroke:#e65100
-    n4[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
-    style n4 fill:#eaf6ec,stroke:#2e7d32
+    n3(["Order Queue#10;Amazon SQS"])
+    n4[("Order Store#10;Amazon DynamoDB")]
     subgraph n5["API"]
       subgraph n6["Request Controller"]
-        n7["RequestHandler#10;«class»#10;Illustrative implementation#10;+handle(request): Response"]
-        n8["RequestValidator#10;«class»#10;Illustrative implementation#10;+validate(request): bool"]
+        n7["RequestHandler#10;+handle(request): Response"]
+        n8["RequestValidator#10;+validate(request): bool"]
       end
       subgraph n9["Payment Adapter"]
-        n10["PaymentClient#10;«class»#10;Illustrative implementation#10;+authorize(order): Result"]
+        n10["PaymentClient#10;+authorize(order): Result"]
       end
     end
     subgraph n11["Worker"]
       subgraph n12["Fulfillment"]
-        n13["FulfillmentJob#10;«class»#10;Illustrative implementation#10;+run(order): Result"]
+        n13["FulfillmentJob#10;+run(order): Result"]
       end
     end
   end
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n1 external
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n3 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n4 database
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n7,n8,n10,n13 code

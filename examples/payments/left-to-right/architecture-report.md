@@ -15,6 +15,101 @@ Illustrative owned services running on AWS
 ## Gaps
 
 
+## Elements
+
+| Name | Type | Technology | Cloud service | Description | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3-D Secure Directory Server | external software system |  |  | Card network cardholder authentication |  | evidence-1 |
+| 3DS Handler | component | Java |  | Runs 3-D Secure cardholder authentication |  | evidence-1 |
+| Acquirer Processor | external software system |  |  | Card authorization, capture and settlement |  | evidence-1 |
+| Acquirer Router | component | Java |  | Chooses the acquiring connection by card and region |  | evidence-1 |
+| AcquirerRouter | code |  |  | Illustrative implementation |  | evidence-1 |
+| ApiKeyAuthenticator | code |  |  | Illustrative implementation |  | evidence-1 |
+| Balance Calculator | component | Kotlin |  | Computes available and pending merchant balances |  | evidence-1 |
+| BalanceCalculator | code |  |  | Illustrative implementation |  | evidence-1 |
+| Bank Payout Rail | external software system |  |  | Bank transfers for merchant payouts |  | evidence-1 |
+| Card Tokenizer | component | Rust |  | Swaps card numbers for single-purpose tokens |  | evidence-1 |
+| Card Vault | container | Rust | Amazon Elastic Container Service | Tokenizes card numbers inside the cardholder data environment |  | evidence-1 |
+| CardTokenizer | code |  |  | Illustrative implementation |  | evidence-1 |
+| Checkout Web SDK | container | TypeScript in the shopper's browser |  | Hosted payment fields embedded in merchant checkout pages |  | evidence-1 |
+| Daily settlement run | trigger |  |  | Starts after the card networks close the day |  | evidence-1 |
+| Envelope Encryptor | component | Rust |  | Encrypts card data with per-record data keys |  | evidence-1 |
+| EnvelopeEncryptor | code |  |  | Illustrative implementation |  | evidence-1 |
+| Finance Operations | person |  |  | Reconciles settlements and payouts |  | evidence-1 |
+| Fraud Scoring | container | Python ML model | Amazon SageMaker | Scores each payment for fraud risk before authorization |  | evidence-1 |
+| Idempotency Cache | container | Redis | Amazon ElastiCache | Short-lived idempotency keys and responses |  | evidence-1 |
+| Idempotency Guard | component | Go |  | Makes retried requests return the original result |  | evidence-1 |
+| IdempotencyGuard | code |  |  | Illustrative implementation |  | evidence-1 |
+| Journal Writer | component | Kotlin |  | Posts balanced journal entries for money movements |  | evidence-1 |
+| JournalWriter | code |  |  | Illustrative implementation |  | evidence-1 |
+| Ledger Service | container | Kotlin | Amazon Elastic Container Service | Double-entry ledger of balances, fees and payouts |  | evidence-1 |
+| Ledger Store | container | Distributed SQL | Amazon Aurora | Strongly consistent journal and balance records |  | evidence-1 |
+| Merchant | person |  |  | Accepts payments and receives payouts |  | evidence-1 |
+| Merchant Authenticator | component | Go |  | Validates secret API keys and scopes |  | evidence-1 |
+| Merchant Dashboard | container | React single-page app | Amazon CloudFront | Payments, refunds, disputes and payouts for merchants |  | evidence-1 |
+| Merchant Webhook Endpoint | external software system |  |  | Merchant back-end that calls the API and receives events |  | evidence-1 |
+| Payment Event Stream | container | Event bus | Amazon EventBridge | Ordered payment lifecycle events |  | evidence-1 |
+| Payment Intents Controller | component | Go |  | Creates and confirms payment intents |  | evidence-1 |
+| Payment Orchestrator | container | Java | Amazon Elastic Kubernetes Service | Drives each payment through authorization, capture and refund |  | evidence-1 |
+| Payment State Machine | component | Java |  | Owns payment state transitions and retries |  | evidence-1 |
+| PaymentIntentController | code |  |  | Illustrative implementation |  | evidence-1 |
+| Payments API | container | Go | Amazon Elastic Container Service | Public REST API for payment intents, captures and refunds |  | evidence-1 |
+| Payments Database | container | PostgreSQL | Amazon Aurora | Payment intents, merchants and API keys |  | evidence-1 |
+| PaymentState | code |  |  | Illustrative implementation |  | evidence-1 |
+| PaymentStateMachine | code |  |  | Illustrative implementation |  | evidence-1 |
+| PayStream | software system |  |  | Online payments platform: checkout, card processing, ledger and payouts |  |  |
+| Reporting Warehouse | container | Columnar warehouse | Amazon Redshift | Reconciliation and finance analytics |  | evidence-1 |
+| Risk Analyst | person |  |  | Reviews flagged payments and fraud rules |  | evidence-1 |
+| Risk Scorer | component | Python |  | Returns a risk score from the hosted model |  | evidence-1 |
+| RiskScorer | code |  |  | Illustrative implementation |  | evidence-1 |
+| Rules Engine | component | Python |  | Applies merchant and platform block rules |  | evidence-1 |
+| RuleSet | code |  |  | Illustrative implementation |  | evidence-1 |
+| Settlement Archive | container | Object storage | Amazon Simple Storage Service | Raw acquirer settlement files |  | evidence-1 |
+| Settlement Worker | container | Python batch jobs | AWS Batch | Reconciles acquirer settlement files and initiates payouts |  | evidence-1 |
+| Shopper | person |  |  | Pays for orders at merchant checkouts |  | evidence-1 |
+| ThreeDSecureClient | code |  |  | Illustrative implementation |  | evidence-1 |
+| Vault Key Store | container | Managed KMS | AWS Key Management Service | Key-encryption keys for the card vault |  | evidence-1 |
+| Webhook Dispatcher | container | Node.js | AWS Lambda | Signs and delivers payment events to merchants, with retries |  | evidence-1 |
+
+## Flows
+
+| From | To | Description | Technology | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| PaymentStateMachine | PaymentState | Delegates each state change | in-process |  | evidence-1 |
+| Checkout Web SDK | Card Tokenizer | 2. Exchanges the card for a token | HTTPS |  | evidence-1 |
+| Payment Orchestrator | Card Tokenizer | Reads the card number | mTLS |  | evidence-1 |
+| Card Tokenizer | Envelope Encryptor | Encrypts card records | in-process |  | evidence-1 |
+| Envelope Encryptor | Vault Key Store | Wraps data keys | KMS API |  | evidence-1 |
+| Payment Orchestrator | Risk Scorer | 5. Requests a fraud score | gRPC |  | evidence-1 |
+| Risk Scorer | Rules Engine | Applies block and review rules | in-process |  | evidence-1 |
+| Risk Analyst | Rules Engine | Tunes the fraud rules | HTTPS |  | evidence-1 |
+| Payment Event Stream | Journal Writer | Delivers payment events | events |  | evidence-1 |
+| Journal Writer | Ledger Store | Posts journal entries | SQL |  | evidence-1 |
+| Journal Writer | Reporting Warehouse | Streams journal entries | batch export |  | evidence-1 |
+| Settlement Worker | Balance Calculator | Reconciles balances | gRPC |  | evidence-1 |
+| Payments API | Payment State Machine | 4. Starts authorization | gRPC |  | evidence-1 |
+| Payment State Machine | 3DS Handler | Requests cardholder authentication | in-process |  | evidence-1 |
+| 3DS Handler | 3-D Secure Directory Server | Authenticates the cardholder | EMV 3DS over HTTPS |  | evidence-1 |
+| Payment State Machine | Acquirer Router | Sends authorization and capture | in-process |  | evidence-1 |
+| Acquirer Router | Acquirer Processor | 6. Authorizes and captures | ISO 8583 over TLS |  | evidence-1 |
+| Payment State Machine | Payment Event Stream | 7. Publishes payment events | events |  | evidence-1 |
+| Checkout Web SDK | Payment Intents Controller | 3. Confirms the payment | HTTPS |  | evidence-1 |
+| Merchant Dashboard | Payment Intents Controller | Lists and refunds payments | HTTPS |  | evidence-1 |
+| Merchant Webhook Endpoint | Merchant Authenticator | Calls the API | HTTPS |  | evidence-1 |
+| Merchant Authenticator | Payments Database | Checks API keys | SQL |  | evidence-1 |
+| Payment Intents Controller | Idempotency Guard | Reserves the idempotency key | in-process |  | evidence-1 |
+| Idempotency Guard | Idempotency Cache | Stores request keys | Redis |  | evidence-1 |
+| Payment Intents Controller | Payments Database | Saves payments | SQL |  | evidence-1 |
+| Shopper | Checkout Web SDK | 1. Enters card details | HTTPS |  | evidence-1 |
+| Payment Event Stream | Webhook Dispatcher | 8. Delivers merchant events | events |  | evidence-1 |
+| Webhook Dispatcher | Merchant Webhook Endpoint | 9. Delivers signed webhooks | HTTPS |  | evidence-1 |
+| Daily settlement run | Settlement Worker | Starts settlement | schedule |  | evidence-1 |
+| Settlement Worker | Acquirer Processor | Downloads settlement files | SFTP |  | evidence-1 |
+| Settlement Worker | Settlement Archive | Archives settlement files | object API |  | evidence-1 |
+| Settlement Worker | Bank Payout Rail | Starts payouts | ISO 20022 |  | evidence-1 |
+| Finance Operations | Reporting Warehouse | Runs payout reports | SQL |  | evidence-1 |
+| Merchant | Merchant Dashboard | Reviews payments and payouts | HTTPS |  | evidence-1 |
+
 ## Deployment views
 
 - `06-deployment-dr/`: DR (AWS)
@@ -30,30 +125,30 @@ Illustrative owned services running on AWS
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 14,
+      "bends": 16,
       "detour_excess_max": 0,
-      "label_reach_max": 249,
-      "aspect_ratio": 1.82,
-      "score": 43.820245979186375,
+      "label_reach_max": 146,
+      "aspect_ratio": 1.251,
+      "name_px_on_screen": 16,
+      "score": 49.25124378109453,
       "advisories": []
     },
     "02-containers/containers": {
       "findings": [],
       "warnings": [
         {
-          "code": "readability-long-detour",
-          "elements": [
-            "containers-r6"
-          ],
-          "value": 2099
+          "code": "readability-text-too-small",
+          "elements": [],
+          "value": 8.2
         }
       ],
-      "crossings": 5,
-      "bends": 52,
-      "detour_excess_max": 2099,
-      "label_reach_max": 788,
-      "aspect_ratio": 2.843,
-      "score": 658.8426653154295,
+      "crossings": 2,
+      "bends": 48,
+      "detour_excess_max": 116,
+      "label_reach_max": 495,
+      "aspect_ratio": 3.569,
+      "name_px_on_screen": 8.2,
+      "score": 620.4056100104804,
       "advisories": []
     },
     "03-components/component-card-vault": {
@@ -62,31 +157,34 @@ Illustrative owned services running on AWS
       "crossings": 0,
       "bends": 2,
       "detour_excess_max": 0,
-      "label_reach_max": 240,
-      "aspect_ratio": 3.303,
-      "score": 9.303116147308781,
+      "label_reach_max": 140,
+      "aspect_ratio": 3.924,
+      "name_px_on_screen": 16,
+      "score": 9.924287856071963,
       "advisories": []
     },
     "03-components/component-fraud-scoring": {
       "findings": [],
       "warnings": [],
-      "crossings": 1,
+      "crossings": 0,
       "bends": 4,
-      "detour_excess_max": 75,
-      "label_reach_max": 238,
-      "aspect_ratio": 2.454,
-      "score": 114.45389048991355,
+      "detour_excess_max": 0,
+      "label_reach_max": 135,
+      "aspect_ratio": 2.812,
+      "name_px_on_screen": 16,
+      "score": 14.812217194570135,
       "advisories": []
     },
     "03-components/component-ledger-service": {
       "findings": [],
       "warnings": [],
-      "crossings": 1,
+      "crossings": 0,
       "bends": 4,
       "detour_excess_max": 0,
-      "label_reach_max": 236,
-      "aspect_ratio": 2.072,
-      "score": 114.07178354500276,
+      "label_reach_max": 139,
+      "aspect_ratio": 3.338,
+      "name_px_on_screen": 16,
+      "score": 15.3375,
       "advisories": []
     },
     "03-components/component-payment-orchestrator": {
@@ -94,10 +192,11 @@ Illustrative owned services running on AWS
       "warnings": [],
       "crossings": 0,
       "bends": 14,
-      "detour_excess_max": 344,
-      "label_reach_max": 241,
-      "aspect_ratio": 1.817,
-      "score": 43.81741787624141,
+      "detour_excess_max": 0,
+      "label_reach_max": 144,
+      "aspect_ratio": 2.565,
+      "name_px_on_screen": 16,
+      "score": 44.56491712707182,
       "advisories": []
     },
     "03-components/component-payments-api": {
@@ -105,10 +204,11 @@ Illustrative owned services running on AWS
       "warnings": [],
       "crossings": 0,
       "bends": 14,
-      "detour_excess_max": 0,
-      "label_reach_max": 236,
-      "aspect_ratio": 2.269,
-      "score": 44.269340974212035,
+      "detour_excess_max": 50,
+      "label_reach_max": 132,
+      "aspect_ratio": 3.332,
+      "name_px_on_screen": 15.9,
+      "score": 45.331805157593124,
       "advisories": []
     },
     "04-code/code-3ds-handler": {
@@ -118,8 +218,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.243,
-      "score": 1.2429378531073447,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "04-code/code-acquirer-router": {
@@ -129,8 +230,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.287,
-      "score": 1.286549707602339,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "04-code/code-balance-calculator": {
@@ -140,8 +242,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.287,
-      "score": 1.286549707602339,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "04-code/code-card-tokenizer": {
@@ -151,8 +254,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.243,
-      "score": 1.2429378531073447,
+      "aspect_ratio": 1.844,
+      "name_px_on_screen": 16,
+      "score": 1.8435754189944134,
       "advisories": []
     },
     "04-code/code-envelope-encryptor": {
@@ -162,8 +266,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.243,
-      "score": 1.2429378531073447,
+      "aspect_ratio": 1.844,
+      "name_px_on_screen": 16,
+      "score": 1.8435754189944134,
       "advisories": []
     },
     "04-code/code-idempotency-guard": {
@@ -173,8 +278,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.243,
-      "score": 1.2429378531073447,
+      "aspect_ratio": 1.844,
+      "name_px_on_screen": 16,
+      "score": 1.8435754189944134,
       "advisories": []
     },
     "04-code/code-journal-writer": {
@@ -184,8 +290,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.287,
-      "score": 1.286549707602339,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "04-code/code-merchant-authenticator": {
@@ -195,8 +302,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.243,
-      "score": 1.2429378531073447,
+      "aspect_ratio": 1.844,
+      "name_px_on_screen": 16,
+      "score": 1.8435754189944134,
       "advisories": []
     },
     "04-code/code-payment-intents-controller": {
@@ -206,8 +314,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.202,
-      "score": 1.2021857923497268,
+      "aspect_ratio": 1.755,
+      "name_px_on_screen": 16,
+      "score": 1.7553191489361701,
       "advisories": []
     },
     "04-code/code-payment-state-machine": {
@@ -216,9 +325,10 @@ Illustrative owned services running on AWS
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
-      "label_reach_max": 173,
-      "aspect_ratio": 1.754,
-      "score": 1.7540983606557377,
+      "label_reach_max": 92,
+      "aspect_ratio": 2.226,
+      "name_px_on_screen": 16,
+      "score": 2.226063829787234,
       "advisories": []
     },
     "04-code/code-risk-scorer": {
@@ -228,8 +338,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.287,
-      "score": 1.286549707602339,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "04-code/code-rules-engine": {
@@ -239,19 +350,21 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.287,
-      "score": 1.286549707602339,
+      "aspect_ratio": 1.941,
+      "name_px_on_screen": 16,
+      "score": 1.9411764705882353,
       "advisories": []
     },
     "05-overview/overview-executive": {
       "findings": [],
       "warnings": [],
-      "crossings": 6,
-      "bends": 44,
-      "detour_excess_max": 1404,
-      "label_reach_max": 718,
-      "aspect_ratio": 3.203,
-      "score": 735.2030722484808,
+      "crossings": 3,
+      "bends": 50,
+      "detour_excess_max": 0,
+      "label_reach_max": 146,
+      "aspect_ratio": 3.356,
+      "name_px_on_screen": 10.3,
+      "score": 453.35585585585585,
       "advisories": []
     },
     "06-deployment-dr/deployment-dr": {
@@ -260,84 +373,35 @@ Illustrative owned services running on AWS
       "crossings": 0,
       "bends": 0,
       "detour_excess_max": 0,
-      "label_reach_max": 188,
-      "aspect_ratio": 1.451,
-      "score": 1.4509803921568627,
+      "label_reach_max": 108,
+      "aspect_ratio": 2.156,
+      "name_px_on_screen": 16,
+      "score": 2.1555232558139537,
       "advisories": []
     },
     "06-deployment-production/deployment-production": {
       "findings": [],
       "warnings": [
         {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d1"
-          ],
-          "value": 1428
-        },
-        {
           "code": "readability-long-detour",
-          "elements": [
-            "production-d13"
-          ],
-          "value": 5046
-        },
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d13"
-          ],
-          "value": 1786
-        },
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d14"
-          ],
-          "value": 1638
-        },
-        {
-          "code": "readability-label-reach",
           "elements": [
             "production-d17"
           ],
-          "value": 1043
+          "value": 1511
         },
         {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d25"
-          ],
-          "value": 1450
-        },
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d27"
-          ],
-          "value": 1453
-        },
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d28"
-          ],
-          "value": 1076
-        },
-        {
-          "code": "readability-label-reach",
-          "elements": [
-            "production-d30"
-          ],
-          "value": 1090
+          "code": "readability-text-too-small",
+          "elements": [],
+          "value": 5.6
         }
       ],
-      "crossings": 20,
-      "bends": 108,
-      "detour_excess_max": 5046,
-      "label_reach_max": 1786,
-      "aspect_ratio": 2.691,
-      "score": 2326.690563027126,
+      "crossings": 7,
+      "bends": 64,
+      "detour_excess_max": 1511,
+      "label_reach_max": 496,
+      "aspect_ratio": 3.908,
+      "name_px_on_screen": 5.6,
+      "score": 1548.5381243245063,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

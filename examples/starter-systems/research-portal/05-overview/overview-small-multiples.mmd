@@ -1,89 +1,97 @@
 ---
-title: "Research Portal — Small Multiples overview"
+title: "Research Portal · Small multiples overview"
 ---
-%% Architecture Suite schema 3.0; portable layout is independent of ELK
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  subgraph panel_0["Research Portal — Context"]
-    n1["Research Portal#10;«software_system»#10;Portal and query service"]
-    n2["Customer#10;«person»#10;Submits requests"]
-    n3["Payment Provider#10;«software_system»#10;Authorizes payments"]
+  subgraph panel_0["Research Portal · System context"]
+    n1(["Customer#10;Submits requests"])
+    n2["Research Portal#10;Takes paid research requests and answers them in the background"]
+    n3["Payment Provider#10;Authorizes payments"]
   end
-  subgraph panel_1["Research Portal — Container"]
-    n5["Customer#10;«person»#10;Submits requests"]
-    n6["Payment Provider#10;«software_system»#10;Authorizes payments"]
+  subgraph panel_1["Research Portal · Containers"]
+    n5(["Customer"])
+    n6["Payment Provider"]
     subgraph n7["Research Portal"]
-      n8["Amazon Elastic Container Service#10;API#10;«container»#10;Python HTTPS#10;Accepts customer requests"]
-      n9["AWS Lambda#10;Worker#10;«container»#10;Go#10;Processes queued requests"]
-      n10(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-      style n10 fill:#fff3e6,stroke:#e65100
-      n11[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
-      style n11 fill:#eaf6ec,stroke:#2e7d32
+      n8["API#10;Python HTTPS · Amazon ECS"]
+      n9(["Order Queue#10;Amazon SQS"])
+      n10["Worker#10;Go · AWS Lambda"]
+      n11[("Order Store#10;Amazon DynamoDB")]
     end
   end
-  subgraph panel_2["API — Component"]
-    n13["Customer#10;«person»#10;Submits requests"]
-    n14["Payment Provider#10;«software_system»#10;Authorizes payments"]
-    n15(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-    style n15 fill:#fff3e6,stroke:#e65100
+  subgraph panel_2["API · Components"]
+    n13(["Customer"])
+    n14(["Order Queue#10;Amazon SQS"])
+    n15["Payment Provider"]
     subgraph n16["API"]
-      n17["Request Controller#10;«component»#10;Validates and routes requests"]
-      n18["Payment Adapter#10;«component»#10;Calls payment provider"]
+      n17["Request Controller"]
+      n18["Payment Adapter"]
     end
   end
-  subgraph panel_3["Worker — Component"]
-    n20(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-    style n20 fill:#fff3e6,stroke:#e65100
-    n21[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
-    style n21 fill:#eaf6ec,stroke:#2e7d32
+  subgraph panel_3["Worker · Components"]
+    n20(["Order Queue#10;Amazon SQS"])
+    n21[("Order Store#10;Amazon DynamoDB")]
     subgraph n22["Worker"]
-      n23["Fulfillment#10;«component»#10;Dispatches fulfillment work"]
+      n23["Fulfillment"]
     end
   end
-  subgraph panel_4["Request Controller — Code"]
-    n25["Customer#10;«person»#10;Submits requests"]
-    n26["Payment Adapter#10;«component»#10;Calls payment provider"]
-    n27(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-    style n27 fill:#fff3e6,stroke:#e65100
+  subgraph panel_4["Request Controller · Code"]
+    n25(["Customer"])
+    n26["Payment Adapter"]
+    n27(["Order Queue#10;Amazon SQS"])
     subgraph n28["Request Controller"]
-      n29["RequestHandler#10;«class»#10;Illustrative implementation#10;+handle(request): Response"]
-      n30["RequestValidator#10;«class»#10;Illustrative implementation#10;+validate(request): bool"]
+      n29["RequestHandler#10;+handle(request): Response"]
+      n30["RequestValidator#10;+validate(request): bool"]
     end
   end
-  subgraph panel_5["Payment Adapter — Code"]
-    n32["Payment Provider#10;«software_system»#10;Authorizes payments"]
-    n33["Request Controller#10;«component»#10;Validates and routes requests"]
+  subgraph panel_5["Payment Adapter · Code"]
+    n32["Request Controller"]
+    n33["Payment Provider"]
     subgraph n34["Payment Adapter"]
-      n35["PaymentClient#10;«class»#10;Illustrative implementation#10;+authorize(order): Result"]
+      n35["PaymentClient#10;+authorize(order): Result"]
     end
   end
-  subgraph panel_6["Fulfillment — Code"]
-    n37(["Amazon Simple Queue Service#10;Order Queue#10;«container»#10;SQS#10;Buffers accepted work"])
-    style n37 fill:#fff3e6,stroke:#e65100
-    n38[("Amazon DynamoDB#10;Order Store#10;«container»#10;DynamoDB#10;Persists request state")]
-    style n38 fill:#eaf6ec,stroke:#2e7d32
+  subgraph panel_6["Fulfillment · Code"]
+    n37(["Order Queue#10;Amazon SQS"])
+    n38[("Order Store#10;Amazon DynamoDB")]
     subgraph n39["Fulfillment"]
-      n40["FulfillmentJob#10;«class»#10;Illustrative implementation#10;+run(order): Result"]
+      n40["FulfillmentJob#10;+run(order): Result"]
     end
   end
-  n2 -->|"Submits request #91;HTTPS#93;"| n1
-  n1 -->|"Authorizes payment #91;HTTPS#93;"| n3
-  n5 -->|"Submits request #91;HTTPS#93;"| n8
-  n8 -->|"Authorizes payment #91;HTTPS#93;"| n6
-  n8 -->|"Queues accepted work #91;SQS#93;"| n10
-  n10 -->|"Delivers work #91;event#93;"| n9
-  n9 -->|"Stores result #91;DynamoDB#93;"| n11
-  n13 -->|"Submits request #91;HTTPS#93;"| n17
-  n17 -->|"Requests authorization #91;method#93;"| n18
-  n18 -->|"Authorizes payment #91;HTTPS#93;"| n14
-  n17 -->|"Queues accepted work #91;SQS#93;"| n15
-  n20 -->|"Delivers work #91;event#93;"| n23
-  n23 -->|"Stores result #91;DynamoDB#93;"| n21
-  n25 -->|"Submits request #91;HTTPS#93;"| n29
-  n29 -->|"Validates input #91;method#93;"| n30
-  n29 -->|"Requests authorization #91;method#93;"| n26
-  n29 -->|"Queues accepted work #91;SQS#93;"| n27
-  n33 -->|"Requests authorization #91;method#93;"| n35
-  n35 -->|"Authorizes payment #91;HTTPS#93;"| n32
-  n37 -->|"Delivers work #91;event#93;"| n40
-  n40 -->|"Stores result #91;DynamoDB#93;"| n38
-  notation_key["Service · name · «type» · technology · responsibility#10;Frame = scope; arrow = directed dependency"]
+  n1 -->|"1. Submits request"| n2
+  n2 -->|"2. Authorizes payment"| n3
+  n5 -->|"1. Submits request"| n8
+  n8 -->|"2. Authorizes payment"| n6
+  n8 -->|"3. Queues accepted work"| n9
+  n9 -->|"4. Delivers work"| n10
+  n10 -->|"5. Stores result"| n11
+  n13 -->|"1. Submits request"| n17
+  n17 -->|"3. Queues accepted work"| n14
+  n17 -->|"Requests authorization"| n18
+  n18 -->|"2. Authorizes payment"| n15
+  n20 -->|"Delivers work"| n23
+  n23 -->|"Stores result"| n21
+  n25 -->|"Submits request"| n29
+  n29 -->|"Validates input"| n30
+  n29 -->|"Requests authorization"| n26
+  n29 -->|"Queues accepted work"| n27
+  n32 -->|"Requests authorization"| n35
+  n35 -->|"Authorizes payment"| n33
+  n37 -->|"Delivers work"| n40
+  n40 -->|"Stores result"| n38
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n5,n13,n25 person
+  classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
+  class n2 system
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n3,n6,n15,n33 external
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n8,n10 service
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n9,n14,n20,n27,n37 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n11,n21,n38 database
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n17,n18,n23,n26,n32 component
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n29,n30,n35,n40 code
+  linkStyle 0,1,2,3,4,5,6,7,8,10 stroke:#1e3a8a,stroke-width:2.75px

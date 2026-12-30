@@ -34,33 +34,53 @@ def _container(name, description, technology, service, *components):
         "gcp_service": service,
         "evidence": BRIEF,
     }
+    if name in CAPABILITIES:
+        item["group"] = CAPABILITIES[name]
     if components:
         item["components"] = list(components)
     return item
 
 
 FLOWS = [
-    ("Rider", "Trip Controller", "Requests trips and tracks arrival", "HTTPS"),
-    ("Driver", "Trip Controller", "Accepts offers and reports trip status", "gRPC"),
+    ("Rider", "Trip Controller", "Requests a trip", "HTTPS"),
+    ("Driver", "Trip Controller", "Accepts trip offers", "gRPC"),
     ("Driver", "Location Ingest", "Streams GPS pings", "HTTPS"),
     ("Operations Analyst", "Telemetry Lake", "Runs fleet reports", "SQL"),
     ("AuthMiddleware", "Trip Store", "Verifies rider accounts", "Spanner API"),
-    ("TripController", "Event Bus", "Publishes trip requested events", "Pub/Sub"),
+    ("TripController", "Event Bus", "Publishes trip requests", "Pub/Sub"),
     ("TripController", "Payment Gateway", "Charges completed trips", "HTTPS"),
     ("Event Bus", "MatchingEngine", "Delivers trip events", "push subscription"),
     ("MatchingEngine", "Location Cache", "Finds nearby drivers", "Redis"),
     ("MatchingEngine", "ETA Model", "Requests arrival estimates", "HTTPS"),
     ("MatchingEngine", "Maps Provider", "Fetches road routes", "HTTPS"),
-    ("FarePricer", "Trip Store", "Records quoted fare and assignment", "Spanner API"),
+    ("FarePricer", "Trip Store", "Records the assignment", "Spanner API"),
     ("Matching Engine", "Event Bus", "Publishes driver assignments", "Pub/Sub"),
     ("Location Ingest", "Location Cache", "Updates driver position", "Redis"),
     ("Location Ingest", "Fleet Time Series", "Appends telemetry samples", "Bigtable API"),
     ("Location Ingest", "Event Bus", "Publishes location samples", "Pub/Sub"),
     ("Event Bus", "Notification Worker", "Delivers assignment events", "event"),
-    ("Notification Worker", "SMS Gateway", "Sends rider and driver alerts", "HTTPS"),
+    ("Notification Worker", "SMS Gateway", "Alerts rider and driver", "HTTPS"),
     ("Event Bus", "Telemetry Lake", "Streams events for analytics", "BigQuery subscription"),
     ("Fleet Time Series", "Location Archive", "Exports daily snapshots", "Dataflow template"),
 ]
+# The numbered main path, and what the system does (one card for each in the executive overview).
+MAIN_PATH = [
+    ("Rider", "Trip Controller"),
+    ("TripController", "Event Bus"),
+    ("Event Bus", "MatchingEngine"),
+    ("MatchingEngine", "Location Cache"),
+    ("FarePricer", "Trip Store"),
+    ("Matching Engine", "Event Bus"),
+    ("Event Bus", "Notification Worker"),
+    ("Notification Worker", "SMS Gateway"),
+]
+CAPABILITIES = {
+    "Rider Gateway": "Trips", "Trip Store": "Trips",
+    "Event Bus": "Driver matching", "Dispatch Service": "Driver matching", "ETA Model": "Driver matching",
+    "Location Ingest": "Live locations", "Location Cache": "Live locations",
+    "Fleet Time Series": "Fleet analytics", "Telemetry Lake": "Fleet analytics",
+    "Location Archive": "Fleet analytics",
+}
 
 
 def ridepulse_plan() -> dict:
@@ -147,6 +167,7 @@ def ridepulse_plan() -> dict:
                 "description": d,
                 "technology": t,
                 "evidence": BRIEF,
+                **({"order": MAIN_PATH.index((a, b)) + 1} if (a, b) in MAIN_PATH else {}),
             }
             for a, b, d, t in FLOWS
         ],
@@ -207,7 +228,7 @@ def ridepulse_model(gcp_icon_style: str | None = None) -> dict:
     return compile_plan(ridepulse_plan(), gcp_icon_style)[0]
 
 
-DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from schema 3.0 C4 views.
+DYNAMIC_SEQUENCE = """%% Illustrative scenario; authored separately from the C4 views.
 sequenceDiagram
   actor Rider
   participant Gateway as Rider Gateway

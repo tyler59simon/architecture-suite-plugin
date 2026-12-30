@@ -69,7 +69,9 @@ def test_vsdx_package_shapes_geometry_and_glue(model):
     boxes = edges = _shapes(page)
     assert set(boxes) == {b.id for b in scene.boxes} | {
         e.id for e in scene.edges if e.points
-    } | {n for n in boxes if n in {"Title", "Subtitle"} or n.startswith("Legend: ")}
+    } | {f"{e.id}-step" for e in scene.edges if e.steps} | {
+        n for n in boxes if n in {"Title", "Subtitle"} or n.startswith("Legend: ")
+    }
     assert "Title" in boxes and any(n.startswith("Legend: ") for n in boxes)
     ids = {s.get("NameU"): s.get("ID") for s in page.findall("v:Shapes/v:Shape", NS)}
     connects = {

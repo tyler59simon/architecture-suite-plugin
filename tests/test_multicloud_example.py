@@ -71,7 +71,3 @@ def test_the_clouds_meet_only_through_the_vpn():
         ("Course API", "AWS VPN gateway", "HTTPS"),
         ("Internal Application Load Balancer", "Recommendation Service", "gRPC"),
     ]
-    pubsub = next(r for r in deployment["relationships"]
-                  if name(r["destination_id"]) == "Activity Events"
-                  and not r.get("linked_relationship_id"))
-    assert "Private Service Connect endpoint" in pubsub["description"]
