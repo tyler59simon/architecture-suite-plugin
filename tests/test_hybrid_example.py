@@ -57,6 +57,9 @@ def test_the_store_reaches_aws_only_through_the_vpn():
         return names[instances[ref]["element_id"]] if ref in instances else names[ref]
 
     implied = [r for r in deployment["relationships"] if r.get("linked_relationship_id")]
+    callers = {name(r["source_id"]) for r in implied if r["source_id"] not in instances}
+    implied = [r for r in implied if r["source_id"] in instances]
+    assert callers == {"Cashier", "Merchandiser"}
     assert all(site[r["source_id"]] == site[r["destination_id"]] for r in implied)
     assert sorted((name(r["source_id"]), name(r["destination_id"])) for r in implied) == [
         ("Back Office Web", "Catalog Service"), ("POS App", "Store Hub"),

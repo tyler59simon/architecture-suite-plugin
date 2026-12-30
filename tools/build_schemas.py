@@ -37,6 +37,7 @@ def main():
             "description": STRING,
             "technology": STRING,
             "icon": STRING,
+            "unstarted": {"type": "boolean"},
             "parent_id": STRING,
             "members": STRINGS,
             "evidence_ids": STRINGS,
@@ -160,7 +161,7 @@ def main():
     )
     model = obj(
         {
-            "schema_version": {"const": "3.0"},
+            "schema_version": {"enum": ["3.0", "3.1"]},
             "system": obj(
                 {k: STRING for k in ("name", "description", "classification", "scope")},
                 ("name", "description", "classification", "scope"),
@@ -281,6 +282,9 @@ def main():
                 "properties": {**model["properties"]["system"]["properties"], "id": plan_id},
             },
             "people": array(obj(base, ("name", "description"))),
+            "triggers": array(
+                obj({**base, "kind": {"enum": ["schedule", "event", "webhook", "manual", "device"]}}, ("name", "kind", "description"))
+            ),
             "external_systems": array(obj(base, ("name", "description"))),
             "containers": array(container),
             "flows": array(

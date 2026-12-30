@@ -17,7 +17,7 @@ from .examples import SCENARIOS, example_model, example_plan
 from .layout_host import layout_graph
 from .model import (
     DIRECTIONS,
-    SCHEMA_VERSION,
+    READABLE_VERSIONS,
     VIEW_TYPE_DEPTH,
     deployment_view_id,
     format_findings,
@@ -129,7 +129,7 @@ def _apply_direction(model, direction):
 
 def _selected_model(model, level, styles):
     # A 1.x model has no deployment the projection below can find; say why first.
-    if not isinstance(model, dict) or model.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(model, dict) or model.get("schema_version") not in READABLE_VERSIONS:
         findings = validate_model(model, "context")
         raise SafetyError("Invalid architecture model:\n" + format_findings(findings))
     if level == "all":

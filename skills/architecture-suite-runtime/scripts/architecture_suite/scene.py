@@ -350,7 +350,7 @@ def header(title: str, subtitle: str, width: float) -> tuple[list[str], list[str
 
 LEGEND_TEXT = {
     "person": "Person",
-    "trigger": "Starts a flow",
+    "trigger": "Schedule or event that starts a flow",
     "system": "This system",
     "external": "External system",
     "service": "Application or service",

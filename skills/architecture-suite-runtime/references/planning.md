@@ -28,6 +28,10 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 - Which systems outside the boundary does it call, receive data from, or get called by (identity provider, payment, email, analytics, upstream or downstream systems)?
 - For each interaction, what is exchanged and why (one verb phrase, e.g. "Submits orders")?
 
+**Starters (always)**
+- Who or what starts each main flow: a person, another system, a schedule, an event, a webhook or a device? Write the last four as `triggers`.
+- For each `no-starter` finding, ask who or what starts that part. If nobody knows, leave it: the diagram then says "Caller not confirmed".
+
 **L2 Containers**
 - What separately deployable or runnable units are there: web or mobile apps, APIs, workers, scheduled jobs, functions?
 - Where is data kept: databases, caches, queues, topics, object storage, search indexes? Each one is a container.
@@ -45,7 +49,7 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 - Which environments do you run, and what do you call them (for example QA, UAT, Staging, Production, DR)? Use the organization's own names.
 - Which cloud (AWS, Google Cloud or Azure) and which accounts, projects or subscriptions, regions, networks (VPC or VNet), subnets or clusters, in each environment?
 - Where does each container run, and which managed service is it (`aws_service` / `gcp_service` / `azure_service`)? Which run once per availability zone, and which talk only to the copy in their own zone (deployment groups)?
-- How does traffic get in: DNS, CDN, WAF, load balancer or API gateway, and where does each sit?
+- How does traffic get in: DNS, CDN, WAF, load balancer or API gateway, and where does each sit? Which entry point does each person and outside system use? Add a link from each to its entry point.
 - Are there devices or on-premises locations outside the cloud?
 
 ## Evidence

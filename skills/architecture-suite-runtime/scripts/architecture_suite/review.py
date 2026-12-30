@@ -5,7 +5,7 @@ or completes a plan; each finding carries a question for the person who knows th
 """
 
 from __future__ import annotations
-from .model import CLAIM_STATUSES, project_model, slugify, validate_model
+from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, slugify, validate_model
 from .plan import ADVISORY, _entries, compile_plan, errors, lint_plan
 
 LEVELS = ("system", "container", "component", "code")
@@ -14,6 +14,7 @@ VIEW_LEVELS = {profile: level for level, profile in PROFILES.items()}
 ELEMENT_LEVELS = {
     "system": "system",
     "person": "system",
+    "trigger": "system",
     "software_system": "system",
     "container": "container",
     "component": "component",
@@ -33,6 +34,28 @@ def empty_environments(deployment: dict) -> list[dict]:
     """Environments no instance runs in, in model order; their views are not drawn."""
     placed = {i["environment"] for i in deployment.get("instances", [])}
     return [e for e in deployment.get("environments", []) if e["id"] not in placed]
+
+
+def _direct_callers(model: dict) -> list[tuple[str, str, str]]:
+    """(caller, element, entry) names where a deployment draws an outside caller straight to
+    an element that infrastructure also forwards to."""
+    deployment = model.get("deployment") or {}
+    names = {e["id"]: e["name"] for e in model["elements"]}
+    outside = {e["id"] for e in model["elements"] if e["type"] in OUTSIDE_TYPES}
+    entries = {i["id"]: i["name"] for i in deployment.get("infrastructure_nodes", [])}
+    runs = {i["id"]: i["element_id"] for i in deployment.get("instances", [])}
+    links = deployment.get("relationships", [])
+    behind = {}
+    for link in links:
+        if link["source_id"] in entries and link["destination_id"] in runs:
+            behind.setdefault(link["destination_id"], entries[link["source_id"]])
+    return list(
+        dict.fromkeys(
+            (names[r["source_id"]], names[runs[r["destination_id"]]], behind[r["destination_id"]])
+            for r in links
+            if r.get("linked_relationship_id") and r["source_id"] in outside and r["destination_id"] in behind
+        )
+    )
 
 
 def _percent(part: int, whole: int) -> int | None:
@@ -208,6 +231,29 @@ def review_plan(
                     f"Who or what does {e['name']!r} talk to, and why?",
                 )
             )
+    for e in model["elements"]:
+        if e.get("unstarted"):
+            add(
+                _finding(
+                    "no-starter",
+                    "Nothing starts this: no person, trigger or outside system leads to it, "
+                    "so its card says 'Caller not confirmed'",
+                    e["name"],
+                    ELEMENT_LEVELS[e["type"]] if e["type"] != "software_system" else "system",
+                    f"Who or what starts {e['name']!r}: a person, another system, a schedule or an event?",
+                )
+            )
+    for caller, element, entry in _direct_callers(model):
+        add(
+            _finding(
+                "caller-ingress",
+                f"Drawn as a direct call, but {element} is behind {entry}",
+                caller,
+                "deployment",
+                f"Does {caller!r} reach {element!r} through {entry!r}? "
+                "If so, link the caller to the entry point.",
+            )
+        )
     for e in owned:
         if not e.get("technology"):
             add(

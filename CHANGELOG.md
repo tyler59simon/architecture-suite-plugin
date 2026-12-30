@@ -21,6 +21,10 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 
 ### Added
 
+- **`triggers` section:** a schedule, event, webhook, manual start or device that starts a flow. It is drawn beside the people, outside the system.
+- **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).
+- **Callers in deployment views:** the people, triggers and external systems that call a placed element are drawn beside the cloud. A link can name them, and `plan-review` asks when a caller skips the entry point (`caller-ingress`).
+- **Model schema 3.1:** adds triggers and the `unstarted` mark. Schema 3.0 models still load.
 - **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
 
 ## 2.1.0 - Azure

@@ -165,11 +165,11 @@ def test_text_formats_name_schema_3_and_draw_infrastructure_as_nodes():
     model = production()
     view = deployment_specs(model)["06-deployment-production/deployment-production"]
     plantuml = render_plantuml(model, view)
-    assert "' Architecture Suite schema 3.0;" in plantuml
+    assert "' Architecture Suite schema 3.1;" in plantuml
     assert re.search(r'(?<!_)Node\(n\d+, "Public ALB", "load-balancer", "Elastic Load Balancing"\)', plantuml)
     assert len(re.findall(r"(?<!_)Node\(n\d+, ", plantuml)) == 4
     assert len(re.findall(r"Container(Db)?\(n\d+, ", plantuml)) == 3  # equal zones share a frame
-    assert "%% Architecture Suite schema 3.0;" in render_mermaid(model, view)
+    assert "%% Architecture Suite schema 3.1;" in render_mermaid(model, view)
 
 
 def test_environments_take_the_organizations_own_names():

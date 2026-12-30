@@ -1,4 +1,4 @@
-"""Schema 3.0 validation and scope projection."""
+"""Schema 3.x validation and scope projection."""
 
 from __future__ import annotations
 from collections import Counter, defaultdict
@@ -11,7 +11,8 @@ from typing import Any
 import unicodedata
 from .safety import contains_secret
 
-SCHEMA_VERSION = "3.0"
+SCHEMA_VERSION = "3.1"
+READABLE_VERSIONS = ("3.0", "3.1")  # 3.1 added triggers and callers in deployments
 DIRECTIONS = ("auto", "down", "right")  # a view's reading direction
 VIEW_LEVELS = (
     ("system-context", "context", "01-system-context"),
@@ -30,6 +31,7 @@ OVERVIEW_ID, OVERVIEW_FOLDER = "overview", "05-overview"
 VALIDATION_PROFILES = ("context", "container", "component", "code")
 ELEMENT_TYPE_DEPTH = {
     "person": 1,
+    "trigger": 1,
     "software_system": 1,
     "container": 2,
     "component": 3,
@@ -41,6 +43,10 @@ VIEW_BOUNDARY_TYPES = {
     "component": "container",
     "code": "component",
 }
+# What starts a flow without a person or a system: not a C4 element, drawn beside them.
+TRIGGER_KINDS = ("schedule", "event", "webhook", "manual", "device")
+OUTSIDE_TYPES = {"person", "trigger", "software_system"}  # an external system, when software
+NO_CALLER_GAP = "Caller not confirmed: "
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # Optional per-claim status, weakest first. Absent means "not stated" and renders as today.
 CLAIM_STATUSES = ("unknown", "proposed", "inferred", "observed")
@@ -296,7 +302,7 @@ def project_model(model: dict, profile: str) -> dict:
                 item.get("id")
                 for key in ("nodes", "infrastructure_nodes", "instances")
                 for item in deployment.get(key, [])
-            }
+            } | visible
             deployment["relationships"] = [
                 r
                 for r in deployment.get("relationships", [])
@@ -307,6 +313,7 @@ def project_model(model: dict, profile: str) -> dict:
         for g in result.get("gaps", [])
         if not (depth < 4 and ("L4" in g or "code structure" in g))
         and not (depth < 3 and "L3" in g)
+        and not (depth < 2 and g.startswith(NO_CALLER_GAP))
     ]
     return normalized_model(result)
 
@@ -392,7 +399,7 @@ def derive_views(
             visible.update(
                 e["id"]
                 for e in elements
-                if e["type"] in {"person", "software_system", "container"}
+                if e["type"] in {"person", "trigger", "software_system", "container"}
                 and e["id"] not in {boundary, system_id}
             )
             if view["type"] == "code":
@@ -443,6 +450,52 @@ def derive_views(
     return views, relationships, merges
 
 
+def _entry_points(nodes: list[str], reached: set[str], arrows: dict[str, set[str]]) -> list[str]:
+    """The fewest of `nodes` that must be started so that every one of them is reached,
+    given what is `reached` already. A cycle gives one entry point: its first node."""
+
+    def reach(start):
+        seen, stack = set(start), list(start)
+        while stack:
+            for nxt in arrows.get(stack.pop(), ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        return seen
+
+    done, entries = reach(reached), []
+    spans = {n: reach([n]) for n in nodes if n not in done}
+    # An entry of a cycle or a chain reaches the most: its successors never reach more.
+    for n in sorted(spans, key=lambda n: -len(spans[n])):
+        if n not in done:
+            entries.append(n)
+            done |= spans[n]
+    return sorted(entries, key=nodes.index)
+
+
+def unstarted(elements: list[dict], views: list[dict], relationships: list[dict]) -> list[str]:
+    """Ids of the system and containers that no person, trigger or outside system starts,
+    directly or through others. A container without any flow is a separate finding."""
+    by_id = {r["id"]: r for r in relationships}
+    owned = {e["id"] for e in elements if e["type"] == "software_system" and not e.get("external")}
+    outside = {e["id"] for e in elements if e["type"] in OUTSIDE_TYPES} - owned
+    found = []
+    for view in views:
+        if view["type"] not in {"context", "container"}:
+            continue
+        arrows: dict[str, set[str]] = {}
+        for r in (by_id[i] for i in view["relationship_ids"]):
+            arrows.setdefault(r["source_id"], set()).add(r["destination_id"])
+        linked = set(arrows) | {d for ends in arrows.values() for d in ends}
+        nodes = (
+            sorted(owned)
+            if view["type"] == "context"
+            else [e["id"] for e in elements if e["type"] == "container" and e["id"] in linked]
+        )
+        found += _entry_points(nodes, outside, arrows)
+    return found
+
+
 def format_findings(findings: list[dict], limit: int = 8) -> str:
     """One finding per line: "code: message (path)"."""
     lines = [
@@ -471,12 +524,12 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
         ]
     # Before the shape check: a 1.x model fails it everywhere, and this says why.
     version = model.get("schema_version")
-    if version != SCHEMA_VERSION:
+    if version not in READABLE_VERSIONS:
         message = (
             "This model uses schema 2.0 from Architecture Suite 1.x; regenerate it "
             "from its plan with `plan-render --emit-model`"
             if version == "2.0"
-            else f"schema_version must be '{SCHEMA_VERSION}'"
+            else "schema_version must be " + " or ".join(repr(v) for v in READABLE_VERSIONS)
         )
         return [{"code": "schema-version", "message": message, "path": "schema_version"}]
     from jsonschema import Draft202012Validator
@@ -547,8 +600,10 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             != VIEW_BOUNDARY_TYPES[typ]
         ):
             add("element-hierarchy", "Missing or wrong parent type", ident)
-        if typ in {"person", "software_system"} and e.get("parent_id"):
+        if typ in OUTSIDE_TYPES and e.get("parent_id"):
             add("element-hierarchy", "Context elements cannot have a parent", ident)
+        if typ == "trigger" and e.get("kind") not in TRIGGER_KINDS:
+            add("trigger-kind", "Trigger kind must be " + ", ".join(TRIGGER_KINDS), ident)
         if typ == "code" and (
             not isinstance(e.get("members"), list)
             or not e["members"]
@@ -643,7 +698,7 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
         for eid in ids:
             element = elements.get(eid, {})
             etype = element.get("type")
-            if typ == "context" and etype not in {"person", "software_system"}:
+            if typ == "context" and etype not in OUTSIDE_TYPES:
                 add(
                     "view-scope", "Context cannot contain implementation details", ident
                 )
@@ -710,11 +765,17 @@ DEPLOYMENT_LINKS = {
     ("infrastructure", "infrastructure"),
     ("infrastructure", "instance"),
     ("instance", "infrastructure"),
+    # A person, trigger or external system is on no node.
+    ("outside", "infrastructure"),
+    ("infrastructure", "outside"),
+    ("outside", "node"),
+    ("outside", "instance"),
+    ("instance", "outside"),
 }
 
 
 def _deployment_findings(deployment, elements, relationships, evidence, add) -> None:
-    """Semantic checks of a schema 3.0 deployment; the JSON schema already checked its shape."""
+    """Semantic checks of a schema 3.x deployment; the JSON schema already checked its shape."""
     envs = {}
     for env in deployment["environments"]:
         ident = env["id"]
@@ -843,7 +904,12 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
                 f"{env}/{element}",
             )
 
+    outside = {
+        i for i, e in elements.items()
+        if e.get("type") in {"person", "trigger"} or e.get("type") == "software_system" and e.get("external")
+    }
     kind_of = {
+        **{i: "outside" for i in outside},
         **{i: "node" for i in nodes},
         **{i: "infrastructure" for i in infra},
         **{i: "instance" for i in instances},
@@ -851,7 +917,7 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
     pool = {**nodes, **infra, **instances}
     for ident, rel in links.items():
         ends = (rel["source_id"], rel["destination_id"])
-        if not all(in_env(rel, end, pool) for end in ends):
+        if not all(end in outside or in_env(rel, end, pool) for end in ends):
             add(
                 "deployment-relationship",
                 "Relationship endpoints must exist in its environment",

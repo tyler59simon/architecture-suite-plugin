@@ -52,6 +52,9 @@ def test_the_clouds_meet_only_through_the_vpn():
         return names[instances[ref]["element_id"]] if ref in instances else names[ref]
 
     implied = [r for r in deployment["relationships"] if r.get("linked_relationship_id")]
+    callers = {name(r["source_id"]) for r in implied if r["source_id"] not in instances}
+    implied = [r for r in implied if r["source_id"] in instances]
+    assert callers == {"Data Analyst", "Instructor", "Learner"}
     assert all(cloud[r["source_id"]] == cloud[r["destination_id"]] for r in implied)
     assert sorted((name(r["source_id"]), name(r["destination_id"])) for r in implied) == [
         ("Activity Events", "Learning Analytics"), ("Course API", "Course Database"),

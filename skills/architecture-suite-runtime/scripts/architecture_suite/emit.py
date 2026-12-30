@@ -319,6 +319,7 @@ def _midpoint(points) -> tuple[float, float]:
 # draw.io's C4 vocabulary (Sidebar-C4.js), plus the kinds that library has no shape for.
 C4_TYPES = {
     "person": "Person",
+    "trigger": "Trigger",
     "software_system": "Software System",
     "container": "Container",
     "component": "Component",

@@ -214,7 +214,7 @@ def test_unknown_schema_version_names_3_0():
     model = paystream()
     model["schema_version"] = "9.9"
     (finding,) = findings(model)
-    assert finding["message"] == "schema_version must be '3.0'"
+    assert finding["message"] == "schema_version must be '3.0' or '3.1'"
 
 
 def test_element_and_node_ids_share_one_namespace():

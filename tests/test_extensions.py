@@ -1150,13 +1150,18 @@ def test_diff_ids_are_readable(model):
     after = deepcopy(model)
     removed = after["relationships"].pop()
     after["deployment"]["instances"].pop(0)
-    after["deployment"]["relationships"].pop(0)
+    after["deployment"]["relationships"] = [
+        r for r in after["deployment"]["relationships"]
+        if "default-api-1" not in (r["source_id"], r["destination_id"])
+    ]
     after["deployment"]["environments"][0]["name"] = "Production"
-    changes = {c["section"]: c["id"] for c in diff_models(model, after)["changes"]}
+    found = diff_models(model, after)["changes"]
+    changes = {c["section"]: c["id"] for c in found}
     assert changes["relationships"] == f"{removed['source_id']}->{removed['destination_id']}"
     assert changes["instances"] == "api@private-subnet"
     # Instance ends read as element@node, not as the instance ordinal.
-    assert changes["deployment_relationships"] == "api@private-subnet->order-queue@us-east-1"
+    assert [c["id"] for c in found if c["section"] == "deployment_relationships"] == [
+        "api@private-subnet->order-queue@us-east-1", "customer->api@private-subnet"]
     assert changes["environments"] == "default"
     duplicate = deepcopy(model)
     duplicate["relationships"].append({**removed, "id": "extra", "description": "Other"})

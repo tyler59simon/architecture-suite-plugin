@@ -12,7 +12,11 @@ from .aws import CATALOG_PROVIDERS, GLYPH_NAMES, PROVIDERS, normalize_gcp_icon_s
 from .model import (
     CLAIM_STATUSES,
     ID_PATTERN,
+    NO_CALLER_GAP,
+    OUTSIDE_TYPES,
     SCHEMA_VERSION,
+    TRIGGER_KINDS,
+    unstarted,
     derive_views,
     slugify,
     validate_model,
@@ -26,6 +30,7 @@ PLAN_SCHEMA_VERSION = "architecture-plan/v1"
 SECTION_KEYS = (
     "system",
     "people",
+    "triggers",
     "external_systems",
     "containers",
     "flows",
@@ -249,6 +254,7 @@ def _entries(plan):
 
     for section, typ in (
         ("people", "person"),
+        ("triggers", "trigger"),
         ("external_systems", "software_system"),
         ("containers", "container"),
     ):
@@ -324,17 +330,65 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str =
     return item
 
 
+def _implied(rel: dict, source: dict, destination: dict) -> dict:
+    """The deployment link that a containers view relationship implies between two ends."""
+    return {
+        "source_id": source["id"],
+        "destination_id": destination["id"],
+        **{k: rel[k] for k in ("description", "technology", "status") if rel.get(k)},
+        "linked_relationship_id": rel["id"],
+    }
+
+
+def _without_shortcuts(links: list[dict], deployment: dict, outside) -> list[dict]:
+    """The links without an implied arrow from an outside caller that the plan's own links
+    already route: shopper -> CDN -> API replaces shopper -> API."""
+    routes: dict[str, set[str]] = {}
+    for link in links:
+        if "linked_relationship_id" not in link:
+            routes.setdefault(link["source_id"], set()).add(link["destination_id"])
+    for item in [*deployment["nodes"], *deployment["instances"]]:
+        # A link to a node reaches what runs on it.
+        holder = item.get("node_id", item.get("parent_id"))
+        if holder:
+            routes.setdefault(holder, set()).add(item["id"])
+    instances = {i["id"] for i in deployment["instances"]}
+
+    def routed(link):
+        seen, stack = set(), [link["source_id"]]
+        while stack:
+            for nxt in routes.get(stack.pop(), ()):
+                if nxt == link["destination_id"]:
+                    return True
+                if nxt not in seen and nxt not in instances:  # another workload is no route
+                    seen.add(nxt)
+                    stack.append(nxt)
+        return False
+
+    return [
+        link
+        for link in links
+        if "linked_relationship_id" not in link
+        or link["source_id"] not in outside
+        or not routed(link)
+    ]
+
+
 def _deployment(
     deployment: dict,
     names: dict,
     default_provider: str = "aws",
     relationships=(),
     style: str = "auto",
+    outside=frozenset(),
 ) -> tuple[dict, list[tuple[str, str, str]]]:
-    """The schema 3.0 deployment, and link problems for plan-lint.
+    """The schema 3.x deployment, and link problems for plan-lint.
 
     `relationships` are the containers view relationships; each becomes an implied link
     between instances that share a deployment group (Structurizr's replication rule).
+    `outside` holds the ids of people, triggers and external systems. They sit on no node,
+    so a link names them directly, and a flow from one becomes an implied link too. Calls to
+    an external system stay in the containers view: here they would hide the placement.
     """
     result = {
         key: []
@@ -416,20 +470,19 @@ def _deployment(
             result["instances"].append(instance)
 
         links = []
+
         for rel in relationships:
-            for a in by_element.get(rel["source_id"], []):
+            caller = rel["source_id"]
+            unplaced = [{"id": caller}] if caller in outside else []
+            for a in by_element.get(caller, unplaced):
                 for b in by_element.get(rel["destination_id"], []):
+                    if a in unplaced:
+                        links.append(_implied(rel, a, b))
+                        continue
                     ga, gb = set(a.get("deployment_groups", [])), set(b.get("deployment_groups", []))
                     # Ungrouped instances share the implicit default group.
                     if ga & gb or not (ga or gb):
-                        links.append(
-                            {
-                                "source_id": a["id"],
-                                "destination_id": b["id"],
-                                **{k: rel[k] for k in ("description", "technology", "status") if rel.get(k)},
-                                "linked_relationship_id": rel["id"],
-                            }
-                        )
+                        links.append(_implied(rel, a, b))
         element_names = {name: ident for name, ident in names.items() if ident in by_element}
         for i, link in enumerate(section.get("links", [])):
             ends = []
@@ -441,6 +494,8 @@ def _deployment(
                     ends.append([infra_ids[name]])
                 elif name in element_names:
                     ends.append([x["id"] for x in by_element[element_names[name]]])
+                elif names.get(name) in outside:
+                    ends.append([names[name]])
                 else:
                     known = list(node_ids) + list(infra_ids) + list(element_names)
                     close = difflib.get_close_matches(str(name), known, n=1)
@@ -468,6 +523,7 @@ def _deployment(
             links += [
                 {"source_id": s, "destination_id": d, **extra} for s in ends[0] for d in ends[1]
             ]
+        links = _without_shortcuts(links, result, outside)
         links.sort(key=lambda r: (r["source_id"], r["destination_id"]))
         result["relationships"] += [
             {"id": f"{env}-d{n}", "environment": env, **rel} for n, rel in enumerate(links, 1)
@@ -644,6 +700,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if section not in plan:
             add("section-required", f"{section} is required", section)
     names, ids, groups, decomposed = {}, set(), {}, set()
+    starters = set()
     firsts, slugs, owners = {}, set(), {}
     entries = list(_entries(plan))
     for item, typ, parent in entries:
@@ -656,6 +713,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         allowed |= {"components", *services} if typ == "container" else set()
         allowed |= {"code", *services} if typ == "component" else set()
         allowed |= {"kind", "members"} if typ == "code" else set()
+        allowed |= {"kind"} if typ == "trigger" else set()
         if set(item) - allowed:
             add(
                 "unknown-field",
@@ -755,6 +813,10 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         for nested in ("components", "code"):
             if nested in item and not isinstance(item[nested], list):
                 add("nested-list", f"{nested} must be a list", name)
+        if typ == "trigger":
+            starters.add(ident)
+            if item.get("kind") not in TRIGGER_KINDS:
+                add("trigger-kind", "kind must be " + ", ".join(TRIGGER_KINDS), name)
         if typ == "code":
             if item.get("kind", "class") not in (
                 "class",
@@ -825,6 +887,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 for key in ("from", "to")]
         if flow.get("from") == flow.get("to") or ends[0] and ends[0] == ends[1]:
             add("self-flow", "Flow endpoints must differ", str(i))
+        if ends[1] in starters:
+            add(
+                "trigger-flow",
+                f"{flow['to']!r} is a trigger, which only starts flows; if something calls it, "
+                "make it a container or an external system",
+                str(i),
+            )
         for key in ("from", "to"):
             # The scope's own view shows its parts, not the scope, so the arrow is dropped there.
             if isinstance(flow.get(key), str) and refs.get(flow[key]) in decomposed:
@@ -902,7 +971,9 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     if "deployment" in plan and not shape:
         try:
             deployment, problems = _deployment(
-                plan["deployment"], refs, plan_provider(plan), style=style
+                plan["deployment"], refs, plan_provider(plan), style=style,
+                outside={names[e["name"]] for e, t, _ in entries
+                         if t in OUTSIDE_TYPES and isinstance(e, dict) and e.get("name") in names},
             )
             dummy = {
                 "schema_version": SCHEMA_VERSION,
@@ -913,6 +984,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                         "type": "software_system" if t == "system" else t,
                         "name": e["name"],
                         "description": "lint",
+                        **({"external": True} if t == "software_system" else {}),
                     }
                     for e, t, _ in entries
                     if isinstance(e, dict) and e.get("name") in names
@@ -1145,6 +1217,8 @@ def compile_plan(
             element["parent_id"] = ids[parent]
         if typ == "software_system":
             element["external"] = True
+        if typ == "trigger":
+            element["kind"] = item["kind"]
         if typ == "code":
             element["kind"] = item.get("kind", "class")
             element["members"] = [safe_text(m) for m in item["members"]]
@@ -1197,6 +1271,10 @@ def compile_plan(
             else reference
         )
     views, relationships, merges = derive_views(elements, flows, plan.get("layout"))
+    waiting = set(unstarted(elements, views, relationships))
+    for element in elements:
+        if element["id"] in waiting:
+            element["unstarted"] = True
     model = {
         "schema_version": SCHEMA_VERSION,
         "system": {
@@ -1208,7 +1286,8 @@ def compile_plan(
         "views": views,
         "evidence": evidence,
         "assumptions": list(plan.get("assumptions", [])),
-        "gaps": list(plan.get("gaps", [])),
+        "gaps": list(plan.get("gaps", []))
+        + [NO_CALLER_GAP + e["name"] for e in elements if e["id"] in waiting and e["type"] == "container"],
     }
     if plan.get("deployment"):
         # Implied instance links follow the containers view's relationships.
@@ -1219,6 +1298,7 @@ def compile_plan(
             plan_provider(plan),
             [r for r in relationships if r["id"] in shown],
             style,
+            {e["id"] for e in elements if e["type"] in OUTSIDE_TYPES and e["id"] != elements[0]["id"]},
         )
     return model, measure(model, flows, merges)
 

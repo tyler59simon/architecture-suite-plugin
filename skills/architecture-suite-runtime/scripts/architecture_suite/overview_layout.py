@@ -5,7 +5,7 @@ from dataclasses import replace
 import math
 import re
 from .lanes import merge_zones
-from .model import ELEMENT_TYPE_DEPTH, deployment_title, merge_flows
+from .model import ELEMENT_TYPE_DEPTH, OUTSIDE_TYPES, deployment_title, merge_flows
 from .scene import (
     Box,
     Scene,
@@ -282,6 +282,9 @@ def build_cloud_scene(
                 card[key] = instance[key]
         cards.append(card)
         parents[instance["id"]] = instance["node_id"]
+    linked = {end for r in mine("relationships") for end in (r["source_id"], r["destination_id"])}
+    # People, triggers and external systems are on no node: they sit beside the cloud.
+    cards += [e for e in model["elements"] if e["id"] in linked and e["type"] in OUTSIDE_TYPES]
     # A link implied by a merged arrow keeps that arrow's flows, one label line for each.
     flows = {r["id"]: r.get("flows", []) for r in model["relationships"]}
     relationships = [

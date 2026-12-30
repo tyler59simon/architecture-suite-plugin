@@ -31,7 +31,20 @@ from .overview_layout import (
 )
 from .readability import layout_warnings, readability_findings, score_scene
 from .safety import SafetyError, contained_path, run_bounded, safe_text
-from .style import FONT_FAMILY, INK, ON_DARK, PATH, STANDARD, Look, box_style, claim_cue, element_visual, instances_text, summary_parts
+from .style import (
+    FONT_FAMILY,
+    INK,
+    NO_CALLER,
+    ON_DARK,
+    PATH,
+    STANDARD,
+    Look,
+    box_style,
+    claim_cue,
+    element_visual,
+    instances_text,
+    summary_parts,
+)
 
 ARTIFACT_LEVELS = (
     "all",
@@ -197,7 +210,7 @@ def render_mermaid(model: dict, view: dict, *, scene=None) -> str:
         "---",
         "title: " + json.dumps(scene.title, ensure_ascii=False),
         "---",
-        "%% Architecture Suite schema 3.0; portable layout is independent of ELK",
+        "%% Architecture Suite schema 3.1; portable layout is independent of ELK",
         # The direction ELK used carries over, so the text reads like the picture.
         "flowchart TB" if _direction(view, scene) == "down" else "flowchart LR",
     ]
@@ -308,7 +321,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
     claims = any(_claimed(b) for b in scene.boxes) or any(_claimed(e) for e in scene.edges)
     lines = [
         "@startuml",
-        "' Architecture Suite schema 3.0; PlantUML computes its own layout",
+        "' Architecture Suite schema 3.1; PlantUML computes its own layout",
         "title " + _puml_text(scene.title),
         f"!include <C4/{library}>",
         "LAYOUT_TOP_DOWN()"
@@ -376,6 +389,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                     *element.get("members", []),
                     "Shown twice" if element.get("shown_twice") else "",
                     *element.get("notes", []),
+                    NO_CALLER if element.get("unstarted") else "",
                     cue,
                 )
                 if x
@@ -394,7 +408,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
                 body = args(name, technology, description, tagged=tagged)
             else:
                 macro = "Person" if kind == "person" else "System"
-                macro += "_Ext" if element.get("external") else ""
+                macro += "_Ext" if element.get("external") or kind == "trigger" else ""
                 # These macros take no technology, so the product leads the description.
                 text = "\n".join(x for x in (technology, description) if x)
                 body = args(name, text, tagged=tagged)

@@ -2,7 +2,10 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "3.0"
+      "enum": [
+        "3.0",
+        "3.1"
+      ]
     },
     "system": {
       "type": "object",
@@ -49,6 +52,9 @@
           },
           "icon": {
             "type": "string"
+          },
+          "unstarted": {
+            "type": "boolean"
           },
           "parent_id": {
             "type": "string"

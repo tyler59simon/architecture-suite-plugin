@@ -348,6 +348,7 @@ class Label:
         return "\n".join(ln.text for ln in self.lines)
 
 
+NO_CALLER = "Caller not confirmed"
 CLAIM_CUES = {"inferred": "Not confirmed", "proposed": "Planned", "unknown": "Not confirmed"}
 
 
@@ -390,6 +391,8 @@ def summary_parts(element: dict, *, inherited: str = "") -> tuple[str, str]:
         technology = element.get("kind", "") if element.get("kind") != "class" else ""
     if technology and (technology == inherited or technology.casefold() == element["name"].casefold()):
         technology = ""
+    if element.get("type") == "trigger" and not technology and not _says(element["name"], element["kind"]):
+        technology = element["kind"].capitalize()
     if service and technology:
         if _says(technology, service.split()[-1]) or technology.casefold() in service.casefold():
             technology = ""
@@ -422,6 +425,8 @@ def element_label(element: dict, look: Look = STANDARD, *, inherited: str = "") 
     rows += [("", TextLine(member, BODY, False, ink)) for member in element.get("members", [])]
     notes = ["Shown twice"] if element.get("shown_twice") else element.get("notes", [])
     rows += [("", TextLine(note, BODY, False, muted)) for note in notes]
+    if element.get("unstarted"):
+        rows.append(("", TextLine(NO_CALLER, BODY, True, ON_DARK if dark else WARN)))
     cue = claim_cue(element.get("status"))
     if cue:
         rows.append(("", TextLine(cue, BODY, True, WARN)))
