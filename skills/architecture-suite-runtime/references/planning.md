@@ -6,13 +6,26 @@ How to build a `plan.md` that produces accurate diagrams. The `architecture-plan
 
 | Audience | Levels | Plan needs |
 | --- | --- | --- |
-| Executives, sponsors | L1, executive overview | system, people, external systems, flows between them |
+| Executives, sponsors | L1, executive overview | system, people, triggers, external systems; for the overview also containers with a `group`, and flows with an `order` |
 | Architects, reviewers | L1-L2 | plus every container (application, service, data store) with technology |
 | Delivery teams | L1-L3 | plus components inside each container that has any |
 | Detailed design | L4 for a few components | plus code elements with members |
 | Operations, platform | deployment | containers, cloud services, environments, deployment nodes, infrastructure and placements |
 
 Levels are a prefix: L3 needs L1 and L2 to be sound. Stop at the deepest level the audience will use; detail nobody reads is detail nobody checks.
+
+## Four answers every plan needs
+
+Get these from the sources first, then ask the user for the rest. They decide whether a stranger understands the picture.
+
+| Question | Goes in |
+| --- | --- |
+| What does the system do, in one sentence that a new colleague understands? | `system.description` (the line under every title) |
+| Who or what starts each main flow? | `people`, `external_systems` or `triggers`, and the flow's `from` |
+| What are the 3 to 9 main steps, from the start to the result? | `order` on those flows |
+| Which cloud does it run on, if any? | `provider` on the deployment, and the `*_service` fields |
+
+If nobody knows an answer, record it under `gaps`. A diagram that says "Caller not confirmed" is better than an invented caller.
 
 ## Question bank
 
@@ -100,8 +113,20 @@ Never mark something `observed` without evidence; `plan-review` reports it as `o
 - **SDK usage as placement.** Calling a cloud SDK does not show where something runs; placements need deployment evidence.
 - **Template text left in.** `Replace with ...` and `Unspecified` are placeholders, not facts.
 
+## Read it as a stranger
+
+After the render, open each PNG and use only the image to answer:
+
+1. What does the system do?
+2. Who or what starts it?
+3. What are the main steps?
+4. What is not confirmed?
+
+If you cannot answer one, correct the plan and render again. The usual causes are a description that names the technology and not the purpose, a missing trigger, flows without `order`, and arrow labels that are too long.
+
 ## Ready to render
 
+- [ ] The four answers are in the plan or under `gaps`.
 - [ ] Purpose, audience and target levels are stated (in the plan's prose or `assumptions`).
 - [ ] `plan-review` shows every target level as `ready`.
 - [ ] Every element and flow cites evidence, or is marked `proposed`/`inferred`/`unknown`, or is listed in `assumptions`.

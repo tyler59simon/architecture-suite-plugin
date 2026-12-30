@@ -23,6 +23,7 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **One draft banner:** when everything in a diagram is unconfirmed or planned, one line under the title says so in place of a cue on every card.
 - **Real names in scans and imports:** `aws_ecs_service.worker` becomes "worker", with the service only where names repeat. Ids do not change, so `--bindings` files still work.
 - **Unconnected parts form a grid**, grouped by role, in place of one long column.
+- **Skills ask for what a reader needs:** what the system does, what starts it, its main steps and its cloud. Before delivery the agent opens each PNG and checks that the image alone answers those questions. The plan template has a caller, a trigger, a numbered flow and groups.
 - **New executive overview:** who starts the system, its capabilities (the containers' `group`), the outside systems and the numbered main path, in at most 12 boxes. A large system without groups shows its context, and `plan-review` asks for the groups.
 - **Hierarchy overview in rows and columns**, with people above the system and outside systems below it.
 - **Deployment views prefer top to bottom** where that keeps the text readable on a screen that scrolls once.
