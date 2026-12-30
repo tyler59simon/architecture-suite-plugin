@@ -47,6 +47,9 @@
           "technology": {
             "type": "string"
           },
+          "icon": {
+            "type": "string"
+          },
           "parent_id": {
             "type": "string"
           },

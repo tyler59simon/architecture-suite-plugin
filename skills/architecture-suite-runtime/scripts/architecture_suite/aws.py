@@ -19,6 +19,13 @@ ASSETS = Path(__file__).parent / "assets"
 GCP_ICON_ENV = "ARCHITECTURE_SUITE_GCP_ICONS"
 
 
+# What a plan's `icon` field may name.
+GLYPH_NAMES = tuple(
+    key.removeprefix("Suite-")
+    for key in json.loads((ASSETS / "suite-catalog.json").read_text(encoding="utf-8"))
+)
+
+
 def verify_assets() -> dict[str, str]:
     manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
     for name, digest in manifest.items():

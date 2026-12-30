@@ -8,7 +8,7 @@ import json
 import re
 from typing import Any
 import yaml
-from .aws import CATALOG_PROVIDERS, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
+from .aws import CATALOG_PROVIDERS, GLYPH_NAMES, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
 from .model import (
     CLAIM_STATUSES,
     ID_PATTERN,
@@ -650,7 +650,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if not isinstance(item, dict):
             add("element-object", "Element must be a mapping", typ)
             continue
-        allowed = {"id", "name", "description", "technology", "group", "evidence", "tags", "status"}
+        allowed = {"id", "name", "description", "technology", "group", "icon", "evidence", "tags", "status"}
         allowed |= {"classification", "scope"} if typ == "system" else set()
         services = {f"{provider}_service" for provider in CATALOG_PROVIDERS}
         allowed |= {"components", *services} if typ == "container" else set()
@@ -720,6 +720,8 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         for text_key in ("technology", "group"):
             if text_key in item and not isinstance(item[text_key], str):
                 add("element-field", f"{text_key} must be a string", name)
+        if "icon" in item and item["icon"] not in GLYPH_NAMES:
+            add("unknown-icon", "icon must be one of " + ", ".join(GLYPH_NAMES), name)
         if "tags" in item and not (
             isinstance(item["tags"], list)
             and all(isinstance(tag, str) and tag.strip() for tag in item["tags"])
@@ -1133,7 +1135,7 @@ def compile_plan(
     for item, typ, parent in _entries(plan):
         element = {
             k: safe_text(item[k])
-            for k in ("name", "description", "technology", "group", "kind")
+            for k in ("name", "description", "technology", "group", "kind", "icon")
             if k in item
         }
         element.update(id=ids[item["name"]], type="software_system" if typ == "system" else typ)

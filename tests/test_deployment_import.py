@@ -73,7 +73,7 @@ def test_aws_draft_places_workloads_per_zone_behind_the_load_balancer(source, as
     # Networks, subnets and load-balancer plumbing are no longer containers.
     containers = {c["name"] for c in plan["containers"]}
     assert asg in containers and lb not in containers
-    kinds = {c["technology"] for c in plan["containers"]}
+    kinds = {c["description"] for c in plan["containers"]}
     assert not kinds & {"aws_vpc", "aws_subnet", "aws_lb_listener", "aws_lb_target_group",
                         "aws_launch_template", "AWS::EC2::VPC", "AWS::EC2::Subnet",
                         "AWS::ElasticLoadBalancingV2::Listener"}

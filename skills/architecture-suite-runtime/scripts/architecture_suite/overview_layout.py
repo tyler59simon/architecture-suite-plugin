@@ -249,6 +249,12 @@ def build_cloud_scene(
     by_id = {e["id"]: e for e in model["elements"]}
     frames = {n["id"]: n for n in mine("nodes")}
     parents = {n["id"]: n["parent_id"] for n in frames.values() if n.get("parent_id")}
+    # Only a cloud node states its provider; the boundaries inside it take it over.
+    for ident, node in frames.items():
+        root = node
+        while root.get("parent_id") and not root.get("provider"):
+            root = frames[root["parent_id"]]
+        frames[ident] = {**node, "provider": root.get("provider")}
     cards = []
     for infra in mine("infrastructure_nodes"):
         # `kind` is the infrastructure role: load-balancer.

@@ -457,6 +457,8 @@ def format_findings(findings: list[dict], limit: int = 8) -> str:
 
 def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
     """Validate model shape, C4 prefix, containment, endpoints, and placements."""
+    from .aws import GLYPH_NAMES
+
     findings = []
 
     def add(code, message, path=""):
@@ -560,6 +562,8 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             add("confidence", "Confidence must be between 0 and 1", ident)
         if e.get("cloud") and (problem := _cloud_problem(e["cloud"])):
             add(*problem, ident)
+        if "icon" in e and e["icon"] not in GLYPH_NAMES:
+            add("element-icon", "icon must be one of " + ", ".join(GLYPH_NAMES), ident)
         for ref in e.get("evidence_ids", []):
             if ref not in evidence:
                 add("evidence-reference", "Unknown evidence id", ident)

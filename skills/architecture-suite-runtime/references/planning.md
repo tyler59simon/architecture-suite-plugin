@@ -78,6 +78,7 @@ Never mark something `observed` without evidence; `plan-review` reports it as `o
 - Describe each element by its responsibility in one sentence ("Accepts and validates customer orders"), not by restating its name.
 - Nest once: components inside their container, code inside its component. Give each flow at the most specific level known; coarser arrows are derived.
 - Use `group` to frame related elements, with at least two per group.
+- Use `icon` (for example `mobile`, `schedule`, `device`) only when the icon drawn from the service or technology is wrong; `plan-lint` lists the names.
 - Keep views readable: about 35 boxes at most per view. Split by scope or use groups and the small-multiples overview.
 
 ## Common mistakes

@@ -135,7 +135,10 @@ def element_visual(element: dict | None) -> Visual | None:
 
 
 def element_icon(element: dict) -> str | None:
-    """The icon a card draws: the official service icon, else the suite's glyph for its role."""
+    """The icon a card draws: the one its plan names, else the official service icon, else the
+    suite's glyph for its role."""
+    if element.get("icon"):
+        return f"Suite-{element['icon']}"
     cloud = element.get("cloud") or {}
     if cloud.get("icon", True) and icon_available(cloud.get("service")):
         return cloud["service"]
@@ -147,6 +150,42 @@ def element_icon(element: dict) -> str | None:
         technology = str(element.get("technology", ""))
         glyph = next((g for g, p in SERVICE_GLYPHS if re.search(p, technology, re.I)), role)
     return f"Suite-{glyph}"
+
+
+# Official icons of deployment boundaries; where a cloud has none, the suite's glyph.
+BOUNDARY_ICONS = {
+    "aws": {
+        "cloud": "AWS-Cloud-logo_32",
+        "account": "AWS-Account_32",
+        "region": "Region_32",
+        "vpc": "Virtual-private-cloud-VPC_32",
+    },
+    "gcp": {"project": "GCP-Legacy-project", "vpc": "GCP-Legacy-virtual_private_cloud"},
+    "azure": {
+        "management-group": "Azure-Management-Groups",
+        "subscription": "Azure-Subscriptions",
+        "resource-group": "Azure-Resource-Groups",
+        "vnet": "Azure-Virtual-Networks",
+        "subnet": "Azure-Subnet",
+    },
+}
+BOUNDARY_GLYPHS = {
+    "cloud": "cloud", "region": "site", "availability-zone": "site", "zone": "site",
+    "vpc": "network", "vnet": "network", "subnet": "network", "device": "device",
+    "execution-environment": "service", "cluster": "service", "off-cloud": "site",
+}
+
+
+def boundary_icon(node: dict) -> str | None:
+    """The small icon in a frame's title; None for a group, which is only a heading."""
+    if node.get("type") in {"software_system", "container", "component"}:
+        return element_icon(node)
+    if node.get("type") in {None, "group"}:
+        return None
+    official = BOUNDARY_ICONS.get(node.get("provider"), {}).get(node["type"])
+    if icon_available(official):
+        return official
+    return f"Suite-{BOUNDARY_GLYPHS.get(node['type'], 'boundary')}"
 
 
 def box_style(box) -> tuple[str, str, str]:
@@ -417,7 +456,7 @@ def frame_label(node: dict) -> Label:
         for _, row in rows
         for text in wrap_to_width(row.text, 260, row.font, bold=row.bold)
     ]
-    return Label(lines, rows=rows)
+    return Label(lines, icon=boundary_icon(node), icon_size=20, rows=rows)
 
 
 PATH, SIDE = "#1e3a8a", "#8593a8"  # the numbered main path, and the arrows beside it

@@ -8,6 +8,7 @@ import yaml
 from .plan import _Loader, _mapping as _unique_mapping
 from .safety import canonical_existing_file, redact
 from . import arm, bicep
+from .cloud_signals import declared_service
 from .deployment_import import azure_type, draft_deployment
 from .model import slugify
 
@@ -962,7 +963,12 @@ def topology_plan(topology):
             {
                 "name": r["id"],
                 "description": r["type"],
-                "technology": r["type"],
+                # The service says more than the declaration's type, which stays the description.
+                **(
+                    {f"{service[0]}_service": service[1]}
+                    if (service := declared_service(r["type"]))
+                    else {"technology": r["type"]}
+                ),
                 "evidence": r["evidence"]["reference"],
                 "status": "inferred",
             }

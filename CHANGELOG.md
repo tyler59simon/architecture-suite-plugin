@@ -12,10 +12,16 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Numbered main path:** flows with an `order` are drawn as a thick, numbered line, and the other arrows fade. A view that hides a step shows no numbers.
 - **Equal availability zones share one frame** in deployment views. `--expand-zones` draws each zone.
 - **An icon on every card:** elements without a cloud icon get one of 25 glyphs that the suite draws itself. Class cards stay without an icon.
+- **Icons on boundaries:** clouds, accounts, regions, networks and subnets show their official icon in the frame title, or a glyph where the cloud has none.
+- **Imported resources name their service:** `import-infra` gives an ECS service `aws_service: Amazon Elastic Container Service`, and so its icon. The declared type stays in the description and leaves `technology`.
 - **The service decides a card's shape, not its name:** an AWS KMS key store is no longer drawn as a database.
 - **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed.
 - **View titles** read `PayStream · Containers` (was `PayStream — Container`).
 - **Visio text uses Arial**, because a Visio file cannot carry a font.
+
+### Added
+
+- **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
 
 ## 2.1.0 - Azure
 
