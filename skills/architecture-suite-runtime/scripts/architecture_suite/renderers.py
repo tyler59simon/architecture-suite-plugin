@@ -22,7 +22,7 @@ except ImportError:
 from .scene import build_view_scene_elk, scene_collisions
 from .aws import ASSETS, icon_bytes, verify_assets
 from .emit import _claimed, edge_look, render_scene_drawio, render_scene_svg, render_scene_vsdx
-from .model import VIEW_FOLDERS, deployment_view_id
+from .model import VIEW_FOLDERS, deployment_view_id, slugify
 from .overview_layout import (
     build_cloud_scene,
     build_overview_scene,
@@ -90,6 +90,29 @@ def directed_model(model: dict, direction: str | None) -> dict:
     return {**model, "views": [{**v, "direction": direction} for v in model["views"]]}
 
 
+SPLIT_ABOVE = 20  # containers in one view
+
+
+def group_pages(model: dict, base: str, view: dict) -> list[tuple[str, dict]]:
+    """One more page for each group of a containers view too large to read at once."""
+    groups = {}
+    for e in model["elements"]:
+        if e["type"] == "container" and e["id"] in view["element_ids"]:
+            groups.setdefault(e.get("group"), []).append(e["id"])
+    if sum(map(len, groups.values())) <= SPLIT_ABOVE or len(groups.keys() - {None}) < 2:
+        return []
+    pages, taken = [], set()
+    for name in groups:
+        if name:
+            ident = slugify(name)
+            while ident in taken:
+                ident += "-2"
+            taken.add(ident)
+            title = f"{model['system']['name']} · {name}"
+            pages.append((f"{base}-{ident}", {**view, "id": f"{view['id']}-{ident}", "group": name, "title": title}))
+    return pages
+
+
 def diagram_specs(
     model: dict, overview_styles=None, level: str = "all"
 ) -> list[tuple[str, dict]]:
@@ -100,6 +123,10 @@ def diagram_specs(
         for v in model["views"]
         if level == "all" or v["type"] == ARTIFACT_VIEW_TYPES.get(level)
     ]
+    for base, view in list(specs):
+        if view["type"] == "container":
+            at = specs.index((base, view)) + 1
+            specs[at:at] = group_pages(model, base, view)
     if level in {"all", "overview"}:
         specs.extend(
             (

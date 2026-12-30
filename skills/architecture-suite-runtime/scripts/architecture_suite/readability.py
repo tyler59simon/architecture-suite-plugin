@@ -11,13 +11,15 @@ from .style import NAME
 # longest straight arrow's label sits 644 px from its boxes.
 DETOUR_EXCESS_PX = 1500
 LABEL_REACH_PX = 800
-# The screen a diagram is read on without zoom, and the smallest readable card name there.
-SCREEN = (1920, 1080)
+# How a diagram is read without zoom: as wide as a full-HD screen, with one scroll down.
+# And the smallest readable card name there.
+SCREEN = (1920, 2 * 1080)
 READABLE_PX = 10
+TOO_SMALL = "readability-text-too-small"
 
 
 def name_size_on_screen(scene: Scene) -> float:
-    """The size of card names, in px, when the whole page is fitted to SCREEN."""
+    """The size of card names, in px, when the page is fitted to SCREEN."""
     return NAME * min(1, SCREEN[0] / scene.width, SCREEN[1] / scene.height)
 
 
@@ -64,6 +66,9 @@ def layout_warnings(scene: Scene) -> list[dict]:
             warnings.append(
                 {"code": "readability-label-reach", "elements": [edge.id], "value": round(reach)}
             )
+    size = name_size_on_screen(scene)
+    if size < READABLE_PX:
+        warnings.append({"code": TOO_SMALL, "elements": [], "value": round(size, 1)})
     for box in scene.boxes:
         # place_frame_titles found no clear place for this title.
         crossed = frame_title_crossings(scene, box) if box.role == "frame" else []

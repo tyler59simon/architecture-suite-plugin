@@ -4,8 +4,15 @@ from copy import deepcopy
 from dataclasses import replace
 import math
 import re
-from .lanes import merge_zones
-from .model import ELEMENT_TYPE_DEPTH, OUTSIDE_TYPES, deployment_title, merge_flows
+from .lanes import STEP, flow_steps, merge_zones
+from .model import (
+    CLAIM_STATUSES,
+    ELEMENT_TYPE_DEPTH,
+    OUTSIDE_TYPES,
+    deployment_title,
+    merge_flows,
+    slugify,
+)
 from .scene import (
     Box,
     Scene,
@@ -42,10 +49,113 @@ def normalize_overview_styles(styles=None) -> tuple[str, ...]:
     return tuple(s for s in OVERVIEW_STYLES if "all" in requested or s in requested)
 
 
+MOST_BOXES, MOST_CAPABILITIES = 12, 7
+
+
+def _capabilities(model: dict) -> dict[str, list[dict]]:
+    """Name -> containers, for each group of the plan and each container without one. Empty
+    when that is more than a reader takes in at once."""
+    found: dict[str, list[dict]] = {}
+    for e in model["elements"]:
+        if e["type"] == "container":
+            found.setdefault(e.get("group") or e["name"], []).append(e)
+    return found if len(found) <= MOST_CAPABILITIES else {}
+
+
+def _weakest(items) -> dict:
+    stated = [i["status"] for i in items if i.get("status")]
+    return {"status": min(stated, key=CLAIM_STATUSES.index)} if stated else {}
+
+
+def executive_data(model: dict):
+    """What the system is for: who starts it, its capabilities, the outside systems and the
+    numbered main path, in at most MOST_BOXES boxes. A plan without groups for a large
+    system gives the system context; plan-review asks for the groups."""
+    view = next((v for v in model["views"] if v["type"] == "container"), None)
+    found = _capabilities(model) if view else {}
+    outside = [e for e in model["elements"] if e["type"] in OUTSIDE_TYPES and e["id"] != (view or {}).get("boundary_id")]
+    if not found:
+        context = next(v for v in model["views"] if v["type"] == "context")
+        shown = [e for e in model["elements"] if e["id"] in context["element_ids"]]
+        return shown, [r for r in model["relationships"] if r["id"] in context["relationship_ids"]], {}, {}
+    boundary = next(e for e in model["elements"] if e["id"] == view["boundary_id"])
+    cards, home = [], {}  # `--` never occurs in a model id
+    for name, members in found.items():
+        ident = members[0]["id"] if len(members) == 1 else slugify(name) + "--group"
+        home.update({m["id"]: ident for m in members})
+        cards.append(
+            members[0]
+            if len(members) == 1
+            else {
+                "id": ident, "name": name, "type": "container", "icon": "system",
+                "description": ", ".join(m["name"] for m in members),
+                **_weakest(members),
+                **({"unstarted": True} if any(m.get("unstarted") for m in members) else {}),
+            }
+        )
+    flows = [
+        {**f, "source_id": r["source_id"], "destination_id": r["destination_id"]}
+        for r in model["relationships"]
+        if r["id"] in view["relationship_ids"]
+        for f in r.get("flows") or [{**r, "id": (r.get("flow_ids") or [r["id"]])[0]}]
+    ]
+    busy = {end for f in flows if STEP.match(f["description"]) for end in (f["source_id"], f["destination_id"])}
+    both = {f["source_id"] for f in flows} & {f["destination_id"] for f in flows}
+    boxes = len(cards) + sum(1 + (e["id"] in both) for e in outside)
+    for kind, word in (("person", "people"), ("software_system", "systems")):
+        rest = [e for e in outside if e["type"] == kind and e["id"] not in busy]
+        if boxes <= MOST_BOXES or len(rest) < 2:
+            continue
+        # Those outside the main path share one card, which names them all.
+        more = {
+            "id": f"{kind.replace('_', '-')}--more", "name": f"{len(rest)} other {word}", "type": kind,
+            "description": ", ".join(e["name"] for e in rest), **_weakest(rest),
+            **({"external": True} if kind == "software_system" else {}),
+        }
+        boxes -= len(rest) - 1
+        home.update({e["id"]: more["id"] for e in rest})
+        outside = [e for e in outside if e not in rest] + [more]
+    pairs, inside = {}, {}
+    for f in flows:
+        a, b = (home.get(f[k], f[k]) for k in ("source_id", "destination_id"))
+        if a != b:
+            pairs.setdefault((a, b), []).append(f)
+        elif STEP.match(f["description"]):
+            inside.setdefault(a, []).append(f)
+    relationships = []
+    for n, ((a, b), entries) in enumerate(pairs.items(), 1):
+        # The main path, or else one flow and how many more there are.
+        steps = [f for f in entries if STEP.match(f["description"])]
+        kept = steps or [
+            {**entries[0], "description": entries[0]["description"]
+             + (f" (+{len(entries) - 1} more)" if len(entries) > 1 else "")}
+        ]
+        relationships.append(merge_flows(f"overview--r{n}", a, b, kept))
+    # Steps between two containers of one capability are listed on its card, so that the
+    # path has no gap.
+    numbers = {n for r in relationships for n in flow_steps(r)} | {
+        int(STEP.match(f["description"])[1]) for fs in inside.values() for f in fs
+    }
+    if numbers == set(range(1, len(numbers) + 1)):
+        def step(f):
+            return int(STEP.match(f["description"])[1])
+
+        cards = [
+            {**c, "notes": [f["description"] for f in sorted(inside[c["id"]], key=step)],
+             "inner_steps": [step(f) for f in inside[c["id"]]]}
+            if c["id"] in inside
+            else c
+            for c in cards
+        ]
+    return outside + cards, relationships, {c["id"]: boundary["id"] for c in cards}, {boundary["id"]: boundary}
+
+
 def overview_data(model: dict, style: str):
     normalize_overview_styles(style)
+    if style == "executive":
+        return executive_data(model)
     by_id = {e["id"]: e for e in model["elements"]}
-    depth = 2 if style == "executive" else 3 if style == "progressive" else 4
+    depth = 3 if style == "progressive" else 4
     elements = [
         deepcopy(e) for e in model["elements"] if ELEMENT_TYPE_DEPTH[e["type"]] <= depth
     ]

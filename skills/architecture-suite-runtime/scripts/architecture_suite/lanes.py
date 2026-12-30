@@ -16,10 +16,10 @@ def flow_steps(relationship: dict) -> list[int]:
     return sorted({int(m[1]) for m in found if m})
 
 
-def whole_path(relationships: list[dict]) -> list[dict]:
-    """The arrows as given when their steps run 1, 2, 3 without a gap; else without their
-    numbers. A view that hides some steps would show a path with holes."""
-    steps = {n for r in relationships for n in flow_steps(r)}
+def whole_path(relationships: list[dict], inner=frozenset()) -> list[dict]:
+    """The arrows as given when their steps, with the `inner` ones that cards list, run
+    1, 2, 3 without a gap; else without their numbers. A view that hides some steps would show a path with holes."""
+    steps = {n for r in relationships for n in flow_steps(r)} | set(inner)
     if steps == set(range(1, len(steps) + 1)):
         return relationships
 

@@ -6,6 +6,7 @@ or completes a plan; each finding carries a question for the person who knows th
 
 from __future__ import annotations
 from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, slugify, validate_model
+from .overview_layout import MOST_CAPABILITIES
 from .plan import ADVISORY, _entries, claim_status, compile_plan, errors, lint_plan
 
 LEVELS = ("system", "container", "component", "code")
@@ -20,6 +21,7 @@ ELEMENT_LEVELS = {
     "component": "component",
     "code": "code",
 }
+ARROW_WORDS, NAME_WORDS = 6, 4  # what a reader takes in at a glance
 CROWDED_VIEW = 35  # boxes; matches the layout readability advisory
 
 
@@ -344,6 +346,56 @@ def review_plan(
                     f"{len(view['element_ids'])} boxes in one view; split it or use groups",
                     view["id"],
                     VIEW_LEVELS.get(view["type"], "plan"),
+                )
+            )
+    steps = sorted({f["order"] for f in flows if "order" in f})
+    if len(flows) >= 4 and not steps:
+        add(
+            _finding(
+                "no-main-path",
+                "No flow has an `order`, so no diagram shows a main path",
+                "flows",
+                "container",
+                "What are the 3 to 9 main steps, from who starts it to the result?",
+            )
+        )
+    elif steps != list(range(1, len(steps) + 1)):
+        add(
+            _finding(
+                "main-path-gap",
+                f"The steps {', '.join(map(str, steps))} have a gap, so diagrams leave the numbers out",
+                "flows",
+                "container",
+                "Which step is missing, or should the rest be numbered again?",
+            )
+        )
+    containers = [e for e in model["elements"] if e["type"] == "container"]
+    capabilities = {e.get("group") or e["name"] for e in containers}
+    if len(capabilities) > MOST_CAPABILITIES:
+        add(
+            _finding(
+                "no-capabilities",
+                f"{len(capabilities)} parts are too many for the executive overview, which then "
+                "shows only the system context",
+                "containers",
+                "container",
+                f"Which 3 to {MOST_CAPABILITIES} things does the system do? Give each container that `group`.",
+            )
+        )
+    for code, texts, most, where in (
+        ("long-arrow-labels", [f["description"] for f in flows], ARROW_WORDS, "flows"),
+        ("long-names", [e["name"] for e in elements if e["type"] != "code"], NAME_WORDS, "elements"),
+    ):
+        long = [t for t in dict.fromkeys(texts) if len(t.split()) > most]
+        if long:
+            add(
+                _finding(
+                    code,
+                    f"{len(long)} longer than {most} words: " + "; ".join(long[:5])
+                    + (f"; and {len(long) - 5} more" if len(long) > 5 else ""),
+                    where,
+                    "plan",
+                    "What is the shortest text that still says it? Details go in the description.",
                 )
             )
     for dropped in fidelity.dropped:

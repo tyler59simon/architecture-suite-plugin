@@ -84,7 +84,9 @@ Never mark something `observed` without evidence; `plan-review` reports it as `o
 - Give an element an explicit `id` when its name may change (`id: orders` on `Order Service`): the id, not the name, is its identity in `diff`, check baselines and scenarios, so a rename is one change instead of a removal and an addition.
 - Describe each element by its responsibility in one sentence ("Accepts and validates customer orders"), not by restating its name.
 - Nest once: components inside their container, code inside its component. Give each flow at the most specific level known; coarser arrows are derived.
-- Use `group` to frame related elements, with at least two per group.
+- Use `group` on containers for the 3 to 7 things the system does ("Checkout", "Payouts"). The executive overview shows one card for each group. A containers view without numbered steps frames them.
+- Give the main flows an `order`: 3 to 9 steps, without a gap, from who starts it to the result. They become the numbered main path.
+- Keep an arrow to 6 words and a name to 4. `plan-review` lists longer ones; details go in the description.
 - Use `icon` (for example `mobile`, `schedule`, `device`) only when the icon drawn from the service or technology is wrong; `plan-lint` lists the names.
 - Keep views readable: about 35 boxes at most per view. Split by scope or use groups and the small-multiples overview.
 

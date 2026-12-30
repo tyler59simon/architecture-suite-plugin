@@ -113,7 +113,7 @@ def build_scene(
 ) -> Scene:
     """`ordered` follows the flows from each caller; without it, elements keep plan order."""
     parents, frames = parents or {}, frames or {}
-    relationships = whole_path(relationships)
+    relationships = whole_path(relationships, {n for e in elements for n in e.get("inner_steps", [])})
     elements, relationships, frames, banner = draft(elements, relationships, frames)
     elements, relationships = split_callers(elements, relationships, parents, frames)
     if ordered:
@@ -159,6 +159,34 @@ def draft(elements, relationships, frames) -> tuple[list, list, dict, str]:
         {k: quiet(v) for k, v in frames.items()},
         DRAFT_BANNERS[cue],
     )
+
+
+PACK_GAP = 28
+PACK_ORDER = {"person": 0, "trigger": 0, "": 1, "system": 1, "external": 9}  # "" is a frame
+
+
+def pack(node, roles, widen, top=0) -> dict:
+    """A place for everything in a diagram without arrows: rows inside each frame, frames
+    first and then cards of one role together; people above the system, others below it.
+    Returns the node with the x, y, width and height that ELK would give it."""
+    children = sorted(node.get("children", []), key=lambda c: (PACK_ORDER.get(roles[c["id"]], 5), roles[c["id"]]))
+    for child in children:
+        if child.get("children"):
+            pack(child, roles, widen, child["height"] - 80 + 30)
+    area = sum((c["width"] + PACK_GAP) * (c["height"] + PACK_GAP) for c in children)
+    target = max([math.sqrt(area * 1.6), *(c["width"] for c in children)])
+    side = 24 + widen.get(node["id"], 0)
+    x, y, row, right, kind = side, max(top, 24), 0, 0, None
+    for child in children:
+        rank = PACK_ORDER.get(roles[child["id"]], 5) if not top else None
+        if x > side and (x + child["width"] - side > target or rank != kind):
+            x, y, row = side, y + row + PACK_GAP, 0
+        child["x"], child["y"], kind = x, y, rank
+        x += child["width"] + PACK_GAP
+        right, row = max(right, x - PACK_GAP), max(row, child["height"])
+    node["width"] = max(node.get("width", 0), right + side)
+    node["height"] = max(node.get("height", 0) if not children else 0, y + row + 24)
+    return node
 
 
 GRID_FROM = 4  # this many unconnected siblings make a grid
@@ -289,8 +317,11 @@ def _laid_out(
     roles = {
         i: "" if i in frames else element_role(elements_by_id[i]) for i in labels
     }
-    root["edges"] += grid_links(roles, parents, relationships, direction)
-    graph = layout_graph(root)
+    if root["edges"]:
+        root["edges"] += grid_links(roles, parents, relationships, direction)
+        graph = layout_graph(root)
+    else:
+        graph = pack(root, roles, widen)
     title_lines, subtitle_lines, top = header(title, subtitle, max(560, graph["width"]), banner)
     scene = Scene(
         title,
@@ -687,6 +718,16 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
     relationships = [
         r for r in model["relationships"] if r["id"] in view["relationship_ids"]
     ]
+    if view.get("group"):
+        # One group's page: its members, and what they touch as grey neighbours.
+        mine = {e["id"] for e in elements if e.get("group") == view["group"] and e.get("parent_id") == boundary}
+        relationships = [r for r in relationships if {r["source_id"], r["destination_id"]} & mine]
+        near = {end for r in relationships for end in (r["source_id"], r["destination_id"])}
+        elements = [
+            e if e["id"] in mine or e["type"] != "container" else {**e, "neighbour": True}
+            for e in elements
+            if e["id"] in mine | near
+        ]
     parents, frames = {}, {}
     if boundary:
         frames[boundary] = by_id[boundary]
@@ -694,8 +735,11 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
             {e["id"]: boundary for e in elements if e.get("parent_id") == boundary}
         )
     groups = {}
+    # A numbered path leads the reader; frames around its stages would bend it. The groups
+    # are then in the executive overview.
+    numbered = any(flow_steps(r) for r in whole_path(relationships))
     for e in elements:
-        if e.get("group"):
+        if e.get("group") and not numbered:
             groups.setdefault((parents.get(e["id"]), e["group"]), []).append(e["id"])
     # Synthetic group IDs never reuse an element ID (an element may be called `group-1`).
     taken = set(by_id)
@@ -725,13 +769,19 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
 def layout_counts(scene: Scene) -> dict:
     """What choose_scene compares: blocking collisions and findings, non-blocking
     warnings, crossings, and the overall score."""
-    from .readability import layout_warnings, readability_findings, score_scene  # readability imports this module
+    from .readability import (  # readability imports this module
+        TOO_SMALL,
+        layout_warnings,
+        readability_findings,
+        score_scene,
+    )
 
     score = score_scene(scene)
     return {
         "collisions": len(scene_collisions(scene)),
         "findings": len(readability_findings(scene)),
-        "warnings": len(layout_warnings(scene)),
+        # The score already weighs small text; more trials do not make a page smaller.
+        "warnings": sum(w["code"] != TOO_SMALL for w in layout_warnings(scene)),
         "crossings": score["crossings"],
         "score": score["score"],
     }

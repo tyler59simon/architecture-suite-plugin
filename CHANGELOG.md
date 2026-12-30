@@ -23,9 +23,15 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **One draft banner:** when everything in a diagram is unconfirmed or planned, one line under the title says so in place of a cue on every card.
 - **Real names in scans and imports:** `aws_ecs_service.worker` becomes "worker", with the service only where names repeat. Ids do not change, so `--bindings` files still work.
 - **Unconnected parts form a grid**, grouped by role, in place of one long column.
+- **New executive overview:** who starts the system, its capabilities (the containers' `group`), the outside systems and the numbered main path, in at most 12 boxes. A large system without groups shows its context, and `plan-review` asks for the groups.
+- **Hierarchy overview in rows and columns**, with people above the system and outside systems below it.
+- **Deployment views prefer top to bottom** where that keeps the text readable on a screen that scrolls once.
 
 ### Added
 
+- **Group pages:** a containers view with more than 20 containers also gets one page for each `group`, with its neighbours in grey.
+- **`readability-text-too-small`:** a layout warning when names fall below 10 px on a 1920 px wide screen, or on a page higher than two screens.
+- **More questions in `plan-review`:** `no-main-path`, `main-path-gap`, `no-capabilities`, `long-arrow-labels` and `long-names`.
 - **`triggers` section:** a schedule, event, webhook, manual start or device that starts a flow. It is drawn beside the people, outside the system.
 - **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).
 - **Callers in deployment views:** the people, triggers and external systems that call a placed element are drawn beside the cloud. A link can name them, and `plan-review` asks when a caller skips the entry point (`caller-ingress`).

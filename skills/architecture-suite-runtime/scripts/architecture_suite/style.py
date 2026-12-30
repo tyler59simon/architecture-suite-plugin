@@ -1,7 +1,7 @@
 """The visual language and measured wrapping shared by every exporter; no label truncation."""
 
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 import math
 import re
@@ -131,7 +131,12 @@ def element_role(element: dict) -> str:
 def element_visual(element: dict | None) -> Visual | None:
     """The role's look for a model element; None for anything else (a group, a title)."""
     known = {"person", "trigger", "software_system", "container", "component", "code", "infrastructure_node"}
-    return ROLES[element_role(element)] if element and element.get("type") in known else None
+    if not element or element.get("type") not in known:
+        return None
+    look = ROLES[element_role(element)]
+    if element.get("neighbour"):  # on another group's page: same shape, grey
+        return replace(look, stroke="#cbd5e1", fill="#f8fafc")
+    return look
 
 
 def element_icon(element: dict) -> str | None:
