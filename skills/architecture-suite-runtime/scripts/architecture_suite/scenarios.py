@@ -1,8 +1,8 @@
 """Structured scenarios independent of canonical C4 views."""
 
 from .safety import safe_text
-from .scene import Scene, Box, Edge, place_frame_titles
-from .style import Label, TextLine, wrap_to_width
+from .scene import Scene, Box, Edge, header, place_frame_titles, place_legend
+from .style import BODY, FRAME, INK, MUTED, Label, TextLine, element_icon, element_role, wrap_to_width
 
 GROUPS = {"alt", "opt", "loop", "par"}
 # Sequence spacing: between messages, around frames, inside frames, and per nesting level.
@@ -159,26 +159,58 @@ def scenario_plantuml(scenario, model):
     return "\n".join(lines) + "\n"
 
 
+def scenario_markdown(scenario, model):
+    """The Mermaid sequence diagram with a table of its messages in order."""
+    from .report import _table, markdown_diagram, markdown_text
+
+    mermaid = scenario_mermaid(scenario, model)
+    names = {e["id"]: e["name"] for e in model["elements"]}
+    rows = []
+
+    def walk(steps, groups):
+        for step in steps:
+            kind = step.get("type", "message")
+            if kind in GROUPS:
+                for branch in (step, *step.get("branches", [])):
+                    walk(branch["steps"], (*groups, f"{kind}: {branch['condition']}"))
+            else:
+                ends = names[step["from"]], names[step["to"]]
+                rows.append((len(rows) + 1, *ends, step["description"], kind, "; ".join(groups)))
+
+    walk(scenario["steps"], ())
+    lines = markdown_diagram(scenario["name"], mermaid, model["system"]["name"])
+    lines += ["", "## Messages", ""]
+    columns = ("Step", "From", "To", "Description", "Type", "Condition")
+    lines += _table(columns, [tuple(map(markdown_text, row)) for row in rows])
+    return "\n".join(lines) + "\n"
+
+
 def scenario_scene(scenario, model):
     validate_scenario(scenario, model)
-    names = {e["id"]: e["name"] for e in model["elements"]}
+    elements = {e["id"]: e for e in model["elements"]}
+    names = {ident: e["name"] for ident, e in elements.items()}
     width = max(660, 320 * len(scenario["participants"]) + 96)
-    title_lines = wrap_to_width(scenario["name"], width - 96, 22)
-    # Title baselines sit at 65 + 33 * n (see render_scene_svg); cards start below the last.
-    top = max(120, 33 * len(title_lines) + 54)
+    title_lines, subtitle_lines, top = header(scenario["name"], model["system"]["name"], width - 96)
     scene = Scene(
         scenario["name"],
         width,
         400,
         title_lines=title_lines,
+        subtitle_lines=subtitle_lines,
         content_top=top,
         sequence=True,
     )
     positions = {p: 208 + i * 320 for i, p in enumerate(scenario["participants"])}
     for p, x in positions.items():
-        lab = Label([TextLine(t) for t in wrap_to_width(names[p], 230)])
+        ink = "#ffffff" if element_role(elements[p]) == "system" else INK
+        lab = Label(
+            [TextLine(t, FRAME + 1, True, ink) for t in wrap_to_width(names[p], 180, FRAME + 1, bold=True)],
+            icon=element_icon(elements[p]),
+            align="center" if elements[p]["type"] in {"person", "trigger"} else "left",
+        )
+        half = (lab.width + 28) / 2
         scene.boxes.append(
-            Box(p, "card", x - 130, top, 260, max(80, lab.height + 32), lab)
+            Box(p, "card", x - half, top, 2 * half, max(64, lab.height + 24), lab, element=elements[p])
         )
     # y is the bottom of the content placed so far; every step starts below it with
     # a gap, so frames, branch dividers and message labels never share a line.
@@ -213,7 +245,7 @@ def scenario_scene(scenario, model):
                 top = y
                 title = Label(
                     [
-                        TextLine(kind + ": " + t)
+                        TextLine(kind + ": " + t, BODY, True, MUTED)
                         for t in wrap_to_width(step["condition"], inner - 70)
                     ]
                 )
@@ -235,7 +267,7 @@ def scenario_scene(scenario, model):
                     )
                     lab = Label(
                         [
-                            TextLine(t)
+                            TextLine(t, BODY, True, MUTED)
                             for t in wrap_to_width(
                                 ("else: " if kind == "alt" else "and: ")
                                 + branch["condition"],
@@ -263,9 +295,10 @@ def scenario_scene(scenario, model):
                 x1, x2 = positions[step["from"]], positions[step["to"]]
                 lab = Label(
                     [
-                        TextLine(t, 11)
-                        for t in wrap_to_width(step["description"], 240, 11)
-                    ]
+                        TextLine(t, BODY, False, INK)
+                        for t in wrap_to_width(step["description"], 240, BODY)
+                    ],
+                    align="center",
                 )
                 # Keep the label inside the innermost frame so it never covers a border.
                 low, high = bounds
@@ -304,8 +337,8 @@ def scenario_scene(scenario, model):
         scene.edges.insert(
             0, Edge("lifeline-" + p, p, p, [(x, start), (x, y)], kind="lifeline")
         )
-    scene.height = y + 180
-    scene.key_y = y + 50
+    scene.key_y = y + 8
+    place_legend(scene)
     # Group titles and branch conditions must not sit on a lifeline.
     place_frame_titles(scene, roles=("frame", "panel-title"))
     return scene

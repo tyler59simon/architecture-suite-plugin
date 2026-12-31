@@ -6,9 +6,11 @@ import json
 import re
 import yaml
 from .plan import _Loader, _mapping as _unique_mapping
-from .safety import canonical_existing_file, redact
+from .safety import canonical_existing_file, redact, safe_text
 from . import arm, bicep
-from .deployment_import import azure_type, draft_deployment
+from .aws import resolve_service, short_label
+from .cloud_signals import declared_service
+from .deployment_import import INFRASTRUCTURE, azure_type, citation, draft_deployment
 from .model import slugify
 
 
@@ -498,16 +500,17 @@ def import_infrastructure(paths, bindings=None):
     kubernetes = {}  # resource id -> (metadata name, metadata labels)
     known_ids = set()
 
-    def add(ident, kind, properties, source, parent=None):
+    def add(ident, kind, properties, source, parent, name, address):
         if ident in known_ids:
             raise ValueError("Duplicate infrastructure resource: " + ident)
         known_ids.add(ident)
         resources.append(
             {
                 "id": ident,
+                "name": name,
                 "type": kind,
                 "properties": properties,
-                "evidence": source,
+                "evidence": {**source, "resource": address},
                 "parent_id": parent,
             }
         )
@@ -736,7 +739,7 @@ def import_infrastructure(paths, bindings=None):
                     instances.setdefault((module, _config_address(local)), []).append(other)
             for name, kind, props, parent in entries:
                 ident = names[name]
-                add(ident, kind, props, source, parent)
+                add(ident, kind, props, source, parent, _own_name(name, kind), safe_text(name))
                 if name in metadata:
                     kubernetes[ident] = metadata[name]
                 serialized = json.dumps(props)
@@ -946,10 +949,76 @@ def import_infrastructure(paths, bindings=None):
     }
 
 
+def _own_name(entry: str, kind: str) -> str:
+    """What the author called a resource: `worker` for `module.app.aws_ecs_service.worker`,
+    `storefront` for `shop/Service/storefront`."""
+    if kind.startswith(TERRAFORM_PROVIDERS):
+        # The last `type.name`, with its count or for_each key.
+        found = re.search(r"\.([\w-]+)(?:\[\"?([^\]\"]*)\"?\])?$", entry)
+        name = " ".join(x for x in found.groups() if x) if found else entry
+    else:
+        name = entry.rsplit("/", 1)[-1]
+        # An ARM expression that has no value here: the parameter or variable it reads.
+        if "(" in name:
+            name = (re.findall(r"'([\w-]+)'", name) or [name])[-1]
+    return safe_text(name).strip() or entry
+
+
+# The words of each reference kind on an arrow.
+REFERENCE_WORDS = {
+    "explicit-reference": "Refers to",
+    "resolved-resource-id": "Refers to",
+    "depends-on": "Deploys after",
+    "network-membership": "Joins the network",
+    "selector": "Selects",
+    "ingress-backend": "Routes requests",
+}
+
+
+def _type_words(kind: str) -> str:
+    """The service a declared type belongs to, its role in the network, or else the type as
+    words: `Amazon ECS`, `load balancer`, `db subnet group`."""
+    if service := declared_service(kind):
+        return short_label(resolve_service(service[1], service[0]))
+    if kind in INFRASTRUCTURE:
+        return INFRASTRUCTURE[kind][1].replace("-", " ")
+    if kind.startswith(TERRAFORM_PROVIDERS):
+        return kind.split("_", 1)[1].replace("_", " ")
+    words = kind.split("::")[1:] if "::" in kind else [re.split(r"[/]", kind)[-1]]
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", " ".join(words)).lower()
+
+
+def display_names(resources: list[dict]) -> dict[str, str]:
+    """Resource id -> the name a diagram shows. Resources that share a name, or that say
+    nothing (`main`, `this`), add their type; the id is the last resort."""
+    counts = Counter(slugify(r["name"]) for r in resources)
+    names = {
+        r["id"]: f"{r['name']} ({_type_words(r['type'])})"
+        if counts[slugify(r["name"])] > 1 or r["name"] in {"main", "this", "default"}
+        else r["name"]
+        for r in resources
+    }
+    counts = Counter(slugify(n) for n in names.values())
+    return {i: n if counts[slugify(n)] == 1 else i for i, n in names.items()}
+
+
+def _name_nodes(nodes: list[dict], names: dict[str, str]) -> None:
+    """Give the drafted deployment the same names; ids and references stay."""
+    for node in nodes:
+        for item in (node, *node.get("infrastructure", [])):
+            head, _, rest = item["name"].partition(" ")
+            if head in names:
+                item["name"] = " ".join(x for x in (names[head], rest) if x)
+        _name_nodes(node.get("children", []), names)
+
+
 def topology_plan(topology):
     """A reviewable plan: workloads and other resources as containers, references as
     flows, and a drafted deployment section when the input has networks or clusters."""
     deployment, consumed, gaps = draft_deployment(topology)
+    names = display_names(topology["resources"])
+    if deployment:
+        _name_nodes(deployment["nodes"], names)
     plan = {
         "schema_version": "architecture-plan/v1",
         "system": {
@@ -960,10 +1029,16 @@ def topology_plan(topology):
         },
         "containers": [
             {
-                "name": r["id"],
+                "id": r["id"],
+                "name": names[r["id"]],
                 "description": r["type"],
-                "technology": r["type"],
-                "evidence": r["evidence"]["reference"],
+                # The service says more than the declaration's type, which stays the description.
+                **(
+                    {f"{service[0]}_service": service[1]}
+                    if (service := declared_service(r["type"]))
+                    else {"technology": r["type"]}
+                ),
+                "evidence": citation(r),
                 "status": "inferred",
             }
             for r in topology["resources"]
@@ -973,7 +1048,7 @@ def topology_plan(topology):
             {
                 "from": e["source_id"],
                 "to": e["destination_id"],
-                "description": e["kind"],
+                "description": REFERENCE_WORDS[e["kind"]],
                 "evidence": e["evidence"]["reference"],
                 "status": "inferred",
             }

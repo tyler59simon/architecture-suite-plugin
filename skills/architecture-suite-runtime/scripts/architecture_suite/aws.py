@@ -19,6 +19,13 @@ ASSETS = Path(__file__).parent / "assets"
 GCP_ICON_ENV = "ARCHITECTURE_SUITE_GCP_ICONS"
 
 
+# What a plan's `icon` field may name.
+GLYPH_NAMES = tuple(
+    key.removeprefix("Suite-")
+    for key in json.loads((ASSETS / "suite-catalog.json").read_text(encoding="utf-8"))
+)
+
+
 def verify_assets() -> dict[str, str]:
     manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
     for name, digest in manifest.items():
@@ -35,6 +42,10 @@ def verify_assets() -> dict[str, str]:
 PROVIDERS = ("aws", "gcp", "azure")
 # Providers with a bundled icon catalogue and `<provider>_service` fields.
 CATALOG_PROVIDERS = ("aws", "gcp", "azure")
+# The suite's own icons (tools/build_glyphs.py); keys are `Suite-<role>`, not a provider.
+GLYPHS = "suite"
+# Product logos whose owners allow this use (tools/setup_product_logos.py); keys are `Logo-<name>`.
+LOGOS = "logos"
 # Providers with repository signals, so `--cloud-profile` can name them.
 PROFILE_PROVIDERS = ("aws", "gcp", "azure")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
@@ -140,7 +151,7 @@ def azure_key(value: str) -> str:
 
 
 def catalog(provider: str = "aws") -> dict:
-    if provider not in CATALOG_PROVIDERS:
+    if provider not in (*CATALOG_PROVIDERS, GLYPHS, LOGOS):
         raise ValueError(f"provider must be {', '.join(CATALOG_PROVIDERS)}")
     return _read_json(ASSETS / f"{provider}-catalog.json")
 
@@ -165,6 +176,10 @@ def icon_provider(service: str) -> str:
     """The catalogue a service key belongs to, from its prefix."""
     if service.startswith("GCP-"):
         return "gcp"
+    if service.startswith("Suite-"):
+        return GLYPHS
+    if service.startswith("Logo-"):
+        return LOGOS
     return "azure" if service.startswith("Azure-") else "aws"
 
 
@@ -176,6 +191,33 @@ def service_label(service: str) -> str:
         return entry["label"]
     name = re.sub(r"_\d+(_Dark)?$", "", service).removeprefix("Res_")
     return re.sub(r"[-_]+", " ", name).strip()
+
+
+# Names people use for services whose official name is long: "Amazon ECS".
+SHORT_NAMES = {
+    "Elastic Container Service": "ECS",
+    "Elastic Kubernetes Service": "EKS",
+    "Elastic Container Registry": "ECR",
+    "Elastic Compute Cloud": "EC2",
+    "Simple Storage Service": "S3",
+    "Simple Queue Service": "SQS",
+    "Simple Notification Service": "SNS",
+    "Simple Email Service": "SES",
+    "Relational Database Service": "RDS",
+    "Key Management Service": "KMS",
+    "Managed Streaming for Apache Kafka": "MSK",
+    "Identity and Access Management": "IAM",
+    "Google Kubernetes Engine": "GKE",
+    "Pubsub": "Pub/Sub",
+}
+
+
+def short_label(service: str) -> str:
+    """The service's product name with the usual short form: Amazon ECS, GKE."""
+    label = service_label(service)
+    for long, short in SHORT_NAMES.items():
+        label = label.replace(long, short)
+    return label
 
 
 def icon_available(service: str | None) -> bool:
@@ -290,6 +332,65 @@ def validate_svg(svg: bytes) -> None:
         raise SafetyError("Expected SVG asset")
 
 
+# These serve a web app's files; the app itself runs in a browser.
+BROWSER_APP_HOSTS = frozenset({"Amazon-CloudFront", "AWS-Amplify"})
+# Managed services that run in a region or worldwide, never inside a customer's network. At
+# most a private endpoint sits there. Services that can attach to a network (Lambda, Cloud
+# Run, App Service) are not listed.
+OUTSIDE_NETWORKS = frozenset(
+    {
+        "Amazon-API-Gateway",
+        "Amazon-CloudFront",
+        "Amazon-Cognito",
+        "Amazon-DynamoDB",
+        "Amazon-EventBridge",
+        "Amazon-Kinesis",
+        "Amazon-Kinesis-Data-Streams",
+        "Amazon-Route-53",
+        "Amazon-Simple-Notification-Service",
+        "Amazon-Simple-Queue-Service",
+        "Amazon-Simple-Storage-Service",
+        "AWS-Key-Management-Service",
+        "AWS-Secrets-Manager",
+        "AWS-Step-Functions",
+        "GCP-BigQuery",
+        "GCP-Cloud-Spanner",
+        "GCP-Cloud-Storage",
+        "GCP-Legacy-bigquery",
+        "GCP-Legacy-cloud_spanner",
+        "GCP-Legacy-cloud_storage",
+        "GCP-Legacy-firestore",
+        "GCP-Legacy-pubsub",
+        "Azure-Cosmos-DB",
+        "Azure-Event-Grid-Topics",
+        "Azure-Event-Hubs",
+        "Azure-Key-Vaults",
+        "Azure-Service-Bus",
+        "Azure-Storage-Accounts",
+    }
+)
+
+
+def product_logo(technology: str) -> str | None:
+    """The logo of the product a technology names: "Python 3.13", "TypeScript, Angular".
+    A product that is not the main technology ("Go, OpenSearch client") gives no logo,
+    except a framework, which says more than its language."""
+    parts = [
+        re.sub(r"\s+v?\d[\w.]*$", "", part.strip()).casefold()
+        for part in re.split(r"[,;/+&|()]| with | and | on (?!rails)", technology, flags=re.I)
+    ]
+    for key, logo in catalog(LOGOS).items():
+        names = {name.casefold() for name in logo["names"]}
+        if names & set(parts if logo.get("framework") else parts[:1]):
+            return key
+    return None
+
+
+def icon_link(icon: str) -> str | None:
+    """The page an icon must link to: Django's terms ask for one."""
+    return catalog(LOGOS)[icon].get("link") if icon.startswith("Logo-") else None
+
+
 def icon_bytes(service: str, provider: str | None = None) -> bytes:
     provider = provider or icon_provider(service)
     items = catalog(provider)
@@ -303,9 +404,7 @@ def icon_bytes(service: str, provider: str | None = None) -> bytes:
         expected = gcp_manifest()[relative]
     else:
         path = contained_path(ASSETS / provider, relative)
-        expected = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))[
-            f"{provider}/{relative}"
-        ]
+        expected = _read_json(ASSETS / "manifest.json")[f"{provider}/{relative}"]
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != expected:
         raise SafetyError(f"{provider_label(provider)} icon checksum mismatch")

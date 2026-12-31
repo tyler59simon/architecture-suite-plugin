@@ -2,17 +2,17 @@
 
 [Documentation](https://tyler59simon.github.io/architecture-suite-plugin/) · [Examples](https://tyler59simon.github.io/architecture-suite-plugin/examples/) · [PyPI](https://pypi.org/project/architecture-suite/)
 
-Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS, Google Cloud and Azure deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`) and C4-PlantUML (`.puml`) on request.
+Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS, Google Cloud and Azure deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`), C4-PlantUML (`.puml`) and Markdown (`.md`) on request.
 
 ## Gallery
 
-PayStream, a fictional online payments system from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). Every diagram comes from one plan file.
+Wrenfield Business Banking, a fictional bank platform from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). It pays suppliers and sends customer alerts from two Google Cloud projects in two regions, and the same architecture is also drawn on AWS and Azure. Every diagram comes from one plan file. People, schedules and other systems that start a flow come first, numbered steps mark the main path, and anything that the plan does not know says "Not confirmed" or "Caller not confirmed".
 
-| System context | Containers |
+| Executive overview | Containers |
 | --- | --- |
-| [![PayStream system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![PayStream containers](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/02-containers) |
-| **AWS deployment** | **Executive overview** |
-| [![PayStream AWS production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/06-deployment-production) | [![PayStream executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) |
+| [![Wrenfield executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) | [![Wrenfield containers on Google Cloud](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/gcp/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/gcp/02-containers) |
+| **System context** | **Google Cloud deployment** |
+| [![Wrenfield system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![Wrenfield Google Cloud production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/gcp/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/gcp/06-deployment-production) |
 
 ## From a brief to diagrams
 
@@ -26,7 +26,7 @@ reminders through SendGrid. Inside the Loans API, a LoanController handles HTTP 
 a LoanService applies lending rules and a LoanRepository reads and writes PostgreSQL.
 ```
 
-The agent writes `plan.md`: people, external systems, containers, components and flows in a YAML block, each citing its source, with anything the brief leaves open listed under `gaps`. You can read and edit the plan before anything is drawn. Then the skill runs:
+The agent first makes sure that it knows what the system does, what starts it and what the main steps are, and asks you when the brief does not say. Then it writes `plan.md`: people, external systems, containers, components and flows in a YAML block, each citing its source, with anything the brief leaves open listed under `gaps`. You can read and edit the plan before anything is drawn. Then the skill runs:
 
 ```text
 architecture-suite plan-review --plan plan.md
@@ -50,7 +50,7 @@ The `latest` branch always holds the newest release and only the plugin (skills,
 To stay on one version instead, add its own branch, for example:
 
 ```text
-/plugin marketplace add tyler59simon/architecture-suite-plugin#architecture-suite-2.1.0
+/plugin marketplace add tyler59simon/architecture-suite-plugin#architecture-suite-3.0.0
 ```
 
 The skills share one Python runtime. The first time a skill runs, it asks before running the one-time setup:
@@ -118,7 +118,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 .github/workflows/                  CI (architecture.yml) and release (release.yml)
 ```
 
-- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): online payments on AWS, Google Cloud and Azure, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
+- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): B2B payments and customer alerts on Google Cloud, AWS and Azure, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
 - [Development guide](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/development.md), [validation](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/validation.md), [changelog](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/CHANGELOG.md), [security](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/SECURITY.md)
 
 ## Limitations
@@ -137,7 +137,7 @@ Details are in [compatibility and limitations](https://github.com/tyler59simon/a
 
 | | Where the model comes from | Layout | Output |
 | --- | --- | --- | --- |
-| Architecture Suite | An agent writes a plan from a brief or a repository; every element cites its source and can be marked observed, inferred or proposed | Automatic (ELK) | Mermaid, PNG, SVG, Draw.io, Visio, C4-PlantUML |
+| Architecture Suite | An agent writes a plan from a brief or a repository; every element cites its source and can be marked observed, inferred or proposed | Automatic (ELK) | Mermaid, PNG, SVG, Draw.io, Visio, C4-PlantUML, Markdown |
 | [Structurizr](https://structurizr.com) | You write the model in the Structurizr DSL | Automatic or manual in Structurizr's tools | Structurizr views, plus exports such as PlantUML and Mermaid |
 | [Mermaid C4](https://mermaid.js.org/syntax/c4.html) | You write each diagram by hand | Mermaid's own, with little control | Wherever Mermaid renders (GitHub, docs sites) |
 | Hand-drawn (Draw.io, Visio) | You draw each diagram | Manual | The drawing tool's formats |
@@ -150,4 +150,4 @@ Analysis never executes repository code, never calls cloud APIs and never downlo
 
 ## License
 
-Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Roboto, AWS, Google Cloud and Azure icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Inter, AWS, Google Cloud and Azure icons, product logos) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).

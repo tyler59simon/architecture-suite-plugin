@@ -3,6 +3,7 @@
 import math
 
 from .scene import Scene, frame_title_crossings
+from .style import NAME
 
 # Non-blocking warning thresholds, calibrated on 2026-12-02 against the 85 views of the
 # six example plans: the payments webhook arrow (containers-r6) detours 2,378 px and its
@@ -10,6 +11,16 @@ from .scene import Scene, frame_title_crossings
 # longest straight arrow's label sits 644 px from its boxes.
 DETOUR_EXCESS_PX = 1500
 LABEL_REACH_PX = 800
+# How a diagram is read without zoom: as wide as a full-HD screen, with one scroll down.
+# And the smallest readable card name there.
+SCREEN = (1920, 2 * 1080)
+READABLE_PX = 10
+TOO_SMALL = "readability-text-too-small"
+
+
+def name_size_on_screen(scene: Scene) -> float:
+    """The size of card names, in px, when the page is fitted to SCREEN."""
+    return NAME * min(1, SCREEN[0] / scene.width, SCREEN[1] / scene.height)
 
 
 def _route_length(points) -> float:
@@ -55,6 +66,9 @@ def layout_warnings(scene: Scene) -> list[dict]:
             warnings.append(
                 {"code": "readability-label-reach", "elements": [edge.id], "value": round(reach)}
             )
+    size = name_size_on_screen(scene)
+    if size < READABLE_PX:
+        warnings.append({"code": TOO_SMALL, "elements": [], "value": round(size, 1)})
     for box in scene.boxes:
         # place_frame_titles found no clear place for this title.
         crossed = frame_title_crossings(scene, box) if box.role == "frame" else []
@@ -111,6 +125,7 @@ def score_scene(scene: Scene) -> dict:
                 crossings += 1
     bends = sum(max(0, len(e.points) - 2) for e in scene.edges)
     aspect = max(scene.width / scene.height, scene.height / scene.width)
+    fit = name_size_on_screen(scene)
     advisories = []
     if len(scene.boxes) > 35 or len(scene.edges) > 50:
         advisories.append("Dense view; split by scope or use small-multiples")
@@ -125,6 +140,8 @@ def score_scene(scene: Scene) -> dict:
             max((_label_reach(e, boxes) for e in scene.edges), default=0)
         ),
         "aspect_ratio": round(aspect, 3),
-        "score": crossings * 100 + bends * 3 + aspect,
+        "name_px_on_screen": round(fit, 1),
+        # One px below the readable size weighs as much as one and a half crossings.
+        "score": crossings * 100 + bends * 3 + aspect + 150 * max(0, READABLE_PX - fit),
         "advisories": advisories,
     }

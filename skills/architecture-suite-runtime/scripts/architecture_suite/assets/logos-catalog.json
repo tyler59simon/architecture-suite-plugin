@@ -1,0 +1,77 @@
+{
+  "Logo-angular": {
+    "file": "angular.svg",
+    "label": "Angular",
+    "names": [
+      "Angular"
+    ],
+    "framework": true,
+    "notice": "Angular logo by Google, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+  },
+  "Logo-django": {
+    "file": "django.svg",
+    "label": "Django",
+    "names": [
+      "Django"
+    ],
+    "framework": true,
+    "size": 50,
+    "link": "https://www.djangoproject.com/",
+    "notice": "Django and the Django logo are registered trademarks of Django Software Foundation."
+  },
+  "Logo-dotnet": {
+    "file": "dotnet.svg",
+    "label": ".NET",
+    "names": [
+      ".NET",
+      ".NET Core"
+    ],
+    "framework": true,
+    "size": 50,
+    "notice": "The .NET logo is copyright of the .NET authors."
+  },
+  "Logo-opensearch": {
+    "file": "opensearch.svg",
+    "label": "OpenSearch",
+    "names": [
+      "OpenSearch"
+    ],
+    "notice": "OpenSearch is a trademark of LF Projects, LLC."
+  },
+  "Logo-php": {
+    "file": "php.svg",
+    "label": "PHP",
+    "names": [
+      "PHP"
+    ],
+    "size": 44,
+    "notice": "PHP logo by Colin Viebrock, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+  },
+  "Logo-python": {
+    "file": "python.svg",
+    "label": "Python",
+    "names": [
+      "Python"
+    ],
+    "notice": "\"Python\" and the Python logos are trademarks or registered trademarks of the Python Software Foundation."
+  },
+  "Logo-rails": {
+    "file": "rails.svg",
+    "label": "Ruby on Rails",
+    "names": [
+      "Ruby on Rails",
+      "Rails"
+    ],
+    "framework": true,
+    "size": 50,
+    "notice": "The Rails trademarks are the intellectual property of David Heinemeier Hansson, and exclusively licensed to the Rails Foundation."
+  },
+  "Logo-supabase": {
+    "file": "supabase.svg",
+    "label": "Supabase",
+    "names": [
+      "Supabase"
+    ],
+    "notice": "Supabase and the Supabase logo are trademarks of Supabase Inc."
+  }
+}

@@ -7,17 +7,17 @@ SCENARIOS = (
     {
         "id": "order-platform",
         "name": "Order Platform",
-        "pattern": "API and asynchronous worker",
+        "purpose": "Takes customer orders, charges for them and fulfils them",
     },
     {
         "id": "research-portal",
         "name": "Research Portal",
-        "pattern": "Portal and query service",
+        "purpose": "Takes paid research requests and answers them in the background",
     },
     {
         "id": "telemetry-platform",
         "name": "Telemetry Platform",
-        "pattern": "Ingestion and processing",
+        "purpose": "Takes paid telemetry jobs and processes them in the background",
     },
 )
 
@@ -38,7 +38,7 @@ def example_plan(index: int = 0) -> dict:
         "schema_version": "architecture-plan/v1",
         "system": {
             "name": scenario["name"],
-            "description": scenario["pattern"],
+            "description": scenario["purpose"],
             "classification": "Synthetic, non-production example",
             "scope": "Illustrative owned applications",
         },
@@ -118,15 +118,16 @@ def example_plan(index: int = 0) -> dict:
                 "description": d,
                 "technology": t,
                 "evidence": "fictional brief",
+                **({"order": n[0]} if n else {}),
             }
-            for a, b, d, t in [
-                ("Customer", "RequestHandler", "Submits request", "HTTPS"),
+            for a, b, d, t, *n in [
+                ("Customer", "RequestHandler", "Submits request", "HTTPS", 1),
                 ("RequestHandler", "RequestValidator", "Validates input", "method"),
                 ("RequestHandler", "PaymentClient", "Requests authorization", "method"),
-                ("PaymentClient", "Payment Provider", "Authorizes payment", "HTTPS"),
-                ("RequestHandler", "Order Queue", "Queues accepted work", "SQS"),
-                ("Order Queue", "FulfillmentJob", "Delivers work", "event"),
-                ("FulfillmentJob", "Order Store", "Stores result", "DynamoDB"),
+                ("PaymentClient", "Payment Provider", "Authorizes payment", "HTTPS", 2),
+                ("RequestHandler", "Order Queue", "Queues accepted work", "SQS", 3),
+                ("Order Queue", "FulfillmentJob", "Delivers work", "event", 4),
+                ("FulfillmentJob", "Order Store", "Stores result", "DynamoDB", 5),
             ]
         ],
         "assumptions": [
@@ -134,6 +135,7 @@ def example_plan(index: int = 0) -> dict:
         ],
         "gaps": [],
         "deployment": {
+            "evidence": "fictional infrastructure listing",
             "nodes": [
                 {
                     "name": "Example Account",
@@ -146,6 +148,13 @@ def example_plan(index: int = 0) -> dict:
                                 {
                                     "name": "Application VPC",
                                     "type": "vpc",
+                                    "infrastructure": [
+                                        {
+                                            "name": "Public Load Balancer",
+                                            "role": "load-balancer",
+                                            "aws_service": "Elastic Load Balancing",
+                                        }
+                                    ],
                                     "children": [
                                         {"name": "Private Subnet", "type": "subnet"}
                                     ],
@@ -161,6 +170,20 @@ def example_plan(index: int = 0) -> dict:
                     "node": "Private Subnet" if name == "API" else "us-east-1",
                 }
                 for name in ("API", "Worker", "Order Queue", "Order Store")
+            ],
+            "links": [
+                {
+                    "from": "Customer",
+                    "to": "Public Load Balancer",
+                    "description": "Submits request",
+                    "technology": "HTTPS",
+                },
+                {
+                    "from": "Public Load Balancer",
+                    "to": "API",
+                    "description": "Forwards requests",
+                    "technology": "HTTPS",
+                },
             ],
         },
     }

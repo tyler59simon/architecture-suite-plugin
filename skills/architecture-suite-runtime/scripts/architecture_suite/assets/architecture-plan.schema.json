@@ -62,6 +62,9 @@
           "group": {
             "type": "string"
           },
+          "icon": {
+            "type": "string"
+          },
           "evidence": {
             "oneOf": [
               {
@@ -96,7 +99,7 @@
         ]
       }
     },
-    "external_systems": {
+    "triggers": {
       "type": "array",
       "items": {
         "type": "object",
@@ -115,6 +118,9 @@
             "type": "string"
           },
           "group": {
+            "type": "string"
+          },
+          "icon": {
             "type": "string"
           },
           "evidence": {
@@ -142,6 +148,81 @@
               "inferred",
               "proposed",
               "unknown"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "schedule",
+              "event",
+              "webhook",
+              "manual",
+              "device"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "description"
+        ]
+      }
+    },
+    "external_systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "technology": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "inferred",
+              "proposed",
+              "unknown"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "vendor",
+              "partner",
+              "internal"
             ]
           }
         },
@@ -170,6 +251,9 @@
             "type": "string"
           },
           "group": {
+            "type": "string"
+          },
+          "icon": {
             "type": "string"
           },
           "evidence": {
@@ -229,6 +313,9 @@
                 "group": {
                   "type": "string"
                 },
+                "icon": {
+                  "type": "string"
+                },
                 "evidence": {
                   "oneOf": [
                     {
@@ -284,6 +371,9 @@
                         "type": "string"
                       },
                       "group": {
+                        "type": "string"
+                      },
+                      "icon": {
                         "type": "string"
                       },
                       "evidence": {
@@ -471,6 +561,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
               }
             },
             "required": [],
@@ -528,6 +639,19 @@
               "technology": {
                 "type": "string"
               },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
               "status": {
                 "enum": [
                   "observed",
@@ -542,6 +666,27 @@
               "to"
             ]
           }
+        },
+        "evidence": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "inferred",
+            "proposed",
+            "unknown"
+          ]
         },
         "environments": {
           "type": "array",
@@ -598,6 +743,27 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "observed",
+                        "inferred",
+                        "proposed",
+                        "unknown"
+                      ]
                     }
                   },
                   "required": [],
@@ -655,6 +821,19 @@
                     "technology": {
                       "type": "string"
                     },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
                     "status": {
                       "enum": [
                         "observed",
@@ -669,6 +848,27 @@
                     "to"
                   ]
                 }
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
               }
             },
             "required": [
@@ -737,6 +937,27 @@
         "technology": {
           "type": "string"
         },
+        "evidence": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "inferred",
+            "proposed",
+            "unknown"
+          ]
+        },
         "infrastructure": {
           "type": "array",
           "items": {
@@ -763,6 +984,19 @@
               },
               "azure_service": {
                 "type": "string"
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
               },
               "status": {
                 "enum": [

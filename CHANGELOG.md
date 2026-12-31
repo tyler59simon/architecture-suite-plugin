@@ -1,5 +1,62 @@
 # Changelog
 
+## 3.0.0 - Clearer diagrams
+
+One image now shows who starts a system, its numbered main path and what is not confirmed. Cards carry less text and more icons, and a deployment placement cites a source or says "Not confirmed". The new look is the default, so every diagram changes on its next render. Plans and models from 2.1.0 still work, and new models use schema 3.1.
+
+### Changed
+
+- **Cards say less:** a card shows an icon, a bold name and one line with its technology and cloud service. Descriptions appear only on the system context and executive views. Type names such as `«container»` are gone. `--detail full` brings back every description and protocol, and `architecture-report.md` now has a table of all elements and flows.
+- **New look:** Inter replaces Roboto, in two weights. People are figures, the described system is a dark box, and outside systems are grey. Each view states what its subject does under the title. The legend shows real swatches, and only for shapes that the view uses.
+- **Flows read from caller to result:** callers come first, the system is in the middle, and the systems it calls come last. A system that calls and is called gets a card on each side, marked `Shown twice`.
+- **Numbered main path:** flows with an `order` are drawn as a thick, numbered line, and the other arrows fade. A view that does not show every step shows no numbers.
+- **Equal availability zones share one frame** in deployment views, when they hold the same parts with the same arrows. A standby store that nothing calls may differ when a link shows the replication. `--expand-zones` draws each zone.
+- **An icon on every card:** elements without a cloud icon get one of 25 glyphs that the suite draws itself. Class cards stay without an icon.
+- **Icons on boundaries:** clouds, accounts, regions, networks and subnets show their official icon in the frame title, or a glyph where the cloud has none.
+- **Imported resources name their service:** `import-infra` gives an ECS service `aws_service: Amazon Elastic Container Service`, and so its icon. The declared type stays in the description and leaves `technology`.
+- **The service decides a card's shape, not its name:** an AWS KMS key store is no longer drawn as a database.
+- **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed. Arrows say the words too when a diagram has both kinds.
+- **View titles** read `PayStream · Containers` (was `PayStream — Container`).
+- **Visio text uses Arial**, because a Visio file cannot carry a font.
+- **No assumed cloud:** a deployment that names no provider is drawn in "Cloud (provider not stated)", not in AWS, unless its boundaries belong to one cloud (an `account`, a `project`). `plan-review` asks which cloud it is.
+- **No unsupported facts:** an element or flow with neither evidence nor a status is `unknown`, and its card says "Not confirmed".
+- **One draft banner:** when everything in a diagram is unconfirmed or planned, one line under the title says so in place of a cue on every card.
+- **Real names in scans and imports:** `aws_ecs_service.worker` becomes "worker", with the service only where names repeat. Ids do not change, so `--bindings` files still work.
+- **Short names in repository scans:** a component is `matching.py` and a class is `MatchingEngine`, with the path only where names repeat (was `Ridepulse Repo Python dispatch dispatch/dispatch/matching.py MatchingEngine`). The ids of a new `plan-draft` follow the new names.
+- **Unconnected parts form a grid**, grouped by role, in place of one long column.
+- **Skills ask for what a reader needs:** what the system does, what starts it, its main steps and its cloud. Before delivery the agent opens each PNG and checks that the image alone answers those questions. The plan template has a caller, a trigger, a numbered flow and groups.
+- **New executive overview:** who starts the system, its capabilities (the containers' `group`), the outside systems and the numbered main path, in at most 12 boxes. A large system without groups shows its context, and `plan-review` asks for the groups.
+- **Hierarchy overview in rows and columns**, with people above the system and outside systems below it.
+- **Large views stay readable:** the layout no longer trades readable names for a shorter arrow. PayStream's AWS deployment went from 5,438 px wide to 2,572 px.
+- **Unconfirmed placements are marked:** a deployment node, infrastructure entry or placement with neither evidence nor a status says "Not confirmed". When no placement is confirmed, one line under the title says so. Deployments in older plans show these marks until they cite a source.
+- **Internal routes replace the direct arrow:** when the links lead a call from one part to another through a load balancer or gateway, the false direct arrow is gone.
+- **Cloud skills ask what is deployed:** `c4-aws`, `c4-gcp` and `c4-azure` ask for infrastructure files first, do not read an API or design document as proof of a placement, and have the user confirm a table of placements before the render.
+- **Samples have an entry point:** callers in the starter systems, RidePulse, Quillmoor Learning and the sample plan enter through a load balancer, not straight into a private subnet.
+- **Cycles start at the first step:** when the main path returns to an earlier card, only the return arrow points back.
+- **New main example:** `examples/payments` is now Wrenfield Business Banking, a B2B payment disbursement system and a customer alert system of one bank. Each has a Google Cloud project of its own, and both run in us-central1 and us-east4. The same architecture is drawn on AWS and Azure, with a view of each cloud after the loss of the first region. It replaces PayStream.
+
+### Added
+
+- **`evidence` and `status` in the deployment section:** on nodes, infrastructure, placements and links, or once on an environment or the whole deployment. `import-infra` writes the file and resource of each drafted node and placement.
+- **Deployment questions in `plan-review`:** `unevidenced-placement`, `unevidenced-observation` (marked observed, without a source), `placement-scope` (a queue or object store drawn inside a subnet) and `no-entry-point` (an outside caller, or an app in a browser, with no way into the network). The coverage counts placements with evidence, and the report lists where each part runs with its source.
+- **Group pages:** a containers view with more than 20 containers also gets one page for each `group`, with its neighbours in grey.
+- **`readability-text-too-small`:** a layout warning when names fall below 10 px when the page is fitted to a 1920 px wide screen and two screen heights.
+- **More questions in `plan-review`:** `no-main-path`, `main-path-gap`, `no-capabilities`, `long-arrow-labels` and `long-names`.
+- **`triggers` section:** a schedule, event, webhook, manual start or device that starts a flow. It is drawn beside the people, outside the system.
+- **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).
+- **Callers in deployment views:** the people, triggers and external systems that call a placed element are drawn beside the cloud. A link can name them, and `plan-review` asks when a caller skips the entry point (`caller-ingress`).
+- **External calls in deployment views:** the card of a placed element names the external systems that it calls ("Calls Acquirer Processor, Bank Payout Rail"). These calls have no arrow, and nothing said so before. A link to the system, or a route through infrastructure, draws the call and removes the name.
+- **`kind` on external systems:** `vendor`, `partner` or `internal`, which the card shows as "Vendor", "Partner" or "Internal, other team". It is optional, and `plan-lint` reports an unknown value as `external-kind`.
+- **Model schema 3.1:** adds triggers and the `unstarted` mark. Schema 3.0 models still load.
+- **Product logos:** a container whose technology names Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails or Supabase shows that logo when it has no cloud icon. Only brands whose terms allow this use are bundled. The report lists their notices. `--product-logos off` draws the suite's own icons.
+- **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
+- **Markdown output:** `--format markdown` writes one `.md` page per diagram and scenario: the Mermaid diagram, then tables of the elements and flows it draws, with status and evidence. `--format all` includes it, so `scenario-render` writes it by default.
+
+### Fixed
+
+- **Draw.io shows what kind of trigger starts a flow:** the second line of a trigger's card was empty.
+- **Visio files follow Microsoft's schema:** each `.vsdx` had a font attribute that the schema does not allow, so Visio could call the file corrupt. Render older `.vsdx` files again. A test checks the files against the schema, but nobody has confirmed yet that they open in the Visio application.
+
 ## 2.1.0 - Azure
 
 Azure joins AWS and Google Cloud: deployments under tenant, management group, subscription, resource group, region, VNet, zone and subnet boundaries, the official Azure icons, repository signals, and `import-infra` drafts from Terraform `azurerm` plans, ARM templates and Bicep files. A new `c4-azure` skill covers the workflow, PayStream has an Azure edition, and provider icons now carry their service name. Azure secrets are redacted before any Azure file is read. Model schema 3.0 is unchanged.

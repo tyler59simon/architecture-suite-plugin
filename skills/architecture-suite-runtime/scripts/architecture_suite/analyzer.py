@@ -7,10 +7,10 @@ from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import sys
-from .aws import normalize_cloud_profile, provider_label
+from .aws import normalize_cloud_profile, short_label
 from .cloud_signals import detect_aws, detect_azure, detect_gcp
-from .model import project_model
-from .plan import compile_plan
+from .model import project_model, slugify
+from .plan import _entries, compile_plan
 from .safety import ScanResult, scan_repository, safe_text
 
 STACKS = {
@@ -350,6 +350,21 @@ def _as_list(value: str | list[str]) -> list[str]:
     return [value] if isinstance(value, str) else value
 
 
+def _give_names(named: list[tuple[dict, list[str]]], taken: set[str]) -> None:
+    """Give each item the first of its names, short to long, that no other item has."""
+    while named:
+        counts = Counter(slugify(names[0]) for _, names in named)
+        longer = []
+        for item, names in named:
+            ident = slugify(names[0])
+            if len(names) > 1 and (not ident or counts[ident] > 1 or ident in taken):
+                longer.append((item, names[1:]))
+            else:
+                item["name"] = names[0]
+        taken |= {slugify(item["name"]) for item, _ in named if item["name"]}
+        named = longer
+
+
 def draft_plan(
     root: Path, scan: ScanResult, classification: str, cloud_profile: str | None = None
 ) -> dict:
@@ -384,13 +399,13 @@ def draft_plan(
             else "No recognized manifest; source language signals only, packaging ambiguous."
         )
     tests = set(tests)
-    modules = {}
+    modules, named = {}, []
     for (folder, stack), info in sorted(roots.items()):
         prefix = "" if folder == "." else folder + "/"
         name = f"{system_name} {stack} {folder if folder != '.' else 'Application'}"
         evidence = info["manifest"] or info["files"][0]
         container = {
-            "name": name,
+            "name": "",  # keeps the name first in the file; _give_names fills it
             "description": f"Candidate {stack} application from {info['manifest']}"
             if info["manifest"]
             else f"Candidate {stack} source group {prefix or 'at the repository root'} "
@@ -427,7 +442,7 @@ def draft_plan(
                 continue
             component_name = f"{name} {path}"
             component = {
-                "name": component_name,
+                "name": "",
                 "description": f"Source module {path}; responsibility requires review",
                 "technology": stack,
                 "evidence": f"{path}:1",
@@ -456,7 +471,7 @@ def draft_plan(
                     existing["evidence"] = [*_as_list(existing["evidence"]), reference]
                     continue
                 overload_sets[declared] = {
-                    "name": f"{component_name} {declared}",
+                    "name": "",
                     "description": f"Declared {declaration['kind']} {declared}",
                     "kind": declaration["kind"],
                     "members": members,
@@ -464,10 +479,25 @@ def draft_plan(
                     # The declaration itself was read from source.
                     "status": "observed",
                 }
+                named.append(
+                    (
+                        overload_sets[declared],
+                        [
+                            declared,
+                            f"{declared} ({PurePosixPath(path).name})",
+                            f"{declared} ({path})",
+                            f"{component_name} {declared}",
+                        ],
+                    )
+                )
                 component["code"].append(overload_sets[declared])
             container["components"].append(component)
-            modules[path] = component_name
+            named.append((component, [PurePosixPath(path).name, path, component_name]))
+            modules[path] = component
+        own = f"{stack} application" if folder == "." else PurePosixPath(folder).name
+        named.append((container, [own, f"{own} ({stack})", f"{folder} ({stack})", name]))
         plan["containers"].append(container)
+    _give_names(named, {slugify(system_name)})
     if tests:
         plan["gaps"].append(
             f"Test code under {', '.join(t + '/' for t in sorted(tests))} "
@@ -475,7 +505,7 @@ def draft_plan(
         )
     # Imports establish a source dependency, not an invented runtime request.
     keys = {p: _module_keys(p) for p in modules}
-    for path, component_name in modules.items():
+    for path, component in modules.items():
         text = files[path]
         linked = set()
         language = _language(path)
@@ -497,8 +527,8 @@ def draft_plan(
             linked.add(candidates[0])
             plan["flows"].append(
                 {
-                    "from": component_name,
-                    "to": modules[candidates[0]],
+                    "from": component["name"],
+                    "to": modules[candidates[0]]["name"],
                     "description": "Imports source module",
                     "technology": "static dependency",
                     "evidence": f"{path}:{line}",
@@ -507,10 +537,9 @@ def draft_plan(
             )
     provider = normalize_cloud_profile(cloud_profile)
     if provider:
-        label = provider_label(provider)
         field = provider + "_service"
         detect = {"aws": detect_aws, "gcp": detect_gcp, "azure": detect_azure}[provider]
-        seen = Counter()
+        taken = {slugify(item["name"]) for item, _, _ in _entries(plan)}
         for signal in detect(files):
             reference = f"{signal['reference']}:{signal['line']}"
             if signal["kind"] == "sdk":
@@ -522,16 +551,21 @@ def draft_plan(
                     f"{reference}: {signal['service']} endpoint reference; deployment and call semantics unconfirmed."
                 )
             else:
-                resource_name = f"{label} resource {signal['reference']} line {signal['line']} {signal['service']}"
-                # A minified template can declare two resources of one service on one line.
-                seen[resource_name] += 1
-                if seen[resource_name] > 1:
-                    resource_name += f" #{seen[resource_name]}"
+                # The declared name; its service, then its place, only tell equal names apart.
+                service = short_label(signal["service"])
+                own = safe_text(signal["name"])
+                choices = [own, f"{own} ({service})"] if own else [service]
+                choices.append(f"{service} {reference}")
+                resource_name = next((n for n in choices if slugify(n) not in taken), "")
+                number = 2  # a minified template can declare two resources on one line
+                while not resource_name:
+                    numbered = f"{service} {reference} #{number}"
+                    resource_name, number = "" if slugify(numbered) in taken else numbered, number + 1
+                taken.add(slugify(resource_name))
                 plan["containers"].append(
                     {
                         "name": resource_name,
                         "description": "Infrastructure resource declaration; runtime ownership requires review",
-                        "technology": f"{label} infrastructure",
                         field: signal["service"],
                         "evidence": reference,
                         "status": "inferred",
