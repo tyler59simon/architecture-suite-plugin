@@ -129,8 +129,12 @@ jobs:
           node-version: '22'
       - name: Install the locked pip-audit
         run: python -m pip install "$(grep -i '^pip_audit==' requirements-lock.txt)"
+      # GHSA-rr9w-vmjp-9cg9 is a crash in Pillow's ImageMath, which the suite never uses. Every
+      # Pillow up to 13.0.0 has it. Remove the exemption when a fixed Pillow is released.
       - name: Audit the runtime lock
-        run: pip-audit --require-hashes -r skills/architecture-suite-runtime/scripts/requirements-runtime.lock
+        run: >-
+          pip-audit --require-hashes --ignore-vuln GHSA-rr9w-vmjp-9cg9
+          -r skills/architecture-suite-runtime/scripts/requirements-runtime.lock
       - name: Runtime lock installs from wheels on every supported Python and OS
         run: python tools/check_wheels.py
       - name: Audit Node tooling
