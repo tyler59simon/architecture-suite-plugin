@@ -159,6 +159,32 @@ def scenario_plantuml(scenario, model):
     return "\n".join(lines) + "\n"
 
 
+def scenario_markdown(scenario, model):
+    """The Mermaid sequence diagram with a table of its messages in order."""
+    from .report import _table, markdown_diagram, markdown_text
+
+    mermaid = scenario_mermaid(scenario, model)
+    names = {e["id"]: e["name"] for e in model["elements"]}
+    rows = []
+
+    def walk(steps, groups):
+        for step in steps:
+            kind = step.get("type", "message")
+            if kind in GROUPS:
+                for branch in (step, *step.get("branches", [])):
+                    walk(branch["steps"], (*groups, f"{kind}: {branch['condition']}"))
+            else:
+                ends = names[step["from"]], names[step["to"]]
+                rows.append((len(rows) + 1, *ends, step["description"], kind, "; ".join(groups)))
+
+    walk(scenario["steps"], ())
+    lines = markdown_diagram(scenario["name"], mermaid, model["system"]["name"])
+    lines += ["", "## Messages", ""]
+    columns = ("Step", "From", "To", "Description", "Type", "Condition")
+    lines += _table(columns, [tuple(map(markdown_text, row)) for row in rows])
+    return "\n".join(lines) + "\n"
+
+
 def scenario_scene(scenario, model):
     validate_scenario(scenario, model)
     elements = {e["id"]: e for e in model["elements"]}

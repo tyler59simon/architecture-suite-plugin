@@ -27,8 +27,8 @@ def test_defaults_and_invalid_arguments():
         and args.timeout == 45.0
     )
     args = parser.parse_args(["render", "--model", "x", "--output", "y", "--format", "all"])
-    assert args.format == {"mermaid", "drawio", "png", "svg", "visio", "plantuml"}  # "all" means every format
-    assert DEFAULT_FORMATS == {"mermaid", "png"}  # Draw.io, SVG, Visio and PlantUML are opt-in
+    assert args.format == {"mermaid", "drawio", "png", "svg", "visio", "plantuml", "markdown"}  # "all" means every format
+    assert DEFAULT_FORMATS == {"mermaid", "png"}  # the others are opt-in
     args = parser.parse_args(["plan-draft", "--repo", "x", "--output", "y"])
     assert args.classification == "Internal" and args.max_file_bytes == 400000
     assert parse_overview_styles(None) == ("progressive",)
@@ -422,7 +422,7 @@ def test_format_names_are_case_insensitive(inputs, tmp_path, capsys):
     assert args.format == {"png", "mermaid"}
     assert parser.parse_args(
         ["render", "--model", "x", "--output", "y", "--format", "ALL"]
-    ).format == {"mermaid", "drawio", "png", "svg", "visio", "plantuml"}
+    ).format == {"mermaid", "drawio", "png", "svg", "visio", "plantuml", "markdown"}
 
 
 def test_missing_input_names_flag_and_path_with_exit_2(tmp_path, capsys):

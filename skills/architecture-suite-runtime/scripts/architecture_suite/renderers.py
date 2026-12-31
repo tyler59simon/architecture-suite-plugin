@@ -1,4 +1,4 @@
-"""Portable Mermaid and PlantUML text plus shared-scene exports. Rasterization is strictly offline."""
+"""Portable Mermaid, PlantUML and Markdown text plus shared-scene exports. Rasterization is strictly offline."""
 
 from __future__ import annotations
 import base64
@@ -30,6 +30,7 @@ from .overview_layout import (
     panel_groups,
 )
 from .readability import layout_warnings, readability_findings, score_scene
+from .report import _table, markdown_diagram, markdown_text
 from .safety import SafetyError, contained_path, run_bounded, safe_text
 from .style import (
     FONT_FAMILY,
@@ -43,6 +44,7 @@ from .style import (
     claim_cue,
     element_visual,
     instances_text,
+    service_name,
     summary_parts,
 )
 
@@ -64,7 +66,7 @@ ARTIFACT_VIEW_TYPES = {
 MAX_PNG_WIDTH = 6000
 MAX_PNG_PIXELS = 24_000_000
 MIN_PNG_SCALE = 0.5
-EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "png": "png", "svg": "svg", "visio": "vsdx", "plantuml": "puml"}
+EXTENSIONS = {"mermaid": "mmd", "drawio": "drawio", "png": "png", "svg": "svg", "visio": "vsdx", "plantuml": "puml", "markdown": "md"}
 
 
 def normalize_artifact_level(level: str = "all") -> str:
@@ -463,6 +465,68 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
             + ")"
         )
     lines += ["SHOW_LEGEND()", "@enduml"]
+    return "\n".join(lines) + "\n"
+
+
+def render_markdown(model: dict, view: dict, *, scene=None) -> str:
+    """The Mermaid diagram with tables of the elements and flows that this view draws."""
+    scene = scene or _scene(model, view)
+    references = evidence_references(model)
+    boxes = {b.id: b for b in scene.boxes}
+
+    def name(ident) -> str:
+        return ((boxes[ident].element or {}).get("name") or "") if ident in boxes else ""
+
+    def claim(item) -> tuple:
+        cited = (references.get(i, i) for i in item.get("evidence_ids", []))
+        return item.get("status"), "; ".join(cited)
+
+    # A card shown twice, or an element in several small multiples, is one row.
+    elements, flows = {}, {}
+    for box in scene.boxes:
+        if not (e := box.element):
+            continue
+        elements.setdefault(
+            e["element_id"] if e.get("shown_twice") and "element_id" in e else e["id"],
+            (
+                e["name"],
+                ("external " if e.get("external") else "") + e["type"].replace("_", " "),
+                name(box.parent_id),
+                e.get("technology"),
+                service_name(e),
+                e.get("description"),
+                *claim(e),
+            ),
+        )
+    for edge in scene.edges:
+        if not (r := edge.element):
+            continue
+        # A deployment link has its own claim; a merged C4 arrow has one for each flow.
+        for number, flow in enumerate(("environment" not in r and r.get("flows")) or [r]):
+            flows.setdefault(
+                (r["id"], number),
+                (
+                    name(edge.source_id),
+                    name(edge.destination_id),
+                    flow.get("description"),
+                    flow.get("technology"),
+                    *claim(flow),
+                ),
+            )
+    lines = markdown_diagram(
+        _text_title(scene), render_mermaid(model, view, scene=scene), " ".join(scene.subtitle_lines)
+    )
+    for heading, columns, rows in (
+        (
+            "Elements",
+            ("Name", "Type", "Inside", "Technology", "Cloud service", "Description", "Status", "Evidence"),
+            elements,
+        ),
+        ("Flows", ("From", "To", "Description", "Technology", "Status", "Evidence"), flows),
+    ):
+        if rows:
+            lines += ["", "## " + heading, ""]
+            lines += _table(columns, [tuple(map(markdown_text, row)) for row in rows.values()])
     return "\n".join(lines) + "\n"
 
 
@@ -1035,6 +1099,8 @@ def render_artifacts(
                         if fmt == "mermaid"
                         else render_plantuml(model, view, scene=scene)
                         if fmt == "plantuml"
+                        else render_markdown(model, view, scene=scene)
+                        if fmt == "markdown"
                         else render_scene_drawio(scene, evidence_references(model))
                         if fmt == "drawio"
                         else render_scene_svg(scene)

@@ -24,6 +24,7 @@ from .scenarios import (
     validate_scenario,
     scenario_scene,
     scenario_mermaid,
+    scenario_markdown,
     scenario_plantuml,
 )
 from .emit import render_scene_svg, render_scene_drawio
@@ -177,6 +178,8 @@ def _cmd_extension(args):
                 if fmt == "mermaid"
                 else (lambda: scenario_plantuml(scenario, model))
                 if fmt == "plantuml"
+                else (lambda: scenario_markdown(scenario, model))
+                if fmt == "markdown"
                 else (lambda: render_scene_svg(scene()))
                 if fmt == "svg"
                 else (lambda: render_scene_drawio(scene(), evidence_references(model)))

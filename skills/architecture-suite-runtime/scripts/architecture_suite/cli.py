@@ -72,10 +72,10 @@ from .safety import (
     scan_repository,
 )
 
-# Draw.io, SVG, Visio and PlantUML are opt-in; `--format all` writes every format.
+# Draw.io, SVG, Visio, PlantUML and Markdown are opt-in; `--format all` writes every format.
 DEFAULT_FORMATS = {"mermaid", "png"}
-ALL_FORMATS = {"mermaid", "drawio", "png", "svg", "visio", "plantuml"}
-FORMAT_HELP = "all or a comma-separated list of mermaid,drawio,png,svg,visio,plantuml"
+ALL_FORMATS = {"mermaid", "drawio", "png", "svg", "visio", "plantuml", "markdown"}
+FORMAT_HELP = "all or a comma-separated list of mermaid,drawio,png,svg,visio,plantuml,markdown"
 
 
 def _json_print(value):

@@ -1,6 +1,7 @@
 """Evidence and uncertainty accompany the diagram package."""
 
 import json
+import re
 from .model import ELEMENT_TYPE_DEPTH, deployment_providers, deployment_view_id
 from .safety import safe_text
 from .aws import LOGOS, catalog
@@ -13,6 +14,20 @@ def _table(headings: tuple[str, ...], rows: list[tuple]) -> list[str]:
 
     lines = ["| " + " | ".join(headings) + " |", "|" + " --- |" * len(headings)]
     return lines + ["| " + " | ".join(map(cell, row)) + " |" for row in rows]
+
+
+def markdown_text(value: object) -> str:
+    """One line of text that Markdown shows as it is: no markup, HTML or table cell breaks."""
+    text = " ".join(safe_text(value or "").split())
+    return re.sub(r"([\\`*_\[\]<>&])", r"\\\1", text).replace("|", "&#124;")
+
+
+def markdown_diagram(title: str, mermaid: str, *text: str) -> list[str]:
+    """The opening of a Markdown export: a title, the text below it and the diagram."""
+    lines = ["# " + markdown_text(title), ""]
+    for paragraph in filter(None, text):
+        lines += [markdown_text(paragraph), ""]
+    return [*lines, "```mermaid", mermaid.rstrip("\n"), "```"]
 
 
 def _facts(model: dict) -> list[str]:

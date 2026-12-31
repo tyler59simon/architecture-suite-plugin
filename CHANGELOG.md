@@ -47,6 +47,7 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Model schema 3.1:** adds triggers and the `unstarted` mark. Schema 3.0 models still load.
 - **Product logos:** a container whose technology names Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails or Supabase shows that logo when it has no cloud icon. Only brands whose terms allow this use are bundled. The report lists their notices. `--product-logos off` draws the suite's own icons.
 - **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
+- **Markdown output:** `--format markdown` writes one `.md` page per diagram and scenario: the Mermaid diagram, then tables of the elements and flows it draws, with status and evidence. `--format all` includes it, so `scenario-render` writes it by default.
 
 ### Fixed
 

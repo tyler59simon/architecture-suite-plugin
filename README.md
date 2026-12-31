@@ -2,7 +2,7 @@
 
 [Documentation](https://tyler59simon.github.io/architecture-suite-plugin/) · [Examples](https://tyler59simon.github.io/architecture-suite-plugin/examples/) · [PyPI](https://pypi.org/project/architecture-suite/)
 
-Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS, Google Cloud and Azure deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`) and C4-PlantUML (`.puml`) on request.
+Offline, evidence-backed C4 architecture diagrams for coding agents and the command line: system context, containers, components, code, overviews, AWS, Google Cloud and Azure deployment diagrams, request scenarios, infrastructure imports, architecture diffs and rule checks, and a read-only HTML explorer. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio (`.vsdx`), C4-PlantUML (`.puml`) and Markdown (`.md`) on request.
 
 ## Gallery
 
@@ -137,7 +137,7 @@ Details are in [compatibility and limitations](https://github.com/tyler59simon/a
 
 | | Where the model comes from | Layout | Output |
 | --- | --- | --- | --- |
-| Architecture Suite | An agent writes a plan from a brief or a repository; every element cites its source and can be marked observed, inferred or proposed | Automatic (ELK) | Mermaid, PNG, SVG, Draw.io, Visio, C4-PlantUML |
+| Architecture Suite | An agent writes a plan from a brief or a repository; every element cites its source and can be marked observed, inferred or proposed | Automatic (ELK) | Mermaid, PNG, SVG, Draw.io, Visio, C4-PlantUML, Markdown |
 | [Structurizr](https://structurizr.com) | You write the model in the Structurizr DSL | Automatic or manual in Structurizr's tools | Structurizr views, plus exports such as PlantUML and Mermaid |
 | [Mermaid C4](https://mermaid.js.org/syntax/c4.html) | You write each diagram by hand | Mermaid's own, with little control | Wherever Mermaid renders (GitHub, docs sites) |
 | Hand-drawn (Draw.io, Visio) | You draw each diagram | Manual | The drawing tool's formats |

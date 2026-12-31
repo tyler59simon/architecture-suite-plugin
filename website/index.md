@@ -1,6 +1,6 @@
 # Architecture Suite
 
-Offline, evidence-backed C4 architecture diagrams for coding agents and the command line. Describe a system, or point the suite at a repository, and get system context, container, component, code, overview and cloud deployment diagrams, each claim traced to where it came from. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio and C4-PlantUML on request.
+Offline, evidence-backed C4 architecture diagrams for coding agents and the command line. Describe a system, or point the suite at a repository, and get system context, container, component, code, overview and cloud deployment diagrams, each claim traced to where it came from. Output is Mermaid and PNG by default, plus editable Draw.io, SVG, Visio, C4-PlantUML and Markdown on request.
 
 [Install](install.md){ .md-button .md-button--primary }
 [See the examples](examples/index.md){ .md-button }
