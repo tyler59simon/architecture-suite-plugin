@@ -1,0 +1,24 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Payment Router · Components
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+ContainerQueue(n0, "Release Queue", "Queue, Amazon SQS", "")
+ContainerDb(n1, "Disbursement Database", "PostgreSQL, Amazon Aurora", "")
+System_Ext(n2, "Instant Payment Networks", "Partner")
+System_Ext(n3, "Check Print Vendor", "Vendor")
+Container_Boundary(n4, "Payment Router") {
+  Component(n5, "Release Listener", "Spring message listener", "")
+  Component(n6, "Rail Selector", "Spring service", "")
+  Component(n7, "Instant Payment Client", "Spring HTTP client", "")
+  Component(n8, "Check Order Client", "Spring HTTP client", "")
+}
+Rel(n0, n5, "Delivers approvals")
+Rel(n5, n6, "Passes the disbursement")
+Rel(n6, n1, "Records rail and status")
+Rel(n6, n7, "Sends urgent payments")
+Rel(n6, n8, "Orders checks")
+Rel(n7, n2, "Sends instant payments")
+Rel(n8, n3, "Orders printed checks")
+SHOW_LEGEND()
+@enduml

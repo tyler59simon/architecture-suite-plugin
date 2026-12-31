@@ -1,0 +1,10 @@
+---
+title: "Approval Policy · Code"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["Approval Policy"]
+    n1["ApprovalPolicy#10;+check(disbursement, approver): Decision#10;+limitFor(user): Money"]
+  end
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n1 code

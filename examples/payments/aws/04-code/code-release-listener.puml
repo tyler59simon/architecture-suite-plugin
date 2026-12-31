@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Release Listener · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Release Listener", "component") {
+  Component(n1, "ReleaseListener", "", "+onApproved(event)")
+}
+SHOW_LEGEND()
+@enduml

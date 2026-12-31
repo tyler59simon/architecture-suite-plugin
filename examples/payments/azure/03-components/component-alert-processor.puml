@@ -1,0 +1,21 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Alert Processor · Components
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+ContainerQueue(n0, "Alert Intake", "Queue, Azure Service Bus", "")
+ContainerDb(n1, "Alert Store", "NoSQL store, Azure Cosmos DB", "")
+ContainerQueue(n2, "Alert Queue", "Queue, Azure Service Bus", "")
+Container_Boundary(n3, "Alert Processor") {
+  Component(n4, "Event Listener", "Spring message listener", "")
+  Component(n5, "Duplicate Filter", "Spring service", "")
+  Component(n6, "Rule Evaluator", "Spring service", "")
+}
+Rel(n0, n4, "Delivers events")
+Rel(n4, n5, "Drops repeated events")
+Rel(n4, n6, "Passes new events")
+Rel(n5, n1, "Claims each event")
+Rel(n6, n1, "Reads rules, updates activity")
+Rel(n6, n2, "Queues alerts")
+SHOW_LEGEND()
+@enduml

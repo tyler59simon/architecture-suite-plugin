@@ -49,11 +49,11 @@ REFERENCE_PAGES = ("planning", "runtime", "extensions", "compatibility")
 
 # One explorer per example: (slug, title, example package, plan or model, repo path)
 EXPLORERS = (
-    ("payments-aws", "PayStream on AWS", "payments", "plan",
+    ("payments-aws", "Wrenfield on AWS", "payments", "plan",
      "examples/payments/plans/aws-architecture-plan.md"),
-    ("payments-gcp", "PayStream on Google Cloud", "payments", "plan",
+    ("payments-gcp", "Wrenfield on Google Cloud", "payments", "plan",
      "examples/payments/plans/gcp-architecture-plan.md"),
-    ("payments-azure", "PayStream on Azure", "payments", "plan",
+    ("payments-azure", "Wrenfield on Azure", "payments", "plan",
      "examples/payments/plans/azure-architecture-plan.md"),
     ("hybrid-retail", "Fernway Markets, stores and AWS", "hybrid-retail", "plan",
      "examples/hybrid-retail/plans/architecture-plan.md"),

@@ -1,33 +1,43 @@
 ---
-title: "PayStream · System context"
+title: "Wrenfield Business Banking · System context"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  n0(["Shopper#10;Pays for orders at merchant checkouts"])
-  n1["PayStream#10;Online payments platform: checkout, card processing, ledger and payouts"]
-  n2["3-D Secure Directory Server#10;Vendor#10;Card network cardholder authentication"]
-  n3["Acquirer Processor#10;Vendor#10;Card authorization, capture and settlement"]
-  n4["Merchant Webhook Endpoint#10;Merchant back-end that calls the API and receives events"]
-  n5["Bank Payout Rail#10;Partner#10;Bank transfers for merchant payouts"]
-  n6(["Merchant#10;Accepts payments and receives payouts"])
-  n7(["Risk Analyst#10;Reviews flagged payments and fraud rules"])
-  n8(["Finance Operations#10;Reconciles settlements and payouts"])
-  n9(["Daily settlement run#10;Schedule#10;Starts after the card networks close the day"])
-  n0 -->|"Enters card details"| n1
-  n1 -->|"Authenticates the cardholder"| n2
-  n1 -->|"Authorizes and captures#10;Downloads settlement files"| n3
-  n1 -->|"Delivers signed webhooks"| n4
-  n1 -->|"Starts payouts"| n5
-  n4 -->|"Calls the API"| n1
-  n6 -->|"Reviews payments and payouts"| n1
-  n7 -->|"Tunes the fraud rules"| n1
-  n8 -->|"Runs payout reports"| n1
-  n9 -->|"Starts settlement"| n1
+  n0(["Payment Preparer#10;Creates supplier payments for a business"])
+  n1["Wrenfield Business Banking#10;Pays the suppliers of business customers and alerts bank customers to account activity"]
+  n2["ACH Operator#10;Partner#10;Clears ACH files and returns"]
+  n3["Email Delivery Service#10;Vendor#10;Delivers email to customers"]
+  n4["SMS Gateway#10;Vendor#10;Delivers text messages to customers"]
+  n5["Mobile Push Service#10;Vendor#10;Delivers push messages to the bank's app"]
+  n6["Bank Identity Provider#10;Internal, other team#10;Sign-in for customers and staff"]
+  n7["Account Validation Service#10;Vendor#10;Confirms that a payee owns a bank account"]
+  n8["Core Banking System#10;Internal, other team#10;Accounts, balances and account activity"]
+  n9["Instant Payment Networks#10;Partner#10;RTP and FedNow payments in seconds"]
+  n10["Check Print Vendor#10;Vendor#10;Prints and mails checks"]
+  n11(["Payment Approver#10;Approves payments that a colleague created"])
+  n12(["Payment Operations#10;Bank staff who work returned payments"])
+  n13(["Banking Customer#10;Chooses alerts and receives them by email, SMS or push"])
+  n14(["ACH window closes#10;Schedule#10;Cutoff time of each ACH window"])
+  n0 -->|"Creates disbursements"| n1
+  n1 -->|"Exchanges ACH files"| n2
+  n1 -->|"Sends email"| n3
+  n1 -->|"Sends text messages"| n4
+  n1 -->|"Sends push messages"| n5
+  n1 -->|"Signs in users#10;Signs in customers"| n6
+  n1 -->|"Confirms the payee account"| n7
+  n1 -->|"Debits the business account"| n8
+  n1 -->|"Sends instant payments"| n9
+  n1 -->|"Orders printed checks"| n10
+  n8 -->|"Publishes account activity"| n1
+  n11 -->|"Approves disbursements"| n1
+  n12 -->|"Works returned payments"| n1
+  n13 -->|"Sets alert preferences"| n1
+  n14 -->|"Starts the ACH batch"| n1
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n0,n6,n7,n8 person
+  class n0,n11,n12,n13 person
   classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
   class n1 system
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n2,n3,n4,n5 external
+  class n2,n3,n4,n5,n6,n7,n8,n9,n10 external
   classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n9 trigger
+  class n14 trigger

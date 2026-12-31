@@ -5,470 +5,569 @@ Drafted by bounded static analysis. Review candidate boundaries and gaps before 
 ```yaml
 schema_version: architecture-plan/v1
 system:
-  name: PayStream
-  description: 'Online payments platform: checkout, card processing, ledger and payouts'
+  name: Wrenfield Business Banking
+  description: Pays the suppliers of business customers and alerts bank customers
+    to account activity
   classification: Synthetic, non-production example
-  scope: Illustrative owned services running on AWS
+  scope: Illustrative disbursement and alert systems of one bank on AWS
 people:
-- name: Shopper
-  description: Pays for orders at merchant checkouts
+- name: Payment Preparer
+  description: Creates supplier payments for a business
   evidence: fictional brief
-- name: Merchant
-  description: Accepts payments and receives payouts
+- name: Payment Approver
+  description: Approves payments that a colleague created
   evidence: fictional brief
-- name: Risk Analyst
-  description: Reviews flagged payments and fraud rules
+- name: Payment Operations
+  description: Bank staff who work returned payments
   evidence: fictional brief
-- name: Finance Operations
-  description: Reconciles settlements and payouts
+- name: Banking Customer
+  description: Chooses alerts and receives them by email, SMS or push
   evidence: fictional brief
 triggers:
-- name: Daily settlement run
+- name: ACH window closes
   kind: schedule
-  description: Starts after the card networks close the day
+  description: Cutoff time of each ACH window
   evidence: fictional brief
 external_systems:
-- name: Acquirer Processor
-  kind: vendor
-  description: Card authorization, capture and settlement
+- name: Core Banking System
+  kind: internal
+  description: Accounts, balances and account activity
   evidence: fictional brief
-- name: 3-D Secure Directory Server
-  kind: vendor
-  description: Card network cardholder authentication
+- name: Bank Identity Provider
+  kind: internal
+  description: Sign-in for customers and staff
   evidence: fictional brief
-- name: Bank Payout Rail
+- name: Account Validation Service
+  kind: vendor
+  description: Confirms that a payee owns a bank account
+  evidence: fictional brief
+- name: ACH Operator
   kind: partner
-  description: Bank transfers for merchant payouts
+  description: Clears ACH files and returns
   evidence: fictional brief
-- name: Merchant Webhook Endpoint
-  description: Merchant back-end that calls the API and receives events
+- name: Instant Payment Networks
+  kind: partner
+  description: RTP and FedNow payments in seconds
+  evidence: fictional brief
+- name: Check Print Vendor
+  kind: vendor
+  description: Prints and mails checks
+  evidence: fictional brief
+- name: Email Delivery Service
+  kind: vendor
+  description: Delivers email to customers
+  evidence: fictional brief
+- name: SMS Gateway
+  kind: vendor
+  description: Delivers text messages to customers
+  evidence: fictional brief
+- name: Mobile Push Service
+  kind: vendor
+  description: Delivers push messages to the bank's app
   evidence: fictional brief
 containers:
-- name: Checkout Web SDK
-  description: Hosted payment fields embedded in merchant checkout pages
-  technology: TypeScript in the shopper's browser
-  evidence: fictional brief
-  group: Checkout
-- name: Merchant Dashboard
-  description: Payments, refunds, disputes and payouts for merchants
+- name: Disbursement Portal
+  description: Creates, approves and tracks supplier payments
   technology: React single-page app
   evidence: fictional brief
-  group: Merchant tools
   aws_service: Amazon CloudFront
-- name: Payments API
-  description: Public REST API for payment intents, captures and refunds
-  technology: Go
+  group: Create and approve
+- name: Disbursement API
+  description: Checks, stores and approves disbursements
+  technology: Java, Spring Boot
   evidence: fictional brief
-  group: Payment processing
   aws_service: Amazon ECS
+  group: Create and approve
   components:
-  - name: Merchant Authenticator
-    description: Validates secret API keys and scopes
-    technology: Go
+  - name: Disbursement Controller
+    description: Accepts and submits disbursements
+    technology: Spring MVC controller
     evidence: fictional brief
     code:
-    - name: ApiKeyAuthenticator
+    - name: DisbursementController
       description: Illustrative implementation
       kind: class
       members:
-      - '+authenticate(apiKey): Merchant'
-      - +requireScope(merchant, scope)
+      - '+create(request): Disbursement'
+      - '+approve(id, approver): Disbursement'
+      - '+status(id): DisbursementStatus'
       evidence: fictional brief
-  - name: Idempotency Guard
-    description: Makes retried requests return the original result
-    technology: Go
+  - name: Approval Policy
+    description: Requires a second person and enforces user limits
+    technology: Spring service
     evidence: fictional brief
     code:
-    - name: IdempotencyGuard
+    - name: ApprovalPolicy
       description: Illustrative implementation
       kind: class
       members:
-      - '+reserve(key, requestHash): Reservation'
-      - +complete(key, response)
+      - '+check(disbursement, approver): Decision'
+      - '+limitFor(user): Money'
       evidence: fictional brief
-  - name: Payment Intents Controller
-    description: Creates and confirms payment intents
-    technology: Go
+  - name: Payee Validator
+    description: Confirms that the payee owns the bank account
+    technology: Spring service
     evidence: fictional brief
     code:
-    - name: PaymentIntentController
+    - name: PayeeValidator
       description: Illustrative implementation
       kind: class
       members:
-      - '+create(request): PaymentIntent'
-      - '+confirm(id, cardToken): PaymentIntent'
-      - '+refund(id, amount): Refund'
+      - '+validate(payee): ValidationResult'
       evidence: fictional brief
-- name: Card Vault
-  description: Tokenizes card numbers inside the cardholder data environment
-  technology: Rust
+  - name: Outbox Publisher
+    description: Publishes each saved status change
+    technology: Spring scheduler
+    evidence: fictional brief
+    code:
+    - name: OutboxPublisher
+      description: Illustrative implementation
+      kind: class
+      members:
+      - '+publishPending(): int'
+      evidence: fictional brief
+- name: Payment Router
+  description: Sends each approved disbursement to its payment rail
+  technology: Java, Spring Boot
   evidence: fictional brief
-  group: Checkout
   aws_service: Amazon ECS
+  group: Send payments
   components:
-  - name: Card Tokenizer
-    description: Swaps card numbers for single-purpose tokens
-    technology: Rust
+  - name: Release Listener
+    description: Takes approved disbursements from the queue
+    technology: Spring message listener
     evidence: fictional brief
     code:
-    - name: CardTokenizer
+    - name: ReleaseListener
       description: Illustrative implementation
       kind: class
       members:
-      - '+tokenize(pan, expiry): CardToken'
-      - '+detokenize(token): CardData'
+      - +onApproved(event)
       evidence: fictional brief
-  - name: Envelope Encryptor
-    description: Encrypts card data with per-record data keys
-    technology: Rust
+  - name: Rail Selector
+    description: Chooses ACH, instant payment or check
+    technology: Spring service
     evidence: fictional brief
     code:
-    - name: EnvelopeEncryptor
+    - name: RailSelector
       description: Illustrative implementation
       kind: class
       members:
-      - '+encrypt(plaintext, keyId): Ciphertext'
-      - '+decrypt(ciphertext): Bytes'
+      - '+select(disbursement): RailClient'
       evidence: fictional brief
-- name: Payment Orchestrator
-  description: Drives each payment through authorization, capture and refund
-  technology: Java
-  evidence: fictional brief
-  group: Payment processing
-  aws_service: Amazon EKS
-  components:
-  - name: Payment State Machine
-    description: Owns payment state transitions and retries
-    technology: Java
-    evidence: fictional brief
-    code:
-    - name: PaymentStateMachine
-      description: Illustrative implementation
-      kind: class
-      members:
-      - '+authorize(payment): Authorization'
-      - '+capture(payment, amount): Capture'
-      - '+refund(payment, amount): Refund'
-      evidence: fictional brief
-    - name: PaymentState
+    - name: RailClient
       description: Illustrative implementation
       kind: interface
       members:
-      - '+next(event): PaymentState'
+      - '+send(disbursement): RailReceipt'
       evidence: fictional brief
-  - name: Acquirer Router
-    description: Chooses the acquiring connection by card and region
-    technology: Java
+  - name: Instant Payment Client
+    description: Sends payments that settle in seconds
+    technology: Spring HTTP client
     evidence: fictional brief
     code:
-    - name: AcquirerRouter
+    - name: InstantPaymentClient
       description: Illustrative implementation
       kind: class
       members:
-      - '+route(payment): AcquirerConnection'
+      - '+send(disbursement): RailReceipt'
       evidence: fictional brief
-  - name: 3DS Handler
-    description: Runs 3-D Secure cardholder authentication
-    technology: Java
+  - name: Check Order Client
+    description: Orders printed checks
+    technology: Spring HTTP client
     evidence: fictional brief
     code:
-    - name: ThreeDSecureClient
+    - name: CheckOrderClient
       description: Illustrative implementation
       kind: class
       members:
-      - '+authenticate(payment): AuthenticationResult'
+      - '+send(disbursement): RailReceipt'
       evidence: fictional brief
-- name: Fraud Scoring
-  description: Scores each payment for fraud risk before authorization
-  technology: Python ML model
+- name: ACH Batch Job
+  description: Builds ACH files and reads returns
+  technology: Java, Spring Batch
   evidence: fictional brief
-  group: Payment processing
-  aws_service: Amazon SageMaker
-  components:
-  - name: Risk Scorer
-    description: Returns a risk score from the hosted model
-    technology: Python
-    evidence: fictional brief
-    code:
-    - name: RiskScorer
-      description: Illustrative implementation
-      kind: class
-      members:
-      - '+score(payment): RiskScore'
-      evidence: fictional brief
-  - name: Rules Engine
-    description: Applies merchant and platform block rules
-    technology: Python
-    evidence: fictional brief
-    code:
-    - name: RuleSet
-      description: Illustrative implementation
-      kind: class
-      members:
-      - '+evaluate(payment, score): Decision'
-      evidence: fictional brief
-- name: Ledger Service
-  description: Double-entry ledger of balances, fees and payouts
-  technology: Kotlin
-  evidence: fictional brief
-  group: Ledger and reports
   aws_service: Amazon ECS
-  components:
-  - name: Journal Writer
-    description: Posts balanced journal entries for money movements
-    technology: Kotlin
-    evidence: fictional brief
-    code:
-    - name: JournalWriter
-      description: Illustrative implementation
-      kind: class
-      members:
-      - '+post(entries): JournalId'
-      evidence: fictional brief
-  - name: Balance Calculator
-    description: Computes available and pending merchant balances
-    technology: Kotlin
-    evidence: fictional brief
-    code:
-    - name: BalanceCalculator
-      description: Illustrative implementation
-      kind: class
-      members:
-      - '+balance(merchantId, currency): Balance'
-      evidence: fictional brief
-- name: Webhook Dispatcher
-  description: Signs and delivers payment events to merchants, with retries
-  technology: Node.js
-  evidence: fictional brief
-  group: Merchant tools
-  aws_service: AWS Lambda
-- name: Settlement Worker
-  description: Reconciles acquirer settlement files and initiates payouts
-  technology: Python batch jobs
-  evidence: fictional brief
-  group: Payouts
-  aws_service: AWS Batch
-- name: Payments Database
-  description: Payment intents, merchants and API keys
+  group: Send payments
+- name: Disbursement Database
+  description: Disbursements, payees, approvals and outbox
   technology: PostgreSQL
   evidence: fictional brief
-  group: Payment processing
   aws_service: Amazon Aurora
-- name: Ledger Store
-  description: Strongly consistent journal and balance records
-  technology: Distributed SQL
+  group: Create and approve
+- name: Disbursement Events
+  description: Topic of disbursement status changes
+  technology: Topic
   evidence: fictional brief
-  group: Ledger and reports
-  aws_service: Amazon Aurora
-- name: Idempotency Cache
-  description: Short-lived idempotency keys and responses
-  technology: Redis
+  aws_service: Amazon SNS
+  group: Send payments
+- name: Release Queue
+  description: Holds approved disbursements for the router
+  technology: Queue
   evidence: fictional brief
-  group: Payment processing
-  aws_service: Amazon ElastiCache
-- name: Payment Event Stream
-  description: Ordered payment lifecycle events
-  technology: Event bus
-  evidence: fictional brief
-  group: Merchant tools
-  aws_service: Amazon EventBridge
-- name: Vault Key Store
-  description: Key-encryption keys for the card vault
-  technology: Managed KMS
-  evidence: fictional brief
-  group: Checkout
-  aws_service: AWS Key Management Service
-- name: Reporting Warehouse
-  description: Reconciliation and finance analytics
-  technology: Columnar warehouse
-  evidence: fictional brief
-  group: Ledger and reports
-  aws_service: Amazon Redshift
-- name: Settlement Archive
-  description: Raw acquirer settlement files
+  aws_service: Amazon SQS
+  group: Send payments
+- name: ACH File Store
+  description: ACH files sent and returns received
   technology: Object storage
   evidence: fictional brief
-  group: Payouts
   aws_service: Amazon S3
+  group: Send payments
+- name: Alert Center
+  description: Sets alert preferences and shows sent alerts
+  technology: React single-page app
+  evidence: fictional brief
+  aws_service: Amazon CloudFront
+  group: Manage alerts
+- name: Alert API
+  description: Serves alert preferences and history
+  technology: Java, Spring Boot
+  evidence: fictional brief
+  aws_service: Amazon ECS
+  group: Manage alerts
+- name: Alert Intake
+  description: Holds disbursement events and account activity
+  technology: Queue
+  evidence: fictional brief
+  aws_service: Amazon SQS
+  group: Decide alerts
+- name: Alert Processor
+  description: Matches events to each customer's alert rules
+  technology: Java, Spring Boot
+  evidence: fictional brief
+  aws_service: Amazon ECS
+  group: Decide alerts
+  components:
+  - name: Event Listener
+    description: Takes events from the intake
+    technology: Spring message listener
+    evidence: fictional brief
+    code:
+    - name: EventListener
+      description: Illustrative implementation
+      kind: class
+      members:
+      - +onEvent(event)
+      evidence: fictional brief
+  - name: Duplicate Filter
+    description: Drops events that are already handled
+    technology: Spring service
+    evidence: fictional brief
+    code:
+    - name: DuplicateFilter
+      description: Illustrative implementation
+      kind: class
+      members:
+      - '+claim(eventId): boolean'
+      - +complete(eventId)
+      evidence: fictional brief
+  - name: Rule Evaluator
+    description: Applies the customer's rules and preferences
+    technology: Spring service
+    evidence: fictional brief
+    code:
+    - name: RuleEvaluator
+      description: Illustrative implementation
+      kind: class
+      members:
+      - '+evaluate(event): List<Alert>'
+      evidence: fictional brief
+    - name: AlertRule
+      description: Illustrative implementation
+      kind: interface
+      members:
+      - '+matches(event, activity): boolean'
+      evidence: fictional brief
+- name: Alert Store
+  description: Preferences, recent activity and delivery history
+  technology: NoSQL store
+  evidence: fictional brief
+  aws_service: Amazon DynamoDB
+  group: Decide alerts
+- name: Alert Queue
+  description: Holds alerts that are ready to send
+  technology: Queue
+  evidence: fictional brief
+  aws_service: Amazon SQS
+  group: Deliver alerts
+- name: Notification Sender
+  description: Sends alerts by email, SMS and push
+  technology: Java, Spring Boot
+  evidence: fictional brief
+  aws_service: Amazon ECS
+  group: Deliver alerts
+  components:
+  - name: Alert Listener
+    description: Takes alerts from the queue
+    technology: Spring message listener
+    evidence: fictional brief
+    code:
+    - name: AlertListener
+      description: Illustrative implementation
+      kind: class
+      members:
+      - +onAlert(alert)
+      evidence: fictional brief
+  - name: Channel Router
+    description: Sends an alert on each chosen channel
+    technology: Spring service
+    evidence: fictional brief
+    code:
+    - name: ChannelRouter
+      description: Illustrative implementation
+      kind: class
+      members:
+      - '+send(alert): List<DeliveryResult>'
+      evidence: fictional brief
+  - name: Delivery Recorder
+    description: Saves the result of each delivery
+    technology: Spring service
+    evidence: fictional brief
+    code:
+    - name: DeliveryRecorder
+      description: Illustrative implementation
+      kind: class
+      members:
+      - +record(result)
+      evidence: fictional brief
 flows:
-- from: Shopper
-  to: Checkout Web SDK
-  description: Enters card details
+- from: Payment Preparer
+  to: Disbursement Portal
+  description: Creates disbursements
   technology: HTTPS
   evidence: fictional brief
   order: 1
-- from: Checkout Web SDK
-  to: Card Tokenizer
-  description: Exchanges the card for a token
+- from: Payment Approver
+  to: Disbursement Portal
+  description: Approves disbursements
+  technology: HTTPS
+  evidence: fictional brief
+- from: Payment Operations
+  to: Disbursement Portal
+  description: Works returned payments
+  technology: HTTPS
+  evidence: fictional brief
+- from: Disbursement Portal
+  to: Bank Identity Provider
+  description: Signs in users
+  technology: OpenID Connect
+  evidence: fictional brief
+- from: Disbursement Portal
+  to: Disbursement Controller
+  description: Submits and approves
   technology: HTTPS
   evidence: fictional brief
   order: 2
-- from: Checkout Web SDK
-  to: Payment Intents Controller
-  description: Confirms the payment
+- from: Disbursement Controller
+  to: Payee Validator
+  description: Checks the payee
+  technology: in-process
+  evidence: fictional brief
+- from: Payee Validator
+  to: Account Validation Service
+  description: Confirms the payee account
   technology: HTTPS
+  evidence: fictional brief
+- from: Disbursement Controller
+  to: Approval Policy
+  description: Requires a second person
+  technology: in-process
+  evidence: fictional brief
+- from: Approval Policy
+  to: Disbursement Database
+  description: Records approvals
+  technology: SQL
+  evidence: fictional brief
+- from: Disbursement Controller
+  to: Core Banking System
+  description: Debits the business account
+  technology: HTTPS
+  evidence: fictional brief
+- from: Disbursement Controller
+  to: Disbursement Database
+  description: Saves disbursements
+  technology: SQL
+  evidence: fictional brief
+- from: Outbox Publisher
+  to: Disbursement Database
+  description: Reads the outbox
+  technology: SQL
+  evidence: fictional brief
+- from: Outbox Publisher
+  to: Disbursement Events
+  description: Publishes status changes
+  technology: events
   evidence: fictional brief
   order: 3
-- from: Merchant
-  to: Merchant Dashboard
-  description: Reviews payments and payouts
-  technology: HTTPS
+- from: Disbursement Events
+  to: Release Queue
+  description: Delivers approvals
+  technology: events
   evidence: fictional brief
-- from: Merchant Dashboard
-  to: Payment Intents Controller
-  description: Lists and refunds payments
-  technology: HTTPS
+- from: Release Queue
+  to: Release Listener
+  description: Delivers approvals
+  technology: events
   evidence: fictional brief
-- from: Merchant Webhook Endpoint
-  to: Merchant Authenticator
-  description: Calls the API
-  technology: HTTPS
-  evidence: fictional brief
-- from: Merchant Authenticator
-  to: Payments Database
-  description: Checks API keys
-  technology: SQL
-  evidence: fictional brief
-- from: Payment Intents Controller
-  to: Idempotency Guard
-  description: Reserves the idempotency key
+- from: Release Listener
+  to: Rail Selector
+  description: Passes the disbursement
   technology: in-process
   evidence: fictional brief
-- from: Idempotency Guard
-  to: Idempotency Cache
-  description: Stores request keys
-  technology: Redis
+- from: RailSelector
+  to: RailClient
+  description: Returns the client to use
+  technology: in-process
   evidence: fictional brief
-- from: Payment Intents Controller
-  to: Payments Database
-  description: Saves payments
+- from: Rail Selector
+  to: Disbursement Database
+  description: Records rail and status
   technology: SQL
   evidence: fictional brief
-- from: Payment Intents Controller
-  to: Payment State Machine
-  description: Starts authorization
-  technology: gRPC
+- from: Rail Selector
+  to: Instant Payment Client
+  description: Sends urgent payments
+  technology: in-process
+  evidence: fictional brief
+- from: Rail Selector
+  to: Check Order Client
+  description: Orders checks
+  technology: in-process
+  evidence: fictional brief
+- from: Instant Payment Client
+  to: Instant Payment Networks
+  description: Sends instant payments
+  technology: ISO 20022
+  evidence: fictional brief
+- from: Check Order Client
+  to: Check Print Vendor
+  description: Orders printed checks
+  technology: HTTPS
+  evidence: fictional brief
+- from: ACH window closes
+  to: ACH Batch Job
+  description: Starts the ACH batch
+  technology: schedule
+  evidence: fictional brief
+- from: ACH Batch Job
+  to: Disbursement Database
+  description: Updates ACH payments
+  technology: SQL
+  evidence: fictional brief
+- from: ACH Batch Job
+  to: ACH File Store
+  description: Archives files and returns
+  technology: object API
+  evidence: fictional brief
+- from: ACH Batch Job
+  to: ACH Operator
+  description: Exchanges ACH files
+  technology: SFTP
+  evidence: fictional brief
+- from: Disbursement Events
+  to: Alert Intake
+  description: Delivers status changes
+  technology: events
   evidence: fictional brief
   order: 4
-- from: Payment State Machine
-  to: Risk Scorer
-  description: Requests a fraud score
-  technology: gRPC
+- from: Core Banking System
+  to: Alert Intake
+  description: Publishes account activity
+  technology: events
+  evidence: fictional brief
+- from: Alert Intake
+  to: Event Listener
+  description: Delivers events
+  technology: events
   evidence: fictional brief
   order: 5
-- from: PaymentStateMachine
-  to: PaymentState
-  description: Delegates each state change
+- from: Event Listener
+  to: Duplicate Filter
+  description: Drops repeated events
   technology: in-process
   evidence: fictional brief
-- from: Risk Scorer
-  to: Rules Engine
-  description: Applies block and review rules
+- from: Duplicate Filter
+  to: Alert Store
+  description: Claims each event
+  technology: row API
+  evidence: fictional brief
+- from: Event Listener
+  to: Rule Evaluator
+  description: Passes new events
   technology: in-process
   evidence: fictional brief
-- from: Risk Analyst
-  to: Rules Engine
-  description: Tunes the fraud rules
-  technology: HTTPS
-  evidence: fictional brief
-- from: Payment State Machine
-  to: 3DS Handler
-  description: Requests cardholder authentication
+- from: RuleEvaluator
+  to: AlertRule
+  description: Tests each rule
   technology: in-process
   evidence: fictional brief
-- from: 3DS Handler
-  to: 3-D Secure Directory Server
-  description: Authenticates the cardholder
-  technology: EMV 3DS over HTTPS
+- from: Rule Evaluator
+  to: Alert Store
+  description: Reads rules, updates activity
+  technology: row API
   evidence: fictional brief
-- from: Payment State Machine
-  to: Acquirer Router
-  description: Sends authorization and capture
-  technology: in-process
-  evidence: fictional brief
-- from: Acquirer Router
-  to: Card Tokenizer
-  description: Reads the card number
-  technology: mTLS
-  evidence: fictional brief
-- from: Acquirer Router
-  to: Acquirer Processor
-  description: Authorizes and captures
-  technology: ISO 8583 over TLS
+- from: Rule Evaluator
+  to: Alert Queue
+  description: Queues alerts
+  technology: events
   evidence: fictional brief
   order: 6
-- from: Card Tokenizer
-  to: Envelope Encryptor
-  description: Encrypts card records
-  technology: in-process
-  evidence: fictional brief
-- from: Envelope Encryptor
-  to: Vault Key Store
-  description: Wraps data keys
-  technology: KMS API
-  evidence: fictional brief
-- from: Payment State Machine
-  to: Payment Event Stream
-  description: Publishes payment events
+- from: Alert Queue
+  to: Alert Listener
+  description: Delivers alerts
   technology: events
   evidence: fictional brief
   order: 7
-- from: Payment Event Stream
-  to: Journal Writer
-  description: Delivers payment events
-  technology: events
+- from: Alert Listener
+  to: Channel Router
+  description: Passes the alert
+  technology: in-process
   evidence: fictional brief
-- from: Journal Writer
-  to: Ledger Store
-  description: Posts journal entries
-  technology: SQL
-  evidence: fictional brief
-- from: Journal Writer
-  to: Reporting Warehouse
-  description: Streams journal entries
-  technology: batch export
-  evidence: fictional brief
-- from: Payment Event Stream
-  to: Webhook Dispatcher
-  description: Delivers merchant events
-  technology: events
-  evidence: fictional brief
-  order: 8
-- from: Webhook Dispatcher
-  to: Merchant Webhook Endpoint
-  description: Delivers signed webhooks
+- from: Channel Router
+  to: Email Delivery Service
+  description: Sends email
   technology: HTTPS
   evidence: fictional brief
-  order: 9
-- from: Daily settlement run
-  to: Settlement Worker
-  description: Starts settlement
-  technology: schedule
+  order: 8
+- from: Channel Router
+  to: SMS Gateway
+  description: Sends text messages
+  technology: HTTPS
   evidence: fictional brief
-- from: Settlement Worker
-  to: Acquirer Processor
-  description: Downloads settlement files
-  technology: SFTP
+- from: Channel Router
+  to: Mobile Push Service
+  description: Sends push messages
+  technology: HTTPS
   evidence: fictional brief
-- from: Settlement Worker
-  to: Settlement Archive
-  description: Archives settlement files
-  technology: object API
+- from: Channel Router
+  to: Delivery Recorder
+  description: Reports each result
+  technology: in-process
   evidence: fictional brief
-- from: Settlement Worker
-  to: Balance Calculator
-  description: Reconciles balances
-  technology: gRPC
+- from: Delivery Recorder
+  to: Alert Store
+  description: Saves delivery history
+  technology: row API
   evidence: fictional brief
-- from: Settlement Worker
-  to: Bank Payout Rail
-  description: Starts payouts
-  technology: ISO 20022
+- from: Banking Customer
+  to: Alert Center
+  description: Sets alert preferences
+  technology: HTTPS
   evidence: fictional brief
-- from: Finance Operations
-  to: Reporting Warehouse
-  description: Runs payout reports
-  technology: SQL
+- from: Alert Center
+  to: Bank Identity Provider
+  description: Signs in customers
+  technology: OpenID Connect
+  evidence: fictional brief
+- from: Alert Center
+  to: Alert API
+  description: Loads and saves preferences
+  technology: HTTPS
+  evidence: fictional brief
+- from: Alert API
+  to: Alert Store
+  description: Reads and writes preferences
+  technology: row API
   evidence: fictional brief
 assumptions:
 - All architecture and deployment facts in this example are fictional.
@@ -479,251 +578,314 @@ deployment:
   - name: Production
     id: production
     nodes:
-    - id: paystream-prod
-      name: PayStream production account
-      type: account
+    - id: production-disbursements
       provider: aws
       infrastructure:
-      - name: Route 53
-        role: dns
-        aws_service: Amazon Route 53
-      - name: CloudFront
+      - name: Payments CloudFront
         role: cdn
+        technology: with AWS WAF, regional ALBs
         aws_service: Amazon CloudFront
       children:
-      - id: primary-region
-        name: eu-west-1
+      - id: production-disbursements-us-east-2
+        name: us-east-2 (database writer)
         type: region
-        infrastructure:
-        - name: Edge WAF
-          role: waf
-          aws_service: AWS WAF
-        children:
-        - id: payments-vpc
-          name: payments-vpc
-          type: vpc
-          infrastructure:
-          - name: Public ALB
-            role: load-balancer
-            aws_service: Elastic Load Balancing
-          children:
-          - id: az-a
-            name: eu-west-1a
-            type: availability-zone
-            children:
-            - id: app-subnet-a
-              name: app-subnet-a
-              type: subnet
-              children:
-              - id: orchestrator-cluster-a
-                name: orchestrator-cluster-a
-                type: cluster
-            - id: cde-subnet-a
-              name: cde-subnet-a (cardholder data)
-              type: subnet
-              children: []
-            - id: data-subnet-a
-              name: data-subnet-a
-              type: subnet
-          - id: az-b
-            name: eu-west-1b
-            type: availability-zone
-            children:
-            - id: app-subnet-b
-              name: app-subnet-b
-              type: subnet
-              children:
-              - id: orchestrator-cluster-b
-                name: orchestrator-cluster-b
-                type: cluster
-            - id: cde-subnet-b
-              name: cde-subnet-b (cardholder data)
-              type: subnet
-              children: []
-            - id: data-subnet-b
-              name: data-subnet-b
-              type: subnet
-    - id: shopper-browser
-      name: Shopper browser
-      type: device
+      - id: production-disbursements-us-east-1
+        name: us-east-1 (database standby)
+        type: region
+      name: Wrenfield disbursements account
+      type: account
+    - id: production-alerts
+      provider: aws
+      infrastructure:
+      - name: Alerts CloudFront
+        role: cdn
+        technology: with AWS WAF, regional ALBs
+        aws_service: Amazon CloudFront
       children:
-      - id: browser-runtime
-        name: Web browser
-        type: execution-environment
+      - id: production-alerts-us-east-2
+        name: us-east-2
+        type: region
+      - id: production-alerts-us-east-1
+        name: us-east-1
+        type: region
+      name: Wrenfield alerts account
+      type: account
     placements:
-    - element: Checkout Web SDK
-      node: browser-runtime
-    - element: Merchant Dashboard
-      node: paystream-prod
-    - element: Payments API
-      node: app-subnet-a
+    - element: Disbursement API
+      node: production-disbursements-us-east-2
       groups:
-      - az-a
-    - element: Payment Orchestrator
-      node: orchestrator-cluster-a
+      - us-east-2
+    - element: Payment Router
+      node: production-disbursements-us-east-2
       groups:
-      - az-a
-    - element: Ledger Service
-      node: app-subnet-a
+      - us-east-2
+    - element: Disbursement Events
+      node: production-disbursements-us-east-2
       groups:
-      - az-a
-    - element: Card Vault
-      node: cde-subnet-a
+      - us-east-2
+    - element: Release Queue
+      node: production-disbursements-us-east-2
       groups:
-      - az-a
-    - element: Payments API
-      node: app-subnet-b
+      - us-east-2
+    - element: Disbursement Database
+      node: production-disbursements-us-east-2
       groups:
-      - az-b
-    - element: Payment Orchestrator
-      node: orchestrator-cluster-b
+      - us-east-2
+      - us-east-1
+    - element: ACH Batch Job
+      node: production-disbursements-us-east-2
       groups:
-      - az-b
-    - element: Ledger Service
-      node: app-subnet-b
+      - us-east-2
+    - element: ACH File Store
+      node: production-disbursements-us-east-2
       groups:
-      - az-b
-    - element: Card Vault
-      node: cde-subnet-b
+      - us-east-2
+    - element: Disbursement API
+      node: production-disbursements-us-east-1
       groups:
-      - az-b
-    - element: Payments Database
-      node: data-subnet-a
+      - us-east-1
+    - element: Payment Router
+      node: production-disbursements-us-east-1
       groups:
-      - az-a
-      - az-b
-    - element: Idempotency Cache
-      node: data-subnet-a
+      - us-east-1
+    - element: Disbursement Events
+      node: production-disbursements-us-east-1
       groups:
-      - az-a
-      - az-b
-    - element: Payments Database
-      node: data-subnet-b
-    - element: Idempotency Cache
-      node: data-subnet-b
-    - element: Fraud Scoring
-      node: primary-region
+      - us-east-1
+    - element: Release Queue
+      node: production-disbursements-us-east-1
       groups:
-      - az-a
-      - az-b
-    - element: Webhook Dispatcher
-      node: primary-region
+      - us-east-1
+    - element: Disbursement Database
+      node: production-disbursements-us-east-1
+    - element: Disbursement Portal
+      node: production-disbursements
       groups:
-      - az-a
-      - az-b
-    - element: Settlement Worker
-      node: primary-region
+      - us-east-2
+      - us-east-1
+    - element: Alert API
+      node: production-alerts-us-east-2
       groups:
-      - az-a
-      - az-b
-    - element: Payment Event Stream
-      node: primary-region
+      - us-east-2
+    - element: Alert Processor
+      node: production-alerts-us-east-2
       groups:
-      - az-a
-      - az-b
-    - element: Vault Key Store
-      node: primary-region
+      - us-east-2
+    - element: Notification Sender
+      node: production-alerts-us-east-2
       groups:
-      - az-a
-      - az-b
-    - element: Settlement Archive
-      node: primary-region
+      - us-east-2
+    - element: Alert Intake
+      node: production-alerts-us-east-2
       groups:
-      - az-a
-      - az-b
-    - element: Ledger Store
-      node: primary-region
+      - us-east-2
+    - element: Alert Queue
+      node: production-alerts-us-east-2
       groups:
-      - az-a
-      - az-b
-    - element: Reporting Warehouse
-      node: primary-region
+      - us-east-2
+    - element: Alert API
+      node: production-alerts-us-east-1
       groups:
-      - az-a
-      - az-b
+      - us-east-1
+    - element: Alert Processor
+      node: production-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Notification Sender
+      node: production-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Intake
+      node: production-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Queue
+      node: production-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Center
+      node: production-alerts
+      groups:
+      - us-east-2
+      - us-east-1
+    - element: Alert Store
+      node: production-alerts
+      groups:
+      - us-east-2
+      - us-east-1
     links:
-    - from: Route 53
-      to: CloudFront
-      description: Resolves pay.paystream.example
-      technology: DNS
-    - from: Checkout Web SDK
-      to: CloudFront
-      description: Sends payments
+    - from: Payment Preparer
+      to: Payments CloudFront
+      description: Opens the app
       technology: HTTPS
-    - from: Merchant
-      to: CloudFront
-      description: Opens the dashboard
+    - from: Payment Approver
+      to: Payments CloudFront
+      description: Opens the app
       technology: HTTPS
-    - from: Merchant Webhook Endpoint
-      to: CloudFront
+    - from: Payment Operations
+      to: Payments CloudFront
+      description: Opens the app
+      technology: HTTPS
+    - from: Payments CloudFront
+      to: Disbursement Portal
+      description: Serves the app
+      technology: HTTPS
+    - from: Disbursement Portal
+      to: Payments CloudFront
       description: Calls the API
       technology: HTTPS
-    - from: CloudFront
-      to: Merchant Dashboard
-      description: Serves the dashboard app
-      technology: HTTPS
-    - from: Merchant Dashboard
-      to: CloudFront
-      description: Calls the API
-      technology: HTTPS
-    - from: CloudFront
-      to: Edge WAF
-      description: Forwards API traffic
-      technology: HTTPS
-    - from: Edge WAF
-      to: Public ALB
-      description: Passes allowed requests
-      technology: HTTPS
-    - from: Public ALB
-      to: Payments API
+    - from: Payments CloudFront
+      to: Disbursement API
       description: Forwards API requests
       technology: HTTPS
-    - from: Public ALB
-      to: Card Vault
-      description: Forwards tokenization requests
+    - from: production-disbursements-us-east-2
+      to: production-disbursements-us-east-1
+      description: Replicates the database
+    - from: Banking Customer
+      to: Alerts CloudFront
+      description: Opens the app
       technology: HTTPS
-    - from: data-subnet-a
-      to: data-subnet-b
-      description: Managed replication to the failover replicas
-      technology: Aurora cluster storage, ElastiCache replication
-  - name: DR
-    id: dr
-    nodes:
-    - id: paystream-dr
-      name: PayStream DR account
-      type: account
-      provider: aws
-      children:
-      - id: dr-region
-        name: eu-central-1
-        type: region
-        children:
-        - id: dr-vpc
-          name: dr-vpc
-          type: vpc
-          infrastructure:
-          - name: DR ALB
-            role: load-balancer
-            aws_service: Elastic Load Balancing
-          children:
-          - id: dr-app-subnet
-            name: dr-app-subnet
-            type: subnet
-          - id: dr-data-subnet
-            name: dr-data-subnet
-            type: subnet
-    placements:
-    - element: Payments API
-      node: dr-app-subnet
-    - element: Payments Database
-      node: dr-data-subnet
-    links:
-    - from: Merchant Webhook Endpoint
-      to: DR ALB
+    - from: Alerts CloudFront
+      to: Alert Center
+      description: Serves the app
+      technology: HTTPS
+    - from: Alert Center
+      to: Alerts CloudFront
       description: Calls the API
       technology: HTTPS
-    - from: DR ALB
-      to: Payments API
+    - from: Alerts CloudFront
+      to: Alert API
+      description: Forwards API requests
+      technology: HTTPS
+  - name: Region failover
+    id: region-failover
+    nodes:
+    - id: region-failover-disbursements
+      provider: aws
+      infrastructure:
+      - name: Payments CloudFront
+        role: cdn
+        technology: with AWS WAF, regional ALBs
+        aws_service: Amazon CloudFront
+      children:
+      - id: region-failover-disbursements-us-east-1
+        name: us-east-1 (database writer)
+        type: region
+      name: Wrenfield disbursements account
+      type: account
+    - id: region-failover-alerts
+      provider: aws
+      infrastructure:
+      - name: Alerts CloudFront
+        role: cdn
+        technology: with AWS WAF, regional ALBs
+        aws_service: Amazon CloudFront
+      children:
+      - id: region-failover-alerts-us-east-1
+        name: us-east-1
+        type: region
+      name: Wrenfield alerts account
+      type: account
+    placements:
+    - element: Disbursement API
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: Payment Router
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: Disbursement Events
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: Release Queue
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: Disbursement Database
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: ACH Batch Job
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: ACH File Store
+      node: region-failover-disbursements-us-east-1
+      groups:
+      - us-east-1
+    - element: Disbursement Portal
+      node: region-failover-disbursements
+      groups:
+      - us-east-1
+    - element: Alert API
+      node: region-failover-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Processor
+      node: region-failover-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Notification Sender
+      node: region-failover-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Intake
+      node: region-failover-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Queue
+      node: region-failover-alerts-us-east-1
+      groups:
+      - us-east-1
+    - element: Alert Center
+      node: region-failover-alerts
+      groups:
+      - us-east-1
+    - element: Alert Store
+      node: region-failover-alerts
+      groups:
+      - us-east-1
+    links:
+    - from: Payment Preparer
+      to: Payments CloudFront
+      description: Opens the app
+      technology: HTTPS
+    - from: Payment Approver
+      to: Payments CloudFront
+      description: Opens the app
+      technology: HTTPS
+    - from: Payment Operations
+      to: Payments CloudFront
+      description: Opens the app
+      technology: HTTPS
+    - from: Payments CloudFront
+      to: Disbursement Portal
+      description: Serves the app
+      technology: HTTPS
+    - from: Disbursement Portal
+      to: Payments CloudFront
+      description: Calls the API
+      technology: HTTPS
+    - from: Payments CloudFront
+      to: Disbursement API
+      description: Forwards API requests
+      technology: HTTPS
+    - from: Banking Customer
+      to: Alerts CloudFront
+      description: Opens the app
+      technology: HTTPS
+    - from: Alerts CloudFront
+      to: Alert Center
+      description: Serves the app
+      technology: HTTPS
+    - from: Alert Center
+      to: Alerts CloudFront
+      description: Calls the API
+      technology: HTTPS
+    - from: Alerts CloudFront
+      to: Alert API
       description: Forwards API requests
       technology: HTTPS
 ```

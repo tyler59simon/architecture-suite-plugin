@@ -1,108 +1,114 @@
 ---
-title: "PayStream · Production deployment (Azure)"
+title: "Wrenfield Business Banking · Production deployment (Azure)"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0(["Daily settlement run#10;Schedule"])
-  n1(["Finance Operations"])
-  n2(["Merchant"])
-  n3["Merchant Webhook Endpoint"]
-  n4(["Risk Analyst"])
-  n5(["Shopper"])
+  n0(["ACH window closes#10;Schedule"])
+  n1(["Banking Customer"])
+  n2["Core Banking System#10;Internal, other team"]
+  n3(["Payment Approver"])
+  n4(["Payment Operations"])
+  n5(["Payment Preparer"])
   subgraph n6["Microsoft Azure"]
-    subgraph n7["PayStream production subscription"]
-      subgraph n8["rg-paystream-prod"]
-        n9["Front Door#10;Front Door and CDN Profiles"]
-        n10["Front Door WAF#10;Web Application Firewall Policies (WAF)"]
-        n11["Merchant Dashboard#10;React single-page app#10;Static Apps"]
-        n12["Azure DNS#10;DNS Zones"]
-        subgraph n13["northeurope"]
-          n14["Settlement Worker#10;Python batch jobs#10;Batch Accounts#10;Calls Acquirer Processor, Bank Payout Rail"]
-          n15[("Ledger Store#10;Distributed SQL · SQL Database")]
-          n16[("Reporting Warehouse#10;Columnar warehouse#10;Azure Synapse Analytics")]
-          n17[("Settlement Archive#10;Object storage#10;Storage Accounts")]
-          n18["Vault Key Store#10;Managed KMS · Key Vaults"]
-          n19[("Idempotency Cache#10;Azure Managed Redis")]
-          n20["Fraud Scoring#10;Python ML model#10;Azure Machine Learning"]
-          n21(["Payment Event Stream#10;Azure Service Bus"])
-          n22["Webhook Dispatcher#10;Node.js · Function Apps#10;Calls Merchant Webhook Endpoint"]
-          subgraph n23["payments-vnet"]
-            n24["Application Gateway#10;Application Gateways"]
-            subgraph n25["aks-subnet"]
-              subgraph n26["zone 1, zone 2"]
-                subgraph n27["orchestrator-cluster (zone 1 pool),<br/>orchestrator-cluster (zone 2 pool)"]
-                  n28["Payment Orchestrator#10;Java · Kubernetes Services#10;Calls 3-D Secure Directory Server, Acquirer Processor"]
-                end
-              end
-            end
-            subgraph n29["apps-subnet (Container Apps)"]
-              n30["Ledger Service#10;Kotlin#10;Container Apps Environments"]
-              n31["Payments API#10;Go#10;Container Apps Environments"]
-            end
-            subgraph n32["cde-subnet (cardholder data)"]
-              subgraph n33["zone 1, zone 2"]
-                n34["Card Vault#10;Rust · Kubernetes Services"]
-              end
-            end
-            subgraph n35["postgres-subnet (delegated)"]
-              subgraph n36["zone 1, zone 2<br/>Managed replication to the zone 2<br/>standby"]
-                n37[("Payments Database#10;Azure Database PostgreSQL Server")]
-              end
-            end
-          end
+    subgraph n7["Wrenfield alerts subscription"]
+      subgraph n8["rg-alerts"]
+        n9["Alerts Front Door#10;with WAF policy#10;Front Door and CDN Profiles"]
+        n10[("Alert Store#10;NoSQL store · Azure Cosmos DB")]
+        n11["Alert Center#10;React single-page app#10;Static Apps#10;Calls Bank Identity Provider"]
+        subgraph n12["centralus"]
+          n13["Alert API#10;Java, Spring Boot#10;Container Apps Environments"]
+          n14(["Alert Intake#10;Queue · Azure Service Bus"])
+          n15["Alert Processor#10;Java, Spring Boot#10;Container Apps Environments"]
+          n16(["Alert Queue#10;Queue · Azure Service Bus"])
+          n17["Notification Sender#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Email Delivery Service, SMS Gateway, Mobile Push Service"]
+        end
+        subgraph n18["eastus2"]
+          n19["Alert API#10;Java, Spring Boot#10;Container Apps Environments"]
+          n20(["Alert Intake#10;Queue · Azure Service Bus"])
+          n21["Alert Processor#10;Java, Spring Boot#10;Container Apps Environments"]
+          n22(["Alert Queue#10;Queue · Azure Service Bus"])
+          n23["Notification Sender#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Email Delivery Service, SMS Gateway, Mobile Push Service"]
+        end
+      end
+    end
+    subgraph n24["Wrenfield disbursements<br/>subscription"]
+      subgraph n25["rg-disbursements"]
+        n26["Payments Front Door#10;with WAF policy#10;Front Door and CDN Profiles"]
+        n27["Disbursement Portal#10;React single-page app#10;Static Apps#10;Calls Bank Identity Provider"]
+        subgraph n28["centralus (database writer)"]
+          n29["ACH Batch Job#10;Java, Spring Batch#10;Container Apps Environments#10;Calls ACH Operator"]
+          n30[("ACH File Store#10;Object storage#10;Storage Accounts")]
+          n31[("Disbursement Database#10;Azure Database PostgreSQL Server")]
+          n32["Disbursement API#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Account Validation Service, Core Banking System"]
+          n33(["Disbursement Events#10;Event Grid Topics"])
+          n34(["Release Queue#10;Queue · Azure Service Bus"])
+          n35["Payment Router#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Instant Payment Networks, Check Print Vendor"]
+        end
+        subgraph n36["eastus2 (database standby)"]
+          n37["Disbursement API#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Account Validation Service, Core Banking System"]
+          n38(["Disbursement Events#10;Event Grid Topics"])
+          n39(["Release Queue#10;Queue · Azure Service Bus"])
+          n40["Payment Router#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Instant Payment Networks, Check Print Vendor"]
+          n41[("Disbursement Database#10;Azure Database PostgreSQL Server")]
         end
       end
     end
   end
-  subgraph n38["Shopper browser"]
-    subgraph n39["Web browser"]
-      n40["Checkout Web SDK#10;TypeScript in the shopper's browser"]
-    end
-  end
-  n0 -->|"Starts settlement"| n14
-  n14 -->|"Reconciles balances"| n30
-  n14 -->|"Archives settlement files"| n17
-  n30 -->|"Posts journal entries"| n15
-  n30 -->|"Streams journal entries"| n16
-  n1 -->|"Runs payout reports"| n16
-  n2 -->|"Opens the dashboard"| n9
-  n9 -->|"Forwards API traffic"| n10
-  n9 -->|"Serves the dashboard app"| n11
-  n10 -->|"Passes allowed requests"| n24
-  n24 -->|"Forwards tokenization requests"| n34
-  n24 -->|"Forwards API requests"| n31
-  n34 -->|"Wraps data keys"| n18
-  n31 -->|"Stores request keys"| n19
-  n31 -->|"Starts authorization"| n28
-  n31 -->|"Checks API keys#10;Saves payments"| n37
-  n28 -->|"Reads the card number"| n34
-  n28 -->|"Requests a fraud score"| n20
-  n28 -->|"Publishes payment events"| n21
-  n21 -->|"Delivers payment events"| n30
-  n21 -->|"Delivers merchant events"| n22
+  n0 -->|"Starts the ACH batch"| n29
+  n29 -->|"Archives files and returns"| n30
+  n29 -->|"Updates ACH payments"| n31
+  n1 -->|"Opens the app"| n9
+  n9 -->|"Forwards API requests"| n13
+  n9 -->|"Forwards API requests"| n19
+  n9 -->|"Serves the app"| n11
+  n13 -->|"Reads and writes preferences"| n10
+  n19 -->|"Reads and writes preferences"| n10
   n11 -->|"Calls the API"| n9
-  n3 -->|"Calls the API"| n9
-  n4 -->|"Tunes the fraud rules"| n20
-  n5 -->|"Enters card details"| n40
-  n40 -->|"Sends payments"| n9
-  n12 -->|"Resolves pay.paystream.example"| n9
+  n2 -->|"Publishes account activity"| n14
+  n2 -->|"Publishes account activity"| n20
+  n14 -->|"Delivers events"| n15
+  n15 -->|"Claims each event#10;Reads rules, updates activity"| n10
+  n15 -->|"Queues alerts"| n16
+  n16 -->|"Delivers alerts"| n17
+  n17 -->|"Saves delivery history"| n10
+  n20 -->|"Delivers events"| n21
+  n21 -->|"Claims each event#10;Reads rules, updates activity"| n10
+  n21 -->|"Queues alerts"| n22
+  n22 -->|"Delivers alerts"| n23
+  n23 -->|"Saves delivery history"| n10
+  n3 -->|"Opens the app"| n26
+  n26 -->|"Forwards API requests"| n32
+  n26 -->|"Forwards API requests"| n37
+  n26 -->|"Serves the app"| n27
+  n32 -->|"Records approvals#10;Saves disbursements#10;Reads the outbox"| n31
+  n32 -->|"Publishes status changes"| n33
+  n33 -->|"Delivers status changes"| n14
+  n33 -->|"Delivers approvals"| n34
+  n34 -->|"Delivers approvals"| n35
+  n35 -->|"Records rail and status"| n31
+  n37 -->|"Records approvals#10;Saves disbursements#10;Reads the outbox"| n31
+  n37 -->|"Publishes status changes"| n38
+  n38 -->|"Delivers status changes"| n20
+  n38 -->|"Delivers approvals"| n39
+  n39 -->|"Delivers approvals"| n40
+  n40 -->|"Records rail and status"| n31
+  n27 -->|"Calls the API"| n26
+  n4 -->|"Opens the app"| n26
+  n5 -->|"Opens the app"| n26
+  n28 -->|"Replicates the database"| n36
   classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
   class n0 trigger
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n1,n2,n4,n5 person
+  class n1,n3,n4,n5 person
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n3 external
+  class n2 external
   classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
-  class n9,n12,n24 network
-  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
-  class n10,n18 security
-  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n11,n14,n22,n28,n30,n31,n34,n40 service
+  class n9,n26 network
   classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
-  class n15,n16,n19,n37 database
-  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
-  class n17 storage
-  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
-  class n20 ml
+  class n10,n31,n41 database
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n11,n13,n15,n17,n19,n21,n23,n27,n29,n32,n35,n37,n40 service
   classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n21 messaging
+  class n14,n16,n20,n22,n33,n34,n38,n39 messaging
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n30 storage

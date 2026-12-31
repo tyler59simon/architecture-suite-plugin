@@ -1,82 +1,96 @@
 @startuml
 ' Architecture Suite schema 3.1; PlantUML computes its own layout
-title PayStream · Production deployment (AWS)
+title Wrenfield Business Banking · Production deployment (AWS)
 !include <C4/C4_Deployment>
 LAYOUT_TOP_DOWN()
-System_Ext(n0, "Daily settlement run", "Schedule")
-Person(n1, "Finance Operations", "")
-Person(n2, "Merchant", "")
-System_Ext(n3, "Merchant Webhook Endpoint", "")
-Person(n4, "Risk Analyst", "")
-Person(n5, "Shopper", "")
+System_Ext(n0, "ACH window closes", "Schedule")
+Person(n1, "Banking Customer", "")
+System_Ext(n2, "Core Banking System", "Internal, other team")
+Person(n3, "Payment Approver", "")
+Person(n4, "Payment Operations", "")
+Person(n5, "Payment Preparer", "")
 Deployment_Node(n6, "AWS Cloud", "cloud") {
-  Deployment_Node(n7, "PayStream production account", "account") {
-    Node(n8, "CloudFront", "cdn", "")
-    Container(n9, "Merchant Dashboard", "React single-page app, Amazon CloudFront", "")
-    Node(n10, "Route 53", "dns", "")
-    Deployment_Node(n11, "eu-west-1", "region") {
-      Container(n12, "Settlement Worker", "AWS Batch", "Calls Acquirer Processor, Bank Payout Rail")
-      ContainerDb(n13, "Ledger Store", "Distributed SQL, Amazon Aurora", "")
-      ContainerDb(n14, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "")
-      ContainerDb(n15, "Settlement Archive", "Object storage, Amazon S3", "")
-      Node(n16, "Edge WAF", "waf", "")
-      Container(n17, "Vault Key Store", "AWS KMS", "")
-      Container(n18, "Fraud Scoring", "Python ML model, Amazon SageMaker", "")
-      ContainerQueue(n19, "Payment Event Stream", "Event bus, Amazon EventBridge", "")
-      Container(n20, "Webhook Dispatcher", "Node.js, AWS Lambda", "Calls Merchant Webhook Endpoint")
-      Deployment_Node(n21, "payments-vpc", "vpc") {
-        Node(n22, "Public ALB", "load-balancer", "Elastic Load Balancing")
-        Deployment_Node(n23, "eu-west-1a, eu-west-1b", "availability-zone") {
-          Deployment_Node(n24, "app-subnet-a, app-subnet-b", "subnet") {
-            Container(n25, "Ledger Service", "Kotlin, Amazon ECS", "")
-            Container(n26, "Payments API", "Go, Amazon ECS", "")
-            Deployment_Node(n27, "orchestrator-cluster-a, orchestrator-cluster-b", "cluster") {
-              Container(n28, "Payment Orchestrator", "Java, Amazon EKS", "Calls 3-D Secure Directory Server, Acquirer Processor")
-            }
-          }
-          Deployment_Node(n29, "cde-subnet-a (cardholder data), cde-subnet-b (cardholder data)", "subnet") {
-            Container(n30, "Card Vault", "Rust, Amazon ECS", "")
-          }
-          Deployment_Node(n31, "data-subnet-a, data-subnet-b", "subnet", "Managed replication to the failover replicas") {
-            ContainerDb(n32, "Idempotency Cache", "Redis, Amazon ElastiCache", "")
-            ContainerDb(n33, "Payments Database", "PostgreSQL, Amazon Aurora", "")
-          }
-        }
-      }
+  Deployment_Node(n7, "Wrenfield alerts account", "account") {
+    Node(n8, "Alerts CloudFront", "cdn", "with AWS WAF, regional ALBs")
+    Container(n9, "Alert Center", "React single-page app, Amazon CloudFront", "Calls Bank Identity Provider")
+    ContainerDb(n10, "Alert Store", "NoSQL store, Amazon DynamoDB", "")
+    Deployment_Node(n11, "us-east-1", "region") {
+      Container(n12, "Alert API", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n13, "Alert Intake", "Queue, Amazon SQS", "")
+      Container(n14, "Alert Processor", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n15, "Alert Queue", "Queue, Amazon SQS", "")
+      Container(n16, "Notification Sender", "Java, Spring Boot, Amazon ECS", "Calls Email Delivery Service, SMS Gateway, Mobile Push Service")
+    }
+    Deployment_Node(n17, "us-east-2", "region") {
+      Container(n18, "Alert API", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n19, "Alert Intake", "Queue, Amazon SQS", "")
+      Container(n20, "Alert Processor", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n21, "Alert Queue", "Queue, Amazon SQS", "")
+      Container(n22, "Notification Sender", "Java, Spring Boot, Amazon ECS", "Calls Email Delivery Service, SMS Gateway, Mobile Push Service")
+    }
+  }
+  Deployment_Node(n23, "Wrenfield disbursements account", "account") {
+    Node(n24, "Payments CloudFront", "cdn", "with AWS WAF, regional ALBs")
+    Container(n25, "Disbursement Portal", "React single-page app, Amazon CloudFront", "Calls Bank Identity Provider")
+    Deployment_Node(n26, "us-east-1 (database standby)", "region") {
+      Container(n27, "Disbursement API", "Java, Spring Boot, Amazon ECS", "Calls Account Validation Service, Core Banking System")
+      ContainerDb(n28, "Disbursement Database", "PostgreSQL, Amazon Aurora", "")
+      ContainerQueue(n29, "Disbursement Events", "Topic, Amazon SNS", "")
+      Container(n30, "Payment Router", "Java, Spring Boot, Amazon ECS", "Calls Instant Payment Networks, Check Print Vendor")
+      ContainerQueue(n31, "Release Queue", "Queue, Amazon SQS", "")
+    }
+    Deployment_Node(n32, "us-east-2 (database writer)", "region") {
+      Container(n33, "ACH Batch Job", "Java, Spring Batch, Amazon ECS", "Calls ACH Operator")
+      ContainerDb(n34, "ACH File Store", "Object storage, Amazon S3", "")
+      Container(n35, "Disbursement API", "Java, Spring Boot, Amazon ECS", "Calls Account Validation Service, Core Banking System")
+      ContainerDb(n36, "Disbursement Database", "PostgreSQL, Amazon Aurora", "")
+      ContainerQueue(n37, "Disbursement Events", "Topic, Amazon SNS", "")
+      Container(n38, "Payment Router", "Java, Spring Boot, Amazon ECS", "Calls Instant Payment Networks, Check Print Vendor")
+      ContainerQueue(n39, "Release Queue", "Queue, Amazon SQS", "")
     }
   }
 }
-Deployment_Node(n34, "Shopper browser", "device") {
-  Deployment_Node(n35, "Web browser", "execution-environment") {
-    Container(n36, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
-  }
-}
-Rel(n0, n12, "Starts settlement")
-Rel(n12, n25, "Reconciles balances")
-Rel(n12, n15, "Archives settlement files")
-Rel(n25, n13, "Posts journal entries")
-Rel(n25, n14, "Streams journal entries")
-Rel(n1, n14, "Runs payout reports")
-Rel(n2, n8, "Opens the dashboard")
-Rel(n8, n9, "Serves the dashboard app")
-Rel(n8, n16, "Forwards API traffic")
+Rel(n0, n33, "Starts the ACH batch")
+Rel(n18, n10, "Reads and writes preferences")
+Rel(n12, n10, "Reads and writes preferences")
 Rel(n9, n8, "Calls the API")
-Rel(n16, n22, "Passes allowed requests")
-Rel(n22, n30, "Forwards tokenization requests")
-Rel(n22, n26, "Forwards API requests")
-Rel(n30, n17, "Wraps data keys")
-Rel(n26, n32, "Stores request keys")
-Rel(n26, n28, "Starts authorization")
-Rel(n26, n33, "Checks API keys\nSaves payments")
-Rel(n28, n30, "Reads the card number")
-Rel(n28, n18, "Requests a fraud score")
-Rel(n28, n19, "Publishes payment events")
-Rel(n19, n25, "Delivers payment events")
-Rel(n19, n20, "Delivers merchant events")
-Rel(n3, n8, "Calls the API")
-Rel(n4, n18, "Tunes the fraud rules")
-Rel(n5, n36, "Enters card details")
-Rel(n36, n8, "Sends payments")
-Rel(n10, n8, "Resolves pay.paystream.example")
+Rel(n19, n20, "Delivers events")
+Rel(n13, n14, "Delivers events")
+Rel(n20, n21, "Queues alerts")
+Rel(n20, n10, "Claims each event\nReads rules, updates activity")
+Rel(n14, n15, "Queues alerts")
+Rel(n14, n10, "Claims each event\nReads rules, updates activity")
+Rel(n21, n22, "Delivers alerts")
+Rel(n1, n8, "Opens the app")
+Rel(n15, n16, "Delivers alerts")
+Rel(n8, n18, "Forwards API requests")
+Rel(n8, n12, "Forwards API requests")
+Rel(n8, n9, "Serves the app")
+Rel(n35, n36, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n35, n37, "Publishes status changes")
+Rel(n27, n36, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n27, n29, "Publishes status changes")
+Rel(n37, n19, "Delivers status changes")
+Rel(n37, n39, "Delivers approvals")
+Rel(n2, n19, "Publishes account activity")
+Rel(n29, n13, "Delivers status changes")
+Rel(n29, n31, "Delivers approvals")
+Rel(n25, n24, "Calls the API")
+Rel(n32, n26, "Replicates the database")
+Rel(n22, n10, "Saves delivery history")
+Rel(n16, n10, "Saves delivery history")
+Rel(n38, n36, "Records rail and status")
+Rel(n30, n36, "Records rail and status")
+Rel(n24, n35, "Forwards API requests")
+Rel(n24, n27, "Forwards API requests")
+Rel(n2, n13, "Publishes account activity")
+Rel(n24, n25, "Serves the app")
+Rel(n39, n38, "Delivers approvals")
+Rel(n31, n30, "Delivers approvals")
+Rel(n3, n24, "Opens the app")
+Rel(n4, n24, "Opens the app")
+Rel(n5, n24, "Opens the app")
+Rel(n33, n34, "Archives files and returns")
+Rel(n33, n36, "Updates ACH payments")
 SHOW_LEGEND()
 @enduml

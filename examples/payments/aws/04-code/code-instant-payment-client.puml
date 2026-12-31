@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Instant Payment Client · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Instant Payment Client", "component") {
+  Component(n1, "InstantPaymentClient", "", "+send(disbursement): RailReceipt")
+}
+SHOW_LEGEND()
+@enduml

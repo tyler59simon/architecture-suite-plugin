@@ -1,0 +1,30 @@
+---
+title: "Payment Router · Components"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  n0(["Release Queue#10;Queue · Pub/Sub"])
+  n1[("Disbursement Database#10;PostgreSQL · AlloyDB")]
+  n2["Instant Payment Networks#10;Partner"]
+  n3["Check Print Vendor#10;Vendor"]
+  subgraph n4["Payment Router"]
+    n5["Release Listener#10;Spring message listener"]
+    n6["Rail Selector#10;Spring service"]
+    n7["Instant Payment Client#10;Spring HTTP client"]
+    n8["Check Order Client#10;Spring HTTP client"]
+  end
+  n0 -->|"Delivers approvals"| n5
+  n5 -->|"Passes the disbursement"| n6
+  n6 -->|"Records rail and status"| n1
+  n6 -->|"Sends urgent payments"| n7
+  n6 -->|"Orders checks"| n8
+  n7 -->|"Sends instant payments"| n2
+  n8 -->|"Orders printed checks"| n3
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n0 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n1 database
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n2,n3 external
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n5,n6,n7,n8 component

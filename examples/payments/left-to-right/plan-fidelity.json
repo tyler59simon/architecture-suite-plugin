@@ -1,152 +1,159 @@
 {
   "declared": {
-    "elements": 51,
+    "elements": 60,
     "element_types": {
-      "code": 13,
-      "component": 12,
-      "container": 16,
+      "code": 16,
+      "component": 14,
+      "container": 15,
       "person": 4,
-      "software_system": 5,
+      "software_system": 10,
       "trigger": 1
     },
-    "flows": 34,
-    "views": 19
+    "flows": 46,
+    "views": 20
   },
   "compiled": {
-    "elements": 51,
+    "elements": 60,
     "element_types": {
-      "code": 13,
-      "component": 12,
-      "container": 16,
+      "code": 16,
+      "component": 14,
+      "container": 15,
       "person": 4,
-      "software_system": 5,
+      "software_system": 10,
       "trigger": 1
     },
-    "flows": 34,
-    "arrows": 65,
-    "views": 19
+    "flows": 46,
+    "arrows": 78,
+    "views": 20
   },
   "merged": [
-    "system-context-r6: flow-20, flow-30",
-    "containers-r7: flow-7, flow-10"
+    "system-context-r4: flow-4, flow-44",
+    "containers-r7: flow-9, flow-11, flow-12",
+    "containers-r22: flow-31, flow-34"
   ],
   "dropped": [],
   "unviewed": [],
   "views": [
     "system-context",
     "containers",
-    "component-card-vault",
-    "component-fraud-scoring",
-    "component-ledger-service",
-    "component-payment-orchestrator",
-    "component-payments-api",
-    "code-3ds-handler",
-    "code-acquirer-router",
-    "code-balance-calculator",
-    "code-card-tokenizer",
-    "code-envelope-encryptor",
-    "code-idempotency-guard",
-    "code-journal-writer",
-    "code-merchant-authenticator",
-    "code-payment-intents-controller",
-    "code-payment-state-machine",
-    "code-risk-scorer",
-    "code-rules-engine"
+    "component-alert-processor",
+    "component-disbursement-api",
+    "component-notification-sender",
+    "component-payment-router",
+    "code-alert-listener",
+    "code-approval-policy",
+    "code-channel-router",
+    "code-check-order-client",
+    "code-delivery-recorder",
+    "code-disbursement-controller",
+    "code-duplicate-filter",
+    "code-event-listener",
+    "code-instant-payment-client",
+    "code-outbox-publisher",
+    "code-payee-validator",
+    "code-rail-selector",
+    "code-release-listener",
+    "code-rule-evaluator"
   ],
   "per_view": {
     "system-context": {
-      "elements": 10,
-      "arrows": 10,
-      "hidden_flows": 23
+      "elements": 15,
+      "arrows": 15,
+      "hidden_flows": 30
     },
     "containers": {
-      "elements": 25,
-      "arrows": 27,
-      "hidden_flows": 6
+      "elements": 29,
+      "arrows": 32,
+      "hidden_flows": 11
     },
-    "component-card-vault": {
-      "elements": 5,
-      "arrows": 4,
-      "hidden_flows": 0
-    },
-    "component-fraud-scoring": {
-      "elements": 4,
-      "arrows": 3,
-      "hidden_flows": 0
-    },
-    "component-ledger-service": {
+    "component-alert-processor": {
       "elements": 6,
-      "arrows": 4,
-      "hidden_flows": 0
-    },
-    "component-payment-orchestrator": {
-      "elements": 9,
-      "arrows": 8,
+      "arrows": 6,
       "hidden_flows": 1
     },
-    "component-payments-api": {
+    "component-disbursement-api": {
       "elements": 9,
-      "arrows": 8,
+      "arrows": 9,
       "hidden_flows": 0
     },
-    "code-3ds-handler": {
+    "component-notification-sender": {
+      "elements": 8,
+      "arrows": 7,
+      "hidden_flows": 0
+    },
+    "component-payment-router": {
+      "elements": 8,
+      "arrows": 7,
+      "hidden_flows": 1
+    },
+    "code-alert-listener": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-acquirer-router": {
+    "code-approval-policy": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-balance-calculator": {
+    "code-channel-router": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-card-tokenizer": {
+    "code-check-order-client": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-envelope-encryptor": {
+    "code-delivery-recorder": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-idempotency-guard": {
+    "code-disbursement-controller": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-journal-writer": {
+    "code-duplicate-filter": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-merchant-authenticator": {
+    "code-event-listener": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-payment-intents-controller": {
+    "code-instant-payment-client": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-payment-state-machine": {
+    "code-outbox-publisher": {
+      "elements": 1,
+      "arrows": 0,
+      "hidden_flows": 0
+    },
+    "code-payee-validator": {
+      "elements": 1,
+      "arrows": 0,
+      "hidden_flows": 0
+    },
+    "code-rail-selector": {
       "elements": 2,
       "arrows": 1,
       "hidden_flows": 0
     },
-    "code-risk-scorer": {
+    "code-release-listener": {
       "elements": 1,
       "arrows": 0,
       "hidden_flows": 0
     },
-    "code-rules-engine": {
-      "elements": 1,
-      "arrows": 0,
+    "code-rule-evaluator": {
+      "elements": 2,
+      "arrows": 1,
       "hidden_flows": 0
     }
   },
@@ -159,12 +166,12 @@
         "findings": [],
         "warnings": [],
         "crossings": 0,
-        "bends": 16,
+        "bends": 28,
         "detour_excess_max": 0,
-        "label_reach_max": 146,
-        "aspect_ratio": 1.251,
+        "label_reach_max": 144,
+        "aspect_ratio": 1.048,
         "name_px_on_screen": 16,
-        "score": 49.25124378109453,
+        "score": 85.04794862779207,
         "advisories": []
       },
       "02-containers/containers": {
@@ -173,79 +180,67 @@
           {
             "code": "readability-text-too-small",
             "elements": [],
-            "value": 8.2
+            "value": 6.6
           }
         ],
-        "crossings": 2,
-        "bends": 48,
-        "detour_excess_max": 116,
-        "label_reach_max": 495,
-        "aspect_ratio": 3.569,
-        "name_px_on_screen": 8.2,
-        "score": 620.4056100104804,
+        "crossings": 1,
+        "bends": 60,
+        "detour_excess_max": 60,
+        "label_reach_max": 743,
+        "aspect_ratio": 4.084,
+        "name_px_on_screen": 6.6,
+        "score": 788.8357127842592,
         "advisories": []
       },
-      "03-components/component-card-vault": {
+      "03-components/component-alert-processor": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
-        "bends": 2,
+        "bends": 8,
         "detour_excess_max": 0,
-        "label_reach_max": 140,
-        "aspect_ratio": 3.924,
+        "label_reach_max": 128,
+        "aspect_ratio": 3.631,
         "name_px_on_screen": 16,
-        "score": 9.924287856071963,
+        "score": 27.630901287553648,
         "advisories": []
       },
-      "03-components/component-fraud-scoring": {
+      "03-components/component-disbursement-api": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
-        "bends": 4,
+        "bends": 20,
+        "detour_excess_max": 114,
+        "label_reach_max": 147,
+        "aspect_ratio": 3.09,
+        "name_px_on_screen": 15.5,
+        "score": 63.09034267912772,
+        "advisories": []
+      },
+      "03-components/component-notification-sender": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 12,
+        "detour_excess_max": 60,
+        "label_reach_max": 133,
+        "aspect_ratio": 3.281,
+        "name_px_on_screen": 14.7,
+        "score": 39.2814465408805,
+        "advisories": []
+      },
+      "03-components/component-payment-router": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 8,
         "detour_excess_max": 0,
-        "label_reach_max": 135,
-        "aspect_ratio": 2.812,
-        "name_px_on_screen": 16,
-        "score": 14.812217194570135,
+        "label_reach_max": 136,
+        "aspect_ratio": 4.268,
+        "name_px_on_screen": 13.7,
+        "score": 28.268060836501903,
         "advisories": []
       },
-      "03-components/component-ledger-service": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 4,
-        "detour_excess_max": 0,
-        "label_reach_max": 139,
-        "aspect_ratio": 3.338,
-        "name_px_on_screen": 16,
-        "score": 15.3375,
-        "advisories": []
-      },
-      "03-components/component-payment-orchestrator": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 14,
-        "detour_excess_max": 0,
-        "label_reach_max": 144,
-        "aspect_ratio": 2.483,
-        "name_px_on_screen": 16,
-        "score": 44.48262032085562,
-        "advisories": []
-      },
-      "03-components/component-payments-api": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 14,
-        "detour_excess_max": 50,
-        "label_reach_max": 132,
-        "aspect_ratio": 3.332,
-        "name_px_on_screen": 15.9,
-        "score": 45.331805157593124,
-        "advisories": []
-      },
-      "04-code/code-3ds-handler": {
+      "04-code/code-alert-listener": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -257,7 +252,19 @@
         "score": 1.9411764705882353,
         "advisories": []
       },
-      "04-code/code-acquirer-router": {
+      "04-code/code-approval-policy": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 0,
+        "aspect_ratio": 1.844,
+        "name_px_on_screen": 16,
+        "score": 1.8435754189944134,
+        "advisories": []
+      },
+      "04-code/code-channel-router": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -269,7 +276,7 @@
         "score": 1.9411764705882353,
         "advisories": []
       },
-      "04-code/code-balance-calculator": {
+      "04-code/code-check-order-client": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -281,43 +288,7 @@
         "score": 1.9411764705882353,
         "advisories": []
       },
-      "04-code/code-card-tokenizer": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 0,
-        "detour_excess_max": 0,
-        "label_reach_max": 0,
-        "aspect_ratio": 1.844,
-        "name_px_on_screen": 16,
-        "score": 1.8435754189944134,
-        "advisories": []
-      },
-      "04-code/code-envelope-encryptor": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 0,
-        "detour_excess_max": 0,
-        "label_reach_max": 0,
-        "aspect_ratio": 1.844,
-        "name_px_on_screen": 16,
-        "score": 1.8435754189944134,
-        "advisories": []
-      },
-      "04-code/code-idempotency-guard": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 0,
-        "detour_excess_max": 0,
-        "label_reach_max": 0,
-        "aspect_ratio": 1.844,
-        "name_px_on_screen": 16,
-        "score": 1.8435754189944134,
-        "advisories": []
-      },
-      "04-code/code-journal-writer": {
+      "04-code/code-delivery-recorder": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -329,19 +300,7 @@
         "score": 1.9411764705882353,
         "advisories": []
       },
-      "04-code/code-merchant-authenticator": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 0,
-        "detour_excess_max": 0,
-        "label_reach_max": 0,
-        "aspect_ratio": 1.844,
-        "name_px_on_screen": 16,
-        "score": 1.8435754189944134,
-        "advisories": []
-      },
-      "04-code/code-payment-intents-controller": {
+      "04-code/code-disbursement-controller": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -353,19 +312,19 @@
         "score": 1.7553191489361701,
         "advisories": []
       },
-      "04-code/code-payment-state-machine": {
+      "04-code/code-duplicate-filter": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
         "bends": 0,
         "detour_excess_max": 0,
-        "label_reach_max": 92,
-        "aspect_ratio": 2.226,
+        "label_reach_max": 0,
+        "aspect_ratio": 1.844,
         "name_px_on_screen": 16,
-        "score": 2.226063829787234,
+        "score": 1.8435754189944134,
         "advisories": []
       },
-      "04-code/code-risk-scorer": {
+      "04-code/code-event-listener": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -377,7 +336,7 @@
         "score": 1.9411764705882353,
         "advisories": []
       },
-      "04-code/code-rules-engine": {
+      "04-code/code-instant-payment-client": {
         "findings": [],
         "warnings": [],
         "crossings": 0,
@@ -387,57 +346,147 @@
         "aspect_ratio": 1.941,
         "name_px_on_screen": 16,
         "score": 1.9411764705882353,
+        "advisories": []
+      },
+      "04-code/code-outbox-publisher": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 0,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
+        "advisories": []
+      },
+      "04-code/code-payee-validator": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 0,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
+        "advisories": []
+      },
+      "04-code/code-rail-selector": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 102,
+        "aspect_ratio": 2.433,
+        "name_px_on_screen": 16,
+        "score": 2.4329608938547485,
+        "advisories": []
+      },
+      "04-code/code-release-listener": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 0,
+        "aspect_ratio": 1.941,
+        "name_px_on_screen": 16,
+        "score": 1.9411764705882353,
+        "advisories": []
+      },
+      "04-code/code-rule-evaluator": {
+        "findings": [],
+        "warnings": [],
+        "crossings": 0,
+        "bends": 0,
+        "detour_excess_max": 0,
+        "label_reach_max": 74,
+        "aspect_ratio": 2.221,
+        "name_px_on_screen": 16,
+        "score": 2.2206703910614527,
         "advisories": []
       },
       "05-overview/overview-executive": {
         "findings": [],
         "warnings": [],
-        "crossings": 3,
-        "bends": 50,
-        "detour_excess_max": 0,
-        "label_reach_max": 146,
-        "aspect_ratio": 3.356,
-        "name_px_on_screen": 10.3,
-        "score": 453.35585585585585,
-        "advisories": []
-      },
-      "06-deployment-dr/deployment-dr": {
-        "findings": [],
-        "warnings": [],
-        "crossings": 0,
-        "bends": 0,
-        "detour_excess_max": 0,
-        "label_reach_max": 108,
-        "aspect_ratio": 2.741,
-        "name_px_on_screen": 16,
-        "score": 2.741279069767442,
+        "crossings": 2,
+        "bends": 40,
+        "detour_excess_max": 137,
+        "label_reach_max": 144,
+        "aspect_ratio": 3.316,
+        "name_px_on_screen": 10.1,
+        "score": 323.3163043478261,
         "advisories": []
       },
       "06-deployment-production/deployment-production": {
         "findings": [],
         "warnings": [
           {
-            "code": "readability-long-detour",
+            "code": "readability-label-reach",
             "elements": [
-              "production-d17"
+              "production-d38"
             ],
-            "value": 1551
+            "value": 1010
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d28"
+            ],
+            "value": 1043
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d26"
+            ],
+            "value": 1387
+          },
+          {
+            "code": "readability-label-reach",
+            "elements": [
+              "production-d30"
+            ],
+            "value": 1043
           },
           {
             "code": "readability-text-too-small",
             "elements": [],
-            "value": 5.6
+            "value": 3.7
           }
         ],
-        "crossings": 7,
-        "bends": 66,
-        "detour_excess_max": 1551,
-        "label_reach_max": 528,
-        "aspect_ratio": 3.873,
-        "name_px_on_screen": 5.6,
-        "score": 1566.7880109220127,
+        "crossings": 6,
+        "bends": 92,
+        "detour_excess_max": 448,
+        "label_reach_max": 1387,
+        "aspect_ratio": 7.971,
+        "name_px_on_screen": 3.7,
+        "score": 1823.2505321171689,
         "advisories": [
-          "Dense view; split by scope or use small-multiples"
+          "Dense view; split by scope or use small-multiples",
+          "Long page; consider a different direction"
+        ]
+      },
+      "06-deployment-region-failover/deployment-region-failover": {
+        "findings": [],
+        "warnings": [
+          {
+            "code": "readability-text-too-small",
+            "elements": [],
+            "value": 4.6
+          }
+        ],
+        "crossings": 0,
+        "bends": 48,
+        "detour_excess_max": 77,
+        "label_reach_max": 760,
+        "aspect_ratio": 6.742,
+        "name_px_on_screen": 4.6,
+        "score": 959.4732871129324,
+        "advisories": [
+          "Long page; consider a different direction"
         ]
       }
     }

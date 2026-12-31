@@ -1,0 +1,27 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Disbursement API · Components
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+Container(n0, "Disbursement Portal", "React single-page app, Static Apps", "")
+System_Ext(n1, "Account Validation Service", "Vendor")
+ContainerDb(n2, "Disbursement Database", "Azure Database PostgreSQL Server", "")
+System_Ext(n3, "Core Banking System", "Internal, other team")
+ContainerQueue(n4, "Disbursement Events", "Event Grid Topics", "")
+Container_Boundary(n5, "Disbursement API") {
+  Component(n6, "Disbursement Controller", "Spring MVC controller", "")
+  Component(n7, "Payee Validator", "Spring service", "")
+  Component(n8, "Approval Policy", "Spring service", "")
+  Component(n9, "Outbox Publisher", "Spring scheduler", "")
+}
+Rel(n0, n6, "Submits and approves")
+Rel(n6, n7, "Checks the payee")
+Rel(n6, n8, "Requires a second person")
+Rel(n6, n2, "Saves disbursements")
+Rel(n6, n3, "Debits the business account")
+Rel(n7, n1, "Confirms the payee account")
+Rel(n8, n2, "Records approvals")
+Rel(n9, n2, "Reads the outbox")
+Rel(n9, n4, "Publishes status changes")
+SHOW_LEGEND()
+@enduml

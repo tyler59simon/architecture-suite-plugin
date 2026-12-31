@@ -1,0 +1,84 @@
+---
+title: "Wrenfield Business Banking · Region failover deployment (Azure)"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  n0(["ACH window closes#10;Schedule"])
+  n1(["Banking Customer"])
+  n2["Core Banking System#10;Internal, other team"]
+  n3(["Payment Approver"])
+  n4(["Payment Operations"])
+  n5(["Payment Preparer"])
+  subgraph n6["Microsoft Azure"]
+    subgraph n7["Wrenfield alerts subscription"]
+      subgraph n8["rg-alerts"]
+        n9["Alerts Front Door#10;with WAF policy#10;Front Door and CDN Profiles"]
+        n10[("Alert Store#10;NoSQL store · Azure Cosmos DB")]
+        n11["Alert Center#10;React single-page app#10;Static Apps#10;Calls Bank Identity Provider"]
+        subgraph n12["eastus2"]
+          n13["Alert API#10;Java, Spring Boot#10;Container Apps Environments"]
+          n14(["Alert Intake#10;Queue · Azure Service Bus"])
+          n15["Alert Processor#10;Java, Spring Boot#10;Container Apps Environments"]
+          n16(["Alert Queue#10;Queue · Azure Service Bus"])
+          n17["Notification Sender#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Email Delivery Service, SMS Gateway, Mobile Push Service"]
+        end
+      end
+    end
+    subgraph n18["Wrenfield disbursements<br/>subscription"]
+      subgraph n19["rg-disbursements"]
+        n20["Payments Front Door#10;with WAF policy#10;Front Door and CDN Profiles"]
+        n21["Disbursement Portal#10;React single-page app#10;Static Apps#10;Calls Bank Identity Provider"]
+        subgraph n22["eastus2 (database writer)"]
+          n23["ACH Batch Job#10;Java, Spring Batch#10;Container Apps Environments#10;Calls ACH Operator"]
+          n24[("ACH File Store#10;Object storage#10;Storage Accounts")]
+          n25[("Disbursement Database#10;Azure Database PostgreSQL Server")]
+          n26["Disbursement API#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Account Validation Service, Core Banking System"]
+          n27(["Disbursement Events#10;Event Grid Topics"])
+          n28(["Release Queue#10;Queue · Azure Service Bus"])
+          n29["Payment Router#10;Java, Spring Boot#10;Container Apps Environments#10;Calls Instant Payment Networks, Check Print Vendor"]
+        end
+      end
+    end
+  end
+  n0 -->|"Starts the ACH batch"| n23
+  n23 -->|"Archives files and returns"| n24
+  n23 -->|"Updates ACH payments"| n25
+  n1 -->|"Opens the app"| n9
+  n9 -->|"Forwards API requests"| n13
+  n9 -->|"Serves the app"| n11
+  n13 -->|"Reads and writes preferences"| n10
+  n11 -->|"Calls the API"| n9
+  n2 -->|"Publishes account activity"| n14
+  n14 -->|"Delivers events"| n15
+  n15 -->|"Claims each event#10;Reads rules, updates activity"| n10
+  n15 -->|"Queues alerts"| n16
+  n16 -->|"Delivers alerts"| n17
+  n17 -->|"Saves delivery history"| n10
+  n3 -->|"Opens the app"| n20
+  n20 -->|"Forwards API requests"| n26
+  n20 -->|"Serves the app"| n21
+  n26 -->|"Records approvals#10;Saves disbursements#10;Reads the outbox"| n25
+  n26 -->|"Publishes status changes"| n27
+  n27 -->|"Delivers status changes"| n14
+  n27 -->|"Delivers approvals"| n28
+  n28 -->|"Delivers approvals"| n29
+  n29 -->|"Records rail and status"| n25
+  n21 -->|"Calls the API"| n20
+  n4 -->|"Opens the app"| n20
+  n5 -->|"Opens the app"| n20
+  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n0 trigger
+  classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n1,n3,n4,n5 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n2 external
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n9,n20 network
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n10,n25 database
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n11,n13,n15,n17,n21,n23,n26,n29 service
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n14,n16,n27,n28 messaging
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n24 storage

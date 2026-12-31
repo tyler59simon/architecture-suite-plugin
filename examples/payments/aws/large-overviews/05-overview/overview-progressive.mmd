@@ -1,102 +1,116 @@
 ---
-title: "PayStream · Progressive overview"
+title: "Wrenfield Business Banking · Progressive overview"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0["3-D Secure Directory Server#10;Vendor"]
-  n1["Acquirer Processor#10;Vendor"]
-  n2["Bank Payout Rail#10;Partner"]
-  n3(["Daily settlement run#10;Schedule"])
-  n4(["Finance Operations"])
-  n5(["Merchant"])
-  n6["Merchant Webhook Endpoint#10;Shown twice"]
-  n7(["Risk Analyst"])
-  n8(["Shopper"])
-  n9["Merchant Webhook Endpoint#10;Shown twice"]
-  subgraph n10["PayStream"]
-    n11["Checkout Web SDK#10;TypeScript in the shopper's browser"]
-    n12[("Idempotency Cache#10;Redis · Amazon ElastiCache")]
-    n13[("Ledger Store#10;Distributed SQL · Amazon Aurora")]
-    n14["Merchant Dashboard#10;React single-page app#10;Amazon CloudFront"]
-    n15(["Payment Event Stream#10;Event bus · Amazon EventBridge"])
-    n16[("Payments Database#10;PostgreSQL · Amazon Aurora")]
-    n17[("Reporting Warehouse#10;Columnar warehouse#10;Amazon Redshift")]
-    n18[("Settlement Archive#10;Object storage · Amazon S3")]
-    n19["Settlement Worker#10;AWS Batch"]
-    n20["Vault Key Store#10;AWS KMS"]
-    n21["Webhook Dispatcher#10;Node.js · AWS Lambda"]
-    subgraph n22["Card Vault"]
-      n23["Card Tokenizer"]
-      n24["Envelope Encryptor"]
+  n0(["Payment Preparer"])
+  n1["Account Validation Service#10;Vendor"]
+  n2["Core Banking System#10;Internal, other team#10;Shown twice"]
+  n3["Bank Identity Provider#10;Internal, other team"]
+  n4(["ACH window closes#10;Schedule"])
+  n5["ACH Operator#10;Partner"]
+  n6(["Banking Customer"])
+  n7["Core Banking System#10;Internal, other team#10;Shown twice"]
+  n8["Email Delivery Service#10;Vendor"]
+  n9["SMS Gateway#10;Vendor"]
+  n10["Mobile Push Service#10;Vendor"]
+  n11(["Payment Approver"])
+  n12(["Payment Operations"])
+  n13["Instant Payment Networks#10;Partner"]
+  n14["Check Print Vendor#10;Vendor"]
+  subgraph n15["Wrenfield Business Banking"]
+    n16["Disbursement Portal#10;React single-page app#10;Amazon CloudFront"]
+    n17[("Disbursement Database#10;PostgreSQL · Amazon Aurora")]
+    n18["ACH Batch Job#10;Java, Spring Batch · Amazon ECS"]
+    n19[("ACH File Store#10;Object storage · Amazon S3")]
+    n20["Alert Center#10;React single-page app#10;Amazon CloudFront"]
+    n21["Alert API#10;Java, Spring Boot · Amazon ECS"]
+    n22[("Alert Store#10;NoSQL store#10;Amazon DynamoDB")]
+    n23(["Alert Intake#10;Queue · Amazon SQS"])
+    n24(["Alert Queue#10;Queue · Amazon SQS"])
+    n25(["Disbursement Events#10;Topic · Amazon SNS"])
+    n26(["Release Queue#10;Queue · Amazon SQS"])
+    subgraph n27["Alert Processor"]
+      n28["Event Listener#10;Spring message listener"]
+      n29["Duplicate Filter#10;Spring service"]
+      n30["Rule Evaluator#10;Spring service"]
     end
-    subgraph n25["Fraud Scoring"]
-      n26["Risk Scorer#10;Python"]
-      n27["Rules Engine#10;Python"]
+    subgraph n31["Disbursement API"]
+      n32["Disbursement Controller#10;Spring MVC controller"]
+      n33["Payee Validator#10;Spring service"]
+      n34["Approval Policy#10;Spring service"]
+      n35["Outbox Publisher#10;Spring scheduler"]
     end
-    subgraph n28["Ledger Service"]
-      n29["Balance Calculator"]
-      n30["Journal Writer"]
+    subgraph n36["Notification Sender"]
+      n37["Alert Listener#10;Spring message listener"]
+      n38["Channel Router#10;Spring service"]
+      n39["Delivery Recorder#10;Spring service"]
     end
-    subgraph n31["Payment Orchestrator"]
-      n32["3DS Handler"]
-      n33["Acquirer Router"]
-      n34["Payment State Machine"]
-    end
-    subgraph n35["Payments API"]
-      n36["Idempotency Guard"]
-      n37["Merchant Authenticator"]
-      n38["Payment Intents Controller"]
+    subgraph n40["Payment Router"]
+      n41["Release Listener#10;Spring message listener"]
+      n42["Rail Selector#10;Spring service"]
+      n43["Instant Payment Client#10;Spring HTTP client"]
+      n44["Check Order Client#10;Spring HTTP client"]
     end
   end
-  n11 -->|"2. Exchanges the card for a token"| n23
-  n31 -->|"Reads the card number"| n23
-  n23 -->|"Encrypts card records"| n24
-  n24 -->|"Wraps data keys"| n20
-  n31 -->|"5. Requests a fraud score"| n26
-  n26 -->|"Applies block and review rules"| n27
-  n7 -->|"Tunes the fraud rules"| n27
-  n15 -->|"Delivers payment events"| n30
-  n30 -->|"Posts journal entries"| n13
-  n30 -->|"Streams journal entries"| n17
-  n19 -->|"Reconciles balances"| n29
-  n35 -->|"4. Starts authorization"| n34
-  n34 -->|"Requests cardholder authentication"| n32
-  n32 -->|"Authenticates the cardholder"| n0
-  n34 -->|"Sends authorization and capture"| n33
-  n33 -->|"6. Authorizes and captures"| n1
-  n34 -->|"7. Publishes payment events"| n15
-  n11 -->|"3. Confirms the payment"| n38
-  n14 -->|"Lists and refunds payments"| n38
-  n6 -->|"Calls the API"| n37
-  n37 -->|"Checks API keys"| n16
-  n38 -->|"Reserves the idempotency key"| n36
-  n36 -->|"Stores request keys"| n12
-  n38 -->|"Saves payments"| n16
-  n8 -->|"1. Enters card details"| n11
-  n15 -->|"8. Delivers merchant events"| n21
-  n21 -->|"9. Delivers signed webhooks"| n9
-  n3 -->|"Starts settlement"| n19
-  n19 -->|"Downloads settlement files"| n1
-  n19 -->|"Archives settlement files"| n18
-  n19 -->|"Starts payouts"| n2
-  n4 -->|"Runs payout reports"| n17
-  n5 -->|"Reviews payments and payouts"| n14
-  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n0,n1,n2,n6,n9 external
-  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n3 trigger
+  n0 -->|"1. Creates disbursements"| n16
+  n16 -->|"2. Submits and approves"| n32
+  n16 -->|"Signs in users"| n3
+  n32 -->|"Checks the payee"| n33
+  n32 -->|"Requires a second person"| n34
+  n32 -->|"Saves disbursements"| n17
+  n32 -->|"Debits the business account"| n2
+  n33 -->|"Confirms the payee account"| n1
+  n34 -->|"Records approvals"| n17
+  n4 -->|"Starts the ACH batch"| n18
+  n18 -->|"Updates ACH payments"| n17
+  n18 -->|"Archives files and returns"| n19
+  n18 -->|"Exchanges ACH files"| n5
+  n6 -->|"Sets alert preferences"| n20
+  n20 -->|"Signs in customers"| n3
+  n20 -->|"Loads and saves preferences"| n21
+  n21 -->|"Reads and writes preferences"| n22
+  n7 -->|"Publishes account activity"| n23
+  n23 -->|"5. Delivers events"| n28
+  n28 -->|"Drops repeated events"| n29
+  n28 -->|"Passes new events"| n30
+  n29 -->|"Claims each event"| n22
+  n30 -->|"Reads rules, updates activity"| n22
+  n30 -->|"6. Queues alerts"| n24
+  n24 -->|"7. Delivers alerts"| n37
+  n37 -->|"Passes the alert"| n38
+  n38 -->|"8. Sends email"| n8
+  n38 -->|"Sends text messages"| n9
+  n38 -->|"Sends push messages"| n10
+  n38 -->|"Reports each result"| n39
+  n39 -->|"Saves delivery history"| n22
+  n11 -->|"Approves disbursements"| n16
+  n12 -->|"Works returned payments"| n16
+  n35 -->|"Reads the outbox"| n17
+  n35 -->|"3. Publishes status changes"| n25
+  n25 -->|"4. Delivers status changes"| n23
+  n25 -->|"Delivers approvals"| n26
+  n26 -->|"Delivers approvals"| n41
+  n41 -->|"Passes the disbursement"| n42
+  n42 -->|"Records rail and status"| n17
+  n42 -->|"Sends urgent payments"| n43
+  n42 -->|"Orders checks"| n44
+  n43 -->|"Sends instant payments"| n13
+  n44 -->|"Orders printed checks"| n14
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n4,n5,n7,n8 person
+  class n0,n6,n11,n12 person
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n1,n2,n3,n5,n7,n8,n9,n10,n13,n14 external
+  classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
+  class n4 trigger
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n11,n14,n19,n21 service
+  class n16,n18,n20,n21 service
   classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
-  class n12,n13,n16,n17 database
-  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n15 messaging
+  class n17,n22 database
   classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
-  class n18 storage
-  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
-  class n20 security
+  class n19 storage
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n23,n24,n25,n26 messaging
   classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
-  class n23,n24,n26,n27,n29,n30,n32,n33,n34,n36,n37,n38 component
-  linkStyle 0,4,11,15,16,17,24,25,26 stroke:#1e3a8a,stroke-width:2.75px
+  class n28,n29,n30,n32,n33,n34,n35,n37,n38,n39,n41,n42,n43,n44 component
+  linkStyle 0,1,18,23,24,26,34,35 stroke:#1e3a8a,stroke-width:2.75px

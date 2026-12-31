@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Approval Policy · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Approval Policy", "component") {
+  Component(n1, "ApprovalPolicy", "", "+check(disbursement, approver): Decision\n+limitFor(user): Money")
+}
+SHOW_LEGEND()
+@enduml

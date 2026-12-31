@@ -1,0 +1,66 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Wrenfield Business Banking · Region failover deployment (Google Cloud)
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "ACH window closes", "Schedule")
+Person(n1, "Banking Customer", "")
+System_Ext(n2, "Core Banking System", "Internal, other team")
+Person(n3, "Payment Approver", "")
+Person(n4, "Payment Operations", "")
+Person(n5, "Payment Preparer", "")
+Deployment_Node(n6, "Google Cloud", "cloud") {
+  Deployment_Node(n7, "wrenfield-alerts", "project") {
+    Node(n8, "Alerts load balancer", "load-balancer", "with Cloud Armor, Cloud Load Balancing")
+    ContainerDb(n9, "Alert Store", "NoSQL store, Bigtable", "")
+    Container(n10, "Alert Center", "React single-page app, Cloud Cdn", "Calls Bank Identity Provider")
+    ContainerQueue(n11, "Alert Intake", "Queue, Pub/Sub", "")
+    ContainerQueue(n12, "Alert Queue", "Queue, Pub/Sub", "")
+    Deployment_Node(n13, "us-east4", "region") {
+      Container(n14, "Alert API", "Java, Spring Boot, Cloud Run", "")
+      Container(n15, "Alert Processor", "Java, Spring Boot, Cloud Run", "")
+      Container(n16, "Notification Sender", "Java, Spring Boot, Cloud Run", "Calls Email Delivery Service, SMS Gateway, Mobile Push Service")
+    }
+  }
+  Deployment_Node(n17, "wrenfield-disbursements", "project") {
+    ContainerDb(n18, "ACH File Store", "Cloud Storage", "")
+    Node(n19, "Payments load balancer", "load-balancer", "with Cloud Armor, Cloud Load Balancing")
+    ContainerQueue(n20, "Disbursement Events", "Topic, Pub/Sub", "")
+    ContainerQueue(n21, "Release Queue", "Queue, Pub/Sub", "")
+    Container(n22, "Disbursement Portal", "React single-page app, Cloud Cdn", "Calls Bank Identity Provider")
+    Deployment_Node(n23, "us-east4 (database writer)", "region") {
+      Container(n24, "ACH Batch Job", "Java, Spring Batch, Cloud Run", "Calls ACH Operator")
+      ContainerDb(n25, "Disbursement Database", "PostgreSQL, AlloyDB", "")
+      Container(n26, "Disbursement API", "Java, Spring Boot, Cloud Run", "Calls Account Validation Service, Core Banking System")
+      Container(n27, "Payment Router", "Java, Spring Boot, Cloud Run", "Calls Instant Payment Networks, Check Print Vendor")
+    }
+  }
+}
+Rel(n0, n24, "Starts the ACH batch")
+Rel(n24, n18, "Archives files and returns")
+Rel(n24, n25, "Updates ACH payments")
+Rel(n1, n8, "Opens the app")
+Rel(n8, n14, "Forwards API requests")
+Rel(n8, n10, "Serves the app")
+Rel(n14, n9, "Reads and writes preferences")
+Rel(n10, n8, "Calls the API")
+Rel(n2, n11, "Publishes account activity")
+Rel(n11, n15, "Delivers events")
+Rel(n15, n9, "Claims each event\nReads rules, updates activity")
+Rel(n15, n12, "Queues alerts")
+Rel(n12, n16, "Delivers alerts")
+Rel(n16, n9, "Saves delivery history")
+Rel(n3, n19, "Opens the app")
+Rel(n19, n26, "Forwards API requests")
+Rel(n19, n22, "Serves the app")
+Rel(n26, n25, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n26, n20, "Publishes status changes")
+Rel(n20, n11, "Delivers status changes")
+Rel(n20, n21, "Delivers approvals")
+Rel(n21, n27, "Delivers approvals")
+Rel(n27, n25, "Records rail and status")
+Rel(n22, n19, "Calls the API")
+Rel(n4, n19, "Opens the app")
+Rel(n5, n19, "Opens the app")
+SHOW_LEGEND()
+@enduml

@@ -1,0 +1,12 @@
+---
+title: "Rule Evaluator · Code"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  subgraph n0["Rule Evaluator"]
+    n1["RuleEvaluator#10;+evaluate(event): List#60;Alert#62;"]
+    n2["AlertRule#10;interface#10;+matches(event, activity): boolean"]
+  end
+  n1 -->|"Tests each rule"| n2
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n1,n2 code

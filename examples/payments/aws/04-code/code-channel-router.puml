@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Channel Router · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Channel Router", "component") {
+  Component(n1, "ChannelRouter", "", "+send(alert): List<U+003C>DeliveryResult<U+003E>")
+}
+SHOW_LEGEND()
+@enduml

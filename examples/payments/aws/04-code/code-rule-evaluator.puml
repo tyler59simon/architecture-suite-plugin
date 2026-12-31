@@ -1,0 +1,12 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Rule Evaluator · Code
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+Boundary(n0, "Rule Evaluator", "component") {
+  Component(n1, "RuleEvaluator", "", "+evaluate(event): List<U+003C>Alert<U+003E>")
+  Component(n2, "AlertRule", "interface", "+matches(event, activity): boolean")
+}
+Rel(n1, n2, "Tests each rule")
+SHOW_LEGEND()
+@enduml

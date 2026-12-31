@@ -27,7 +27,7 @@ None of this ships in the plugin. All systems and facts are invented.
 
 | Example | Cloud | What it shows |
 | --- | --- | --- |
-| [payments](payments/README.md) | AWS, Google Cloud **and** Azure | PayStream online payments, the most complete example: one architecture rendered on three clouds with every level, overview and deployment, plus a card-payment sequence and a [left-to-right](payments/left-to-right) render (`--direction right`) |
+| [payments](payments/README.md) | Google Cloud, AWS **and** Azure | Wrenfield Business Banking, the most complete example: B2B payment disbursements and customer alerts, each in a project of its own, in two regions. One architecture rendered on three clouds with every level, overview and deployment, a region failover view, a payment-to-alert sequence and a [left-to-right](payments/left-to-right) render (`--direction right`) |
 | [hybrid-retail](hybrid-retail/README.md) | AWS **and** on-premises | Fernway Markets grocery stores: one deployment environment with an AWS account and an on-premises store site joined by a VPN, with instance counts on the store (`1..400`) and its POS terminals (`4`) |
 | [multicloud-learning](multicloud-learning/README.md) | AWS **and** Google Cloud | Quillmoor Learning: one deployment environment with an AWS account and a Google Cloud project, each its own deployment group, joined by declared links over a site-to-site VPN |
 | [ride-dispatch](ride-dispatch/README.md) | Google Cloud | RidePulse ride dispatch: full set, modern vs legacy GCP icons, and reverse-engineering diagrams from a small source repository |
@@ -47,7 +47,7 @@ None of this ships in the plugin. All systems and facts are invented.
 | `c4-overview` | [payments/aws/05-overview](payments/aws/05-overview), [payments/aws/large-overviews](payments/aws/large-overviews), [cli-features/explorer](cli-features/explorer/explorer.html) |
 | `c4-aws` | [payments/aws/06-deployment-production](payments/aws/06-deployment-production), [hybrid-retail/diagrams/06-deployment](hybrid-retail/diagrams/06-deployment) (AWS and on-premises), [starter-systems](starter-systems/index.md), [cli-features/infrastructure](cli-features/infrastructure) |
 | `c4-gcp` | [payments/gcp/06-deployment-production](payments/gcp/06-deployment-production), [ride-dispatch/diagrams/06-deployment](ride-dispatch/diagrams/06-deployment), [ride-dispatch/icon-styles](ride-dispatch/icon-styles), [multicloud-learning/diagrams/06-deployment](multicloud-learning/diagrams/06-deployment) (AWS and Google Cloud) |
-| `c4-azure` | [payments/azure/06-deployment-production](payments/azure/06-deployment-production), [payments/azure/06-deployment-dr](payments/azure/06-deployment-dr), [cli-features/infrastructure-azure](cli-features/infrastructure-azure) |
+| `c4-azure` | [payments/azure/06-deployment-production](payments/azure/06-deployment-production), [payments/azure/06-deployment-region-failover](payments/azure/06-deployment-region-failover), [cli-features/infrastructure-azure](cli-features/infrastructure-azure) |
 | `reverse-engineer-c4` | [ride-dispatch/from-source-code](ride-dispatch/from-source-code) |
 
 ## Regenerate

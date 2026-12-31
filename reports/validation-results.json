@@ -1,9 +1,9 @@
 {
-  "tests": 1090,
+  "tests": 1103,
   "failures": 0,
   "errors": 0,
   "skipped": 2,
-  "seconds": 421.125,
+  "seconds": 420.372,
   "line_coverage_percent": 97.64,
   "branch_coverage_percent": 95.34,
   "covered_lines": 7535,

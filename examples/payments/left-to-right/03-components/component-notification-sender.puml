@@ -1,0 +1,24 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Notification Sender · Components
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+ContainerQueue(n0, "Alert Queue", "Queue, Amazon SQS", "")
+System_Ext(n1, "Email Delivery Service", "Vendor")
+System_Ext(n2, "SMS Gateway", "Vendor")
+System_Ext(n3, "Mobile Push Service", "Vendor")
+ContainerDb(n4, "Alert Store", "NoSQL store, Amazon DynamoDB", "")
+Container_Boundary(n5, "Notification Sender") {
+  Component(n6, "Alert Listener", "Spring message listener", "")
+  Component(n7, "Channel Router", "Spring service", "")
+  Component(n8, "Delivery Recorder", "Spring service", "")
+}
+Rel(n0, n6, "Delivers alerts")
+Rel(n6, n7, "Passes the alert")
+Rel(n7, n1, "Sends email")
+Rel(n7, n2, "Sends text messages")
+Rel(n7, n3, "Sends push messages")
+Rel(n7, n8, "Reports each result")
+Rel(n8, n4, "Saves delivery history")
+SHOW_LEGEND()
+@enduml

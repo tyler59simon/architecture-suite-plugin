@@ -1,229 +1,256 @@
 @startuml
 ' Architecture Suite schema 3.1; PlantUML computes its own layout
-title PayStream · Small multiples overview
+title Wrenfield Business Banking · Small multiples overview
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
 AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3", $legendText="main path, in order")
-rectangle "PayStream · System context" as panel_0 {
-  Person(n1, "Shopper", "Pays for orders at merchant checkouts")
-  System(n2, "PayStream", "Online payments platform: checkout, card processing, ledger and payouts")
-  System_Ext(n3, "3-D Secure Directory Server", "Vendor\nCard network cardholder authentication")
-  System_Ext(n4, "Acquirer Processor", "Vendor\nCard authorization, capture and settlement")
-  System_Ext(n5, "Merchant Webhook Endpoint", "Merchant back-end that calls the API and receives events")
-  System_Ext(n6, "Bank Payout Rail", "Partner\nBank transfers for merchant payouts")
-  Person(n7, "Merchant", "Accepts payments and receives payouts")
-  Person(n8, "Risk Analyst", "Reviews flagged payments and fraud rules")
-  Person(n9, "Finance Operations", "Reconciles settlements and payouts")
-  System_Ext(n10, "Daily settlement run", "Schedule\nStarts after the card networks close the day")
+rectangle "Wrenfield Business Banking · System context" as panel_0 {
+  Person(n1, "Payment Preparer", "Creates supplier payments for a business")
+  System(n2, "Wrenfield Business Banking", "Pays the suppliers of business customers and alerts bank customers to account activity")
+  System_Ext(n3, "ACH Operator", "Partner\nClears ACH files and returns")
+  System_Ext(n4, "Email Delivery Service", "Vendor\nDelivers email to customers")
+  System_Ext(n5, "SMS Gateway", "Vendor\nDelivers text messages to customers")
+  System_Ext(n6, "Mobile Push Service", "Vendor\nDelivers push messages to the bank's app")
+  System_Ext(n7, "Bank Identity Provider", "Internal, other team\nSign-in for customers and staff")
+  System_Ext(n8, "Account Validation Service", "Vendor\nConfirms that a payee owns a bank account")
+  System_Ext(n9, "Core Banking System", "Internal, other team\nAccounts, balances and account activity")
+  System_Ext(n10, "Instant Payment Networks", "Partner\nRTP and FedNow payments in seconds")
+  System_Ext(n11, "Check Print Vendor", "Vendor\nPrints and mails checks")
+  Person(n12, "Payment Approver", "Approves payments that a colleague created")
+  Person(n13, "Payment Operations", "Bank staff who work returned payments")
+  Person(n14, "Banking Customer", "Chooses alerts and receives them by email, SMS or push")
+  System_Ext(n15, "ACH window closes", "Schedule\nCutoff time of each ACH window")
 }
-rectangle "PayStream · Containers" as panel_1 {
-  Person(n12, "Shopper", "")
-  System_Ext(n13, "Acquirer Processor", "Vendor")
-  System_Ext(n14, "Merchant Webhook Endpoint", "Shown twice")
-  System_Ext(n15, "3-D Secure Directory Server", "Vendor")
-  Person(n16, "Merchant", "")
-  Person(n17, "Risk Analyst", "")
-  Person(n18, "Finance Operations", "")
-  System_Ext(n19, "Daily settlement run", "Schedule")
-  System_Ext(n20, "Bank Payout Rail", "Partner")
-  System_Ext(n21, "Merchant Webhook Endpoint", "Shown twice")
-  System_Boundary(n22, "PayStream") {
-    Container(n23, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
-    Container(n24, "Card Vault", "Rust, Kubernetes Services", "")
-    Container(n25, "Vault Key Store", "Managed KMS, Key Vaults", "")
-    Container(n26, "Payments API", "Go, Container Apps Environments", "")
-    Container(n27, "Payment Orchestrator", "Java, Kubernetes Services", "")
-    Container(n28, "Fraud Scoring", "Python ML model, Azure Machine Learning", "")
-    ContainerQueue(n29, "Payment Event Stream", "Azure Service Bus", "")
-    Container(n30, "Webhook Dispatcher", "Node.js, Function Apps", "")
-    Container(n31, "Ledger Service", "Kotlin, Container Apps Environments", "")
-    ContainerDb(n32, "Ledger Store", "Distributed SQL, SQL Database", "")
-    ContainerDb(n33, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "")
-    ContainerDb(n34, "Payments Database", "Azure Database PostgreSQL Server", "")
-    ContainerDb(n35, "Idempotency Cache", "Azure Managed Redis", "")
-    Container(n36, "Merchant Dashboard", "React single-page app, Static Apps", "")
-    Container(n37, "Settlement Worker", "Python batch jobs, Batch Accounts", "")
-    ContainerDb(n38, "Settlement Archive", "Object storage, Storage Accounts", "")
+rectangle "Wrenfield Business Banking · Containers" as panel_1 {
+  Person(n17, "Payment Preparer", "")
+  Person(n18, "Payment Approver", "")
+  Person(n19, "Payment Operations", "")
+  Person(n20, "Banking Customer", "")
+  System_Ext(n21, "ACH window closes", "Schedule")
+  System_Ext(n22, "Core Banking System", "Internal, other team\nShown twice")
+  System_Ext(n23, "Bank Identity Provider", "Internal, other team")
+  System_Ext(n24, "Account Validation Service", "Vendor")
+  System_Ext(n25, "ACH Operator", "Partner")
+  System_Ext(n26, "Instant Payment Networks", "Partner")
+  System_Ext(n27, "Check Print Vendor", "Vendor")
+  System_Ext(n28, "Email Delivery Service", "Vendor")
+  System_Ext(n29, "SMS Gateway", "Vendor")
+  System_Ext(n30, "Mobile Push Service", "Vendor")
+  System_Ext(n31, "Core Banking System", "Internal, other team\nShown twice")
+  System_Boundary(n32, "Wrenfield Business Banking") {
+    Container(n33, "Disbursement Portal", "React single-page app, Static Apps", "")
+    Container(n34, "Disbursement API", "Java, Spring Boot, Container Apps Environments", "")
+    Container(n35, "Payment Router", "Java, Spring Boot, Container Apps Environments", "")
+    Container(n36, "ACH Batch Job", "Java, Spring Batch, Container Apps Environments", "")
+    ContainerDb(n37, "Disbursement Database", "Azure Database PostgreSQL Server", "")
+    ContainerQueue(n38, "Disbursement Events", "Event Grid Topics", "")
+    ContainerQueue(n39, "Release Queue", "Queue, Azure Service Bus", "")
+    ContainerDb(n40, "ACH File Store", "Object storage, Storage Accounts", "")
+    Container(n41, "Alert Center", "React single-page app, Static Apps", "")
+    Container(n42, "Alert API", "Java, Spring Boot, Container Apps Environments", "")
+    ContainerQueue(n43, "Alert Intake", "Queue, Azure Service Bus", "")
+    Container(n44, "Alert Processor", "Java, Spring Boot, Container Apps Environments", "")
+    ContainerDb(n45, "Alert Store", "NoSQL store, Azure Cosmos DB", "")
+    ContainerQueue(n46, "Alert Queue", "Queue, Azure Service Bus", "")
+    Container(n47, "Notification Sender", "Java, Spring Boot, Container Apps Environments", "")
   }
 }
-rectangle "Card Vault · Components" as panel_2 {
-  Container(n40, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
-  Container(n41, "Vault Key Store", "Managed KMS, Key Vaults", "")
-  Container(n42, "Payment Orchestrator", "Java, Kubernetes Services", "")
-  Container_Boundary(n43, "Card Vault") {
-    Component(n44, "Card Tokenizer", "Rust", "")
-    Component(n45, "Envelope Encryptor", "Rust", "")
+rectangle "Alert Processor · Components" as panel_2 {
+  ContainerQueue(n49, "Alert Intake", "Queue, Azure Service Bus", "")
+  ContainerDb(n50, "Alert Store", "NoSQL store, Azure Cosmos DB", "")
+  ContainerQueue(n51, "Alert Queue", "Queue, Azure Service Bus", "")
+  Container_Boundary(n52, "Alert Processor") {
+    Component(n53, "Event Listener", "Spring message listener", "")
+    Component(n54, "Duplicate Filter", "Spring service", "")
+    Component(n55, "Rule Evaluator", "Spring service", "")
   }
 }
-rectangle "Fraud Scoring · Components" as panel_3 {
-  Person(n47, "Risk Analyst", "")
-  Container(n48, "Payment Orchestrator", "Java, Kubernetes Services", "")
-  Container_Boundary(n49, "Fraud Scoring") {
-    Component(n50, "Rules Engine", "Python", "")
-    Component(n51, "Risk Scorer", "Python", "")
+rectangle "Disbursement API · Components" as panel_3 {
+  Container(n57, "Disbursement Portal", "React single-page app, Static Apps", "")
+  System_Ext(n58, "Account Validation Service", "Vendor")
+  ContainerDb(n59, "Disbursement Database", "Azure Database PostgreSQL Server", "")
+  System_Ext(n60, "Core Banking System", "Internal, other team")
+  ContainerQueue(n61, "Disbursement Events", "Event Grid Topics", "")
+  Container_Boundary(n62, "Disbursement API") {
+    Component(n63, "Disbursement Controller", "Spring MVC controller", "")
+    Component(n64, "Payee Validator", "Spring service", "")
+    Component(n65, "Approval Policy", "Spring service", "")
+    Component(n66, "Outbox Publisher", "Spring scheduler", "")
   }
 }
-rectangle "Ledger Service · Components" as panel_4 {
-  Container(n53, "Settlement Worker", "Python batch jobs, Batch Accounts", "")
-  ContainerQueue(n54, "Payment Event Stream", "Azure Service Bus", "")
-  ContainerDb(n55, "Ledger Store", "Distributed SQL, SQL Database", "")
-  ContainerDb(n56, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "")
-  Container_Boundary(n57, "Ledger Service") {
-    Component(n58, "Balance Calculator", "Kotlin", "")
-    Component(n59, "Journal Writer", "Kotlin", "")
+rectangle "Notification Sender · Components" as panel_4 {
+  ContainerQueue(n68, "Alert Queue", "Queue, Azure Service Bus", "")
+  System_Ext(n69, "Email Delivery Service", "Vendor")
+  System_Ext(n70, "SMS Gateway", "Vendor")
+  System_Ext(n71, "Mobile Push Service", "Vendor")
+  ContainerDb(n72, "Alert Store", "NoSQL store, Azure Cosmos DB", "")
+  Container_Boundary(n73, "Notification Sender") {
+    Component(n74, "Alert Listener", "Spring message listener", "")
+    Component(n75, "Channel Router", "Spring service", "")
+    Component(n76, "Delivery Recorder", "Spring service", "")
   }
 }
-rectangle "Payment Orchestrator · Components" as panel_5 {
-  Container(n61, "Payments API", "Go, Container Apps Environments", "")
-  Container(n62, "Fraud Scoring", "Python ML model, Azure Machine Learning", "")
-  System_Ext(n63, "3-D Secure Directory Server", "Vendor")
-  Container(n64, "Card Vault", "Rust, Kubernetes Services", "")
-  System_Ext(n65, "Acquirer Processor", "Vendor")
-  ContainerQueue(n66, "Payment Event Stream", "Azure Service Bus", "")
-  Container_Boundary(n67, "Payment Orchestrator") {
-    Component(n68, "Payment State Machine", "Java", "")
-    Component(n69, "3DS Handler", "Java", "")
-    Component(n70, "Acquirer Router", "Java", "")
+rectangle "Payment Router · Components" as panel_5 {
+  ContainerQueue(n78, "Release Queue", "Queue, Azure Service Bus", "")
+  ContainerDb(n79, "Disbursement Database", "Azure Database PostgreSQL Server", "")
+  System_Ext(n80, "Instant Payment Networks", "Partner")
+  System_Ext(n81, "Check Print Vendor", "Vendor")
+  Container_Boundary(n82, "Payment Router") {
+    Component(n83, "Release Listener", "Spring message listener", "")
+    Component(n84, "Rail Selector", "Spring service", "")
+    Component(n85, "Instant Payment Client", "Spring HTTP client", "")
+    Component(n86, "Check Order Client", "Spring HTTP client", "")
   }
 }
-rectangle "Payments API · Components" as panel_6 {
-  System_Ext(n72, "Merchant Webhook Endpoint", "")
-  ContainerDb(n73, "Payments Database", "Azure Database PostgreSQL Server", "")
-  Container(n74, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
-  ContainerDb(n75, "Idempotency Cache", "Azure Managed Redis", "")
-  Container(n76, "Payment Orchestrator", "Java, Kubernetes Services", "")
-  Container(n77, "Merchant Dashboard", "React single-page app, Static Apps", "")
-  Container_Boundary(n78, "Payments API") {
-    Component(n79, "Merchant Authenticator", "Go", "")
-    Component(n80, "Payment Intents Controller", "Go", "")
-    Component(n81, "Idempotency Guard", "Go", "")
+rectangle "Alert Listener · Code" as panel_6 {
+  Boundary(n88, "Alert Listener", "component") {
+    Component(n89, "AlertListener", "", "+onAlert(alert)")
   }
 }
-rectangle "3DS Handler · Code" as panel_7 {
-  Boundary(n83, "3DS Handler", "component") {
-    Component(n84, "ThreeDSecureClient", "", "+authenticate(payment): AuthenticationResult")
+rectangle "Approval Policy · Code" as panel_7 {
+  Boundary(n91, "Approval Policy", "component") {
+    Component(n92, "ApprovalPolicy", "", "+check(disbursement, approver): Decision\n+limitFor(user): Money")
   }
 }
-rectangle "Acquirer Router · Code" as panel_8 {
-  Boundary(n86, "Acquirer Router", "component") {
-    Component(n87, "AcquirerRouter", "", "+route(payment): AcquirerConnection")
+rectangle "Channel Router · Code" as panel_8 {
+  Boundary(n94, "Channel Router", "component") {
+    Component(n95, "ChannelRouter", "", "+send(alert): List<U+003C>DeliveryResult<U+003E>")
   }
 }
-rectangle "Balance Calculator · Code" as panel_9 {
-  Boundary(n89, "Balance Calculator", "component") {
-    Component(n90, "BalanceCalculator", "", "+balance(merchantId, currency): Balance")
+rectangle "Check Order Client · Code" as panel_9 {
+  Boundary(n97, "Check Order Client", "component") {
+    Component(n98, "CheckOrderClient", "", "+send(disbursement): RailReceipt")
   }
 }
-rectangle "Card Tokenizer · Code" as panel_10 {
-  Boundary(n92, "Card Tokenizer", "component") {
-    Component(n93, "CardTokenizer", "", "+tokenize(pan, expiry): CardToken\n+detokenize(token): CardData")
+rectangle "Delivery Recorder · Code" as panel_10 {
+  Boundary(n100, "Delivery Recorder", "component") {
+    Component(n101, "DeliveryRecorder", "", "+record(result)")
   }
 }
-rectangle "Envelope Encryptor · Code" as panel_11 {
-  Boundary(n95, "Envelope Encryptor", "component") {
-    Component(n96, "EnvelopeEncryptor", "", "+encrypt(plaintext, keyId): Ciphertext\n+decrypt(ciphertext): Bytes")
+rectangle "Disbursement Controller · Code" as panel_11 {
+  Boundary(n103, "Disbursement Controller", "component") {
+    Component(n104, "DisbursementController", "", "+create(request): Disbursement\n+approve(id, approver): Disbursement\n+status(id): DisbursementStatus")
   }
 }
-rectangle "Idempotency Guard · Code" as panel_12 {
-  Boundary(n98, "Idempotency Guard", "component") {
-    Component(n99, "IdempotencyGuard", "", "+reserve(key, requestHash): Reservation\n+complete(key, response)")
+rectangle "Duplicate Filter · Code" as panel_12 {
+  Boundary(n106, "Duplicate Filter", "component") {
+    Component(n107, "DuplicateFilter", "", "+claim(eventId): boolean\n+complete(eventId)")
   }
 }
-rectangle "Journal Writer · Code" as panel_13 {
-  Boundary(n101, "Journal Writer", "component") {
-    Component(n102, "JournalWriter", "", "+post(entries): JournalId")
+rectangle "Event Listener · Code" as panel_13 {
+  Boundary(n109, "Event Listener", "component") {
+    Component(n110, "EventListener", "", "+onEvent(event)")
   }
 }
-rectangle "Merchant Authenticator · Code" as panel_14 {
-  Boundary(n104, "Merchant Authenticator", "component") {
-    Component(n105, "ApiKeyAuthenticator", "", "+authenticate(apiKey): Merchant\n+requireScope(merchant, scope)")
+rectangle "Instant Payment Client · Code" as panel_14 {
+  Boundary(n112, "Instant Payment Client", "component") {
+    Component(n113, "InstantPaymentClient", "", "+send(disbursement): RailReceipt")
   }
 }
-rectangle "Payment Intents Controller · Code" as panel_15 {
-  Boundary(n107, "Payment Intents Controller", "component") {
-    Component(n108, "PaymentIntentController", "", "+create(request): PaymentIntent\n+confirm(id, cardToken): PaymentIntent\n+refund(id, amount): Refund")
+rectangle "Outbox Publisher · Code" as panel_15 {
+  Boundary(n115, "Outbox Publisher", "component") {
+    Component(n116, "OutboxPublisher", "", "+publishPending(): int")
   }
 }
-rectangle "Payment State Machine · Code" as panel_16 {
-  Boundary(n110, "Payment State Machine", "component") {
-    Component(n111, "PaymentStateMachine", "", "+authorize(payment): Authorization\n+capture(payment, amount): Capture\n+refund(payment, amount): Refund")
-    Component(n112, "PaymentState", "interface", "+next(event): PaymentState")
+rectangle "Payee Validator · Code" as panel_16 {
+  Boundary(n118, "Payee Validator", "component") {
+    Component(n119, "PayeeValidator", "", "+validate(payee): ValidationResult")
   }
 }
-rectangle "Risk Scorer · Code" as panel_17 {
-  Boundary(n114, "Risk Scorer", "component") {
-    Component(n115, "RiskScorer", "", "+score(payment): RiskScore")
+rectangle "Rail Selector · Code" as panel_17 {
+  Boundary(n121, "Rail Selector", "component") {
+    Component(n122, "RailSelector", "", "+select(disbursement): RailClient")
+    Component(n123, "RailClient", "interface", "+send(disbursement): RailReceipt")
   }
 }
-rectangle "Rules Engine · Code" as panel_18 {
-  Boundary(n117, "Rules Engine", "component") {
-    Component(n118, "RuleSet", "", "+evaluate(payment, score): Decision")
+rectangle "Release Listener · Code" as panel_18 {
+  Boundary(n125, "Release Listener", "component") {
+    Component(n126, "ReleaseListener", "", "+onApproved(event)")
   }
 }
-Rel(n1, n2, "Enters card details")
-Rel(n2, n3, "Authenticates the cardholder")
-Rel(n2, n4, "Authorizes and captures\nDownloads settlement files")
-Rel(n2, n5, "Delivers signed webhooks")
-Rel(n2, n6, "Starts payouts")
-Rel(n5, n2, "Calls the API")
-Rel(n7, n2, "Reviews payments and payouts")
-Rel(n8, n2, "Tunes the fraud rules")
-Rel(n9, n2, "Runs payout reports")
-Rel(n10, n2, "Starts settlement")
-Rel(n12, n23, "1. Enters card details", $tags="path")
-Rel(n23, n24, "2. Exchanges the card for a token", $tags="path")
-Rel(n23, n26, "3. Confirms the payment", $tags="path")
-Rel(n24, n25, "Wraps data keys")
-Rel(n26, n27, "4. Starts authorization", $tags="path")
-Rel(n26, n34, "Checks API keys\nSaves payments")
-Rel(n26, n35, "Stores request keys")
-Rel(n27, n24, "Reads the card number")
-Rel(n27, n28, "5. Requests a fraud score", $tags="path")
-Rel(n27, n13, "6. Authorizes and captures", $tags="path")
-Rel(n27, n29, "7. Publishes payment events", $tags="path")
-Rel(n27, n15, "Authenticates the cardholder")
-Rel(n29, n30, "8. Delivers merchant events", $tags="path")
-Rel(n29, n31, "Delivers payment events")
-Rel(n30, n14, "9. Delivers signed webhooks", $tags="path")
-Rel(n31, n32, "Posts journal entries")
-Rel(n31, n33, "Streams journal entries")
-Rel(n16, n36, "Reviews payments and payouts")
-Rel(n36, n26, "Lists and refunds payments")
-Rel(n17, n28, "Tunes the fraud rules")
-Rel(n18, n33, "Runs payout reports")
-Rel(n19, n37, "Starts settlement")
-Rel(n37, n13, "Downloads settlement files")
-Rel(n37, n31, "Reconciles balances")
-Rel(n37, n38, "Archives settlement files")
-Rel(n37, n20, "Starts payouts")
-Rel(n21, n26, "Calls the API")
-Rel(n40, n44, "Exchanges the card for a token")
-Rel(n44, n45, "Encrypts card records")
-Rel(n45, n41, "Wraps data keys")
-Rel(n42, n44, "Reads the card number")
-Rel(n47, n50, "Tunes the fraud rules")
-Rel(n48, n51, "Requests a fraud score")
-Rel(n51, n50, "Applies block and review rules")
-Rel(n53, n58, "Reconciles balances")
-Rel(n54, n59, "Delivers payment events")
-Rel(n59, n55, "Posts journal entries")
-Rel(n59, n56, "Streams journal entries")
-Rel(n61, n68, "Starts authorization")
-Rel(n68, n62, "Requests a fraud score")
-Rel(n68, n69, "Requests cardholder authentication")
-Rel(n68, n70, "Sends authorization and capture")
-Rel(n68, n66, "Publishes payment events")
-Rel(n69, n63, "Authenticates the cardholder")
-Rel(n70, n64, "Reads the card number")
-Rel(n70, n65, "Authorizes and captures")
-Rel(n72, n79, "Calls the API")
-Rel(n79, n73, "Checks API keys")
-Rel(n74, n80, "Confirms the payment")
-Rel(n80, n73, "Saves payments")
-Rel(n80, n81, "Reserves the idempotency key")
-Rel(n80, n76, "Starts authorization")
-Rel(n81, n75, "Stores request keys")
-Rel(n77, n80, "Lists and refunds payments")
-Rel(n111, n112, "Delegates each state change")
+rectangle "Rule Evaluator · Code" as panel_19 {
+  Boundary(n128, "Rule Evaluator", "component") {
+    Component(n129, "RuleEvaluator", "", "+evaluate(event): List<U+003C>Alert<U+003E>")
+    Component(n130, "AlertRule", "interface", "+matches(event, activity): boolean")
+  }
+}
+Rel(n1, n2, "Creates disbursements")
+Rel(n2, n3, "Exchanges ACH files")
+Rel(n2, n4, "Sends email")
+Rel(n2, n5, "Sends text messages")
+Rel(n2, n6, "Sends push messages")
+Rel(n2, n7, "Signs in users\nSigns in customers")
+Rel(n2, n8, "Confirms the payee account")
+Rel(n2, n9, "Debits the business account")
+Rel(n2, n10, "Sends instant payments")
+Rel(n2, n11, "Orders printed checks")
+Rel(n9, n2, "Publishes account activity")
+Rel(n12, n2, "Approves disbursements")
+Rel(n13, n2, "Works returned payments")
+Rel(n14, n2, "Sets alert preferences")
+Rel(n15, n2, "Starts the ACH batch")
+Rel(n17, n33, "1. Creates disbursements", $tags="path")
+Rel(n38, n39, "Delivers approvals")
+Rel(n39, n35, "Delivers approvals")
+Rel(n35, n37, "Records rail and status")
+Rel(n35, n26, "Sends instant payments")
+Rel(n35, n27, "Orders printed checks")
+Rel(n21, n36, "Starts the ACH batch")
+Rel(n36, n37, "Updates ACH payments")
+Rel(n36, n40, "Archives files and returns")
+Rel(n36, n25, "Exchanges ACH files")
+Rel(n38, n43, "4. Delivers status changes", $tags="path")
+Rel(n18, n33, "Approves disbursements")
+Rel(n22, n43, "Publishes account activity")
+Rel(n43, n44, "5. Delivers events", $tags="path")
+Rel(n44, n45, "Claims each event\nReads rules, updates activity")
+Rel(n44, n46, "6. Queues alerts", $tags="path")
+Rel(n46, n47, "7. Delivers alerts", $tags="path")
+Rel(n47, n28, "8. Sends email", $tags="path")
+Rel(n47, n29, "Sends text messages")
+Rel(n47, n30, "Sends push messages")
+Rel(n47, n45, "Saves delivery history")
+Rel(n20, n41, "Sets alert preferences")
+Rel(n19, n33, "Works returned payments")
+Rel(n41, n23, "Signs in customers")
+Rel(n41, n42, "Loads and saves preferences")
+Rel(n42, n45, "Reads and writes preferences")
+Rel(n33, n23, "Signs in users")
+Rel(n33, n34, "2. Submits and approves", $tags="path")
+Rel(n34, n24, "Confirms the payee account")
+Rel(n34, n37, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n34, n31, "Debits the business account")
+Rel(n34, n38, "3. Publishes status changes", $tags="path")
+Rel(n49, n53, "Delivers events")
+Rel(n53, n54, "Drops repeated events")
+Rel(n53, n55, "Passes new events")
+Rel(n54, n50, "Claims each event")
+Rel(n55, n50, "Reads rules, updates activity")
+Rel(n55, n51, "Queues alerts")
+Rel(n57, n63, "Submits and approves")
+Rel(n63, n64, "Checks the payee")
+Rel(n63, n65, "Requires a second person")
+Rel(n63, n59, "Saves disbursements")
+Rel(n63, n60, "Debits the business account")
+Rel(n64, n58, "Confirms the payee account")
+Rel(n65, n59, "Records approvals")
+Rel(n66, n59, "Reads the outbox")
+Rel(n66, n61, "Publishes status changes")
+Rel(n68, n74, "Delivers alerts")
+Rel(n74, n75, "Passes the alert")
+Rel(n75, n69, "Sends email")
+Rel(n75, n70, "Sends text messages")
+Rel(n75, n71, "Sends push messages")
+Rel(n75, n76, "Reports each result")
+Rel(n76, n72, "Saves delivery history")
+Rel(n78, n83, "Delivers approvals")
+Rel(n83, n84, "Passes the disbursement")
+Rel(n84, n79, "Records rail and status")
+Rel(n84, n85, "Sends urgent payments")
+Rel(n84, n86, "Orders checks")
+Rel(n85, n80, "Sends instant payments")
+Rel(n86, n81, "Orders printed checks")
+Rel(n122, n123, "Returns the client to use")
+Rel(n129, n130, "Tests each rule")
 SHOW_LEGEND()
 @enduml

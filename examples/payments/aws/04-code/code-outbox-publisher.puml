@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Outbox Publisher · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Outbox Publisher", "component") {
+  Component(n1, "OutboxPublisher", "", "+publishPending(): int")
+}
+SHOW_LEGEND()
+@enduml

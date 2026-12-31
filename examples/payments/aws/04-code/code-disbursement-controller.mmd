@@ -1,0 +1,10 @@
+---
+title: "Disbursement Controller · Code"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart LR
+  subgraph n0["Disbursement Controller"]
+    n1["DisbursementController#10;+create(request): Disbursement#10;+approve(id, approver): Disbursement#10;+status(id): DisbursementStatus"]
+  end
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n1 code

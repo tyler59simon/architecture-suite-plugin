@@ -1,98 +1,103 @@
 ---
-title: "PayStream · Production deployment (Google Cloud)"
+title: "Wrenfield Business Banking · Production deployment (Google Cloud)"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
-  n0(["Daily settlement run#10;Schedule"])
-  n1(["Finance Operations"])
-  n2(["Merchant"])
-  n3["Merchant Webhook Endpoint"]
-  n4(["Risk Analyst"])
-  n5(["Shopper"])
+  n0(["ACH window closes#10;Schedule"])
+  n1(["Banking Customer"])
+  n2["Core Banking System#10;Internal, other team"]
+  n3(["Payment Approver"])
+  n4(["Payment Operations"])
+  n5(["Payment Preparer"])
   subgraph n6["Google Cloud"]
-    subgraph n7["paystream-prod"]
-      n8["Cloud CDN"]
-      n9["Cloud Armor"]
-      n10["Global external load balancer#10;Cloud Load Balancing"]
-      n11["Merchant Dashboard#10;React single-page app#10;Cloud Cdn"]
-      n12["Cloud DNS"]
-      subgraph n13["payments-vpc"]
-        subgraph n14["app-subnet (europe-west1)"]
-          subgraph n15["orchestrator-cluster"]
-            n16["Payment Orchestrator#10;Java · GKE#10;Calls 3-D Secure Directory Server, Acquirer Processor"]
-          end
-        end
-        subgraph n17["cde-subnet (europe-west1,<br/>cardholder data)"]
-          subgraph n18["vault-cluster"]
-            n19["Card Vault#10;Rust · GKE"]
-          end
-        end
+    subgraph n7["wrenfield-alerts"]
+      n8["Alerts load balancer#10;with Cloud Armor#10;Cloud Load Balancing"]
+      n9["Alert Center#10;React single-page app#10;Cloud Cdn#10;Calls Bank Identity Provider"]
+      n10(["Alert Intake#10;Queue · Pub/Sub"])
+      n11(["Alert Queue#10;Queue · Pub/Sub"])
+      n12[("Alert Store#10;NoSQL store · Bigtable")]
+      subgraph n13["us-central1"]
+        n14["Alert API#10;Java, Spring Boot · Cloud Run"]
+        n15["Alert Processor#10;Java, Spring Boot · Cloud Run"]
+        n16["Notification Sender#10;Java, Spring Boot · Cloud Run#10;Calls Email Delivery Service, SMS Gateway, Mobile Push Service"]
       end
-      subgraph n20["europe-west1"]
-        n21["Settlement Worker#10;Batch#10;Calls Acquirer Processor, Bank Payout Rail"]
-        n22["Ledger Service#10;Kotlin · Cloud Run"]
-        n23[("Ledger Store#10;Distributed SQL · Cloud Spanner")]
-        n24[("Reporting Warehouse#10;Columnar warehouse · BigQuery")]
-        n25[("Settlement Archive#10;Cloud Storage")]
-        n26["Vault Key Store#10;KMS"]
-        n27["Payments API#10;Go · Cloud Run"]
-        n28[("Idempotency Cache#10;Redis · Memorystore")]
-        n29["Fraud Scoring#10;Python ML model · Vertex AI"]
-        n30(["Payment Event Stream#10;Event bus · Pub/Sub"])
-        n31["Webhook Dispatcher#10;Node.js · Cloud Functions#10;Calls Merchant Webhook Endpoint"]
-        n32[("Payments Database#10;PostgreSQL · Cloud SQL")]
+      subgraph n17["us-east4"]
+        n18["Alert API#10;Java, Spring Boot · Cloud Run"]
+        n19["Alert Processor#10;Java, Spring Boot · Cloud Run"]
+        n20["Notification Sender#10;Java, Spring Boot · Cloud Run#10;Calls Email Delivery Service, SMS Gateway, Mobile Push Service"]
+      end
+    end
+    subgraph n21["wrenfield-disbursements"]
+      n22["Payments load balancer#10;with Cloud Armor#10;Cloud Load Balancing"]
+      n23[("ACH File Store#10;Cloud Storage")]
+      n24(["Disbursement Events#10;Topic · Pub/Sub"])
+      n25["Disbursement Portal#10;React single-page app#10;Cloud Cdn#10;Calls Bank Identity Provider"]
+      n26(["Release Queue#10;Queue · Pub/Sub"])
+      subgraph n27["us-central1 (database writer)"]
+        n28["ACH Batch Job#10;Java, Spring Batch · Cloud Run#10;Calls ACH Operator"]
+        n29["Disbursement API#10;Java, Spring Boot · Cloud Run#10;Calls Account Validation Service, Core Banking System"]
+        n30[("Disbursement Database#10;PostgreSQL · AlloyDB")]
+        n31["Payment Router#10;Java, Spring Boot · Cloud Run#10;Calls Instant Payment Networks, Check Print Vendor"]
+      end
+      subgraph n32["us-east4 (database standby)"]
+        n33["Disbursement API#10;Java, Spring Boot · Cloud Run#10;Calls Account Validation Service, Core Banking System"]
+        n34[("Disbursement Database#10;PostgreSQL · AlloyDB")]
+        n35["Payment Router#10;Java, Spring Boot · Cloud Run#10;Calls Instant Payment Networks, Check Print Vendor"]
       end
     end
   end
-  subgraph n33["Shopper browser"]
-    subgraph n34["Web browser"]
-      n35["Checkout Web SDK#10;TypeScript in the shopper's browser"]
-    end
-  end
-  n0 -->|"Starts settlement"| n21
-  n21 -->|"Reconciles balances"| n22
-  n21 -->|"Archives settlement files"| n25
-  n22 -->|"Posts journal entries"| n23
-  n22 -->|"Streams journal entries"| n24
-  n1 -->|"Runs payout reports"| n24
-  n2 -->|"Opens the dashboard"| n8
-  n8 -->|"Forwards API traffic"| n9
-  n8 -->|"Serves the dashboard app"| n11
-  n9 -->|"Passes allowed requests"| n10
-  n10 -->|"Forwards tokenization requests"| n19
-  n10 -->|"Forwards API requests"| n27
-  n19 -->|"Wraps data keys"| n26
-  n27 -->|"Stores request keys"| n28
-  n27 -->|"Starts authorization"| n16
-  n27 -->|"Checks API keys#10;Saves payments"| n32
-  n16 -->|"Reads the card number"| n19
-  n16 -->|"Requests a fraud score"| n29
-  n16 -->|"Publishes payment events"| n30
-  n30 -->|"Delivers payment events"| n22
-  n30 -->|"Delivers merchant events"| n31
-  n11 -->|"Calls the API"| n8
-  n3 -->|"Calls the API"| n8
-  n4 -->|"Tunes the fraud rules"| n29
-  n5 -->|"Enters card details"| n35
-  n35 -->|"Sends payments"| n8
-  n12 -->|"Resolves pay.paystream.example"| n8
+  n0 -->|"Starts the ACH batch"| n28
+  n18 -->|"Reads and writes preferences"| n12
+  n9 -->|"Calls the API"| n8
+  n10 -->|"Delivers events"| n15
+  n10 -->|"Delivers events"| n19
+  n15 -->|"Queues alerts"| n11
+  n15 -->|"Claims each event#10;Reads rules, updates activity"| n12
+  n19 -->|"Queues alerts"| n11
+  n19 -->|"Claims each event#10;Reads rules, updates activity"| n12
+  n11 -->|"Delivers alerts"| n16
+  n11 -->|"Delivers alerts"| n20
+  n1 -->|"Opens the app"| n8
+  n8 -->|"Forwards API requests"| n14
+  n8 -->|"Forwards API requests"| n18
+  n8 -->|"Serves the app"| n9
+  n29 -->|"Records approvals#10;Saves disbursements#10;Reads the outbox"| n30
+  n29 -->|"Publishes status changes"| n24
+  n33 -->|"Records approvals#10;Saves disbursements#10;Reads the outbox"| n30
+  n33 -->|"Publishes status changes"| n24
+  n24 -->|"Delivers status changes"| n10
+  n24 -->|"Delivers approvals"| n26
+  n25 -->|"Calls the API"| n22
+  n2 -->|"Publishes account activity"| n10
+  n27 -->|"Replicates the database"| n32
+  n16 -->|"Saves delivery history"| n12
+  n20 -->|"Saves delivery history"| n12
+  n31 -->|"Records rail and status"| n30
+  n35 -->|"Records rail and status"| n30
+  n22 -->|"Forwards API requests"| n29
+  n22 -->|"Forwards API requests"| n33
+  n22 -->|"Serves the app"| n25
+  n26 -->|"Delivers approvals"| n31
+  n26 -->|"Delivers approvals"| n35
+  n3 -->|"Opens the app"| n22
+  n4 -->|"Opens the app"| n22
+  n5 -->|"Opens the app"| n22
+  n28 -->|"Archives files and returns"| n23
+  n28 -->|"Updates ACH payments"| n30
+  n14 -->|"Reads and writes preferences"| n12
   classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
   class n0 trigger
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n1,n2,n4,n5 person
+  class n1,n3,n4,n5 person
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n3 external
+  class n2 external
   classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
-  class n8,n10,n12 network
-  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
-  class n9,n26 security
+  class n8,n22 network
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n11,n16,n19,n21,n22,n27,n31,n35 service
-  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
-  class n23,n24,n28,n32 database
-  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
-  class n25 storage
-  classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
-  class n29 ml
+  class n9,n14,n15,n16,n18,n19,n20,n25,n28,n29,n31,n33,n35 service
   classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n30 messaging
+  class n10,n11,n24,n26 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n12,n30,n34 database
+  classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
+  class n23 storage

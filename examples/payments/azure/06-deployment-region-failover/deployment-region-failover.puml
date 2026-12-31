@@ -1,0 +1,70 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Wrenfield Business Banking · Region failover deployment (Azure)
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "ACH window closes", "Schedule")
+Person(n1, "Banking Customer", "")
+System_Ext(n2, "Core Banking System", "Internal, other team")
+Person(n3, "Payment Approver", "")
+Person(n4, "Payment Operations", "")
+Person(n5, "Payment Preparer", "")
+Deployment_Node(n6, "Microsoft Azure", "cloud") {
+  Deployment_Node(n7, "Wrenfield alerts subscription", "subscription") {
+    Deployment_Node(n8, "rg-alerts", "resource-group") {
+      Node(n9, "Alerts Front Door", "cdn", "with WAF policy, Front Door and CDN Profiles")
+      ContainerDb(n10, "Alert Store", "NoSQL store, Azure Cosmos DB", "")
+      Container(n11, "Alert Center", "React single-page app, Static Apps", "Calls Bank Identity Provider")
+      Deployment_Node(n12, "eastus2", "region") {
+        Container(n13, "Alert API", "Java, Spring Boot, Container Apps Environments", "")
+        ContainerQueue(n14, "Alert Intake", "Queue, Azure Service Bus", "")
+        Container(n15, "Alert Processor", "Java, Spring Boot, Container Apps Environments", "")
+        ContainerQueue(n16, "Alert Queue", "Queue, Azure Service Bus", "")
+        Container(n17, "Notification Sender", "Java, Spring Boot, Container Apps Environments", "Calls Email Delivery Service, SMS Gateway, Mobile Push Service")
+      }
+    }
+  }
+  Deployment_Node(n18, "Wrenfield disbursements subscription", "subscription") {
+    Deployment_Node(n19, "rg-disbursements", "resource-group") {
+      Node(n20, "Payments Front Door", "cdn", "with WAF policy, Front Door and CDN Profiles")
+      Container(n21, "Disbursement Portal", "React single-page app, Static Apps", "Calls Bank Identity Provider")
+      Deployment_Node(n22, "eastus2 (database writer)", "region") {
+        Container(n23, "ACH Batch Job", "Java, Spring Batch, Container Apps Environments", "Calls ACH Operator")
+        ContainerDb(n24, "ACH File Store", "Object storage, Storage Accounts", "")
+        ContainerDb(n25, "Disbursement Database", "Azure Database PostgreSQL Server", "")
+        Container(n26, "Disbursement API", "Java, Spring Boot, Container Apps Environments", "Calls Account Validation Service, Core Banking System")
+        ContainerQueue(n27, "Disbursement Events", "Event Grid Topics", "")
+        ContainerQueue(n28, "Release Queue", "Queue, Azure Service Bus", "")
+        Container(n29, "Payment Router", "Java, Spring Boot, Container Apps Environments", "Calls Instant Payment Networks, Check Print Vendor")
+      }
+    }
+  }
+}
+Rel(n0, n23, "Starts the ACH batch")
+Rel(n23, n24, "Archives files and returns")
+Rel(n23, n25, "Updates ACH payments")
+Rel(n1, n9, "Opens the app")
+Rel(n9, n13, "Forwards API requests")
+Rel(n9, n11, "Serves the app")
+Rel(n13, n10, "Reads and writes preferences")
+Rel(n11, n9, "Calls the API")
+Rel(n2, n14, "Publishes account activity")
+Rel(n14, n15, "Delivers events")
+Rel(n15, n10, "Claims each event\nReads rules, updates activity")
+Rel(n15, n16, "Queues alerts")
+Rel(n16, n17, "Delivers alerts")
+Rel(n17, n10, "Saves delivery history")
+Rel(n3, n20, "Opens the app")
+Rel(n20, n26, "Forwards API requests")
+Rel(n20, n21, "Serves the app")
+Rel(n26, n25, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n26, n27, "Publishes status changes")
+Rel(n27, n14, "Delivers status changes")
+Rel(n27, n28, "Delivers approvals")
+Rel(n28, n29, "Delivers approvals")
+Rel(n29, n25, "Records rail and status")
+Rel(n21, n20, "Calls the API")
+Rel(n4, n20, "Opens the app")
+Rel(n5, n20, "Opens the app")
+SHOW_LEGEND()
+@enduml

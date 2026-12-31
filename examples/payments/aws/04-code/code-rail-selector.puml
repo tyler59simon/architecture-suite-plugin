@@ -1,0 +1,12 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Rail Selector · Code
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+Boundary(n0, "Rail Selector", "component") {
+  Component(n1, "RailSelector", "", "+select(disbursement): RailClient")
+  Component(n2, "RailClient", "interface", "+send(disbursement): RailReceipt")
+}
+Rel(n1, n2, "Returns the client to use")
+SHOW_LEGEND()
+@enduml

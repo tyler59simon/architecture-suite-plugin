@@ -1,4 +1,4 @@
-"""The checked-in PayStream payments example stays valid on all three clouds."""
+"""The checked-in Wrenfield Business Banking example stays valid on all three clouds."""
 
 import importlib.util
 from pathlib import Path
@@ -33,15 +33,11 @@ def test_checked_in_plan_is_strictly_clean_and_matches_the_generator(cloud):
     assert {"context", "container", "component", "code"} <= levels
     roots = [n for n in model["deployment"]["nodes"] if n["type"] == "cloud"]
     assert {n["provider"] for n in roots} == {cloud}
-    # The full schema 3.0 shape: two environments, groups and infrastructure nodes. AWS has
-    # a group per availability zone, Azure one per zone; Google Cloud runs everything
-    # regionally, in one group.
+    # Two environments: both regions as one deployment group each, then the second region alone.
     deployment = model["deployment"]
-    assert [e["id"] for e in deployment["environments"]] == ["production", "dr"]
-    production = next(e for e in deployment["environments"] if e["id"] == "production")
-    assert len(production["deployment_groups"]) == (1 if cloud == "gcp" else 2)
-    assert {i["role"] for i in deployment["infrastructure_nodes"]} == {
-        "dns", "cdn", "waf", "load-balancer"
+    first, second = load_generator().REGIONS[cloud]
+    assert {e["id"]: e["deployment_groups"] for e in deployment["environments"]} == {
+        "production": [first, second], "region-failover": [second]
     }
     assert any(not r.get("linked_relationship_id") for r in deployment["relationships"])
     services = {e["cloud"]["provider"] for e in model["elements"] if e.get("cloud")}
@@ -63,13 +59,14 @@ def test_all_clouds_share_one_logical_architecture():
         ]
     rendered = ROOT / "examples/payments"
     for folder in ("01-system-context", "02-containers", "03-components", "04-code",
-                   "05-overview", "06-deployment-production", "06-deployment-dr"):
+                   "05-overview", "06-deployment-production",
+                   "06-deployment-region-failover"):
         assert any((rendered / "aws" / folder).glob("*.png")), folder
     # The Google Cloud and Azure packages keep only what differs from AWS (see
     # tools/sample_dedupe.py).
     for cloud in ("gcp", "azure"):
         for folder in ("02-containers", "05-overview", "06-deployment-production",
-                       "06-deployment-dr"):
+                       "06-deployment-region-failover"):
             assert any((rendered / cloud / folder).glob("*.png")), (cloud, folder)
         for folder in ("01-system-context", "04-code"):
             assert not (rendered / cloud / folder).exists(), (cloud, folder)
@@ -103,7 +100,7 @@ def test_checked_in_payments_views_reproduce_byte_for_byte():
         "02-containers/containers",
         "05-overview/overview-executive",
         "06-deployment-production/deployment-production",
-        "06-deployment-dr/deployment-dr",
+        "06-deployment-region-failover/deployment-region-failover",
     ):
         view = specs[base]
         scene = _scene(model, view)
@@ -116,139 +113,133 @@ def test_checked_in_payments_views_reproduce_byte_for_byte():
             ), f"{base}.{ext} differs from the checked-in example"
 
 
-@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
-def test_production_links_stay_in_their_zone_and_reach_shared_services(cloud):
-    model = compile_plan(load_generator().payments_plan(cloud))[0]
-    deployment = model["deployment"]
-    names = {e["id"]: e["name"] for e in model["elements"]}
-    names |= {n["id"]: n["name"] for n in deployment["infrastructure_nodes"]}
-    instances = {i["id"]: i for i in deployment["instances"] if i["environment"] == "production"}
+def test_published_readme_pictures_exist():
+    """The 2.1.0 README on GitHub and PyPI loads these four pictures from the main branch."""
+    for picture in ("01-system-context/system-context", "02-containers/containers",
+                    "05-overview/overview-executive",
+                    "06-deployment-production/deployment-production"):
+        assert (ROOT / "examples/payments/aws" / f"{picture}.png").is_file(), picture
 
-    def end(ref):
-        i = instances.get(ref)
-        return (names[i["element_id"]], tuple(i.get("deployment_groups", []))) if i else (names.get(ref, ref), ())
 
-    links = [
-        (end(r["source_id"]), end(r["destination_id"]), bool(r.get("linked_relationship_id")))
-        for r in deployment["relationships"]
-        if r["environment"] == "production"
-    ]
+def placed(cloud, environment):
+    """(instances as (element, system, region or None, groups), links as (source, target)) of an
+    environment, where each end is (element or node name, system, region or None)."""
     generator = load_generator()
-    zonal = {"aws": generator.ZONAL, "azure": generator.AZURE_ZONAL}.get(cloud, {})
-    for (source, s_groups), (target, t_groups), implied in links:
-        if implied and source in zonal and target in zonal:
-            assert s_groups == t_groups, (source, target)  # never across zones
-    balancer = generator.EDGE[cloud]["load-balancer"][0]
-    cdn = generator.EDGE[cloud]["cdn"][0]
-    # AWS runs the API, the vault and the orchestrator once per zone, Azure the vault and the
-    # orchestrator (the API is on a zone-redundant Container Apps environment), Google Cloud
-    # each once per region.
-    zones = 1 if cloud == "gcp" else 2
-    api = 2 if cloud == "aws" else 1
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Payments API"]) == api
-    assert len([1 for (s, _), (t, _), _ in links if s == balancer and t == "Card Vault"]) == zones
-    # Every orchestrator reaches the regional fraud scorer.
-    assert len([1 for (s, _), (t, _), _ in links if s == "Payment Orchestrator" and t == "Fraud Scoring"]) == zones
-    if cloud in ("aws", "azure"):
-        # One writer per store: the APIs use the primary in the first zone; the standby in the
-        # second takes no implied link, and a node link carries the replication. On Azure only
-        # PostgreSQL works this way (Managed Redis is one regional instance).
-        primary, standby_node = {
-            "aws": ("data-subnet-a", "data-subnet-b"),
-            "azure": ("postgres-subnet-zone-1", "postgres-subnet-zone-2"),
-        }[cloud]
-        api_nodes = {"aws": ["app-subnet-a", "app-subnet-b"], "azure": ["apps-subnet"]}[cloud]
-        stores = generator.STORES if cloud == "aws" else ("Payments Database",)
-        def placed(ref):
-            return names[instances[ref]["element_id"]], instances[ref]["node_id"]
+    model = compile_plan(generator.payments_plan(cloud))[0]
+    deployment = model["deployment"]
+    nodes = {n["id"]: n for n in deployment["nodes"]}
+    names = {e["id"]: e["name"] for e in model["elements"]}
 
-        writes = sorted(
-            (placed(r["source_id"]), placed(r["destination_id"]))
-            for r in deployment["relationships"]
-            if r["environment"] == "production" and r.get("linked_relationship_id")
-            and r["destination_id"] in instances
-            and names[instances[r["destination_id"]]["element_id"]] in stores
-        )
-        assert writes == sorted(
-            (("Payments API", node), (store, primary))
-            for node in api_nodes for store in stores
-        )
-        standby = {i["id"] for i in instances.values()
-                   if names[i["element_id"]] in stores and i["node_id"] == standby_node}
-        assert len(standby) == len(stores)
-        assert not [r for r in deployment["relationships"]
-                    if standby & {r["source_id"], r["destination_id"]}]
-        node_links = [(r["source_id"], r["destination_id"]) for r in deployment["relationships"]
-                      if r["source_id"] in (primary, standby_node)]
-        assert node_links == [(primary, standby_node)]
-    if cloud == "gcp":
-        nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
-        infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}
+    def where(node_id):
+        """The system and the region (None above the regions) that hold a node."""
+        region = system = None
+        while node_id:
+            node = nodes[node_id]
+            if node["type"] == "region":
+                region = node["name"].split(" ")[0]
+            if node["type"] in ("project", "account", "subscription"):
+                system = next(key for key in generator.SYSTEMS if key in node["name"])
+            node_id = node.get("parent_id")
+        return system, region
 
-        def chain(node_id):
-            path = []
-            while node_id:
-                path.append(nodes[node_id]["name"])
-                node_id = nodes[node_id].get("parent_id")
-            return path
+    ends = {i["id"]: (names[i["element_id"]], *where(i["node_id"])) for i in deployment["instances"]}
+    ends |= {i["id"]: (i["name"], *where(i["parent_id"])) for i in deployment["infrastructure_nodes"]}
+    ends |= {n: ("node", *where(n)) for n in nodes}
+    instances = [(*ends[i["id"]], tuple(i.get("deployment_groups", [])))
+                 for i in deployment["instances"] if i["environment"] == environment]
+    links = [tuple(ends.get(r[key], (names.get(r[key]), None, None))
+                   for key in ("source_id", "destination_id"))
+             for r in deployment["relationships"] if r["environment"] == environment]
+    return instances, links
 
-        placed = {names[i["element_id"]]: chain(i["node_id"]) for i in instances.values()}
-        # Cloud Run, Cloud SQL HA and Memorystore are one regional instance each, on the region.
-        for element in ("Payments API", "Ledger Service", "Payments Database", "Idempotency Cache"):
-            assert placed[element][:2] == ["europe-west1", "paystream-prod"], element
-        # GKE workloads run in regional clusters, in regional subnets of the global VPC.
-        assert placed["Payment Orchestrator"] == [
-            "orchestrator-cluster", "app-subnet (europe-west1)", "payments-vpc", "paystream-prod", "Google Cloud"]
-        assert placed["Card Vault"][:3] == ["vault-cluster", "cde-subnet (europe-west1, cardholder data)", "payments-vpc"]
-        # No zones, and one write path per store.
-        assert not [n for n in nodes.values() if n["type"] == "zone"]
-        assert [t for (s, _), (t, _), _ in links if s == "Payments API"].count("Payments Database") == 1
-        # The CDN, Cloud Armor and the global load balancer sit at project scope.
-        for name in (cdn, generator.EDGE[cloud]["waf"][0], balancer):
-            assert nodes[infra[name]["parent_id"]]["name"] == "paystream-prod", name
-    if cloud == "azure":
-        nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "production"}
-        infra = {n["name"]: n for n in deployment["infrastructure_nodes"] if n["environment"] == "production"}
-        # Subnets span zones on Azure: the AKS, cardholder-data and PostgreSQL subnets each hold
-        # zones 1 and 2; the Container Apps subnet holds no zones.
-        held = {}
-        for node in nodes.values():
-            if node["type"] == "availability-zone":
-                held.setdefault(nodes[node["parent_id"]]["name"], []).append(node["name"])
-        assert held == {"aks-subnet": ["zone 1", "zone 2"],
-                        "cde-subnet (cardholder data)": ["zone 1", "zone 2"],
-                        "postgres-subnet (delegated)": ["zone 1", "zone 2"]}
-        placed = sorted((names[i["element_id"]], i["node_id"], tuple(i.get("deployment_groups", [])))
-                        for i in instances.values())
-        both = ("zone-1", "zone-2")
-        regional = [(e, "primary-region", both) for e in generator.REGIONAL]
-        assert placed == sorted([
-            ("Checkout Web SDK", "browser-runtime", ()),
-            ("Merchant Dashboard", "rg-paystream-prod", ()),
-            ("Payments API", "apps-subnet", both), ("Ledger Service", "apps-subnet", both),
-            ("Payment Orchestrator", "orchestrator-cluster-1", ("zone-1",)),
-            ("Payment Orchestrator", "orchestrator-cluster-2", ("zone-2",)),
-            ("Card Vault", "cde-subnet-zone-1", ("zone-1",)),
-            ("Card Vault", "cde-subnet-zone-2", ("zone-2",)),
-            ("Payments Database", "postgres-subnet-zone-1", both),
-            ("Payments Database", "postgres-subnet-zone-2", ()),
-            ("Idempotency Cache", "primary-region", both),
-            *regional,
-        ])
-        # Front Door, its WAF policy and the DNS zone are global resources in the resource
-        # group; the Application Gateway is in the VNet.
-        for name in (cdn, generator.EDGE[cloud]["waf"][0], generator.EDGE[cloud]["dns"][0]):
-            assert nodes[infra[name]["parent_id"]]["name"] == "rg-paystream-prod", name
-        assert nodes[infra[balancer]["parent_id"]]["name"] == "payments-vnet"
-        dr = {names[i["element_id"]]: i["node_id"] for i in deployment["instances"]
-              if i["environment"] == "dr"}
-        dr_nodes = {n["id"]: n for n in deployment["nodes"] if n["environment"] == "dr"}
-        assert dr == {"Payments API": "dr-apps-subnet", "Payments Database": "dr-postgres-subnet"}
-        assert [n["name"] for n in dr_nodes.values() if n["type"] == "region"] == ["westeurope"]
-    # Every cloud draws the whole ingress path: DNS, CDN, WAF, load balancer, then the API.
-    edge = [generator.EDGE[cloud][role][0] for role in ("dns", "cdn", "waf", "load-balancer")]
-    hops = {(s, t) for (s, _), (t, _), _ in links}
-    assert {(edge[0], edge[1]), (edge[1], edge[2]), (edge[2], edge[3]),
-            (edge[3], "Payments API")} <= hops
-    # The merchant dashboard reaches the API through the CDN, WAF and load balancer.
-    assert any(s == "Merchant Dashboard" and t == cdn for (s, _), (t, _), _ in links)
+
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
+def test_production_runs_two_systems_in_two_regions(cloud):
+    generator = load_generator()
+    first, second = generator.REGIONS[cloud]
+    instances, links = placed(cloud, "production")
+    for key, system in generator.SYSTEMS.items():
+        for service in system["services"]:
+            assert sorted(i for i in instances if i[0] == service) == sorted(
+                (service, key, region, (region,)) for region in (first, second)), service
+        for element in system["messaging"]:  # global on Google Cloud, regional elsewhere
+            expected = ([(element, key, None, (first, second))] if cloud == "gcp" else
+                        [(element, key, region, (region,)) for region in (first, second)])
+            assert sorted(i for i in instances if i[0] == element) == sorted(expected), element
+    # One job sends the ACH files, and one database takes the writes of both regions. The
+    # standby has no group and no flow; a link between the regions is its replication.
+    assert [i[2] for i in instances if i[0] == "ACH Batch Job"] == [first]
+    database = {i[2]: i[3] for i in instances if i[0] == "Disbursement Database"}
+    assert database == {first: (first, second), second: ()}
+    writes = {source for source, target in links if target[0] == "Disbursement Database"}
+    assert {target[2] for _, target in links if target[0] == "Disbursement Database"} == {first}
+    assert {source[2] for source in writes if source[0] == "Disbursement API"} == {first, second}
+    replication = [(s[1:], t[1:]) for s, t in links if s[0] == t[0] == "node"]
+    assert replication == [(("disbursements", first), ("disbursements", second))]
+
+
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
+def test_only_events_cross_the_systems_and_only_database_writes_cross_the_regions(cloud):
+    _, links = placed(cloud, "production")
+    inside = [(s, t) for s, t in links if s[1] and t[1]]
+    assert {(s[0], t[0]) for s, t in inside if s[1] != t[1]} == {
+        ("Disbursement Events", "Alert Intake")
+    }
+    assert {t[0] for s, t in inside if s[2] and t[2] and s[2] != t[2]} == {
+        "Disbursement Database", "node"
+    }
+
+
+# Every link inside the two systems that one region needs, from the entry to the last store.
+REGION_LINKS = {
+    ("Payments entry", "Disbursement Portal"), ("Disbursement Portal", "Payments entry"),
+    ("Payments entry", "Disbursement API"), ("Disbursement API", "Disbursement Database"),
+    ("Disbursement API", "Disbursement Events"), ("Disbursement Events", "Release Queue"),
+    ("Release Queue", "Payment Router"), ("Payment Router", "Disbursement Database"),
+    ("Disbursement Events", "Alert Intake"), ("Alert Intake", "Alert Processor"),
+    ("Alert Processor", "Alert Store"), ("Alert Processor", "Alert Queue"),
+    ("Alert Queue", "Notification Sender"), ("Notification Sender", "Alert Store"),
+    ("Alerts entry", "Alert Center"), ("Alert Center", "Alerts entry"),
+    ("Alerts entry", "Alert API"), ("Alert API", "Alert Store"),
+}
+FIRST_REGION_LINKS = {("ACH Batch Job", "Disbursement Database"), ("ACH Batch Job", "ACH File Store")}
+ARRIVALS = {
+    ("Payment Preparer", "Payments entry"), ("Payment Approver", "Payments entry"),
+    ("Payment Operations", "Payments entry"), ("Banking Customer", "Alerts entry"),
+    ("ACH window closes", "ACH Batch Job"), ("Core Banking System", "Alert Intake"),
+}
+
+
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
+@pytest.mark.parametrize("environment", ["production", "region-failover"])
+def test_every_region_has_the_whole_path_and_nothing_else(cloud, environment):
+    """The exact links into and inside the systems, each with the region of both ends."""
+    generator = load_generator()
+    regions = generator.REGIONS[cloud][0 if environment == "production" else 1:]
+    instances, links = placed(cloud, environment)
+    above = {i[0] for i in instances if i[2] is None}  # drawn once, above the regions
+    edge = generator.EDGE[cloud][0]
+
+    def end(name, region):
+        if name.endswith(" entry"):
+            return name.replace("entry", edge), None
+        if name in above:
+            return name, None
+        return name, regions[0] if name == "Disbursement Database" else region
+
+    expected = {(end(a, region), end(b, region)) for region in regions for a, b in REGION_LINKS}
+    expected |= {(end(a, regions[0]), end(b, regions[0])) for a, b in FIRST_REGION_LINKS}
+    expected |= {((a, None), end(b, region)) for a, b in ARRIVALS
+                 for region in (regions[:1] if b == "ACH Batch Job" else regions)}
+    actual = {((s[0], s[2]), (t[0], t[2])) for s, t in links if t[1] and t[0] != "node"}
+    assert actual == expected
+
+
+@pytest.mark.parametrize("cloud", ["aws", "gcp", "azure"])
+def test_failover_keeps_every_container_without_the_first_region(cloud):
+    generator = load_generator()
+    first, second = generator.REGIONS[cloud]
+    instances, _ = placed(cloud, "region-failover")
+    assert sorted(i[0] for i in instances) == sorted(c[0] for c in generator.CONTAINERS)
+    assert {i[2] for i in instances} == {None, second}
+    assert [i[2:] for i in instances if i[0] == "Disbursement Database"] == [(second, (second,))]

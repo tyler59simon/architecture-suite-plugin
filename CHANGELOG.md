@@ -31,8 +31,9 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Unconfirmed placements are marked:** a deployment node, infrastructure entry or placement with neither evidence nor a status says "Not confirmed". When no placement is confirmed, one line under the title says so. Deployments in older plans show these marks until they cite a source.
 - **Internal routes replace the direct arrow:** when the links lead a call from one part to another through a load balancer or gateway, the false direct arrow is gone.
 - **Cloud skills ask what is deployed:** `c4-aws`, `c4-gcp` and `c4-azure` ask for infrastructure files first, do not read an API or design document as proof of a placement, and have the user confirm a table of placements before the render.
-- **Samples have an entry point:** callers in the starter systems, RidePulse, Quillmoor Learning, PayStream DR and the sample plan enter through a load balancer, not straight into a private subnet.
+- **Samples have an entry point:** callers in the starter systems, RidePulse, Quillmoor Learning and the sample plan enter through a load balancer, not straight into a private subnet.
 - **Cycles start at the first step:** when the main path returns to an earlier card, only the return arrow points back.
+- **New main example:** `examples/payments` is now Wrenfield Business Banking, a B2B payment disbursement system and a customer alert system of one bank. Each has a Google Cloud project of its own, and both run in us-central1 and us-east4. The same architecture is drawn on AWS and Azure, with a view of each cloud after the loss of the first region. It replaces PayStream.
 
 ### Added
 

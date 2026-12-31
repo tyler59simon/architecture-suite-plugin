@@ -1,0 +1,66 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Wrenfield Business Banking · Region failover deployment (AWS)
+!include <C4/C4_Deployment>
+LAYOUT_TOP_DOWN()
+System_Ext(n0, "ACH window closes", "Schedule")
+Person(n1, "Banking Customer", "")
+System_Ext(n2, "Core Banking System", "Internal, other team")
+Person(n3, "Payment Approver", "")
+Person(n4, "Payment Operations", "")
+Person(n5, "Payment Preparer", "")
+Deployment_Node(n6, "AWS Cloud", "cloud") {
+  Deployment_Node(n7, "Wrenfield alerts account", "account") {
+    Node(n8, "Alerts CloudFront", "cdn", "with AWS WAF, regional ALBs")
+    ContainerDb(n9, "Alert Store", "NoSQL store, Amazon DynamoDB", "")
+    Container(n10, "Alert Center", "React single-page app, Amazon CloudFront", "Calls Bank Identity Provider")
+    Deployment_Node(n11, "us-east-1", "region") {
+      Container(n12, "Alert API", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n13, "Alert Intake", "Queue, Amazon SQS", "")
+      Container(n14, "Alert Processor", "Java, Spring Boot, Amazon ECS", "")
+      ContainerQueue(n15, "Alert Queue", "Queue, Amazon SQS", "")
+      Container(n16, "Notification Sender", "Java, Spring Boot, Amazon ECS", "Calls Email Delivery Service, SMS Gateway, Mobile Push Service")
+    }
+  }
+  Deployment_Node(n17, "Wrenfield disbursements account", "account") {
+    Node(n18, "Payments CloudFront", "cdn", "with AWS WAF, regional ALBs")
+    Container(n19, "Disbursement Portal", "React single-page app, Amazon CloudFront", "Calls Bank Identity Provider")
+    Deployment_Node(n20, "us-east-1 (database writer)", "region") {
+      Container(n21, "ACH Batch Job", "Java, Spring Batch, Amazon ECS", "Calls ACH Operator")
+      ContainerDb(n22, "ACH File Store", "Object storage, Amazon S3", "")
+      ContainerDb(n23, "Disbursement Database", "PostgreSQL, Amazon Aurora", "")
+      Container(n24, "Disbursement API", "Java, Spring Boot, Amazon ECS", "Calls Account Validation Service, Core Banking System")
+      ContainerQueue(n25, "Disbursement Events", "Topic, Amazon SNS", "")
+      ContainerQueue(n26, "Release Queue", "Queue, Amazon SQS", "")
+      Container(n27, "Payment Router", "Java, Spring Boot, Amazon ECS", "Calls Instant Payment Networks, Check Print Vendor")
+    }
+  }
+}
+Rel(n0, n21, "Starts the ACH batch")
+Rel(n21, n22, "Archives files and returns")
+Rel(n21, n23, "Updates ACH payments")
+Rel(n1, n8, "Opens the app")
+Rel(n8, n12, "Forwards API requests")
+Rel(n8, n10, "Serves the app")
+Rel(n12, n9, "Reads and writes preferences")
+Rel(n10, n8, "Calls the API")
+Rel(n2, n13, "Publishes account activity")
+Rel(n13, n14, "Delivers events")
+Rel(n14, n9, "Claims each event\nReads rules, updates activity")
+Rel(n14, n15, "Queues alerts")
+Rel(n15, n16, "Delivers alerts")
+Rel(n16, n9, "Saves delivery history")
+Rel(n3, n18, "Opens the app")
+Rel(n18, n24, "Forwards API requests")
+Rel(n18, n19, "Serves the app")
+Rel(n24, n23, "Records approvals\nSaves disbursements\nReads the outbox")
+Rel(n24, n25, "Publishes status changes")
+Rel(n25, n13, "Delivers status changes")
+Rel(n25, n26, "Delivers approvals")
+Rel(n26, n27, "Delivers approvals")
+Rel(n27, n23, "Records rail and status")
+Rel(n19, n18, "Calls the API")
+Rel(n4, n18, "Opens the app")
+Rel(n5, n18, "Opens the app")
+SHOW_LEGEND()
+@enduml

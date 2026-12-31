@@ -1,0 +1,35 @@
+---
+title: "Disbursement API · Components"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  n0["Disbursement Portal#10;React single-page app#10;Static Apps"]
+  n1["Account Validation Service#10;Vendor"]
+  n2[("Disbursement Database#10;Azure Database PostgreSQL Server")]
+  n3["Core Banking System#10;Internal, other team"]
+  n4(["Disbursement Events#10;Event Grid Topics"])
+  subgraph n5["Disbursement API"]
+    n6["Disbursement Controller#10;Spring MVC controller"]
+    n7["Payee Validator#10;Spring service"]
+    n8["Approval Policy#10;Spring service"]
+    n9["Outbox Publisher#10;Spring scheduler"]
+  end
+  n0 -->|"Submits and approves"| n6
+  n6 -->|"Checks the payee"| n7
+  n6 -->|"Requires a second person"| n8
+  n6 -->|"Saves disbursements"| n2
+  n6 -->|"Debits the business account"| n3
+  n7 -->|"Confirms the payee account"| n1
+  n8 -->|"Records approvals"| n2
+  n9 -->|"Reads the outbox"| n2
+  n9 -->|"Publishes status changes"| n4
+  classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
+  class n0 service
+  classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
+  class n1,n3 external
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n2 database
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n4 messaging
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n6,n7,n8,n9 component

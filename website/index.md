@@ -7,13 +7,13 @@ Offline, evidence-backed C4 architecture diagrams for coding agents and the comm
 
 ## One plan, every diagram
 
-PayStream is a fictional online payments system. Every diagram below comes from one plan file, [aws-architecture-plan.md](../examples/payments/plans/aws-architecture-plan.md).
+Wrenfield Business Banking is a fictional bank platform that pays suppliers and sends customer alerts, in two Google Cloud projects and two regions. Every diagram below comes from one plan file, [gcp-architecture-plan.md](../examples/payments/plans/gcp-architecture-plan.md). The same architecture is also drawn [on AWS and Azure](../examples/payments/README.md).
 
 | System context | Containers |
 | --- | --- |
-| ![PayStream system context](../examples/payments/aws/01-system-context/system-context.png) | ![PayStream containers](../examples/payments/aws/02-containers/containers.png) |
-| **AWS deployment** | **Executive overview** |
-| ![PayStream AWS production deployment](../examples/payments/aws/06-deployment-production/deployment-production.png) | ![PayStream executive overview](../examples/payments/aws/05-overview/overview-executive.png) |
+| ![Wrenfield system context](../examples/payments/aws/01-system-context/system-context.png) | ![Wrenfield containers](../examples/payments/gcp/02-containers/containers.png) |
+| **Google Cloud deployment** | **Executive overview** |
+| ![Wrenfield Google Cloud production deployment](../examples/payments/gcp/06-deployment-production/deployment-production.png) | ![Wrenfield executive overview](../examples/payments/aws/05-overview/overview-executive.png) |
 
 Open the same system in the [interactive explorer](explorers.md), which shows every view, element and relationship in one offline page.
 

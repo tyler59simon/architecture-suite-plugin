@@ -1,0 +1,12 @@
+---
+title: "Rail Selector · Code"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  subgraph n0["Rail Selector"]
+    n1["RailSelector#10;+select(disbursement): RailClient"]
+    n2["RailClient#10;interface#10;+send(disbursement): RailReceipt"]
+  end
+  n1 -->|"Returns the client to use"| n2
+  classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  class n1,n2 code

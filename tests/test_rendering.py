@@ -295,7 +295,7 @@ def test_payments_containers_view_has_no_layout_warnings():
     report = renderers.layout_report(model, (), "container")
     assert report["ok"]
     warnings = report["diagrams"]["02-containers/containers"]["warnings"]
-    # The webhook arrow went around the page until callers and called systems got lanes.
+    # Callers and called systems have lanes of their own, so no arrow goes around the page.
     assert warnings == []
 
 

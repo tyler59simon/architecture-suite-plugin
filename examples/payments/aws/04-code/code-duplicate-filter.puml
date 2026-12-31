@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Duplicate Filter · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Duplicate Filter", "component") {
+  Component(n1, "DuplicateFilter", "", "+claim(eventId): boolean\n+complete(eventId)")
+}
+SHOW_LEGEND()
+@enduml

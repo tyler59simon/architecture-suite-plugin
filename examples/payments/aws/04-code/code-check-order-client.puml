@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Check Order Client · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Check Order Client", "component") {
+  Component(n1, "CheckOrderClient", "", "+send(disbursement): RailReceipt")
+}
+SHOW_LEGEND()
+@enduml

@@ -1,74 +1,84 @@
 @startuml
 ' Architecture Suite schema 3.1; PlantUML computes its own layout
-title PayStream · Hierarchy overview
+title Wrenfield Business Banking · Hierarchy overview
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
-System_Ext(n0, "3-D Secure Directory Server", "Vendor")
-System_Ext(n1, "Acquirer Processor", "Vendor")
-System_Ext(n2, "Bank Payout Rail", "Partner")
-System_Ext(n3, "Daily settlement run", "Schedule")
-Person(n4, "Finance Operations", "")
-Person(n5, "Merchant", "")
-System_Ext(n6, "Merchant Webhook Endpoint", "")
-Person(n7, "Risk Analyst", "")
-Person(n8, "Shopper", "")
-System_Boundary(n9, "PayStream") {
-  Container(n10, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
-  ContainerDb(n11, "Idempotency Cache", "Redis, Amazon ElastiCache", "")
-  ContainerDb(n12, "Ledger Store", "Distributed SQL, Amazon Aurora", "")
-  Container(n13, "Merchant Dashboard", "React single-page app, Amazon CloudFront", "")
-  ContainerQueue(n14, "Payment Event Stream", "Event bus, Amazon EventBridge", "")
-  ContainerDb(n15, "Payments Database", "PostgreSQL, Amazon Aurora", "")
-  ContainerDb(n16, "Reporting Warehouse", "Columnar warehouse, Amazon Redshift", "")
-  ContainerDb(n17, "Settlement Archive", "Object storage, Amazon S3", "")
-  Container(n18, "Settlement Worker", "AWS Batch", "")
-  Container(n19, "Vault Key Store", "AWS KMS", "")
-  Container(n20, "Webhook Dispatcher", "Node.js, AWS Lambda", "")
-  Container_Boundary(n21, "Card Vault") {
-    Boundary(n22, "Card Tokenizer", "component") {
-      Component(n23, "CardTokenizer", "", "+tokenize(pan, expiry): CardToken\n+detokenize(token): CardData")
+System_Ext(n0, "Account Validation Service", "Vendor")
+System_Ext(n1, "ACH Operator", "Partner")
+System_Ext(n2, "ACH window closes", "Schedule")
+System_Ext(n3, "Bank Identity Provider", "Internal, other team")
+Person(n4, "Banking Customer", "")
+System_Ext(n5, "Check Print Vendor", "Vendor")
+System_Ext(n6, "Core Banking System", "Internal, other team")
+System_Ext(n7, "Email Delivery Service", "Vendor")
+System_Ext(n8, "Instant Payment Networks", "Partner")
+System_Ext(n9, "Mobile Push Service", "Vendor")
+Person(n10, "Payment Approver", "")
+Person(n11, "Payment Operations", "")
+Person(n12, "Payment Preparer", "")
+System_Ext(n13, "SMS Gateway", "Vendor")
+System_Boundary(n14, "Wrenfield Business Banking") {
+  Container(n15, "ACH Batch Job", "Java, Spring Batch, Amazon ECS", "")
+  ContainerDb(n16, "ACH File Store", "Object storage, Amazon S3", "")
+  Container(n17, "Alert API", "Java, Spring Boot, Amazon ECS", "")
+  Container(n18, "Alert Center", "React single-page app, Amazon CloudFront", "")
+  ContainerQueue(n19, "Alert Intake", "Queue, Amazon SQS", "")
+  ContainerQueue(n20, "Alert Queue", "Queue, Amazon SQS", "")
+  ContainerDb(n21, "Alert Store", "NoSQL store, Amazon DynamoDB", "")
+  ContainerDb(n22, "Disbursement Database", "PostgreSQL, Amazon Aurora", "")
+  ContainerQueue(n23, "Disbursement Events", "Topic, Amazon SNS", "")
+  Container(n24, "Disbursement Portal", "React single-page app, Amazon CloudFront", "")
+  ContainerQueue(n25, "Release Queue", "Queue, Amazon SQS", "")
+  Container_Boundary(n26, "Alert Processor") {
+    Boundary(n27, "Duplicate Filter", "component") {
+      Component(n28, "DuplicateFilter", "", "+claim(eventId): boolean\n+complete(eventId)")
     }
-    Boundary(n24, "Envelope Encryptor", "component") {
-      Component(n25, "EnvelopeEncryptor", "", "+encrypt(plaintext, keyId): Ciphertext\n+decrypt(ciphertext): Bytes")
+    Boundary(n29, "Event Listener", "component") {
+      Component(n30, "EventListener", "", "+onEvent(event)")
     }
-  }
-  Container_Boundary(n26, "Fraud Scoring") {
-    Boundary(n27, "Risk Scorer", "component") {
-      Component(n28, "RiskScorer", "", "+score(payment): RiskScore")
-    }
-    Boundary(n29, "Rules Engine", "component") {
-      Component(n30, "RuleSet", "", "+evaluate(payment, score): Decision")
-    }
-  }
-  Container_Boundary(n31, "Ledger Service") {
-    Boundary(n32, "Balance Calculator", "component") {
-      Component(n33, "BalanceCalculator", "", "+balance(merchantId, currency): Balance")
-    }
-    Boundary(n34, "Journal Writer", "component") {
-      Component(n35, "JournalWriter", "", "+post(entries): JournalId")
+    Boundary(n31, "Rule Evaluator", "component") {
+      Component(n32, "AlertRule", "interface", "+matches(event, activity): boolean")
+      Component(n33, "RuleEvaluator", "", "+evaluate(event): List<U+003C>Alert<U+003E>")
     }
   }
-  Container_Boundary(n36, "Payment Orchestrator") {
-    Boundary(n37, "3DS Handler", "component") {
-      Component(n38, "ThreeDSecureClient", "", "+authenticate(payment): AuthenticationResult")
+  Container_Boundary(n34, "Disbursement API") {
+    Boundary(n35, "Approval Policy", "component") {
+      Component(n36, "ApprovalPolicy", "", "+check(disbursement, approver): Decision\n+limitFor(user): Money")
     }
-    Boundary(n39, "Acquirer Router", "component") {
-      Component(n40, "AcquirerRouter", "", "+route(payment): AcquirerConnection")
+    Boundary(n37, "Disbursement Controller", "component") {
+      Component(n38, "DisbursementController", "", "+create(request): Disbursement\n+approve(id, approver): Disbursement\n+status(id): DisbursementStatus")
     }
-    Boundary(n41, "Payment State Machine", "component") {
-      Component(n42, "PaymentState", "interface", "+next(event): PaymentState")
-      Component(n43, "PaymentStateMachine", "", "+authorize(payment): Authorization\n+capture(payment, amount): Capture\n+refund(payment, amount): Refund")
+    Boundary(n39, "Outbox Publisher", "component") {
+      Component(n40, "OutboxPublisher", "", "+publishPending(): int")
+    }
+    Boundary(n41, "Payee Validator", "component") {
+      Component(n42, "PayeeValidator", "", "+validate(payee): ValidationResult")
     }
   }
-  Container_Boundary(n44, "Payments API") {
-    Boundary(n45, "Idempotency Guard", "component") {
-      Component(n46, "IdempotencyGuard", "", "+reserve(key, requestHash): Reservation\n+complete(key, response)")
+  Container_Boundary(n43, "Notification Sender") {
+    Boundary(n44, "Alert Listener", "component") {
+      Component(n45, "AlertListener", "", "+onAlert(alert)")
     }
-    Boundary(n47, "Merchant Authenticator", "component") {
-      Component(n48, "ApiKeyAuthenticator", "", "+authenticate(apiKey): Merchant\n+requireScope(merchant, scope)")
+    Boundary(n46, "Channel Router", "component") {
+      Component(n47, "ChannelRouter", "", "+send(alert): List<U+003C>DeliveryResult<U+003E>")
     }
-    Boundary(n49, "Payment Intents Controller", "component") {
-      Component(n50, "PaymentIntentController", "", "+create(request): PaymentIntent\n+confirm(id, cardToken): PaymentIntent\n+refund(id, amount): Refund")
+    Boundary(n48, "Delivery Recorder", "component") {
+      Component(n49, "DeliveryRecorder", "", "+record(result)")
+    }
+  }
+  Container_Boundary(n50, "Payment Router") {
+    Boundary(n51, "Check Order Client", "component") {
+      Component(n52, "CheckOrderClient", "", "+send(disbursement): RailReceipt")
+    }
+    Boundary(n53, "Instant Payment Client", "component") {
+      Component(n54, "InstantPaymentClient", "", "+send(disbursement): RailReceipt")
+    }
+    Boundary(n55, "Rail Selector", "component") {
+      Component(n56, "RailClient", "interface", "+send(disbursement): RailReceipt")
+      Component(n57, "RailSelector", "", "+select(disbursement): RailClient")
+    }
+    Boundary(n58, "Release Listener", "component") {
+      Component(n59, "ReleaseListener", "", "+onApproved(event)")
     }
   }
 }

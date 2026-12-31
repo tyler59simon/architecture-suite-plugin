@@ -1,0 +1,10 @@
+@startuml
+' Architecture Suite schema 3.1; PlantUML computes its own layout
+title Payee Validator · Code
+!include <C4/C4_Component>
+LAYOUT_LEFT_RIGHT()
+Boundary(n0, "Payee Validator", "component") {
+  Component(n1, "PayeeValidator", "", "+validate(payee): ValidationResult")
+}
+SHOW_LEGEND()
+@enduml

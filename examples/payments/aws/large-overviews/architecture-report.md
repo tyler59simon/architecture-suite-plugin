@@ -1,8 +1,8 @@
-# PayStream
+# Wrenfield Business Banking
 
 Synthetic, non-production example
 
-Illustrative owned services running on AWS
+Illustrative disbursement and alert systems of one bank on AWS
 
 ## Evidence
 
@@ -20,96 +20,117 @@ Illustrative owned services running on AWS
 
 | Name | Type | Technology | Cloud service | Description | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3-D Secure Directory Server | external software system (vendor) |  |  | Card network cardholder authentication |  | evidence-1 |
-| 3DS Handler | component | Java |  | Runs 3-D Secure cardholder authentication |  | evidence-1 |
-| Acquirer Processor | external software system (vendor) |  |  | Card authorization, capture and settlement |  | evidence-1 |
-| Acquirer Router | component | Java |  | Chooses the acquiring connection by card and region |  | evidence-1 |
-| AcquirerRouter | code |  |  | Illustrative implementation |  | evidence-1 |
-| ApiKeyAuthenticator | code |  |  | Illustrative implementation |  | evidence-1 |
-| Balance Calculator | component | Kotlin |  | Computes available and pending merchant balances |  | evidence-1 |
-| BalanceCalculator | code |  |  | Illustrative implementation |  | evidence-1 |
-| Bank Payout Rail | external software system (partner) |  |  | Bank transfers for merchant payouts |  | evidence-1 |
-| Card Tokenizer | component | Rust |  | Swaps card numbers for single-purpose tokens |  | evidence-1 |
-| Card Vault | container | Rust | Amazon Elastic Container Service | Tokenizes card numbers inside the cardholder data environment |  | evidence-1 |
-| CardTokenizer | code |  |  | Illustrative implementation |  | evidence-1 |
-| Checkout Web SDK | container | TypeScript in the shopper's browser |  | Hosted payment fields embedded in merchant checkout pages |  | evidence-1 |
-| Daily settlement run | trigger |  |  | Starts after the card networks close the day |  | evidence-1 |
-| Envelope Encryptor | component | Rust |  | Encrypts card data with per-record data keys |  | evidence-1 |
-| EnvelopeEncryptor | code |  |  | Illustrative implementation |  | evidence-1 |
-| Finance Operations | person |  |  | Reconciles settlements and payouts |  | evidence-1 |
-| Fraud Scoring | container | Python ML model | Amazon SageMaker | Scores each payment for fraud risk before authorization |  | evidence-1 |
-| Idempotency Cache | container | Redis | Amazon ElastiCache | Short-lived idempotency keys and responses |  | evidence-1 |
-| Idempotency Guard | component | Go |  | Makes retried requests return the original result |  | evidence-1 |
-| IdempotencyGuard | code |  |  | Illustrative implementation |  | evidence-1 |
-| Journal Writer | component | Kotlin |  | Posts balanced journal entries for money movements |  | evidence-1 |
-| JournalWriter | code |  |  | Illustrative implementation |  | evidence-1 |
-| Ledger Service | container | Kotlin | Amazon Elastic Container Service | Double-entry ledger of balances, fees and payouts |  | evidence-1 |
-| Ledger Store | container | Distributed SQL | Amazon Aurora | Strongly consistent journal and balance records |  | evidence-1 |
-| Merchant | person |  |  | Accepts payments and receives payouts |  | evidence-1 |
-| Merchant Authenticator | component | Go |  | Validates secret API keys and scopes |  | evidence-1 |
-| Merchant Dashboard | container | React single-page app | Amazon CloudFront | Payments, refunds, disputes and payouts for merchants |  | evidence-1 |
-| Merchant Webhook Endpoint | external software system |  |  | Merchant back-end that calls the API and receives events |  | evidence-1 |
-| Payment Event Stream | container | Event bus | Amazon EventBridge | Ordered payment lifecycle events |  | evidence-1 |
-| Payment Intents Controller | component | Go |  | Creates and confirms payment intents |  | evidence-1 |
-| Payment Orchestrator | container | Java | Amazon Elastic Kubernetes Service | Drives each payment through authorization, capture and refund |  | evidence-1 |
-| Payment State Machine | component | Java |  | Owns payment state transitions and retries |  | evidence-1 |
-| PaymentIntentController | code |  |  | Illustrative implementation |  | evidence-1 |
-| Payments API | container | Go | Amazon Elastic Container Service | Public REST API for payment intents, captures and refunds |  | evidence-1 |
-| Payments Database | container | PostgreSQL | Amazon Aurora | Payment intents, merchants and API keys |  | evidence-1 |
-| PaymentState | code |  |  | Illustrative implementation |  | evidence-1 |
-| PaymentStateMachine | code |  |  | Illustrative implementation |  | evidence-1 |
-| PayStream | software system |  |  | Online payments platform: checkout, card processing, ledger and payouts |  |  |
-| Reporting Warehouse | container | Columnar warehouse | Amazon Redshift | Reconciliation and finance analytics |  | evidence-1 |
-| Risk Analyst | person |  |  | Reviews flagged payments and fraud rules |  | evidence-1 |
-| Risk Scorer | component | Python |  | Returns a risk score from the hosted model |  | evidence-1 |
-| RiskScorer | code |  |  | Illustrative implementation |  | evidence-1 |
-| Rules Engine | component | Python |  | Applies merchant and platform block rules |  | evidence-1 |
-| RuleSet | code |  |  | Illustrative implementation |  | evidence-1 |
-| Settlement Archive | container | Object storage | Amazon Simple Storage Service | Raw acquirer settlement files |  | evidence-1 |
-| Settlement Worker | container | Python batch jobs | AWS Batch | Reconciles acquirer settlement files and initiates payouts |  | evidence-1 |
-| Shopper | person |  |  | Pays for orders at merchant checkouts |  | evidence-1 |
-| ThreeDSecureClient | code |  |  | Illustrative implementation |  | evidence-1 |
-| Vault Key Store | container | Managed KMS | AWS Key Management Service | Key-encryption keys for the card vault |  | evidence-1 |
-| Webhook Dispatcher | container | Node.js | AWS Lambda | Signs and delivers payment events to merchants, with retries |  | evidence-1 |
+| Account Validation Service | external software system (vendor) |  |  | Confirms that a payee owns a bank account |  | evidence-1 |
+| ACH Batch Job | container | Java, Spring Batch | Amazon Elastic Container Service | Builds ACH files and reads returns |  | evidence-1 |
+| ACH File Store | container | Object storage | Amazon Simple Storage Service | ACH files sent and returns received |  | evidence-1 |
+| ACH Operator | external software system (partner) |  |  | Clears ACH files and returns |  | evidence-1 |
+| ACH window closes | trigger |  |  | Cutoff time of each ACH window |  | evidence-1 |
+| Alert API | container | Java, Spring Boot | Amazon Elastic Container Service | Serves alert preferences and history |  | evidence-1 |
+| Alert Center | container | React single-page app | Amazon CloudFront | Sets alert preferences and shows sent alerts |  | evidence-1 |
+| Alert Intake | container | Queue | Amazon Simple Queue Service | Holds disbursement events and account activity |  | evidence-1 |
+| Alert Listener | component | Spring message listener |  | Takes alerts from the queue |  | evidence-1 |
+| Alert Processor | container | Java, Spring Boot | Amazon Elastic Container Service | Matches events to each customer's alert rules |  | evidence-1 |
+| Alert Queue | container | Queue | Amazon Simple Queue Service | Holds alerts that are ready to send |  | evidence-1 |
+| Alert Store | container | NoSQL store | Amazon DynamoDB | Preferences, recent activity and delivery history |  | evidence-1 |
+| AlertListener | code |  |  | Illustrative implementation |  | evidence-1 |
+| AlertRule | code |  |  | Illustrative implementation |  | evidence-1 |
+| Approval Policy | component | Spring service |  | Requires a second person and enforces user limits |  | evidence-1 |
+| ApprovalPolicy | code |  |  | Illustrative implementation |  | evidence-1 |
+| Bank Identity Provider | external software system (internal) |  |  | Sign-in for customers and staff |  | evidence-1 |
+| Banking Customer | person |  |  | Chooses alerts and receives them by email, SMS or push |  | evidence-1 |
+| Channel Router | component | Spring service |  | Sends an alert on each chosen channel |  | evidence-1 |
+| ChannelRouter | code |  |  | Illustrative implementation |  | evidence-1 |
+| Check Order Client | component | Spring HTTP client |  | Orders printed checks |  | evidence-1 |
+| Check Print Vendor | external software system (vendor) |  |  | Prints and mails checks |  | evidence-1 |
+| CheckOrderClient | code |  |  | Illustrative implementation |  | evidence-1 |
+| Core Banking System | external software system (internal) |  |  | Accounts, balances and account activity |  | evidence-1 |
+| Delivery Recorder | component | Spring service |  | Saves the result of each delivery |  | evidence-1 |
+| DeliveryRecorder | code |  |  | Illustrative implementation |  | evidence-1 |
+| Disbursement API | container | Java, Spring Boot | Amazon Elastic Container Service | Checks, stores and approves disbursements |  | evidence-1 |
+| Disbursement Controller | component | Spring MVC controller |  | Accepts and submits disbursements |  | evidence-1 |
+| Disbursement Database | container | PostgreSQL | Amazon Aurora | Disbursements, payees, approvals and outbox |  | evidence-1 |
+| Disbursement Events | container | Topic | Amazon Simple Notification Service | Topic of disbursement status changes |  | evidence-1 |
+| Disbursement Portal | container | React single-page app | Amazon CloudFront | Creates, approves and tracks supplier payments |  | evidence-1 |
+| DisbursementController | code |  |  | Illustrative implementation |  | evidence-1 |
+| Duplicate Filter | component | Spring service |  | Drops events that are already handled |  | evidence-1 |
+| DuplicateFilter | code |  |  | Illustrative implementation |  | evidence-1 |
+| Email Delivery Service | external software system (vendor) |  |  | Delivers email to customers |  | evidence-1 |
+| Event Listener | component | Spring message listener |  | Takes events from the intake |  | evidence-1 |
+| EventListener | code |  |  | Illustrative implementation |  | evidence-1 |
+| Instant Payment Client | component | Spring HTTP client |  | Sends payments that settle in seconds |  | evidence-1 |
+| Instant Payment Networks | external software system (partner) |  |  | RTP and FedNow payments in seconds |  | evidence-1 |
+| InstantPaymentClient | code |  |  | Illustrative implementation |  | evidence-1 |
+| Mobile Push Service | external software system (vendor) |  |  | Delivers push messages to the bank's app |  | evidence-1 |
+| Notification Sender | container | Java, Spring Boot | Amazon Elastic Container Service | Sends alerts by email, SMS and push |  | evidence-1 |
+| Outbox Publisher | component | Spring scheduler |  | Publishes each saved status change |  | evidence-1 |
+| OutboxPublisher | code |  |  | Illustrative implementation |  | evidence-1 |
+| Payee Validator | component | Spring service |  | Confirms that the payee owns the bank account |  | evidence-1 |
+| PayeeValidator | code |  |  | Illustrative implementation |  | evidence-1 |
+| Payment Approver | person |  |  | Approves payments that a colleague created |  | evidence-1 |
+| Payment Operations | person |  |  | Bank staff who work returned payments |  | evidence-1 |
+| Payment Preparer | person |  |  | Creates supplier payments for a business |  | evidence-1 |
+| Payment Router | container | Java, Spring Boot | Amazon Elastic Container Service | Sends each approved disbursement to its payment rail |  | evidence-1 |
+| Rail Selector | component | Spring service |  | Chooses ACH, instant payment or check |  | evidence-1 |
+| RailClient | code |  |  | Illustrative implementation |  | evidence-1 |
+| RailSelector | code |  |  | Illustrative implementation |  | evidence-1 |
+| Release Listener | component | Spring message listener |  | Takes approved disbursements from the queue |  | evidence-1 |
+| Release Queue | container | Queue | Amazon Simple Queue Service | Holds approved disbursements for the router |  | evidence-1 |
+| ReleaseListener | code |  |  | Illustrative implementation |  | evidence-1 |
+| Rule Evaluator | component | Spring service |  | Applies the customer's rules and preferences |  | evidence-1 |
+| RuleEvaluator | code |  |  | Illustrative implementation |  | evidence-1 |
+| SMS Gateway | external software system (vendor) |  |  | Delivers text messages to customers |  | evidence-1 |
+| Wrenfield Business Banking | software system |  |  | Pays the suppliers of business customers and alerts bank customers to account activity |  |  |
 
 ## Flows
 
 | From | To | Description | Technology | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| PaymentStateMachine | PaymentState | Delegates each state change | in-process |  | evidence-1 |
-| Checkout Web SDK | Card Tokenizer | 2. Exchanges the card for a token | HTTPS |  | evidence-1 |
-| Payment Orchestrator | Card Tokenizer | Reads the card number | mTLS |  | evidence-1 |
-| Card Tokenizer | Envelope Encryptor | Encrypts card records | in-process |  | evidence-1 |
-| Envelope Encryptor | Vault Key Store | Wraps data keys | KMS API |  | evidence-1 |
-| Payment Orchestrator | Risk Scorer | 5. Requests a fraud score | gRPC |  | evidence-1 |
-| Risk Scorer | Rules Engine | Applies block and review rules | in-process |  | evidence-1 |
-| Risk Analyst | Rules Engine | Tunes the fraud rules | HTTPS |  | evidence-1 |
-| Payment Event Stream | Journal Writer | Delivers payment events | events |  | evidence-1 |
-| Journal Writer | Ledger Store | Posts journal entries | SQL |  | evidence-1 |
-| Journal Writer | Reporting Warehouse | Streams journal entries | batch export |  | evidence-1 |
-| Settlement Worker | Balance Calculator | Reconciles balances | gRPC |  | evidence-1 |
-| Payments API | Payment State Machine | 4. Starts authorization | gRPC |  | evidence-1 |
-| Payment State Machine | 3DS Handler | Requests cardholder authentication | in-process |  | evidence-1 |
-| 3DS Handler | 3-D Secure Directory Server | Authenticates the cardholder | EMV 3DS over HTTPS |  | evidence-1 |
-| Payment State Machine | Acquirer Router | Sends authorization and capture | in-process |  | evidence-1 |
-| Acquirer Router | Acquirer Processor | 6. Authorizes and captures | ISO 8583 over TLS |  | evidence-1 |
-| Payment State Machine | Payment Event Stream | 7. Publishes payment events | events |  | evidence-1 |
-| Checkout Web SDK | Payment Intents Controller | 3. Confirms the payment | HTTPS |  | evidence-1 |
-| Merchant Dashboard | Payment Intents Controller | Lists and refunds payments | HTTPS |  | evidence-1 |
-| Merchant Webhook Endpoint | Merchant Authenticator | Calls the API | HTTPS |  | evidence-1 |
-| Merchant Authenticator | Payments Database | Checks API keys | SQL |  | evidence-1 |
-| Payment Intents Controller | Idempotency Guard | Reserves the idempotency key | in-process |  | evidence-1 |
-| Idempotency Guard | Idempotency Cache | Stores request keys | Redis |  | evidence-1 |
-| Payment Intents Controller | Payments Database | Saves payments | SQL |  | evidence-1 |
-| Shopper | Checkout Web SDK | 1. Enters card details | HTTPS |  | evidence-1 |
-| Payment Event Stream | Webhook Dispatcher | 8. Delivers merchant events | events |  | evidence-1 |
-| Webhook Dispatcher | Merchant Webhook Endpoint | 9. Delivers signed webhooks | HTTPS |  | evidence-1 |
-| Daily settlement run | Settlement Worker | Starts settlement | schedule |  | evidence-1 |
-| Settlement Worker | Acquirer Processor | Downloads settlement files | SFTP |  | evidence-1 |
-| Settlement Worker | Settlement Archive | Archives settlement files | object API |  | evidence-1 |
-| Settlement Worker | Bank Payout Rail | Starts payouts | ISO 20022 |  | evidence-1 |
-| Finance Operations | Reporting Warehouse | Runs payout reports | SQL |  | evidence-1 |
-| Merchant | Merchant Dashboard | Reviews payments and payouts | HTTPS |  | evidence-1 |
+| RailSelector | RailClient | Returns the client to use | in-process |  | evidence-1 |
+| RuleEvaluator | AlertRule | Tests each rule | in-process |  | evidence-1 |
+| Alert Intake | Event Listener | 5. Delivers events | events |  | evidence-1 |
+| Event Listener | Duplicate Filter | Drops repeated events | in-process |  | evidence-1 |
+| Duplicate Filter | Alert Store | Claims each event | row API |  | evidence-1 |
+| Event Listener | Rule Evaluator | Passes new events | in-process |  | evidence-1 |
+| Rule Evaluator | Alert Store | Reads rules, updates activity | row API |  | evidence-1 |
+| Rule Evaluator | Alert Queue | 6. Queues alerts | events |  | evidence-1 |
+| Disbursement Portal | Disbursement Controller | 2. Submits and approves | HTTPS |  | evidence-1 |
+| Disbursement Controller | Payee Validator | Checks the payee | in-process |  | evidence-1 |
+| Payee Validator | Account Validation Service | Confirms the payee account | HTTPS |  | evidence-1 |
+| Disbursement Controller | Approval Policy | Requires a second person | in-process |  | evidence-1 |
+| Approval Policy | Disbursement Database | Records approvals | SQL |  | evidence-1 |
+| Disbursement Controller | Core Banking System | Debits the business account | HTTPS |  | evidence-1 |
+| Disbursement Controller | Disbursement Database | Saves disbursements | SQL |  | evidence-1 |
+| Outbox Publisher | Disbursement Database | Reads the outbox | SQL |  | evidence-1 |
+| Outbox Publisher | Disbursement Events | 3. Publishes status changes | events |  | evidence-1 |
+| Alert Queue | Alert Listener | 7. Delivers alerts | events |  | evidence-1 |
+| Alert Listener | Channel Router | Passes the alert | in-process |  | evidence-1 |
+| Channel Router | Email Delivery Service | 8. Sends email | HTTPS |  | evidence-1 |
+| Channel Router | SMS Gateway | Sends text messages | HTTPS |  | evidence-1 |
+| Channel Router | Mobile Push Service | Sends push messages | HTTPS |  | evidence-1 |
+| Channel Router | Delivery Recorder | Reports each result | in-process |  | evidence-1 |
+| Delivery Recorder | Alert Store | Saves delivery history | row API |  | evidence-1 |
+| Release Queue | Release Listener | Delivers approvals | events |  | evidence-1 |
+| Release Listener | Rail Selector | Passes the disbursement | in-process |  | evidence-1 |
+| Rail Selector | Disbursement Database | Records rail and status | SQL |  | evidence-1 |
+| Rail Selector | Instant Payment Client | Sends urgent payments | in-process |  | evidence-1 |
+| Rail Selector | Check Order Client | Orders checks | in-process |  | evidence-1 |
+| Instant Payment Client | Instant Payment Networks | Sends instant payments | ISO 20022 |  | evidence-1 |
+| Check Order Client | Check Print Vendor | Orders printed checks | HTTPS |  | evidence-1 |
+| Payment Preparer | Disbursement Portal | 1. Creates disbursements | HTTPS |  | evidence-1 |
+| Disbursement Events | Release Queue | Delivers approvals | events |  | evidence-1 |
+| ACH window closes | ACH Batch Job | Starts the ACH batch | schedule |  | evidence-1 |
+| ACH Batch Job | Disbursement Database | Updates ACH payments | SQL |  | evidence-1 |
+| ACH Batch Job | ACH File Store | Archives files and returns | object API |  | evidence-1 |
+| ACH Batch Job | ACH Operator | Exchanges ACH files | SFTP |  | evidence-1 |
+| Disbursement Events | Alert Intake | 4. Delivers status changes | events |  | evidence-1 |
+| Payment Approver | Disbursement Portal | Approves disbursements | HTTPS |  | evidence-1 |
+| Core Banking System | Alert Intake | Publishes account activity | events |  | evidence-1 |
+| Banking Customer | Alert Center | Sets alert preferences | HTTPS |  | evidence-1 |
+| Payment Operations | Disbursement Portal | Works returned payments | HTTPS |  | evidence-1 |
+| Alert Center | Bank Identity Provider | Signs in customers | OpenID Connect |  | evidence-1 |
+| Alert Center | Alert API | Loads and saves preferences | HTTPS |  | evidence-1 |
+| Alert API | Alert Store | Reads and writes preferences | row API |  | evidence-1 |
+| Disbursement Portal | Bank Identity Provider | Signs in users | OpenID Connect |  | evidence-1 |
 
 ## Layout verification
 
@@ -119,14 +140,20 @@ Illustrative owned services running on AWS
   "diagrams": {
     "05-overview/overview-progressive": {
       "findings": [],
-      "warnings": [],
-      "crossings": 2,
-      "bends": 56,
-      "detour_excess_max": 407,
-      "label_reach_max": 636,
-      "aspect_ratio": 1.09,
-      "name_px_on_screen": 13.0,
-      "score": 369.0900675187906,
+      "warnings": [
+        {
+          "code": "readability-text-too-small",
+          "elements": [],
+          "value": 9.3
+        }
+      ],
+      "crossings": 7,
+      "bends": 88,
+      "detour_excess_max": 243,
+      "label_reach_max": 602,
+      "aspect_ratio": 1.131,
+      "name_px_on_screen": 9.3,
+      "score": 1071.0206602446635,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -137,16 +164,16 @@ Illustrative owned services running on AWS
         {
           "code": "readability-text-too-small",
           "elements": [],
-          "value": 7.1
+          "value": 6.4
         }
       ],
-      "crossings": 2,
-      "bends": 96,
-      "detour_excess_max": 507,
-      "label_reach_max": 437,
-      "aspect_ratio": 1.124,
-      "name_px_on_screen": 7.1,
-      "score": 918.5332902384916,
+      "crossings": 5,
+      "bends": 140,
+      "detour_excess_max": 193,
+      "label_reach_max": 228,
+      "aspect_ratio": 1.146,
+      "name_px_on_screen": 6.4,
+      "score": 1453.8918864535021,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -157,16 +184,16 @@ Illustrative owned services running on AWS
         {
           "code": "readability-text-too-small",
           "elements": [],
-          "value": 9.3
+          "value": 8.3
         }
       ],
-      "crossings": 2,
-      "bends": 56,
-      "detour_excess_max": 407,
-      "label_reach_max": 794,
-      "aspect_ratio": 1.553,
-      "name_px_on_screen": 9.3,
-      "score": 467.71447110289364,
+      "crossings": 7,
+      "bends": 84,
+      "detour_excess_max": 243,
+      "label_reach_max": 790,
+      "aspect_ratio": 1.231,
+      "name_px_on_screen": 8.3,
+      "score": 1210.9592144028352,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

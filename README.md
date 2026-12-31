@@ -6,13 +6,13 @@ Offline, evidence-backed C4 architecture diagrams for coding agents and the comm
 
 ## Gallery
 
-PayStream, a fictional online payments system from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). Every diagram comes from one plan file. People, schedules and other systems that start a flow come first, numbered steps mark the main path, and anything that the plan does not know says "Not confirmed" or "Caller not confirmed".
+Wrenfield Business Banking, a fictional bank platform from the [examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md). It pays suppliers and sends customer alerts from two Google Cloud projects in two regions, and the same architecture is also drawn on AWS and Azure. Every diagram comes from one plan file. People, schedules and other systems that start a flow come first, numbered steps mark the main path, and anything that the plan does not know says "Not confirmed" or "Caller not confirmed".
 
 | Executive overview | Containers |
 | --- | --- |
-| [![PayStream executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) | [![PayStream containers](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/02-containers) |
-| **System context** | **AWS deployment** |
-| [![PayStream system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![PayStream AWS production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/06-deployment-production) |
+| [![Wrenfield executive overview](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/05-overview/overview-executive.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/05-overview) | [![Wrenfield containers on Google Cloud](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/gcp/02-containers/containers.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/gcp/02-containers) |
+| **System context** | **Google Cloud deployment** |
+| [![Wrenfield system context](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/aws/01-system-context/system-context.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/aws/01-system-context) | [![Wrenfield Google Cloud production deployment](https://github.com/tyler59simon/architecture-suite-plugin/raw/main/examples/payments/gcp/06-deployment-production/deployment-production.png)](https://github.com/tyler59simon/architecture-suite-plugin/tree/main/examples/payments/gcp/06-deployment-production) |
 
 ## From a brief to diagrams
 
@@ -118,7 +118,7 @@ tools/ tests/ docs/ reports/        Development tools, tests, docs, validation r
 .github/workflows/                  CI (architecture.yml) and release (release.yml)
 ```
 
-- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): online payments on AWS, Google Cloud and Azure, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
+- [Examples](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/examples/README.md): B2B payments and customer alerts on Google Cloud, AWS and Azure, ride dispatch on Google Cloud, AWS starter systems and CLI features, with a skill-by-skill guide
 - [Development guide](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/development.md), [validation](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/docs/validation.md), [changelog](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/CHANGELOG.md), [security](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/SECURITY.md)
 
 ## Limitations

@@ -1,92 +1,100 @@
 ---
-title: "PayStream · Hierarchy overview"
+title: "Wrenfield Business Banking · Hierarchy overview"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  n0["3-D Secure Directory Server#10;Vendor"]
-  n1["Acquirer Processor#10;Vendor"]
-  n2["Bank Payout Rail#10;Partner"]
-  n3(["Daily settlement run#10;Schedule"])
-  n4(["Finance Operations"])
-  n5(["Merchant"])
-  n6["Merchant Webhook Endpoint"]
-  n7(["Risk Analyst"])
-  n8(["Shopper"])
-  subgraph n9["PayStream"]
-    n10["Checkout Web SDK#10;TypeScript in the shopper's browser"]
-    n11[("Idempotency Cache#10;Redis · Amazon ElastiCache")]
-    n12[("Ledger Store#10;Distributed SQL · Amazon Aurora")]
-    n13["Merchant Dashboard#10;React single-page app#10;Amazon CloudFront"]
-    n14(["Payment Event Stream#10;Event bus · Amazon EventBridge"])
-    n15[("Payments Database#10;PostgreSQL · Amazon Aurora")]
-    n16[("Reporting Warehouse#10;Columnar warehouse#10;Amazon Redshift")]
-    n17[("Settlement Archive#10;Object storage · Amazon S3")]
-    n18["Settlement Worker#10;AWS Batch"]
-    n19["Vault Key Store#10;AWS KMS"]
-    n20["Webhook Dispatcher#10;Node.js · AWS Lambda"]
-    subgraph n21["Card Vault"]
-      subgraph n22["Card Tokenizer"]
-        n23["CardTokenizer#10;+tokenize(pan, expiry): CardToken#10;+detokenize(token): CardData"]
+  n0["Account Validation Service#10;Vendor"]
+  n1["ACH Operator#10;Partner"]
+  n2(["ACH window closes#10;Schedule"])
+  n3["Bank Identity Provider#10;Internal, other team"]
+  n4(["Banking Customer"])
+  n5["Check Print Vendor#10;Vendor"]
+  n6["Core Banking System#10;Internal, other team"]
+  n7["Email Delivery Service#10;Vendor"]
+  n8["Instant Payment Networks#10;Partner"]
+  n9["Mobile Push Service#10;Vendor"]
+  n10(["Payment Approver"])
+  n11(["Payment Operations"])
+  n12(["Payment Preparer"])
+  n13["SMS Gateway#10;Vendor"]
+  subgraph n14["Wrenfield Business Banking"]
+    n15["ACH Batch Job#10;Java, Spring Batch · Amazon ECS"]
+    n16[("ACH File Store#10;Object storage · Amazon S3")]
+    n17["Alert API#10;Java, Spring Boot · Amazon ECS"]
+    n18["Alert Center#10;React single-page app#10;Amazon CloudFront"]
+    n19(["Alert Intake#10;Queue · Amazon SQS"])
+    n20(["Alert Queue#10;Queue · Amazon SQS"])
+    n21[("Alert Store#10;NoSQL store#10;Amazon DynamoDB")]
+    n22[("Disbursement Database#10;PostgreSQL · Amazon Aurora")]
+    n23(["Disbursement Events#10;Topic · Amazon SNS"])
+    n24["Disbursement Portal#10;React single-page app#10;Amazon CloudFront"]
+    n25(["Release Queue#10;Queue · Amazon SQS"])
+    subgraph n26["Alert Processor"]
+      subgraph n27["Duplicate Filter"]
+        n28["DuplicateFilter#10;+claim(eventId): boolean#10;+complete(eventId)"]
       end
-      subgraph n24["Envelope Encryptor"]
-        n25["EnvelopeEncryptor#10;+encrypt(plaintext, keyId): Ciphertext#10;+decrypt(ciphertext): Bytes"]
+      subgraph n29["Event Listener"]
+        n30["EventListener#10;+onEvent(event)"]
       end
-    end
-    subgraph n26["Fraud Scoring"]
-      subgraph n27["Risk Scorer"]
-        n28["RiskScorer#10;+score(payment): RiskScore"]
-      end
-      subgraph n29["Rules Engine"]
-        n30["RuleSet#10;+evaluate(payment, score): Decision"]
-      end
-    end
-    subgraph n31["Ledger Service"]
-      subgraph n32["Balance Calculator"]
-        n33["BalanceCalculator#10;+balance(merchantId, currency): Balance"]
-      end
-      subgraph n34["Journal Writer"]
-        n35["JournalWriter#10;+post(entries): JournalId"]
+      subgraph n31["Rule Evaluator"]
+        n32["AlertRule#10;interface#10;+matches(event, activity): boolean"]
+        n33["RuleEvaluator#10;+evaluate(event): List#60;Alert#62;"]
       end
     end
-    subgraph n36["Payment Orchestrator"]
-      subgraph n37["3DS Handler"]
-        n38["ThreeDSecureClient#10;+authenticate(payment): AuthenticationResult"]
+    subgraph n34["Disbursement API"]
+      subgraph n35["Approval Policy"]
+        n36["ApprovalPolicy#10;+check(disbursement, approver): Decision#10;+limitFor(user): Money"]
       end
-      subgraph n39["Acquirer Router"]
-        n40["AcquirerRouter#10;+route(payment): AcquirerConnection"]
+      subgraph n37["Disbursement Controller"]
+        n38["DisbursementController#10;+create(request): Disbursement#10;+approve(id, approver): Disbursement#10;+status(id): DisbursementStatus"]
       end
-      subgraph n41["Payment State Machine"]
-        n42["PaymentState#10;interface#10;+next(event): PaymentState"]
-        n43["PaymentStateMachine#10;+authorize(payment): Authorization#10;+capture(payment, amount): Capture#10;+refund(payment, amount): Refund"]
+      subgraph n39["Outbox Publisher"]
+        n40["OutboxPublisher#10;+publishPending(): int"]
+      end
+      subgraph n41["Payee Validator"]
+        n42["PayeeValidator#10;+validate(payee): ValidationResult"]
       end
     end
-    subgraph n44["Payments API"]
-      subgraph n45["Idempotency Guard"]
-        n46["IdempotencyGuard#10;+reserve(key, requestHash): Reservation#10;+complete(key, response)"]
+    subgraph n43["Notification Sender"]
+      subgraph n44["Alert Listener"]
+        n45["AlertListener#10;+onAlert(alert)"]
       end
-      subgraph n47["Merchant Authenticator"]
-        n48["ApiKeyAuthenticator#10;+authenticate(apiKey): Merchant#10;+requireScope(merchant, scope)"]
+      subgraph n46["Channel Router"]
+        n47["ChannelRouter#10;+send(alert): List#60;DeliveryResult#62;"]
       end
-      subgraph n49["Payment Intents Controller"]
-        n50["PaymentIntentController#10;+create(request): PaymentIntent#10;+confirm(id, cardToken): PaymentIntent#10;+refund(id, amount): Refund"]
+      subgraph n48["Delivery Recorder"]
+        n49["DeliveryRecorder#10;+record(result)"]
+      end
+    end
+    subgraph n50["Payment Router"]
+      subgraph n51["Check Order Client"]
+        n52["CheckOrderClient#10;+send(disbursement): RailReceipt"]
+      end
+      subgraph n53["Instant Payment Client"]
+        n54["InstantPaymentClient#10;+send(disbursement): RailReceipt"]
+      end
+      subgraph n55["Rail Selector"]
+        n56["RailClient#10;interface#10;+send(disbursement): RailReceipt"]
+        n57["RailSelector#10;+select(disbursement): RailClient"]
+      end
+      subgraph n58["Release Listener"]
+        n59["ReleaseListener#10;+onApproved(event)"]
       end
     end
   end
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n0,n1,n2,n6 external
+  class n0,n1,n3,n5,n6,n7,n8,n9,n13 external
   classDef trigger fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n3 trigger
+  class n2 trigger
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
-  class n4,n5,n7,n8 person
+  class n4,n10,n11,n12 person
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n10,n13,n18,n20 service
-  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
-  class n11,n12,n15,n16 database
-  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n14 messaging
+  class n15,n17,n18,n24 service
   classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
-  class n17 storage
-  classDef security fill:#fff6f6,stroke:#dc7676,color:#0f172a
-  class n19 security
+  class n16 storage
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n19,n20,n23,n25 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n21,n22 database
   classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
-  class n23,n25,n28,n30,n33,n35,n38,n40,n42,n43,n46,n48,n50 code
+  class n28,n30,n32,n33,n36,n38,n40,n42,n45,n47,n49,n52,n54,n56,n57,n59 code

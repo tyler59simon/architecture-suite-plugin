@@ -1,0 +1,25 @@
+---
+title: "Alert Processor · Components"
+---
+%% Architecture Suite schema 3.1; portable layout is independent of ELK
+flowchart TB
+  n0(["Alert Intake#10;Queue · Azure Service Bus"])
+  n1[("Alert Store#10;NoSQL store · Azure Cosmos DB")]
+  n2(["Alert Queue#10;Queue · Azure Service Bus"])
+  subgraph n3["Alert Processor"]
+    n4["Event Listener#10;Spring message listener"]
+    n5["Duplicate Filter#10;Spring service"]
+    n6["Rule Evaluator#10;Spring service"]
+  end
+  n0 -->|"Delivers events"| n4
+  n4 -->|"Drops repeated events"| n5
+  n4 -->|"Passes new events"| n6
+  n5 -->|"Claims each event"| n1
+  n6 -->|"Reads rules, updates activity"| n1
+  n6 -->|"Queues alerts"| n2
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n0,n2 messaging
+  classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
+  class n1 database
+  classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
+  class n4,n5,n6 component
