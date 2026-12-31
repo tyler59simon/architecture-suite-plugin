@@ -19,7 +19,7 @@ def _table(headings: tuple[str, ...], rows: list[tuple]) -> list[str]:
 def markdown_text(value: object) -> str:
     """One line of text that Markdown shows as it is: no markup, HTML or table cell breaks."""
     text = " ".join(safe_text(value or "").split())
-    return re.sub(r"([\\`*_\[\]<>&])", r"\\\1", text).replace("|", "&#124;")
+    return re.sub(r"([\\`*_~\[\]<>&])", r"\\\1", text).replace("|", "&#124;")
 
 
 def markdown_diagram(title: str, mermaid: str, *text: str) -> list[str]:

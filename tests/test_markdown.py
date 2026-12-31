@@ -8,6 +8,7 @@ from architecture_suite.cli import main
 from architecture_suite.plan import compile_plan
 from architecture_suite.report import markdown_text
 from architecture_suite.scenarios import scenario_markdown, scenario_mermaid
+from architecture_suite.style import Look
 
 
 def _view(model, kind):
@@ -82,8 +83,8 @@ def test_deployment_markdown_says_where_each_part_runs():
 
 
 def test_markdown_shows_names_as_text_and_redacts(model):
-    assert markdown_text("a|b `c` <img src=x> [d](e) __f__\n# g") == (
-        "a&#124;b \\`c\\` \\<img src=x\\> \\[d\\](e) \\_\\_f\\_\\_ # g"
+    assert markdown_text("~~~a|b `c` <img src=x> [d](e) __f__\n# g") == (
+        "\\~\\~\\~a&#124;b \\`c\\` \\<img src=x\\> \\[d\\](e) \\_\\_f\\_\\_ # g"
     )
     assert markdown_text(None) == ""
     element = next(e for e in model["elements"] if e["id"] == "api")
@@ -147,3 +148,66 @@ def test_scenario_markdown(model, inputs, tmp_path, capsys):
     assert main(argv + ["--format", "markdown", "--confirm-write"]) == 0
     capsys.readouterr()
     assert (output / "scenario.md").read_text(encoding="utf-8") == text
+
+
+def _zones(model):
+    view = {"type": "deployment", "environment": "production"}
+    scene = renderers._scene(model, view, look=Look(expand_zones=True))
+    return view, scene
+
+
+def test_parts_with_one_name_say_where_they_run():
+    """Two instances of one element, each in the same-named subnet of its own zone."""
+    from test_deployment_views import production
+
+    model = production()
+    view, scene = _zones(model)
+    boxes = {b.id: b for b in scene.boxes}
+    cards = {}
+    for box in scene.boxes:
+        if box.role != "frame":
+            cards.setdefault(box.element["name"], []).append(box)
+    twins = next(found for found in cards.values() if len(found) > 1)
+    for box in twins:  # the subnets share a name, so only the zones differ
+        boxes[box.parent_id].element["name"] = "private"
+    text = renderers.render_markdown(model, view, scene=scene)
+    rows = [row for row in _table(text, "Elements") if row[0] == twins[0].element["name"]]
+    assert len(rows) == len({row[2] for row in rows}) == len(twins)
+    flows = [tuple(row) for row in _table(text, "Flows")]
+    assert len(set(flows)) == len(flows)
+
+
+def test_implied_deployment_links_cite_the_flow_they_draw():
+    from test_deployment_views import production
+
+    model = production()
+    view, scene = _zones(model)
+    linked = {r["id"]: r for r in model["relationships"]}
+    implied = [e for e in scene.edges if e.element.get("linked_relationship_id") and not e.element.get("evidence_ids")]
+    assert implied
+    edge = implied[0]
+    model["evidence"].append({"id": "evidence-flow", "type": "document", "reference": "flow source"})
+    linked[edge.element["linked_relationship_id"]]["evidence_ids"] = ["evidence-flow"]
+    scene.edges = [edge]
+    assert _table(renderers.render_markdown(model, view, scene=scene), "Flows")[0][-1] == "flow source"
+    edge.element["status"] = "proposed"  # a claim of its own does not borrow evidence
+    assert _table(renderers.render_markdown(model, view, scene=scene), "Flows")[0][-1] == ""
+
+
+def test_groups_of_different_panels_keep_their_rows(model):
+    """Each view numbers its groups from 1, so two panels can both have a `group-1`."""
+    view = {"type": "overview", "style": "small-multiples"}
+    scene = renderers._scene(model, view)
+    frames = [b for b in scene.boxes if b.role == "frame"][:2]
+    for box, name in zip(frames, ("Services", "Handlers"), strict=True):
+        box.element = {"id": "group-1", "name": name, "type": "group"}
+    names = [row[0] for row in _table(renderers.render_markdown(model, view, scene=scene), "Elements")]
+    assert {"Services", "Handlers"} <= set(names)
+
+
+def test_subtitle_is_the_text_of_the_plan(plan):
+    url = "https://portal.example.com/" + "accounts/registration." * 12
+    plan["system"]["description"] = "See " + url
+    model, _ = compile_plan(plan)
+    for view in (_view(model, "context"), {"type": "overview", "style": "small-multiples"}):
+        assert f"\n\nSee {url}\n\n```mermaid" in renderers.render_markdown(model, view)

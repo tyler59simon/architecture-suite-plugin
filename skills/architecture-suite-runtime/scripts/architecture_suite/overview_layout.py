@@ -263,6 +263,7 @@ def build_overview_scene(
         width,
         0,
         title_lines=titles,
+        subtitle=model["system"]["description"],
         subtitle_lines=subtitles,
         content_top=top,
         direction=panel_directions.pop() if len(panel_directions) == 1 else "",

@@ -87,7 +87,8 @@ class Scene:
     boxes: list[Box] = field(default_factory=list)
     edges: list[Edge] = field(default_factory=list)
     title_lines: list[str] = field(default_factory=list)
-    subtitle_lines: list[str] = field(default_factory=list)  # what the subject does
+    subtitle: str = ""  # what the subject does
+    subtitle_lines: list[str] = field(default_factory=list)  # the same, wrapped for the page
     legend: list[LegendItem] = field(default_factory=list)
     banner: str = ""  # one claim that holds for the whole diagram
     content_top: float = 100
@@ -358,6 +359,7 @@ def _laid_out(
         max(660, graph["width"] + 2 * PAGE_MARGIN),
         0,
         title_lines=title_lines,
+        subtitle=subtitle,
         subtitle_lines=subtitle_lines,
         banner=banner,
         content_top=top,

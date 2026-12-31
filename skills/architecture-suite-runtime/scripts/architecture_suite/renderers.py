@@ -472,22 +472,51 @@ def render_markdown(model: dict, view: dict, *, scene=None) -> str:
     """The Mermaid diagram with tables of the elements and flows that this view draws."""
     scene = scene or _scene(model, view)
     references = evidence_references(model)
-    boxes = {b.id: b for b in scene.boxes}
+    relationships = {r["id"]: r for r in model["relationships"]}
+    boxes = {b.id: b for b in scene.boxes if b.element}
+
+    def key(box) -> str:
+        """One row for a card shown twice, or for an element in several small multiples."""
+        e = box.element
+        if e["type"] == "group":  # its id is unique only in its own panel
+            return box.id
+        return e["element_id"] if e.get("shown_twice") and "element_id" in e else e["id"]
+
+    def around(box) -> list[str]:
+        """The names of the frames around a box, outermost first."""
+        names = []
+        while box := boxes.get(box.parent_id):
+            names.insert(0, box.element["name"])
+        return names
+
+    namesakes = {}
+    for box in boxes.values():
+        namesakes.setdefault((box.role == "frame", box.element["name"]), []).append(box)
 
     def name(ident) -> str:
-        return ((boxes[ident].element or {}).get("name") or "") if ident in boxes else ""
+        """The box's name, with the frames that tell it from others of that name."""
+        if not (box := boxes.get(ident)):
+            return ""
+        text = box.element["name"]
+        same = namesakes[box.role == "frame", text]
+        if len({key(b) for b in same}) == 1:
+            return text
+        shared = len(os.path.commonprefix([around(b) for b in same]))
+        place = " > ".join(around(box)[shared:])
+        return f"{text} ({place})" if place else text
 
     def claim(item) -> tuple:
-        cited = (references.get(i, i) for i in item.get("evidence_ids", []))
-        return item.get("status"), "; ".join(cited)
+        ids = item.get("evidence_ids", [])
+        flow = relationships.get(item.get("linked_relationship_id"))
+        if flow and not ids and item.get("status") == flow.get("status"):
+            ids = flow.get("evidence_ids", [])  # the claim is that of the flow it draws
+        return item.get("status"), "; ".join(references.get(i, i) for i in ids)
 
-    # A card shown twice, or an element in several small multiples, is one row.
     elements, flows = {}, {}
-    for box in scene.boxes:
-        if not (e := box.element):
-            continue
+    for box in boxes.values():
+        e = box.element
         elements.setdefault(
-            e["element_id"] if e.get("shown_twice") and "element_id" in e else e["id"],
+            key(box),
             (
                 e["name"],
                 ("external " if e.get("external") else "") + e["type"].replace("_", " "),
@@ -514,7 +543,7 @@ def render_markdown(model: dict, view: dict, *, scene=None) -> str:
                 ),
             )
     lines = markdown_diagram(
-        _text_title(scene), render_mermaid(model, view, scene=scene), " ".join(scene.subtitle_lines)
+        _text_title(scene), render_mermaid(model, view, scene=scene), scene.subtitle
     )
     for heading, columns, rows in (
         (
