@@ -657,7 +657,11 @@ def edge_set(topology):
 def test_bicep_drafts_the_same_deployment_as_the_arm_template():
     bicep_plan, _ = drafted(BICEP)
     arm_plan, _ = drafted(ARM)
-    assert bicep_plan["deployment"] == arm_plan["deployment"]
+    # Only the file that each item cites differs.
+    assert "azure-bicep" not in json.dumps(arm_plan["deployment"])
+    assert json.dumps(bicep_plan["deployment"]).replace(BICEP.name, ARM.name) == json.dumps(
+        arm_plan["deployment"]
+    )
     assert bicep_plan["gaps"] == arm_plan["gaps"]
     bicep_ids = sorted(r["id"] for r in import_infrastructure([BICEP])["resources"])
     assert bicep_ids == sorted(r["id"] for r in import_infrastructure([ARM])["resources"])

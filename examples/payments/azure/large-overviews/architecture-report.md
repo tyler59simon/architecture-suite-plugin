@@ -7,6 +7,7 @@ Illustrative owned services running on Azure
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 

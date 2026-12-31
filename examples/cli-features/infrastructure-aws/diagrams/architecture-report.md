@@ -43,6 +43,15 @@ Imported declarations; ownership requires review
 
 - `06-deployment/`: Default (AWS)
 
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
+| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1b > app_b > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
+| Default | worker | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > worker tasks | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
+| Default | web (load balancer) | AWS Cloud > AWS account > eu-west-1 > main (vpc) | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
+
 ## Layout verification
 
 ```json

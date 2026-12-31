@@ -1161,7 +1161,7 @@ def test_diff_ids_are_readable(model):
     assert changes["instances"] == "api@private-subnet"
     # Instance ends read as element@node, not as the instance ordinal.
     assert [c["id"] for c in found if c["section"] == "deployment_relationships"] == [
-        "api@private-subnet->order-queue@us-east-1", "customer->api@private-subnet"]
+        "api@private-subnet->order-queue@us-east-1", "public-load-balancer->api@private-subnet"]
     assert changes["environments"] == "default"
     duplicate = deepcopy(model)
     duplicate["relationships"].append({**removed, "id": "extra", "description": "Other"})

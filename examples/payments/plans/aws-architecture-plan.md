@@ -471,6 +471,7 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
+  evidence: fictional infrastructure listing
   environments:
   - name: Production
     id: production
@@ -697,6 +698,10 @@ deployment:
         - id: dr-vpc
           name: dr-vpc
           type: vpc
+          infrastructure:
+          - name: DR ALB
+            role: load-balancer
+            aws_service: Elastic Load Balancing
           children:
           - id: dr-app-subnet
             name: dr-app-subnet
@@ -709,4 +714,13 @@ deployment:
       node: dr-app-subnet
     - element: Payments Database
       node: dr-data-subnet
+    links:
+    - from: Merchant Webhook Endpoint
+      to: DR ALB
+      description: Calls the API
+      technology: HTTPS
+    - from: DR ALB
+      to: Payments API
+      description: Forwards API requests
+      technology: HTTPS
 ```

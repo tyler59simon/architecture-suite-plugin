@@ -411,6 +411,7 @@ def test_advisories_groups_and_explicit_deployment(plan):
         }
     ]
     plan["deployment"]["placements"] = [{"element_id": "api", "node_id": "r1"}]
+    plan["deployment"].pop("links")
     assert not errors(lint_plan(plan))
     deployment = compile_plan(plan)[0]["deployment"]
     assert deployment["instances"] == [
@@ -420,6 +421,7 @@ def test_advisories_groups_and_explicit_deployment(plan):
             "element_id": "api",
             "node_id": "r1",
             "instance_id": 1,
+            "evidence_ids": deployment["nodes"][1]["evidence_ids"],
         }
     ]
     # An explicit cloud node takes the deployment's provider.

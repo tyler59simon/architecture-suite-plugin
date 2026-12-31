@@ -7,6 +7,7 @@ Illustrative owned services running on Google Cloud
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -74,6 +75,23 @@ Illustrative owned services running on Google Cloud
 ## Deployment views
 
 - `06-deployment/`: Default (Google Cloud)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| Default | Dispatch Service | Google Cloud > Example Organization > ridepulse-prod > us-central1 |  | fictional infrastructure listing |
+| Default | ETA Model | Google Cloud > Example Organization > ridepulse-prod > us-central1 |  | fictional infrastructure listing |
+| Default | Event Bus | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
+| Default | Fleet Time Series | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
+| Default | Location Archive | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
+| Default | Location Cache | Google Cloud > Example Organization > ridepulse-prod > us-central1 > ridepulse-vpc > data-subnet |  | fictional infrastructure listing |
+| Default | Location Ingest | Google Cloud > Example Organization > ridepulse-prod > us-central1 |  | fictional infrastructure listing |
+| Default | Notification Worker | Google Cloud > Example Organization > ridepulse-prod > us-central1 |  | fictional infrastructure listing |
+| Default | Rider Gateway | Google Cloud > Example Organization > ridepulse-prod > us-central1 > ridepulse-vpc > app-subnet |  | fictional infrastructure listing |
+| Default | Telemetry Lake | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
+| Default | Trip Store | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
+| Default | Global external load balancer | Google Cloud > Example Organization > ridepulse-prod |  | fictional infrastructure listing |
 
 ## Layout verification
 
@@ -194,11 +212,11 @@ Illustrative owned services running on Google Cloud
       "warnings": [],
       "crossings": 4,
       "bends": 40,
-      "detour_excess_max": 1309,
-      "label_reach_max": 440,
-      "aspect_ratio": 1.392,
-      "name_px_on_screen": 13.5,
-      "score": 521.3917536320852,
+      "detour_excess_max": 395,
+      "label_reach_max": 329,
+      "aspect_ratio": 2.275,
+      "name_px_on_screen": 10.6,
+      "score": 522.2748666457484,
       "advisories": []
     }
   }

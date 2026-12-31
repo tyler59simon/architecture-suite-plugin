@@ -220,6 +220,8 @@ def main():
             "provider": provider,
             "instances": {"oneOf": [{"type": "integer", "minimum": 1}, STRING]},
             "technology": STRING,
+            "evidence": refs,
+            "status": STATUS,
             "infrastructure": array(
                 obj(
                     {
@@ -230,6 +232,7 @@ def main():
                         "aws_service": STRING,
                         "gcp_service": STRING,
                         "azure_service": STRING,
+                        "evidence": refs,
                         "status": STATUS,
                     },
                     ("name", "role"),
@@ -249,6 +252,8 @@ def main():
             "node_id": STRING,
             "groups": STRINGS,
             "deployment_groups": STRINGS,
+            "evidence": refs,
+            "status": STATUS,
         }
     )
     # One spelling of each endpoint is required.
@@ -266,11 +271,15 @@ def main():
                     "to": STRING,
                     "description": STRING,
                     "technology": STRING,
+                    "evidence": refs,
                     "status": STATUS,
                 },
                 ("from", "to"),
             )
         ),
+        # The default for every node, placement and link that states neither itself.
+        "evidence": refs,
+        "status": STATUS,
     }
     plan = obj(
         {

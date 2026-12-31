@@ -7,6 +7,7 @@ Illustrative store systems on premises and on AWS
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -48,6 +49,20 @@ Illustrative store systems on premises and on AWS
 ## Deployment views
 
 - `06-deployment/`: Default (AWS, on-premises)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| Default | Back Office Web | AWS Cloud > Fernway AWS account |  | fictional infrastructure listing |
+| Default | Catalog Service | AWS Cloud > Fernway AWS account > eu-west-2 |  | fictional infrastructure listing |
+| Default | POS App | Fernway store > POS terminal > POS runtime |  | fictional infrastructure listing |
+| Default | Sales API | AWS Cloud > Fernway AWS account > eu-west-2 > stores-vpc > app-subnet |  | fictional infrastructure listing |
+| Default | Sales Database | AWS Cloud > Fernway AWS account > eu-west-2 > stores-vpc > data-subnet |  | fictional infrastructure listing |
+| Default | Store Database | Fernway store > Store server |  | fictional infrastructure listing |
+| Default | Store Hub | Fernway store > Store server |  | fictional infrastructure listing |
+| Default | AWS VPN gateway | AWS Cloud > Fernway AWS account > eu-west-2 > stores-vpc |  | fictional infrastructure listing |
+| Default | Store router | Fernway store |  | fictional infrastructure listing |
 
 ## Layout verification
 

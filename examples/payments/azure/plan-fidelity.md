@@ -419,9 +419,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 97,
-        "aspect_ratio": 1.612,
+        "aspect_ratio": 1.747,
         "name_px_on_screen": 16,
-        "score": 1.6124352331606218,
+        "score": 1.7471502590673575,
         "advisories": []
       },
       "06-deployment-production/deployment-production": {

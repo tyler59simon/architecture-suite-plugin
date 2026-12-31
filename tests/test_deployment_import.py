@@ -388,3 +388,26 @@ def test_bound_deployment_pastes_into_the_models_plan(tmp_path, capsys):
         (ROOT / "examples/starter-systems/order-platform/architecture-plan.md").read_text(encoding="utf-8"))
     target["deployment"] = section["deployment"]
     strict(target, "code")
+
+
+def test_drafted_items_cite_the_input_and_placeholders_do_not():
+    plan = topology_plan(import_infrastructure([INPUTS / "aws-terraform-plan.json"]))
+
+    def walk(nodes):
+        for n in nodes:
+            yield n
+            yield from n.get("infrastructure", [])
+            yield from walk(n.get("children", []))
+
+    items = [*walk(plan["deployment"]["nodes"]), *plan["deployment"]["placements"]]
+    guessed = [i for i in items if "evidence" not in i]
+    assert [(i["name"], i["status"]) for i in guessed] == [("AWS account", "unknown")]
+    assert {i["status"] for i in items if "evidence" in i} == {"inferred"}
+    assert all("aws-terraform-plan.json" in i["evidence"] for i in items if "evidence" in i)
+
+
+def test_two_resources_bound_to_one_placement_keep_both_sources():
+    deployment = {"nodes": [], "placements": [
+        {"element": e, "node": "n", "evidence": f"main.tf: {e}", "status": "inferred"} for e in "ab"]}
+    bound, _ = bound_deployment(deployment, {"a": "api", "b": "api"})
+    assert [p["evidence"] for p in bound["placements"]] == [["main.tf: a", "main.tf: b"]]

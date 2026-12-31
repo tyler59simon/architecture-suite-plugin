@@ -8,17 +8,19 @@ Deployment_Node(n1, "AWS Cloud", "cloud") {
   Deployment_Node(n2, "PayStream DR account", "account") {
     Deployment_Node(n3, "eu-central-1", "region") {
       Deployment_Node(n4, "dr-vpc", "vpc") {
-        Deployment_Node(n5, "dr-app-subnet", "subnet") {
-          Container(n6, "Payments API", "Go, Amazon ECS", "")
+        Node(n5, "DR ALB", "load-balancer", "Elastic Load Balancing")
+        Deployment_Node(n6, "dr-app-subnet", "subnet") {
+          Container(n7, "Payments API", "Go, Amazon ECS", "")
         }
-        Deployment_Node(n7, "dr-data-subnet", "subnet") {
-          ContainerDb(n8, "Payments Database", "PostgreSQL, Amazon Aurora", "")
+        Deployment_Node(n8, "dr-data-subnet", "subnet") {
+          ContainerDb(n9, "Payments Database", "PostgreSQL, Amazon Aurora", "")
         }
       }
     }
   }
 }
-Rel(n0, n6, "Calls the API")
-Rel(n6, n8, "Checks API keys\nSaves payments")
+Rel(n0, n5, "Calls the API")
+Rel(n5, n7, "Forwards API requests")
+Rel(n7, n9, "Checks API keys\nSaves payments")
 SHOW_LEGEND()
 @enduml

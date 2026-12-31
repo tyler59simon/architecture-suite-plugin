@@ -121,6 +121,7 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
+  evidence: fictional infrastructure listing
   nodes:
   - name: Example Account
     type: account
@@ -130,6 +131,10 @@ deployment:
       children:
       - name: Application VPC
         type: vpc
+        infrastructure:
+        - name: Public Load Balancer
+          role: load-balancer
+          aws_service: Elastic Load Balancing
         children:
         - name: Private Subnet
           type: subnet
@@ -142,4 +147,13 @@ deployment:
     node: us-east-1
   - element: Order Store
     node: us-east-1
+  links:
+  - from: Customer
+    to: Public Load Balancer
+    description: Submits request
+    technology: HTTPS
+  - from: Public Load Balancer
+    to: API
+    description: Forwards requests
+    technology: HTTPS
 ```

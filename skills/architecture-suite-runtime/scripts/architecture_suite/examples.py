@@ -135,6 +135,7 @@ def example_plan(index: int = 0) -> dict:
         ],
         "gaps": [],
         "deployment": {
+            "evidence": "fictional infrastructure listing",
             "nodes": [
                 {
                     "name": "Example Account",
@@ -147,6 +148,13 @@ def example_plan(index: int = 0) -> dict:
                                 {
                                     "name": "Application VPC",
                                     "type": "vpc",
+                                    "infrastructure": [
+                                        {
+                                            "name": "Public Load Balancer",
+                                            "role": "load-balancer",
+                                            "aws_service": "Elastic Load Balancing",
+                                        }
+                                    ],
                                     "children": [
                                         {"name": "Private Subnet", "type": "subnet"}
                                     ],
@@ -162,6 +170,20 @@ def example_plan(index: int = 0) -> dict:
                     "node": "Private Subnet" if name == "API" else "us-east-1",
                 }
                 for name in ("API", "Worker", "Order Queue", "Order Store")
+            ],
+            "links": [
+                {
+                    "from": "Customer",
+                    "to": "Public Load Balancer",
+                    "description": "Submits request",
+                    "technology": "HTTPS",
+                },
+                {
+                    "from": "Public Load Balancer",
+                    "to": "API",
+                    "description": "Forwards requests",
+                    "technology": "HTTPS",
+                },
             ],
         },
     }

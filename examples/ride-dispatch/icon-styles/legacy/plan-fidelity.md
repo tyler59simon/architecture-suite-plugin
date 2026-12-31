@@ -202,11 +202,11 @@
         "warnings": [],
         "crossings": 4,
         "bends": 40,
-        "detour_excess_max": 1403,
-        "label_reach_max": 485,
-        "aspect_ratio": 1.421,
-        "name_px_on_screen": 13.3,
-        "score": 521.4206056885615,
+        "detour_excess_max": 395,
+        "label_reach_max": 329,
+        "aspect_ratio": 2.275,
+        "name_px_on_screen": 10.6,
+        "score": 522.2748666457484,
         "advisories": []
       }
     }

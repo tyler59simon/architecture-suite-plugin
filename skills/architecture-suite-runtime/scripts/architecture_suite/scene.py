@@ -3,10 +3,12 @@
 from __future__ import annotations
 from dataclasses import asdict, dataclass, field, replace
 import math
+from .model import OUTSIDE_TYPES
 from .style import (
     BODY,
     CLAIM_CUES,
     DRAFT_BANNERS,
+    PLACEMENT_BANNERS,
     STANDARD,
     SUBTITLE,
     TITLE,
@@ -140,18 +142,33 @@ def build_scene(
 
 def draft(elements, relationships, frames) -> tuple[list, list, dict, str]:
     """The arguments and a banner. When every card and arrow carries the same claim, such as
-    a scan of source code, one line under the title says it once and the cues go."""
+    a scan of source code, one line under the title says it once and the cues go. In a
+    deployment, every node and placement with the same claim is enough: the arrows keep theirs."""
     owned = [e for e in elements if element_visual(e) and element_role(e) != "system"]
-    scopes = [f for f in frames.values() if f.get("type") in {"container", "component"}]
+    nodes = [f for f in frames.values() if "environment" in f and f.get("type") != "cloud"]
+    scopes = nodes + [f for f in frames.values() if f.get("type") in {"container", "component"}]
     # A deployment link that is only a plan's `links` entry makes no claim of its own.
     claims = [r for r in relationships if r.get("status") or r.get("evidence_ids") or r.get("linked_relationship_id")]
     cues = {claim_cue(i) for i in (*owned, *scopes, *claims)}
     cue = next(iter(cues)) if len(cues) == 1 and len(owned) + len(scopes) > 1 else ""
-    if not cue:
-        return elements, relationships, frames, ""
 
     def quiet(item):
         return {**item, "in_draft": True}
+
+    if not cue and any("environment" in f for f in frames.values()):
+        placed = [e for e in owned if e["type"] not in OUTSIDE_TYPES or "element_id" in e]
+        cues = {claim_cue(i) for i in (*nodes, *placed)}
+        where = next(iter(cues)) if len(cues) == 1 else ""
+        if where:
+            ids = {e["id"] for e in placed}
+            return (
+                [quiet(e) if e["id"] in ids else e for e in elements],
+                relationships,
+                {k: quiet(v) for k, v in frames.items()},
+                PLACEMENT_BANNERS[where],
+            )
+    if not cue:
+        return elements, relationships, frames, ""
 
     return (
         [quiet(e) for e in elements],

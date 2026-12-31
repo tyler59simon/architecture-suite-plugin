@@ -471,6 +471,7 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
+  evidence: fictional infrastructure listing
   environments:
   - name: Production
     id: production
@@ -705,6 +706,10 @@ deployment:
           - id: dr-vnet
             name: dr-vnet
             type: vnet
+            infrastructure:
+            - name: DR Application Gateway
+              role: load-balancer
+              azure_service: Application Gateways
             children:
             - id: dr-apps-subnet
               name: dr-apps-subnet (Container Apps)
@@ -717,4 +722,13 @@ deployment:
       node: dr-apps-subnet
     - element: Payments Database
       node: dr-postgres-subnet
+    links:
+    - from: Merchant Webhook Endpoint
+      to: DR Application Gateway
+      description: Calls the API
+      technology: HTTPS
+    - from: DR Application Gateway
+      to: Payments API
+      description: Forwards API requests
+      technology: HTTPS
 ```

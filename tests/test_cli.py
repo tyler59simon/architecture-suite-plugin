@@ -70,6 +70,7 @@ def test_deployment_level_needs_no_component_or_code_views(tmp_path, capsys):
         ],
         "flows": [],
         "deployment": {
+            "evidence": "main.tf",
             "nodes": [{"name": "Production account", "type": "account"}],
             "placements": [{"element": "Orders API", "node": "Production account"}],
         },

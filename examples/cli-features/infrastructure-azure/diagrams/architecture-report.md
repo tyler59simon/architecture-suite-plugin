@@ -36,6 +36,19 @@ Imported declarations; ownership requires review
 
 - `06-deployment/`: Default (Azure)
 
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| Default | api | Microsoft Azure > Azure subscription > rg-paystream > westeurope > main (virtual network) > app > Zone 1 > api instances | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | api | Microsoft Azure > Azure subscription > rg-paystream > westeurope > main (virtual network) > app > Zone 2 > api instances | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | api | Microsoft Azure > Azure subscription > rg-paystream > westeurope > main (virtual network) > app > Zone 3 > api instances | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | worker (Virtual Machine) | Microsoft Azure > Azure subscription > rg-paystream > westeurope > main (virtual network) > app > Zone 1 | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | portal (App Services) | Microsoft Azure > Azure subscription > rg-paystream > westeurope | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | main (load balancer) | Microsoft Azure > Azure subscription > rg-paystream > westeurope > main (virtual network) | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | main (cdn) | Microsoft Azure > Azure subscription > rg-paystream | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+| Default | main (waf) | Microsoft Azure > Azure subscription > rg-paystream > westeurope | inferred | examples/cli-features/infrastructure-inputs/azure-terraform-plan.json |
+
 ## Layout verification
 
 ```json

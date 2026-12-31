@@ -471,6 +471,7 @@ assumptions:
 - All architecture and deployment facts in this example are fictional.
 gaps: []
 deployment:
+  evidence: fictional infrastructure listing
   environments:
   - name: Production
     id: production

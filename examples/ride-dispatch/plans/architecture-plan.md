@@ -252,12 +252,17 @@ assumptions:
 gaps: []
 deployment:
   provider: gcp
+  evidence: fictional infrastructure listing
   nodes:
   - name: Example Organization
     type: organization
     children:
     - name: ridepulse-prod
       type: project
+      infrastructure:
+      - name: Global external load balancer
+        role: load-balancer
+        gcp_service: Cloud Load Balancing
       children:
       - name: us-central1
         type: region
@@ -292,4 +297,21 @@ deployment:
     node: ridepulse-prod
   - element: Location Archive
     node: ridepulse-prod
+  links:
+  - from: Rider
+    to: Global external load balancer
+    description: Requests a trip
+    technology: HTTPS
+  - from: Driver
+    to: Global external load balancer
+    description: Accepts offers, streams GPS pings
+    technology: gRPC, HTTPS
+  - from: Global external load balancer
+    to: Rider Gateway
+    description: Forwards app traffic
+    technology: HTTPS, gRPC
+  - from: Global external load balancer
+    to: Location Ingest
+    description: Forwards GPS pings
+    technology: HTTPS
 ```

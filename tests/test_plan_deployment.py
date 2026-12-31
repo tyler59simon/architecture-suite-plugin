@@ -30,6 +30,7 @@ def zone(ident, name, suffix):
 
 PRODUCTION = {
     "name": "Production",
+    "evidence": "main.tf",
     "id": "production",
     "nodes": [
         {
@@ -89,6 +90,7 @@ PRODUCTION = {
     ],
 }
 DR = {
+    "evidence": "main.tf",
     "name": "DR",
     "id": "dr",
     "nodes": [
@@ -488,3 +490,91 @@ def test_execution_environments_sit_in_clusters_and_subnets(provider, parent, ok
     plan = paystream({"provider": provider, "nodes": [leaf], "placements": [
         {"element": "Payments API", "node": "Pods"}]})
     assert ("deployment-hierarchy" not in lint_codes(plan)) is ok
+
+
+def two_services(links=(), **deployment):
+    """Orders calls Stock; both run in one region beside an internal load balancer."""
+    return {
+        "system": {"name": "Shop", "description": "Sells things to people",
+                   "classification": "Internal", "scope": "Shop"},
+        "containers": [container("Orders", "Takes orders"), container("Stock", "Counts stock")],
+        "flows": [{"from": "Orders", "to": "Stock", "description": "Reserves", "evidence": "api.md"}],
+        "deployment": {
+            "provider": "aws",
+            "nodes": [{"name": "Account", "type": "account", "children": [
+                {"name": "eu-west-1", "type": "region",
+                 "infrastructure": [{"name": "Internal ALB", "role": "load-balancer"}]}]}],
+            "placements": [{"element": "Orders", "node": "eu-west-1"},
+                           {"element": "Stock", "node": "eu-west-1"}],
+            "links": list(links),
+            **deployment,
+        },
+    }
+
+
+THROUGH_ALB = ({"from": "Orders", "to": "Internal ALB"}, {"from": "Internal ALB", "to": "Stock"})
+
+
+def test_an_internal_route_replaces_the_direct_arrow():
+    ends = {(r["source_id"], r["destination_id"])
+            for r in compiled(two_services(THROUGH_ALB))["relationships"]}
+    assert ends == {("default-orders-1", "internal-alb"), ("internal-alb", "default-stock-1")}
+    direct = compiled(two_services())["relationships"]
+    assert [(r["source_id"], r["destination_id"]) for r in direct] == [
+        ("default-orders-1", "default-stock-1")
+    ]
+
+
+def test_a_placement_without_a_source_is_unknown_and_named_by_lint():
+    plan = two_services()
+    deployment = compiled(plan)
+    placed = [n for n in deployment["nodes"] if n["type"] != "cloud"]
+    placed += deployment["infrastructure_nodes"] + deployment["instances"]
+    assert {i["status"] for i in placed} == {"unknown"}
+    # The cloud itself claims nothing about where something runs.
+    assert "status" not in next(n for n in deployment["nodes"] if n["type"] == "cloud")
+    (finding,) = [f for f in lint_plan(plan) if f.code == "unevidenced-placement"]
+    assert finding.severity == "advisory" and "Orders on eu-west-1" in finding.message
+    assert not errors(lint_plan(plan))
+
+
+def test_evidence_covers_an_environment_but_not_the_children_of_a_node():
+    model, _ = compile_plan(two_services(evidence="main.tf"))
+    cited = {e["id"]: e["reference"] for e in model["evidence"]}
+    for item in model["deployment"]["nodes"][1:] + model["deployment"]["instances"]:
+        assert "status" not in item and [cited[e] for e in item["evidence_ids"]] == ["main.tf"]
+    assert not validate_model(model, "container")
+    plan = two_services()
+    plan["deployment"]["nodes"][0]["evidence"] = "console listing"
+    nodes = {n["name"]: n.get("status") for n in compiled(plan)["nodes"]}
+    assert nodes == {"AWS Cloud": None, "Account": None, "eu-west-1": "unknown"}
+
+
+@pytest.mark.parametrize(
+    ("element", "placement", "drawn"),
+    [
+        (None, {"evidence": "main.tf"}, None),
+        ("observed", {}, "unknown"),
+        ("proposed", {"evidence": "main.tf"}, "proposed"),
+        ("proposed", {"status": "observed", "evidence": "main.tf"}, "proposed"),
+        ("inferred", {"status": "proposed"}, "proposed"),
+        ("unknown", {"status": "inferred"}, "unknown"),
+    ],
+)
+def test_an_instance_shows_the_weaker_claim(element, placement, drawn):
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    plan = two_services()
+    if element:
+        plan["containers"][0]["status"] = element
+    plan["deployment"]["placements"][0] |= placement
+    scene = build_cloud_scene(compile_plan(plan)[0])
+    card = next(b for b in scene.boxes if b.id == "default-orders-1")
+    assert card.element.get("status") == drawn
+
+
+@pytest.mark.parametrize("evidence", [[""], 3, [3]])
+def test_deployment_evidence_must_be_references(evidence):
+    plan = two_services()
+    plan["deployment"]["placements"][0]["evidence"] = evidence
+    assert "evidence-type" in {f.code for f in errors(lint_plan(plan))}

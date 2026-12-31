@@ -28,6 +28,7 @@ CLI = Path(sysconfig.get_path("scripts")) / (
     "architecture-suite.exe" if sys.platform == "win32" else "architecture-suite"
 )
 BRIEF = "fictional brief"
+LISTING = "fictional infrastructure listing"
 
 # name, description, technology, (provider, service)
 CONTAINERS = [
@@ -120,7 +121,8 @@ def deployment():
          "description": "Forwards activity events",
          "technology": "Pub/Sub API"},
     ]
-    return {"nodes": [account, project], "placements": placements, "links": links}
+    return {"nodes": [account, project], "placements": placements, "links": links,
+            "evidence": LISTING}
 
 
 def multicloud_plan():

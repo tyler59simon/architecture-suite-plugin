@@ -332,3 +332,47 @@ def test_every_format_names_the_service_under_its_icon():
     # A box without a provider service gets no caption attribute.
     plain = next(b for b in cards.values() if not b.element.get("cloud"))
     assert "c4Service" not in cells[plain.id][0]
+
+
+def banner_and_marks(change=lambda deployment: None):
+    from architecture_suite.style import claim_cue
+
+    from test_plan_deployment import two_services
+
+    plan = two_services()
+    change(plan["deployment"])
+    scene = build_cloud_scene(model_of(plan))
+    return scene.banner, {b.element["name"] for b in scene.boxes if b.element and claim_cue(b.element)}
+
+
+def test_one_line_says_that_no_placement_is_confirmed():
+    assert banner_and_marks() == ("Draft: no source confirms where these parts run", set())
+    banner, marks = banner_and_marks(lambda d: d.update(status="proposed"))
+    assert banner == "Planned: where these parts run is a proposal" and not marks
+
+
+def test_the_line_also_covers_parts_placed_straight_on_the_cloud():
+    def only_the_cloud(deployment):
+        deployment["nodes"] = [{"name": "AWS Cloud", "type": "cloud", "provider": "aws"}]
+        for placement in deployment["placements"]:
+            placement["node"] = "AWS Cloud"
+
+    assert banner_and_marks(only_the_cloud) == (
+        "Draft: no source confirms where these parts run", set()
+    )
+
+
+def test_only_the_unconfirmed_part_of_a_deployment_is_marked():
+    def cite_the_account(deployment):
+        deployment["nodes"][0]["evidence"] = "console listing"
+
+    banner, marks = banner_and_marks(cite_the_account)
+    assert banner == "" and marks == {"eu-west-1", "Internal ALB", "Orders", "Stock"}
+    assert banner_and_marks(lambda d: d.update(evidence="main.tf")) == ("", set())
+
+
+def test_the_report_lists_where_each_part_runs_with_its_source():
+    from architecture_suite.report import render_architecture_report
+
+    report = render_architecture_report(production())
+    assert "| DR | Payments API | AWS Cloud > PayStream DR account > eu-central-1 > dr-vpc > dr-app-subnet |  | main.tf |" in report

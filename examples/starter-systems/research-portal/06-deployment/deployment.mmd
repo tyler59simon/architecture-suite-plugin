@@ -11,15 +11,17 @@ flowchart TB
         n5["Worker#10;Go · AWS Lambda"]
         n6[("Order Store#10;Amazon DynamoDB")]
         subgraph n7["Application VPC"]
-          subgraph n8["Private Subnet"]
-            n9["API#10;Python HTTPS · Amazon ECS"]
+          n8["Public Load Balancer#10;Elastic Load Balancing"]
+          subgraph n9["Private Subnet"]
+            n10["API#10;Python HTTPS · Amazon ECS"]
           end
         end
       end
     end
   end
-  n0 -->|"Submits request"| n9
-  n9 -->|"Queues accepted work"| n4
+  n0 -->|"Submits request"| n8
+  n8 -->|"Forwards requests"| n10
+  n10 -->|"Queues accepted work"| n4
   n4 -->|"Delivers work"| n5
   n5 -->|"Stores result"| n6
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
@@ -27,6 +29,8 @@ flowchart TB
   classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
   class n4 messaging
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n5,n9 service
+  class n5,n10 service
   classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
   class n6 database
+  classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
+  class n8 network

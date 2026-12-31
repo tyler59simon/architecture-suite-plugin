@@ -7,6 +7,7 @@ Illustrative course delivery on AWS and insights on Google Cloud
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -54,6 +55,22 @@ Illustrative course delivery on AWS and insights on Google Cloud
 ## Deployment views
 
 - `06-deployment/`: Default (AWS, Google Cloud)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| Default | Activity Events | Google Cloud > quillmoor-insights |  | fictional infrastructure listing |
+| Default | Course API | AWS Cloud > Quillmoor AWS account > eu-west-2 > courses-vpc > app-subnet |  | fictional infrastructure listing |
+| Default | Course Database | AWS Cloud > Quillmoor AWS account > eu-west-2 > courses-vpc > data-subnet |  | fictional infrastructure listing |
+| Default | Course Web App | AWS Cloud > Quillmoor AWS account |  | fictional infrastructure listing |
+| Default | Learning Analytics | Google Cloud > quillmoor-insights > europe-west2 |  | fictional infrastructure listing |
+| Default | Recommendation Model | Google Cloud > quillmoor-insights > europe-west2 |  | fictional infrastructure listing |
+| Default | Recommendation Service | Google Cloud > quillmoor-insights > europe-west2 |  | fictional infrastructure listing |
+| Default | Video Library | AWS Cloud > Quillmoor AWS account > eu-west-2 |  | fictional infrastructure listing |
+| Default | AWS VPN gateway | AWS Cloud > Quillmoor AWS account > eu-west-2 > courses-vpc |  | fictional infrastructure listing |
+| Default | Cloud VPN gateway | Google Cloud > quillmoor-insights > insights-vpc |  | fictional infrastructure listing |
+| Default | Internal Application Load Balancer | Google Cloud > quillmoor-insights > insights-vpc |  | fictional infrastructure listing |
 
 ## Layout verification
 

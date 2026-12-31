@@ -5,6 +5,7 @@ or completes a plan; each finding carries a question for the person who knows th
 """
 
 from __future__ import annotations
+from .aws import OUTSIDE_NETWORKS
 from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, slugify, validate_model
 from .overview_layout import MOST_CAPABILITIES
 from .plan import ADVISORY, _entries, claim_status, compile_plan, errors, lint_plan
@@ -38,24 +39,85 @@ def empty_environments(deployment: dict) -> list[dict]:
     return [e for e in deployment.get("environments", []) if e["id"] not in placed]
 
 
+NETWORK_TYPES = {"vpc", "vnet", "subnet", "availability-zone", "zone"}
+# Infrastructure that takes requests for a workload; a WAF, NAT or DNS zone does not.
+ENTRY_ROLES = {"load-balancer", "api-gateway", "ingress", "cdn"}
+
+
+def _network_of(deployment: dict, ident: str | None) -> str | None:
+    """The name of the innermost network boundary around a deployment node, itself included."""
+    nodes = {n["id"]: n for n in deployment["nodes"]}
+    while ident in nodes:
+        if nodes[ident]["type"] in NETWORK_TYPES:
+            return nodes[ident]["name"]
+        ident = nodes[ident].get("parent_id")
+    return None
+
+
+def _misplaced(model: dict) -> list[tuple[str, str]]:
+    """(name, network) of services that never run inside a customer's network, drawn in one."""
+    deployment, elements = model["deployment"], {e["id"]: e for e in model["elements"]}
+    held = [(elements[i["element_id"]], i["node_id"]) for i in deployment["instances"]]
+    held += [(i, i["parent_id"]) for i in deployment["infrastructure_nodes"]]
+    return list(
+        dict.fromkeys(
+            (item["name"], network)
+            for item, node in held
+            if (item.get("cloud") or {}).get("service") in OUTSIDE_NETWORKS or item.get("role") == "cdn"
+            if (network := _network_of(deployment, node))
+        )
+    )
+
+
+def _no_entry(model: dict) -> list[tuple[str, str, str]]:
+    """(caller, element, network) names where a person or an outside system calls a workload
+    inside a network and the deployment names nothing that lets the call in."""
+    deployment, elements = model["deployment"], {e["id"]: e for e in model["elements"]}
+    runs = {i["id"]: i for i in deployment["instances"]}
+    links = deployment["relationships"]
+    infra = {i["id"] for i in deployment["infrastructure_nodes"]}
+    behind = {r["destination_id"] for r in links if r["source_id"] in infra}  # caller-ingress asks
+    return list(
+        dict.fromkeys(
+            (elements[r["source_id"]]["name"], elements[runs[r["destination_id"]]["element_id"]]["name"], network)
+            for r in links
+            if r["destination_id"] in runs and r["destination_id"] not in behind
+            if elements.get(r["source_id"], {}).get("type") in {"person", "software_system"}
+            if (network := _network_of(deployment, runs[r["destination_id"]]["node_id"]))
+        )
+    )
+
+
 def _direct_callers(model: dict) -> list[tuple[str, str, str]]:
-    """(caller, element, entry) names where a deployment draws an outside caller straight to
-    an element that infrastructure also forwards to."""
+    """(caller, element, entry) names where a deployment draws a caller straight to an
+    element that infrastructure also forwards to. The caller is outside the system, or
+    another part of it when nobody outside uses that entry."""
     deployment = model.get("deployment") or {}
     names = {e["id"]: e["name"] for e in model["elements"]}
     outside = {e["id"] for e in model["elements"] if e["type"] in OUTSIDE_TYPES}
     entries = {i["id"]: i["name"] for i in deployment.get("infrastructure_nodes", [])}
+    doors = {i["id"] for i in deployment.get("infrastructure_nodes", []) if i["role"] in ENTRY_ROLES}
     runs = {i["id"]: i["element_id"] for i in deployment.get("instances", [])}
     links = deployment.get("relationships", [])
-    behind = {}
+    public, stack = set(), list(outside)
+    while stack:  # infrastructure that calls from outside pass through
+        ident = stack.pop()
+        found = {r["destination_id"] for r in links if r["source_id"] == ident} & set(entries)
+        stack += found - public
+        public |= found
+    behind, inner = {}, {}
     for link in links:
         if link["source_id"] in entries and link["destination_id"] in runs:
             behind.setdefault(link["destination_id"], entries[link["source_id"]])
+            if link["source_id"] in doors - public:
+                inner.setdefault(link["destination_id"], entries[link["source_id"]])
     return list(
         dict.fromkeys(
-            (names[r["source_id"]], names[runs[r["destination_id"]]], behind[r["destination_id"]])
+            (names[runs.get(r["source_id"], r["source_id"])], names[runs[r["destination_id"]]], entry)
             for r in links
-            if r.get("linked_relationship_id") and r["source_id"] in outside and r["destination_id"] in behind
+            if r.get("linked_relationship_id")
+            if r["source_id"] in outside or r["source_id"] in runs
+            if (entry := (behind if r["source_id"] in outside else inner).get(r["destination_id"]))
         )
     )
 
@@ -82,6 +144,12 @@ def _lint_question(code: str, where: str, flows: list, message: str = "") -> str
         return "Which cloud runs this: AWS, Google Cloud, Azure, or none of them?"
     if code == "unevidenced-element":
         return f"What document, file or decision shows {where!r}, or is it only proposed?"
+    if code == "unevidenced-placement":
+        return (
+            f"What shows where things run in {where}: Terraform or other infrastructure files, a "
+            "console or CLI listing, a runbook, or the person who runs it? API and design "
+            "documents do not."
+        )
     if code == "unevidenced-flow" and where.isdigit() and int(where) < len(flows):
         flow = flows[int(where)]
         if isinstance(flow, dict):
@@ -161,6 +229,8 @@ def review_plan(
         if review["levels"]["container"]["status"] != "ready":
             reasons.append("the container level must be ready first")
             blocked = True
+        if not problem:
+            reasons += [f.message for f in lint if f.code == "unevidenced-placement"]
         review["levels"]["deployment"] = {
             "status": "blocked" if blocked else "ready",
             "reasons": reasons,
@@ -186,6 +256,12 @@ def review_plan(
             sum(bool(e.get("technology")) for e in owned), len(owned)
         ),
     }
+    if "deployment" in model:
+        placed = [n for n in model["deployment"]["nodes"] if n["type"] != "cloud"]
+        placed += model["deployment"]["infrastructure_nodes"] + model["deployment"]["instances"]
+        review["coverage"]["placements_with_evidence_percent"] = _percent(
+            sum(bool(p.get("evidence_ids")) for p in placed), len(placed)
+        )
     claims = list(elements) + [{"status": claim_status(f)} if claim_status(f) else {} for f in flows]
     review["claim_status"] = {
         status: sum(c.get("status") == status for c in claims) for status in CLAIM_STATUSES
@@ -258,6 +334,29 @@ def review_plan(
                 "If so, link the caller to the entry point.",
             )
         )
+    if "deployment" in model:
+        for name, network in _misplaced(model):
+            add(
+                _finding(
+                    "placement-scope",
+                    f"Drawn inside {network}, but this service runs outside customer networks",
+                    name,
+                    "deployment",
+                    f"Is {name!r} a regional or global service, or is only a private endpoint in "
+                    f"{network!r}? Place the service on its region, project or account.",
+                )
+            )
+        for caller, element, network in _no_entry(model):
+            add(
+                _finding(
+                    "no-entry-point",
+                    f"Calls {element} inside {network}, and nothing in the deployment lets the call in",
+                    caller,
+                    "deployment",
+                    f"How does {caller!r} reach {element!r}: a load balancer, an API gateway, a VPN "
+                    "or a public address? Add it as infrastructure and link it.",
+                )
+            )
     for e in owned:
         if not e.get("technology"):
             add(

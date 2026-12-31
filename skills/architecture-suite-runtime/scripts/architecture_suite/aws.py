@@ -332,6 +332,43 @@ def validate_svg(svg: bytes) -> None:
         raise SafetyError("Expected SVG asset")
 
 
+# Managed services that run in a region or worldwide, never inside a customer's network. At
+# most a private endpoint sits there. Services that can attach to a network (Lambda, Cloud
+# Run, App Service) are not listed.
+OUTSIDE_NETWORKS = frozenset(
+    {
+        "Amazon-API-Gateway",
+        "Amazon-CloudFront",
+        "Amazon-Cognito",
+        "Amazon-DynamoDB",
+        "Amazon-EventBridge",
+        "Amazon-Kinesis",
+        "Amazon-Kinesis-Data-Streams",
+        "Amazon-Route-53",
+        "Amazon-Simple-Notification-Service",
+        "Amazon-Simple-Queue-Service",
+        "Amazon-Simple-Storage-Service",
+        "AWS-Key-Management-Service",
+        "AWS-Secrets-Manager",
+        "AWS-Step-Functions",
+        "GCP-BigQuery",
+        "GCP-Cloud-Spanner",
+        "GCP-Cloud-Storage",
+        "GCP-Legacy-bigquery",
+        "GCP-Legacy-cloud_spanner",
+        "GCP-Legacy-cloud_storage",
+        "GCP-Legacy-firestore",
+        "GCP-Legacy-pubsub",
+        "Azure-Cosmos-DB",
+        "Azure-Event-Grid-Topics",
+        "Azure-Event-Hubs",
+        "Azure-Key-Vaults",
+        "Azure-Service-Bus",
+        "Azure-Storage-Accounts",
+    }
+)
+
+
 def product_logo(technology: str) -> str | None:
     """The logo of the product a technology names: "Python 3.13", "TypeScript, Angular".
     A product that is not the main technology ("Go, OpenSearch client") gives no logo,

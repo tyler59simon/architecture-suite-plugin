@@ -554,6 +554,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
               }
             },
             "required": [],
@@ -611,6 +632,19 @@
               "technology": {
                 "type": "string"
               },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
               "status": {
                 "enum": [
                   "observed",
@@ -625,6 +659,27 @@
               "to"
             ]
           }
+        },
+        "evidence": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "inferred",
+            "proposed",
+            "unknown"
+          ]
         },
         "environments": {
           "type": "array",
@@ -681,6 +736,27 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "observed",
+                        "inferred",
+                        "proposed",
+                        "unknown"
+                      ]
                     }
                   },
                   "required": [],
@@ -738,6 +814,19 @@
                     "technology": {
                       "type": "string"
                     },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
                     "status": {
                       "enum": [
                         "observed",
@@ -752,6 +841,27 @@
                     "to"
                   ]
                 }
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "status": {
+                "enum": [
+                  "observed",
+                  "inferred",
+                  "proposed",
+                  "unknown"
+                ]
               }
             },
             "required": [
@@ -820,6 +930,27 @@
         "technology": {
           "type": "string"
         },
+        "evidence": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "inferred",
+            "proposed",
+            "unknown"
+          ]
+        },
         "infrastructure": {
           "type": "array",
           "items": {
@@ -846,6 +977,19 @@
               },
               "azure_service": {
                 "type": "string"
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
               },
               "status": {
                 "enum": [

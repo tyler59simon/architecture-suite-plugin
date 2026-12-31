@@ -44,6 +44,7 @@ CLI = Path(sysconfig.get_path("scripts")) / (
     "architecture-suite.exe" if sys.platform == "win32" else "architecture-suite"
 )
 BRIEF = "fictional brief"
+LISTING = "fictional infrastructure listing"
 CLOUDS = ("aws", "gcp", "azure")
 CLOUD_NAMES = {"aws": "AWS", "gcp": "Google Cloud", "azure": "Azure"}
 
@@ -408,11 +409,23 @@ def production(cloud):
             "placements": placements, "links": links}
 
 
+def dr_entry(cloud, name):
+    """The DR network's own load balancer, and the links that bring outside calls through it."""
+    service = EDGE[cloud]["load-balancer"][1]
+    return [{"name": name, "role": "load-balancer", f"{cloud}_service": service}], [
+        {"from": "Merchant Webhook Endpoint", "to": name, "description": "Calls the API",
+         "technology": "HTTPS"},
+        {"from": name, "to": "Payments API", "description": "Forwards API requests",
+         "technology": "HTTPS"},
+    ]
+
+
 def disaster_recovery(cloud):
     region = {"aws": "eu-central-1", "gcp": "europe-west4", "azure": "westeurope"}[cloud]
     if cloud == "azure":
         # West Europe is North Europe's paired region.
-        vnet = {"id": "dr-vnet", "name": "dr-vnet", "type": "vnet", "children": [
+        entry, links = dr_entry(cloud, "DR Application Gateway")
+        vnet = {"id": "dr-vnet", "name": "dr-vnet", "type": "vnet", "infrastructure": entry, "children": [
             {"id": "dr-apps-subnet", "name": "dr-apps-subnet (Container Apps)", "type": "subnet"},
             {"id": "dr-postgres-subnet", "name": "dr-postgres-subnet (delegated)", "type": "subnet"},
         ]}
@@ -424,7 +437,7 @@ def disaster_recovery(cloud):
         return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
             {"element": "Payments API", "node": "dr-apps-subnet"},
             {"element": "Payments Database", "node": "dr-postgres-subnet"},
-        ]}
+        ], "links": links}
     if cloud == "gcp":
         # Cloud Run and a regional Cloud SQL instance: nothing here is zonal or in a subnet.
         owner = {"id": "paystream-dr", "name": "paystream-dr", "type": "project", "provider": cloud,
@@ -433,22 +446,23 @@ def disaster_recovery(cloud):
             {"element": "Payments API", "node": "dr-region"},
             {"element": "Payments Database", "node": "dr-region"},
         ]}
+    entry, links = dr_entry(cloud, "DR ALB")
     owner = {"id": "paystream-dr", "name": "PayStream DR account", "type": "account"}
     owner |= {"provider": cloud, "children": [{
         "id": "dr-region", "name": region, "type": "region", "children": [{
-            "id": "dr-vpc", "name": "dr-vpc", "type": "vpc", "children": [
+            "id": "dr-vpc", "name": "dr-vpc", "type": "vpc", "infrastructure": entry, "children": [
                 {"id": "dr-app-subnet", "name": "dr-app-subnet", "type": "subnet"},
                 {"id": "dr-data-subnet", "name": "dr-data-subnet", "type": "subnet"},
             ]}]}]}
     return {"name": "DR", "id": "dr", "nodes": [owner], "placements": [
         {"element": "Payments API", "node": "dr-app-subnet"},
         {"element": "Payments Database", "node": "dr-data-subnet"},
-    ]}
+    ], "links": links}
 
 
 def deployment(cloud):
     """Production in two zones behind DNS, CDN, WAF and a load balancer, and a small DR."""
-    return {"environments": [production(cloud), disaster_recovery(cloud)]}
+    return {"evidence": LISTING, "environments": [production(cloud), disaster_recovery(cloud)]}
 
 
 def payments_plan(cloud):

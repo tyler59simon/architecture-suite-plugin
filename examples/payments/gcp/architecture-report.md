@@ -7,6 +7,7 @@ Illustrative owned services running on Google Cloud
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -114,6 +115,33 @@ Illustrative owned services running on Google Cloud
 
 - `06-deployment-dr/`: DR (Google Cloud)
 - `06-deployment-production/`: Production (Google Cloud)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| DR | Payments API | Google Cloud > paystream-dr > europe-west4 |  | fictional infrastructure listing |
+| DR | Payments Database | Google Cloud > paystream-dr > europe-west4 |  | fictional infrastructure listing |
+| Production | Card Vault | Google Cloud > paystream-prod > payments-vpc > cde-subnet (europe-west1, cardholder data) > vault-cluster |  | fictional infrastructure listing |
+| Production | Checkout Web SDK | Shopper browser > Web browser |  | fictional infrastructure listing |
+| Production | Fraud Scoring | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Idempotency Cache | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Ledger Service | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Ledger Store | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Merchant Dashboard | Google Cloud > paystream-prod |  | fictional infrastructure listing |
+| Production | Payment Event Stream | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Payment Orchestrator | Google Cloud > paystream-prod > payments-vpc > app-subnet (europe-west1) > orchestrator-cluster |  | fictional infrastructure listing |
+| Production | Payments API | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Payments Database | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Reporting Warehouse | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Settlement Archive | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Settlement Worker | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Vault Key Store | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Webhook Dispatcher | Google Cloud > paystream-prod > europe-west1 |  | fictional infrastructure listing |
+| Production | Cloud Armor | Google Cloud > paystream-prod |  | fictional infrastructure listing |
+| Production | Cloud CDN | Google Cloud > paystream-prod |  | fictional infrastructure listing |
+| Production | Cloud DNS | Google Cloud > paystream-prod |  | fictional infrastructure listing |
+| Production | Global external load balancer | Google Cloud > paystream-prod |  | fictional infrastructure listing |
 
 ## Layout verification
 

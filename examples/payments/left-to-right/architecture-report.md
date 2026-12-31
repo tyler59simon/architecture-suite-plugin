@@ -7,6 +7,7 @@ Illustrative owned services running on AWS
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -114,6 +115,40 @@ Illustrative owned services running on AWS
 
 - `06-deployment-dr/`: DR (AWS)
 - `06-deployment-production/`: Production (AWS)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| DR | Payments API | AWS Cloud > PayStream DR account > eu-central-1 > dr-vpc > dr-app-subnet |  | fictional infrastructure listing |
+| DR | Payments Database | AWS Cloud > PayStream DR account > eu-central-1 > dr-vpc > dr-data-subnet |  | fictional infrastructure listing |
+| Production | Card Vault | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > cde-subnet-a (cardholder data) |  | fictional infrastructure listing |
+| Production | Card Vault | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > cde-subnet-b (cardholder data) |  | fictional infrastructure listing |
+| Production | Checkout Web SDK | Shopper browser > Web browser |  | fictional infrastructure listing |
+| Production | Fraud Scoring | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Idempotency Cache | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > data-subnet-a |  | fictional infrastructure listing |
+| Production | Idempotency Cache | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > data-subnet-b |  | fictional infrastructure listing |
+| Production | Ledger Service | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > app-subnet-a |  | fictional infrastructure listing |
+| Production | Ledger Service | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > app-subnet-b |  | fictional infrastructure listing |
+| Production | Ledger Store | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Merchant Dashboard | AWS Cloud > PayStream production account |  | fictional infrastructure listing |
+| Production | Payment Event Stream | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Payment Orchestrator | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > app-subnet-a > orchestrator-cluster-a |  | fictional infrastructure listing |
+| Production | Payment Orchestrator | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > app-subnet-b > orchestrator-cluster-b |  | fictional infrastructure listing |
+| Production | Payments API | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > app-subnet-a |  | fictional infrastructure listing |
+| Production | Payments API | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > app-subnet-b |  | fictional infrastructure listing |
+| Production | Payments Database | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1a > data-subnet-a |  | fictional infrastructure listing |
+| Production | Payments Database | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc > eu-west-1b > data-subnet-b |  | fictional infrastructure listing |
+| Production | Reporting Warehouse | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Settlement Archive | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Settlement Worker | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Vault Key Store | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Webhook Dispatcher | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| DR | DR ALB | AWS Cloud > PayStream DR account > eu-central-1 > dr-vpc |  | fictional infrastructure listing |
+| Production | CloudFront | AWS Cloud > PayStream production account |  | fictional infrastructure listing |
+| Production | Edge WAF | AWS Cloud > PayStream production account > eu-west-1 |  | fictional infrastructure listing |
+| Production | Public ALB | AWS Cloud > PayStream production account > eu-west-1 > payments-vpc |  | fictional infrastructure listing |
+| Production | Route 53 | AWS Cloud > PayStream production account |  | fictional infrastructure listing |
 
 ## Layout verification
 
@@ -374,9 +409,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 108,
-      "aspect_ratio": 2.156,
+      "aspect_ratio": 2.741,
       "name_px_on_screen": 16,
-      "score": 2.1555232558139537,
+      "score": 2.741279069767442,
       "advisories": []
     },
     "06-deployment-production/deployment-production": {

@@ -58,6 +58,7 @@ def test_container_only_plan_reports_the_evidenced_prefix(plan):
 
 def test_publish_handles_the_empty_placements_that_review_blocks(plan, tmp_path, capsys):
     plan["deployment"]["placements"] = []
+    plan["deployment"].pop("links")
     reasons = review_plan(plan)["levels"]["deployment"]["reasons"]
     assert reasons == ["deployment has no instances"]
     source = tmp_path / "plan.md"
@@ -80,7 +81,7 @@ def environments_plan(plan):
     def env(name, prefix, placements):
         nodes = [{"id": f"{prefix}-account", "name": f"{name} account", "type": "account",
                   "provider": "aws"}]
-        return {"name": name, "nodes": nodes,
+        return {"name": name, "nodes": nodes, "evidence": "main.tf",
                 "placements": [{"element": p["element"], "node": f"{prefix}-account"}
                                for p in placements]}
 
@@ -158,6 +159,7 @@ def test_render_from_a_model_with_no_instances_names_the_model(model, tmp_path, 
 
 def mutate_people(p):
     p["people"] = []
+    p["deployment"]["links"] = p["deployment"]["links"][1:]
     p["flows"] = [f for f in p["flows"] if "Customer" not in (f["from"], f["to"])]
 
 
@@ -196,6 +198,7 @@ def mutate_placeholder(p):
 
 
 def mutate_unplaced(p):
+    p["deployment"].pop("links")
     p["deployment"]["placements"] = [
         x for x in p["deployment"]["placements"] if x.get("element") != p["containers"][0]["name"]
     ]
@@ -338,3 +341,86 @@ def test_unedited_template_fails_strict_lint(capsys):
     assert main(["plan-lint", "--plan", str(template), "--strict"]) == 1
     codes = {f["code"] for f in json.loads(capsys.readouterr().out)["findings"]}
     assert "placeholder" in codes
+
+
+def guessed_topology():
+    """What an agent wrote from API documents alone: the services are real, the network, the
+    zones and the load balancer are not. 2.1.0 called it ready, with no finding."""
+    def api(name, description, service):
+        return {"name": name, "description": description, "technology": "Java",
+                "aws_service": service, "evidence": "orders-api.yaml"}
+
+    def zone(suffix):
+        return {"name": f"AZ {suffix}", "type": "availability-zone",
+                "children": [{"name": f"Private Subnet {suffix}", "type": "subnet"}]}
+
+    def call(source, target, text):
+        return {"from": source, "to": target, "description": text, "evidence": "orders-api.yaml"}
+
+    return {
+        "schema_version": "architecture-plan/v1",
+        "system": {"name": "Order Platform", "description": "Takes orders and ships them",
+                   "classification": "Internal", "scope": "Order APIs"},
+        "people": [{"name": "Customer", "description": "Places orders on the site",
+                    "evidence": "orders-api.yaml"}],
+        "containers": [
+            api("Orders API", "Accepts and validates orders", "Amazon ECS"),
+            api("Order Events", "Carries order events", "Amazon SQS"),
+            api("Order Store", "Keeps orders and their state", "Amazon DynamoDB"),
+        ],
+        "flows": [call("Customer", "Orders API", "Places an order"),
+                  call("Orders API", "Order Events", "Publishes orders"),
+                  call("Orders API", "Order Store", "Saves the order")],
+        "deployment": {
+            "nodes": [{"name": "Production", "type": "account", "children": [
+                {"name": "us-east-1", "type": "region", "children": [
+                    {"name": "Main VPC", "type": "vpc", "children": [zone("A"), zone("B")]}]}]}],
+            "placements": [{"element": "Orders API", "node": "Private Subnet A"},
+                           {"element": "Order Events", "node": "Private Subnet A"},
+                           {"element": "Order Store", "node": "Private Subnet B"}],
+        },
+    }
+
+
+def test_a_topology_guessed_from_api_documents_is_not_a_clean_plan():
+    review = review_plan(guessed_topology())
+    assert review["coverage"]["elements_with_evidence_percent"] == 100
+    assert review["coverage"]["placements_with_evidence_percent"] == 0
+    assert {f["where"] for f in find(review, "placement-scope")} == {"Order Events", "Order Store"}
+    (entry,) = find(review, "no-entry-point")
+    assert entry["where"] == "Customer" and "'Orders API'" in entry["question"]
+    (source,) = find(review, "unevidenced-placement")
+    assert "Terraform" in source["question"]
+    assert "Not confirmed" in review["levels"]["deployment"]["reasons"][0]
+
+
+def test_a_confirmed_topology_has_no_accuracy_finding():
+    plan = guessed_topology()
+    deployment = plan["deployment"]
+    deployment["evidence"] = "main.tf"
+    deployment["placements"][1]["node"] = deployment["placements"][2]["node"] = "us-east-1"
+    vpc = deployment["nodes"][0]["children"][0]["children"][0]
+    vpc["infrastructure"] = [{"name": "ALB", "role": "load-balancer"}]
+    deployment["links"] = [{"from": "Customer", "to": "ALB"}, {"from": "ALB", "to": "Orders API"}]
+    review = review_plan(plan)
+    assert not codes(review) & {
+        "placement-scope", "no-entry-point", "unevidenced-placement", "caller-ingress"
+    }
+    vpc["infrastructure"].append({"name": "CDN", "role": "cdn"})
+    assert [f["where"] for f in find(review_plan(plan), "placement-scope")] == ["CDN"]
+
+
+def test_an_internal_entry_point_is_asked_about_but_a_public_one_is_not():
+    plan = guessed_topology()
+    plan["deployment"]["nodes"][0]["infrastructure"] = [{"name": "Gateway", "role": "api-gateway"}]
+    plan["containers"][1]["aws_service"] = "Amazon ECS"
+    plan["deployment"]["links"] = [{"from": "Gateway", "to": "Order Events"}]
+    assert [f["where"] for f in find(review_plan(plan), "caller-ingress")] == ["Orders API"]
+    plan["deployment"]["links"].append({"from": "Customer", "to": "Gateway"})
+    assert not find(review_plan(plan), "caller-ingress")
+
+
+def test_services_outside_networks_are_in_the_catalogues():
+    from architecture_suite.aws import OUTSIDE_NETWORKS, catalog, icon_provider
+
+    assert not [s for s in OUTSIDE_NETWORKS if s not in catalog(icon_provider(s))]

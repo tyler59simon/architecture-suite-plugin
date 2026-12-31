@@ -199,11 +199,11 @@
         "warnings": [],
         "crossings": 4,
         "bends": 40,
-        "detour_excess_max": 1309,
-        "label_reach_max": 440,
-        "aspect_ratio": 1.392,
-        "name_px_on_screen": 13.5,
-        "score": 521.3917536320852,
+        "detour_excess_max": 395,
+        "label_reach_max": 329,
+        "aspect_ratio": 2.275,
+        "name_px_on_screen": 10.6,
+        "score": 522.2748666457484,
         "advisories": []
       }
     }
@@ -231,6 +231,12 @@
       "code": "gcp-icon-unavailable",
       "message": "No modern icon for this service; it renders without an icon (the service is kept)",
       "where": "Fleet Time Series",
+      "severity": "advisory"
+    },
+    {
+      "code": "gcp-icon-unavailable",
+      "message": "No modern icon for this service; it renders without an icon (the service is kept)",
+      "where": "Global external load balancer",
       "severity": "advisory"
     }
   ]

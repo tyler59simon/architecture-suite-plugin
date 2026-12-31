@@ -53,93 +53,133 @@ deployment:
   - id: azure-subscription
     name: Azure subscription
     type: subscription
+    status: unknown
     children:
     - id: azure-rg-rg-paystream
       name: rg-paystream
       type: resource-group
+      evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+      status: inferred
       infrastructure:
       - id: input-0-azurerm-cdn-frontdoor-profile-main
         name: main (cdn)
         role: cdn
+        evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
         status: inferred
         azure_service: Front Door and CDN Profiles
       children:
       - id: azure-region-westeurope-rg-rg-paystream
         name: westeurope
         type: region
+        evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+        status: inferred
         infrastructure:
         - id: input-0-azurerm-web-application-firewall-policy-main
           name: main (waf)
           role: waf
+          evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
           status: inferred
           azure_service: Web Application Firewall Policies(WAF)
         children:
         - id: input-0-azurerm-virtual-network-main
           name: main (virtual network)
           type: vnet
+          evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+          status: inferred
           infrastructure:
           - id: input-0-azurerm-application-gateway-main
             name: main (load balancer)
             role: load-balancer
+            evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
             status: inferred
             azure_service: Application Gateways
           children:
           - id: input-0-azurerm-subnet-gateway
             name: gateway (subnet)
             type: subnet
+            evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+            status: inferred
           - id: input-0-azurerm-subnet-app
             name: app
             type: subnet
+            evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+            status: inferred
             children:
             - id: zone-input-0-azurerm-subnet-app-1
               name: Zone 1
               type: availability-zone
+              evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+              status: inferred
               children:
               - id: ee-zone-input-0-azurerm-subnet-app-1-input-0-azurerm-linux-virtual-machine-scale-set-api
                 name: api instances
                 type: execution-environment
+                evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+                status: inferred
             - id: zone-input-0-azurerm-subnet-app-2
               name: Zone 2
               type: availability-zone
+              evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+              status: inferred
               children:
               - id: ee-zone-input-0-azurerm-subnet-app-2-input-0-azurerm-linux-virtual-machine-scale-set-api
                 name: api instances
                 type: execution-environment
+                evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+                status: inferred
             - id: zone-input-0-azurerm-subnet-app-3
               name: Zone 3
               type: availability-zone
+              evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+              status: inferred
               children:
               - id: ee-zone-input-0-azurerm-subnet-app-3-input-0-azurerm-linux-virtual-machine-scale-set-api
                 name: api instances
                 type: execution-environment
+                evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+                status: inferred
           - id: input-0-azurerm-subnet-aks
             name: aks
             type: subnet
+            evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+            status: inferred
             children:
             - id: input-0-azurerm-kubernetes-cluster-main
               name: main (Kubernetes Services)
               type: cluster
+              evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+              status: inferred
   placements:
   - element: input-0-azurerm-linux-virtual-machine-scale-set-api
     node: ee-zone-input-0-azurerm-subnet-app-1-input-0-azurerm-linux-virtual-machine-scale-set-api
+    evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+    status: inferred
     groups:
     - Zone 1
   - element: input-0-azurerm-linux-virtual-machine-scale-set-api
     node: ee-zone-input-0-azurerm-subnet-app-2-input-0-azurerm-linux-virtual-machine-scale-set-api
+    evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+    status: inferred
     groups:
     - Zone 2
   - element: input-0-azurerm-linux-virtual-machine-scale-set-api
     node: ee-zone-input-0-azurerm-subnet-app-3-input-0-azurerm-linux-virtual-machine-scale-set-api
+    evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+    status: inferred
     groups:
     - Zone 3
   - element: input-0-azurerm-linux-virtual-machine-worker
     node: zone-input-0-azurerm-subnet-app-1
+    evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+    status: inferred
     groups:
     - Zone 1
     - Zone 2
     - Zone 3
   - element: input-0-azurerm-linux-web-app-portal
     node: azure-region-westeurope-rg-rg-paystream
+    evidence: examples/cli-features/infrastructure-inputs/azure-terraform-plan.json
+    status: inferred
   links:
   - from: input-0-azurerm-web-application-firewall-policy-main
     to: input-0-azurerm-application-gateway-main

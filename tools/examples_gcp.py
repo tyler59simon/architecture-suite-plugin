@@ -5,6 +5,7 @@ from architecture_suite.plan import compile_plan
 
 SYSTEM_ID = "ridepulse"
 BRIEF = "fictional brief"
+BALANCER = "Global external load balancer"
 
 
 def _code(name, member):
@@ -175,6 +176,7 @@ def ridepulse_plan() -> dict:
         "gaps": [],
         "deployment": {
             "provider": "gcp",
+            "evidence": "fictional infrastructure listing",
             "nodes": [
                 {
                     "name": "Example Organization",
@@ -183,6 +185,13 @@ def ridepulse_plan() -> dict:
                         {
                             "name": "ridepulse-prod",
                             "type": "project",
+                            "infrastructure": [
+                                {
+                                    "name": BALANCER,
+                                    "role": "load-balancer",
+                                    "gcp_service": "Cloud Load Balancing",
+                                }
+                            ],
                             "children": [
                                 {
                                     "name": "us-central1",
@@ -217,6 +226,15 @@ def ridepulse_plan() -> dict:
                     ("Fleet Time Series", "ridepulse-prod"),
                     ("Telemetry Lake", "ridepulse-prod"),
                     ("Location Archive", "ridepulse-prod"),
+                ]
+            ],
+            "links": [
+                {"from": a, "to": b, "description": d, "technology": t}
+                for a, b, d, t in [
+                    ("Rider", BALANCER, "Requests a trip", "HTTPS"),
+                    ("Driver", BALANCER, "Accepts offers, streams GPS pings", "gRPC, HTTPS"),
+                    (BALANCER, "Rider Gateway", "Forwards app traffic", "HTTPS, gRPC"),
+                    (BALANCER, "Location Ingest", "Forwards GPS pings", "HTTPS"),
                 ]
             ],
         },

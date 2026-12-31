@@ -133,6 +133,9 @@ assumptions:
 - All facts in this example are fictional.
 gaps: []
 deployment:
+  # What shows where things run. A node, placement or link can cite its own source instead;
+  # one without any source is drawn as "Not confirmed".
+  evidence: infrastructure listing, 2026-05-04
   # Name environments as the organization does: QA, UAT, Pre-production, DR.
   environments:
   - name: Production
@@ -201,6 +204,10 @@ deployment:
         children:
         - name: Staging VPC
           type: vpc
+          infrastructure:
+          - name: Staging Load Balancer
+            role: load-balancer
+            aws_service: Elastic Load Balancing
           children:
           - name: Staging Subnet
             type: subnet
@@ -213,4 +220,17 @@ deployment:
       node: us-east-1
     - element: Ride Store
       node: us-east-1
+    links:
+    - from: Rider
+      to: Staging Load Balancer
+      description: Requests a bike
+      technology: HTTPS
+    - from: Station Operator
+      to: Staging Load Balancer
+      description: Views bike availability
+      technology: HTTPS
+    - from: Staging Load Balancer
+      to: Booking API
+      description: Forwards rider requests
+      technology: HTTPS
 ```

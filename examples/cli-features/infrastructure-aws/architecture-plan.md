@@ -53,58 +53,84 @@ deployment:
   - id: aws-account
     name: AWS account
     type: account
+    status: unknown
     children:
     - id: aws-region-eu-west-1
       name: eu-west-1
       type: region
+      evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+      status: inferred
       children:
       - id: input-0-aws-vpc-main
         name: main (vpc)
         type: vpc
+        evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+        status: inferred
         infrastructure:
         - id: input-0-aws-lb-web
           name: web (load balancer)
           role: load-balancer
+          evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
           status: inferred
           aws_service: Elastic Load Balancing
         children:
         - id: zone-input-0-aws-vpc-main-eu-west-1a
           name: eu-west-1a
           type: availability-zone
+          evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+          status: inferred
           children:
           - id: input-0-aws-subnet-app-a
             name: app_a
             type: subnet
+            evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+            status: inferred
             children:
             - id: ee-input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
               name: web (Amazon EC2 Auto Scaling) instances
               type: execution-environment
+              evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+              status: inferred
             - id: ee-input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
               name: worker tasks
               type: execution-environment
+              evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+              status: inferred
               instances: 3
         - id: zone-input-0-aws-vpc-main-eu-west-1b
           name: eu-west-1b
           type: availability-zone
+          evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+          status: inferred
           children:
           - id: input-0-aws-subnet-app-b
             name: app_b
             type: subnet
+            evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+            status: inferred
             children:
             - id: ee-input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
               name: web (Amazon EC2 Auto Scaling) instances
               type: execution-environment
+              evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+              status: inferred
   placements:
   - element: input-0-aws-autoscaling-group-web
     node: ee-input-0-aws-subnet-app-a-input-0-aws-autoscaling-group-web
+    evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+    status: inferred
     groups:
     - eu-west-1a
   - element: input-0-aws-autoscaling-group-web
     node: ee-input-0-aws-subnet-app-b-input-0-aws-autoscaling-group-web
+    evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+    status: inferred
     groups:
     - eu-west-1b
   - element: input-0-aws-ecs-service-worker
     node: ee-input-0-aws-subnet-app-a-input-0-aws-ecs-service-worker
+    evidence: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+    status: inferred
     groups:
     - eu-west-1a
     - eu-west-1b

@@ -579,6 +579,11 @@
       "id": "evidence-1",
       "reference": "fictional brief",
       "kind": "plan"
+    },
+    {
+      "id": "evidence-2",
+      "reference": "fictional infrastructure listing",
+      "kind": "plan"
     }
   ],
   "assumptions": [
@@ -606,59 +611,98 @@
         "environment": "default",
         "name": "Example Account",
         "type": "account",
-        "parent_id": "aws-cloud"
+        "parent_id": "aws-cloud",
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "us-east-1",
         "environment": "default",
         "name": "us-east-1",
         "type": "region",
-        "parent_id": "example-account"
+        "parent_id": "example-account",
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "application-vpc",
         "environment": "default",
         "name": "Application VPC",
         "type": "vpc",
-        "parent_id": "us-east-1"
+        "parent_id": "us-east-1",
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "private-subnet",
         "environment": "default",
         "name": "Private Subnet",
         "type": "subnet",
-        "parent_id": "application-vpc"
+        "parent_id": "application-vpc",
+        "evidence_ids": [
+          "evidence-2"
+        ]
       }
     ],
-    "infrastructure_nodes": [],
+    "infrastructure_nodes": [
+      {
+        "id": "public-load-balancer",
+        "environment": "default",
+        "parent_id": "application-vpc",
+        "name": "Public Load Balancer",
+        "role": "load-balancer",
+        "cloud": {
+          "provider": "aws",
+          "service": "Elastic-Load-Balancing"
+        },
+        "evidence_ids": [
+          "evidence-2"
+        ]
+      }
+    ],
     "instances": [
       {
         "id": "default-api-1",
         "environment": "default",
         "element_id": "api",
         "node_id": "private-subnet",
-        "instance_id": 1
+        "instance_id": 1,
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "default-worker-1",
         "environment": "default",
         "element_id": "worker",
         "node_id": "us-east-1",
-        "instance_id": 1
+        "instance_id": 1,
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "default-order-queue-1",
         "environment": "default",
         "element_id": "order-queue",
         "node_id": "us-east-1",
-        "instance_id": 1
+        "instance_id": 1,
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "default-order-store-1",
         "environment": "default",
         "element_id": "order-store",
         "node_id": "us-east-1",
-        "instance_id": 1
+        "instance_id": 1,
+        "evidence_ids": [
+          "evidence-2"
+        ]
       }
     ],
     "relationships": [
@@ -666,10 +710,12 @@
         "id": "default-d1",
         "environment": "default",
         "source_id": "customer",
-        "destination_id": "default-api-1",
-        "description": "1. Submits request",
+        "destination_id": "public-load-balancer",
+        "description": "Submits request",
         "technology": "HTTPS",
-        "linked_relationship_id": "containers-r1"
+        "evidence_ids": [
+          "evidence-2"
+        ]
       },
       {
         "id": "default-d2",
@@ -697,6 +743,17 @@
         "description": "5. Stores result",
         "technology": "DynamoDB",
         "linked_relationship_id": "containers-r5"
+      },
+      {
+        "id": "default-d5",
+        "environment": "default",
+        "source_id": "public-load-balancer",
+        "destination_id": "default-api-1",
+        "description": "Forwards requests",
+        "technology": "HTTPS",
+        "evidence_ids": [
+          "evidence-2"
+        ]
       }
     ]
   }

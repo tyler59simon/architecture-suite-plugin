@@ -28,10 +28,16 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **New executive overview:** who starts the system, its capabilities (the containers' `group`), the outside systems and the numbered main path, in at most 12 boxes. A large system without groups shows its context, and `plan-review` asks for the groups.
 - **Hierarchy overview in rows and columns**, with people above the system and outside systems below it.
 - **Large views stay readable:** the layout no longer trades readable names for a shorter arrow. PayStream's AWS deployment went from 5,438 px wide to 2,572 px.
+- **Unconfirmed placements are marked:** a deployment node, infrastructure entry or placement with neither evidence nor a status says "Not confirmed". When no placement is confirmed, one line under the title says so. Deployments in older plans show these marks until they cite a source.
+- **Internal routes replace the direct arrow:** when the links lead a call from one part to another through a load balancer or gateway, the false direct arrow is gone.
+- **Cloud skills ask what is deployed:** `c4-aws`, `c4-gcp` and `c4-azure` ask for infrastructure files first, do not read an API or design document as proof of a placement, and have the user confirm a table of placements before the render.
+- **Samples have an entry point:** callers in the starter systems, RidePulse, PayStream DR and the sample plan enter through a load balancer, not straight into a private subnet.
 - **Cycles start at the first step:** when the main path returns to an earlier card, only the return arrow points back.
 
 ### Added
 
+- **`evidence` and `status` in the deployment section:** on nodes, infrastructure, placements and links, or once on an environment or the whole deployment. `import-infra` writes the file and resource of each drafted node and placement.
+- **Deployment questions in `plan-review`:** `unevidenced-placement`, `placement-scope` (a queue or object store drawn inside a subnet) and `no-entry-point` (an outside caller with no way into the network). The coverage counts placements with evidence, and the report lists where each part runs with its source.
 - **Group pages:** a containers view with more than 20 containers also gets one page for each `group`, with its neighbours in grey.
 - **`readability-text-too-small`:** a layout warning when names fall below 10 px when the page is fitted to a 1920 px wide screen and two screen heights.
 - **More questions in `plan-review`:** `no-main-path`, `main-path-gap`, `no-capabilities`, `long-arrow-labels` and `long-names`.

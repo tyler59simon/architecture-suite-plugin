@@ -63,6 +63,38 @@ def _facts(model: dict) -> list[str]:
     return lines
 
 
+def _placements(model: dict, environments: set[str]) -> list[str]:
+    """Each placement with its own source, so a reader can see which are only assumed."""
+    deployment = model["deployment"]
+    names = {e["id"]: e["name"] for e in model["elements"]}
+    claims = {e["id"]: e.get("status", "") for e in model["elements"]}
+    envs = {e["id"]: e["name"] for e in deployment["environments"]}
+    nodes = {n["id"]: n for n in deployment["nodes"]}
+    sources = {e["id"]: e.get("reference", "") for e in model["evidence"]}
+
+    def path(ident):
+        found = []
+        while ident in nodes:
+            found.insert(0, nodes[ident]["name"])
+            ident = nodes[ident].get("parent_id")
+        return " > ".join(found)
+
+    return _table(
+        ("Environment", "Part", "Runs in", "Status", "Source"),
+        [
+            (
+                envs[i["environment"]],
+                names[i["element_id"]] if "element_id" in i else i["name"],
+                path(i.get("node_id", i.get("parent_id"))),
+                i.get("status") or claims.get(i.get("element_id"), ""),
+                "; ".join(sources.get(e, e) for e in i.get("evidence_ids", [])),
+            )
+            for i in (*deployment["instances"], *deployment["infrastructure_nodes"])
+            if i["environment"] in environments
+        ],
+    )
+
+
 def render_architecture_report(
     model: dict, *, verification: dict | None = None, logos: bool = True
 ) -> str:
@@ -116,6 +148,7 @@ def render_architecture_report(
         for view, env in views:
             clouds = ", ".join(deployment_providers(model, env["id"])) or "no cloud"
             lines.append(f"- `06-{view}/`: {safe_text(env['name'])} ({clouds})")
+        lines += ["", "## Where each part runs", ""] + _placements(model, {env["id"] for _, env in views})
     if verification is not None:
         lines.extend(
             [

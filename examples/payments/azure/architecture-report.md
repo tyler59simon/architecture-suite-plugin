@@ -7,6 +7,7 @@ Illustrative owned services running on Azure
 ## Evidence
 
 - evidence-1: fictional brief
+- evidence-2: fictional infrastructure listing
 
 ## Assumptions
 
@@ -114,6 +115,37 @@ Illustrative owned services running on Azure
 
 - `06-deployment-dr/`: DR (Azure)
 - `06-deployment-production/`: Production (Azure)
+
+## Where each part runs
+
+| Environment | Part | Runs in | Status | Source |
+| --- | --- | --- | --- | --- |
+| DR | Payments API | Microsoft Azure > PayStream DR subscription > rg-paystream-dr > westeurope > dr-vnet > dr-apps-subnet (Container Apps) |  | fictional infrastructure listing |
+| DR | Payments Database | Microsoft Azure > PayStream DR subscription > rg-paystream-dr > westeurope > dr-vnet > dr-postgres-subnet (delegated) |  | fictional infrastructure listing |
+| Production | Card Vault | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > cde-subnet (cardholder data) > zone 1 |  | fictional infrastructure listing |
+| Production | Card Vault | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > cde-subnet (cardholder data) > zone 2 |  | fictional infrastructure listing |
+| Production | Checkout Web SDK | Shopper browser > Web browser |  | fictional infrastructure listing |
+| Production | Fraud Scoring | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Idempotency Cache | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Ledger Service | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > apps-subnet (Container Apps) |  | fictional infrastructure listing |
+| Production | Ledger Store | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Merchant Dashboard | Microsoft Azure > PayStream production subscription > rg-paystream-prod |  | fictional infrastructure listing |
+| Production | Payment Event Stream | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Payment Orchestrator | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > aks-subnet > zone 1 > orchestrator-cluster (zone 1 pool) |  | fictional infrastructure listing |
+| Production | Payment Orchestrator | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > aks-subnet > zone 2 > orchestrator-cluster (zone 2 pool) |  | fictional infrastructure listing |
+| Production | Payments API | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > apps-subnet (Container Apps) |  | fictional infrastructure listing |
+| Production | Payments Database | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > postgres-subnet (delegated) > zone 1 |  | fictional infrastructure listing |
+| Production | Payments Database | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet > postgres-subnet (delegated) > zone 2 |  | fictional infrastructure listing |
+| Production | Reporting Warehouse | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Settlement Archive | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Settlement Worker | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Vault Key Store | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| Production | Webhook Dispatcher | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope |  | fictional infrastructure listing |
+| DR | DR Application Gateway | Microsoft Azure > PayStream DR subscription > rg-paystream-dr > westeurope > dr-vnet |  | fictional infrastructure listing |
+| Production | Application Gateway | Microsoft Azure > PayStream production subscription > rg-paystream-prod > northeurope > payments-vnet |  | fictional infrastructure listing |
+| Production | Azure DNS | Microsoft Azure > PayStream production subscription > rg-paystream-prod |  | fictional infrastructure listing |
+| Production | Front Door | Microsoft Azure > PayStream production subscription > rg-paystream-prod |  | fictional infrastructure listing |
+| Production | Front Door WAF | Microsoft Azure > PayStream production subscription > rg-paystream-prod |  | fictional infrastructure listing |
 
 ## Layout verification
 
@@ -382,9 +414,9 @@ Illustrative owned services running on Azure
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 97,
-      "aspect_ratio": 1.612,
+      "aspect_ratio": 1.747,
       "name_px_on_screen": 16,
-      "score": 1.6124352331606218,
+      "score": 1.7471502590673575,
       "advisories": []
     },
     "06-deployment-production/deployment-production": {

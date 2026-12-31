@@ -385,6 +385,11 @@ DRAFT_BANNERS = {
     "Not confirmed": "Draft: nothing in this diagram is confirmed yet",
     "Planned": "Planned: everything in this diagram is a proposal",
 }
+# The same for a deployment whose parts are known, but not where they run.
+PLACEMENT_BANNERS = {
+    "Not confirmed": "Draft: no source confirms where these parts run",
+    "Planned": "Planned: where these parts run is a proposal",
+}
 
 
 def claim_cue(item: dict) -> str:

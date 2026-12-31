@@ -28,6 +28,7 @@ CLI = Path(sysconfig.get_path("scripts")) / (
     "architecture-suite.exe" if sys.platform == "win32" else "architecture-suite"
 )
 BRIEF = "fictional brief"
+LISTING = "fictional infrastructure listing"
 
 # name, description, technology, AWS service or None
 CONTAINERS = [
@@ -107,7 +108,8 @@ def deployment():
         {"from": "AWS VPN gateway", "to": "Sales API", "description": "Forwards store traffic",
          "technology": "HTTPS"},
     ]
-    return {"nodes": [account, store], "placements": placements, "links": links}
+    return {"nodes": [account, store], "placements": placements, "links": links,
+            "evidence": LISTING}
 
 
 def hybrid_plan():
