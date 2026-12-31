@@ -12,9 +12,10 @@ Pays for orders at merchant checkouts</title>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="1215.9999999999998" y="1554" width="219" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="1229.9999999999998" y="1566.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="1271.9999999999998" y="1587.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<rect id="box-acquirer-processor" x="1215.9999999999998" y="1554" width="219" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="1229.9999999999998" y="1570.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="1271.9999999999998" y="1582.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="1271.9999999999998" y="1601.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>
@@ -26,10 +27,11 @@ Merchant back-end that calls the API and receives events</title>
 </g>
 <g><title>3-D Secure Directory Server
 Card network cardholder authentication</title>
-<rect id="box-3-d-secure-directory-server" x="1470.9999999999998" y="1554" width="232" height="68" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<rect id="box-3-d-secure-directory-server" x="1470.9999999999998" y="1554" width="232" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
 <image x="1484.9999999999998" y="1572.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
 <text x="1526.9999999999998" y="1582.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
 <text x="1526.9999999999998" y="1604.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<text x="1526.9999999999998" y="1623.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Merchant
 Accepts payments and receives payouts</title>
@@ -58,9 +60,10 @@ Starts after the card networks close the day</title>
 </g>
 <g><title>Bank Payout Rail
 Bank transfers for merchant payouts</title>
-<rect id="box-bank-payout-rail" x="75.5" y="1554" width="199" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="89.5" y="1566.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="131.5" y="1587.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<rect id="box-bank-payout-rail" x="75.5" y="1554" width="199" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="89.5" y="1570.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="131.5" y="1582.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="131.5" y="1601.68" font-size="13" fill="#52607a">Partner</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>

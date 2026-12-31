@@ -19,15 +19,17 @@ Starts after the card networks close the day</title>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="867" y="3454" width="219" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="881" y="3466.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="923" y="3487.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<rect id="box-acquirer-processor" x="867" y="3454" width="219" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="881" y="3470.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="923" y="3482.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="923" y="3501.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Bank Payout Rail
 Bank transfers for merchant payouts</title>
-<rect id="box-bank-payout-rail" x="2300.6666666666665" y="3454" width="199" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="2314.6666666666665" y="3466.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="2356.6666666666665" y="3487.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<rect id="box-bank-payout-rail" x="2300.6666666666665" y="3454" width="199" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="2314.6666666666665" y="3470.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="2356.6666666666665" y="3482.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="2356.6666666666665" y="3501.68" font-size="13" fill="#52607a">Partner</text>
 </g>
 <g><title>Finance Operations
 Reconciles settlements and payouts</title>
@@ -57,10 +59,11 @@ Reviews flagged payments and fraud rules</title>
 </g>
 <g><title>3-D Secure Directory Server
 Card network cardholder authentication</title>
-<rect id="box-3-d-secure-directory-server" x="340" y="3454" width="232" height="68" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<rect id="box-3-d-secure-directory-server" x="340" y="3454" width="232" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
 <image x="354" y="3472.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
 <text x="396" y="3482.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
 <text x="396" y="3504.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<text x="396" y="3523.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>

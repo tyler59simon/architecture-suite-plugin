@@ -26,7 +26,7 @@ Deployment_Node(n13, "Fernway store", "off-cloud", "1..400 instances") {
   Node(n14, "Store router", "vpn-gateway", "IPsec router")
   Deployment_Node(n15, "POS terminal", "device", "4 instances") {
     Deployment_Node(n16, "POS runtime", "execution-environment") {
-      Container(n17, "POS App", "Kotlin on Android", "")
+      Container(n17, "POS App", "Kotlin on Android", "Calls Card Acquirer")
     }
   }
   Deployment_Node(n18, "Store server", "execution-environment") {

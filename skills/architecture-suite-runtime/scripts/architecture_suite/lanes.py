@@ -217,7 +217,7 @@ def merge_zones(frames, parents, cards, relationships):
         merged,
         {k: v for k, v in parents.items() if k not in same},
         [
-            {**c, "notes": list(notes[c["id"]])} if c["id"] in notes else c
+            {**c, "notes": [*c.get("notes", []), *notes[c["id"]]]} if c["id"] in notes else c
             for c in cards
             if c["id"] not in same
         ],

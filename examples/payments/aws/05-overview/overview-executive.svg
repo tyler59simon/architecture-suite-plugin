@@ -14,11 +14,12 @@ Pays for orders at merchant checkouts</title>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="166.00000000000006" y="1438" width="267" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<rect id="box-acquirer-processor" x="166.00000000000006" y="1438" width="267" height="100" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
 <image x="180.00000000000006" y="1456.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
 <text x="222.00000000000006" y="1466.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
-<text x="222.00000000000006" y="1485.68" font-size="13" fill="#52607a">Card authorization, capture and</text>
-<text x="222.00000000000006" y="1503.68" font-size="13" fill="#52607a">settlement</text>
+<text x="222.00000000000006" y="1485.68" font-size="13" fill="#52607a">Vendor</text>
+<text x="222.00000000000006" y="1503.68" font-size="13" fill="#52607a">Card authorization, capture and</text>
+<text x="222.00000000000006" y="1521.68" font-size="13" fill="#52607a">settlement</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>

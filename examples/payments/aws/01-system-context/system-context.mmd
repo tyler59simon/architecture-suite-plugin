@@ -5,10 +5,10 @@ title: "PayStream · System context"
 flowchart LR
   n0(["Shopper#10;Pays for orders at merchant checkouts"])
   n1["PayStream#10;Online payments platform: checkout, card processing, ledger and payouts"]
-  n2["3-D Secure Directory Server#10;Card network cardholder authentication"]
-  n3["Acquirer Processor#10;Card authorization, capture and settlement"]
+  n2["3-D Secure Directory Server#10;Vendor#10;Card network cardholder authentication"]
+  n3["Acquirer Processor#10;Vendor#10;Card authorization, capture and settlement"]
   n4["Merchant Webhook Endpoint#10;Merchant back-end that calls the API and receives events"]
-  n5["Bank Payout Rail#10;Bank transfers for merchant payouts"]
+  n5["Bank Payout Rail#10;Partner#10;Bank transfers for merchant payouts"]
   n6(["Merchant#10;Accepts payments and receives payouts"])
   n7(["Risk Analyst#10;Reviews flagged payments and fraud rules"])
   n8(["Finance Operations#10;Reconciles settlements and payouts"])

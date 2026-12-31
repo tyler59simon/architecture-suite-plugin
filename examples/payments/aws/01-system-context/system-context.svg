@@ -23,20 +23,22 @@ Online payments platform: checkout, card processing, ledger and payouts</title>
 </g>
 <g><title>3-D Secure Directory Server
 Card network cardholder authentication</title>
-<rect id="box-3-d-secure-directory-server" x="1170" y="431" width="232" height="104" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="1184" y="449.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="1226" y="459.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
-<text x="1226" y="481.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
-<text x="1226" y="500.68" font-size="13" fill="#52607a">Card network cardholder</text>
-<text x="1226" y="518.68" font-size="13" fill="#52607a">authentication</text>
+<rect id="box-3-d-secure-directory-server" x="1170" y="422" width="232" height="122" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="1184" y="440.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="1226" y="450.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
+<text x="1226" y="472.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<text x="1226" y="491.68" font-size="13" fill="#52607a">Vendor</text>
+<text x="1226" y="509.68" font-size="13" fill="#52607a">Card network cardholder</text>
+<text x="1226" y="527.68" font-size="13" fill="#52607a">authentication</text>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="1170" y="571" width="267" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="1184" y="589.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="1226" y="599.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
-<text x="1226" y="618.68" font-size="13" fill="#52607a">Card authorization, capture and</text>
-<text x="1226" y="636.68" font-size="13" fill="#52607a">settlement</text>
+<rect id="box-acquirer-processor" x="1170" y="580" width="267" height="100" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="1184" y="598.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="1226" y="608.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="1226" y="627.68" font-size="13" fill="#52607a">Vendor</text>
+<text x="1226" y="645.68" font-size="13" fill="#52607a">Card authorization, capture and</text>
+<text x="1226" y="663.68" font-size="13" fill="#52607a">settlement</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>
@@ -49,11 +51,12 @@ Merchant back-end that calls the API and receives events</title>
 </g>
 <g><title>Bank Payout Rail
 Bank transfers for merchant payouts</title>
-<rect id="box-bank-payout-rail" x="1170" y="689" width="246" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="1184" y="707.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="1226" y="717.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
-<text x="1226" y="736.68" font-size="13" fill="#52607a">Bank transfers for merchant</text>
-<text x="1226" y="754.68" font-size="13" fill="#52607a">payouts</text>
+<rect id="box-bank-payout-rail" x="1170" y="716" width="246" height="100" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="1184" y="734.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="1226" y="744.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="1226" y="763.68" font-size="13" fill="#52607a">Partner</text>
+<text x="1226" y="781.68" font-size="13" fill="#52607a">Bank transfers for merchant</text>
+<text x="1226" y="799.68" font-size="13" fill="#52607a">payouts</text>
 </g>
 <g><title>Merchant
 Accepts payments and receives payouts</title>
@@ -92,11 +95,11 @@ Starts after the card networks close the day</title>
 Enters card details</title></path>
 <path id="edge-system-context-r5" d="M 877,483 L 1170,483" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>EMV 3DS over HTTPS
 Authenticates the cardholder</title></path>
-<path id="edge-system-context-r6" d="M 877,508 L 895,508 Q 903,508 903,516 L 903,604 Q 903,612 911,612 L 1170,612" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>ISO 8583 over TLS; SFTP
+<path id="edge-system-context-r6" d="M 877,508 L 895,508 Q 903,508 903,516 L 903,622 Q 903,630 911,630 L 1170,630" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>ISO 8583 over TLS; SFTP
 Authorizes and captures; Downloads settlement files</title></path>
 <path id="edge-system-context-r7" d="M 637,495.5 L 599,495.5 Q 591,495.5 591,487.5 L 591,379.333 Q 591,371.333 583,371.333 L 347,371.333" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>HTTPS
 Delivers signed webhooks</title></path>
-<path id="edge-system-context-r9" d="M 877,533 L 882,533 Q 887,533 887,538 L 887,722 Q 887,730 895,730 L 1170,730" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>ISO 20022
+<path id="edge-system-context-r9" d="M 877,533 L 882,533 Q 887,533 887,538 L 887,758 Q 887,766 895,766 L 1170,766" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>ISO 20022
 Starts payouts</title></path>
 <path id="edge-system-context-r3" d="M 347,336.667 L 599,336.667 Q 607,336.667 607,344.667 L 607,475 Q 607,483 615,483 L 637,483" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>HTTPS
 Calls the API</title></path>
@@ -113,13 +116,13 @@ Starts settlement</title></path>
 <rect x="962.5" y="486" width="122" height="44" fill="#ffffff" rx="3"/>
 <text x="1023.5" y="503.68" font-size="13" fill="#52607a" text-anchor="middle">Authenticates the</text>
 <text x="1023.5" y="521.68" font-size="13" fill="#52607a" text-anchor="middle">cardholder</text>
-<rect x="933" y="615" width="181" height="44" fill="#ffffff" rx="3"/>
-<text x="1023.5" y="632.68" font-size="13" fill="#52607a" text-anchor="middle">Authorizes and captures</text>
-<text x="1023.5" y="650.68" font-size="13" fill="#52607a" text-anchor="middle">Downloads settlement files</text>
+<rect x="933" y="633" width="181" height="44" fill="#ffffff" rx="3"/>
+<text x="1023.5" y="650.68" font-size="13" fill="#52607a" text-anchor="middle">Authorizes and captures</text>
+<text x="1023.5" y="668.68" font-size="13" fill="#52607a" text-anchor="middle">Downloads settlement files</text>
 <rect x="403" y="374.33333333333337" width="178" height="26" fill="#ffffff" rx="3"/>
 <text x="492.0" y="392.01" font-size="13" fill="#52607a" text-anchor="middle">Delivers signed webhooks</text>
-<rect x="973" y="733" width="101" height="26" fill="#ffffff" rx="3"/>
-<text x="1023.5" y="750.68" font-size="13" fill="#52607a" text-anchor="middle">Starts payouts</text>
+<rect x="973" y="769" width="101" height="26" fill="#ffffff" rx="3"/>
+<text x="1023.5" y="786.68" font-size="13" fill="#52607a" text-anchor="middle">Starts payouts</text>
 <rect x="446.5" y="307.6666666666667" width="91" height="26" fill="#ffffff" rx="3"/>
 <text x="492.0" y="325.35" font-size="13" fill="#52607a" text-anchor="middle">Calls the API</text>
 <rect x="414" y="511" width="156" height="44" fill="#ffffff" rx="3"/>

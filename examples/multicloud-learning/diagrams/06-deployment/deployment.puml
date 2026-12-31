@@ -15,7 +15,7 @@ Deployment_Node(n3, "AWS Cloud", "cloud") {
         Node(n9, "Public ALB", "load-balancer", "Elastic Load Balancing")
         Node(n10, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
         Deployment_Node(n11, "app-subnet", "subnet") {
-          Container(n12, "Course API", "Go, Amazon ECS", "")
+          Container(n12, "Course API", "Go, Amazon ECS", "Calls Payment Provider")
         }
         Deployment_Node(n13, "data-subnet", "subnet") {
           ContainerDb(n14, "Course Database", "PostgreSQL, Amazon Aurora", "")

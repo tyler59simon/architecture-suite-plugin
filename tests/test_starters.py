@@ -4,11 +4,13 @@ from copy import deepcopy
 
 import pytest
 
+from architecture_suite.emit import render_scene_drawio
 from architecture_suite.model import project_model, validate_model
 from architecture_suite.overview_layout import build_cloud_scene
 from architecture_suite.plan import compile_plan, errors, lint_plan
 from architecture_suite.renderers import _scene, render_mermaid, render_plantuml
 from architecture_suite.review import review_plan
+from drawio_cells import drawio_cells, label_text
 
 
 def container(name):
@@ -83,6 +85,16 @@ def test_a_trigger_is_drawn_outside_the_system_with_its_kind():
         box = next(b for b in scene.boxes if b.id == "nightly-run")
         assert box.parent_id is None and box.label.icon == "Suite-schedule"
         assert "Schedule" in box.label.plain()
+        assert label_text(drawio_cells(render_scene_drawio(scene))["nightly-run"][0]).startswith("Nightly run Schedule")
+
+
+@pytest.mark.parametrize("technology, said", [("Nightly run", "Schedule"), ("Cron", "Cron")])
+def test_a_trigger_says_its_kind_unless_its_technology_says_more(technology, said):
+    trigger = {**NIGHTLY, "technology": technology}
+    model, _ = compile_plan(plan_with([flow("Nightly run", "Batch")], triggers=[trigger]))
+    scene = _scene(model, next(v for v in model["views"] if v["type"] == "container"))
+    box = next(b for b in scene.boxes if b.id == "nightly-run")
+    assert [line.text for line in box.label.lines] == ["Nightly run", said]
 
 
 def test_lint_checks_a_triggers_kind_and_direction():

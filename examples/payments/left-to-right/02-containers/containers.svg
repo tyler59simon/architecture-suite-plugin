@@ -12,24 +12,26 @@ Pays for orders at merchant checkouts</title>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="3451" y="666" width="219" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="3465" y="678.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="3507" y="699.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<rect id="box-acquirer-processor" x="3451" y="649" width="219" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="3465" y="665.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="3507" y="677.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="3507" y="696.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>
-<rect id="box-merchant-webhook-endpoint--called" x="3451" y="544.0" width="223" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="3465" y="562.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="3507" y="572.76" font-size="16" fill="#0f172a" font-weight="600">Merchant Webhook</text>
-<text x="3507" y="594.76" font-size="16" fill="#0f172a" font-weight="600">Endpoint</text>
-<text x="3507" y="613.68" font-size="13" fill="#52607a">Shown twice</text>
+<rect id="box-merchant-webhook-endpoint--called" x="3451" y="527.0" width="223" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="3465" y="545.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="3507" y="555.76" font-size="16" fill="#0f172a" font-weight="600">Merchant Webhook</text>
+<text x="3507" y="577.76" font-size="16" fill="#0f172a" font-weight="600">Endpoint</text>
+<text x="3507" y="596.68" font-size="13" fill="#52607a">Shown twice</text>
 </g>
 <g><title>3-D Secure Directory Server
 Card network cardholder authentication</title>
-<rect id="box-3-d-secure-directory-server" x="3451" y="758" width="232" height="68" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="3465" y="776.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="3507" y="786.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
-<text x="3507" y="808.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<rect id="box-3-d-secure-directory-server" x="3451" y="749" width="232" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="3465" y="767.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="3507" y="777.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
+<text x="3507" y="799.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<text x="3507" y="818.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Merchant
 Accepts payments and receives payouts</title>
@@ -58,9 +60,10 @@ Starts after the card networks close the day</title>
 </g>
 <g><title>Bank Payout Rail
 Bank transfers for merchant payouts</title>
-<rect id="box-bank-payout-rail" x="3451" y="277.99999999999994" width="199" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<rect id="box-bank-payout-rail" x="3451" y="273.99999999999994" width="199" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
 <image x="3465" y="289.99999999999994" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="3507" y="311.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="3507" y="302.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="3507" y="321.68" font-size="13" fill="#52607a">Partner</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>
@@ -233,7 +236,7 @@ Tunes the fraud rules</title></path>
 Runs payout reports</title></path>
 <path id="edge-containers-r22" d="M 295,191 L 541,191 Q 549,191 549,199 L 549,386.6 Q 549,394.6 557,394.6 L 1971.8,394.6" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>schedule
 Starts settlement</title></path>
-<path id="edge-containers-r23" d="M 2185.8,401 L 3397,401 Q 3405,401 3405,409 L 3405,676.667 Q 3405,684.667 3413,684.667 L 3451,684.667" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>SFTP
+<path id="edge-containers-r23" d="M 2185.8,401 L 3397,401 Q 3405,401 3405,409 L 3405,662.333 Q 3405,670.333 3413,670.333 L 3451,670.333" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>SFTP
 Downloads settlement files</title></path>
 <path id="edge-containers-r25" d="M 2185.8,413.8 L 2200,413.8 Q 2208,413.8 2208,421.8 L 2208,498 Q 2208,506 2216,506 L 2437,506" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>gRPC
 Reconciles balances</title></path>
@@ -253,13 +256,13 @@ Calls the API</title></path>
 4. Starts authorization</title></path>
 <path id="edge-containers-r10" d="M 1687,701.667 L 1693,701.667 Q 1699,701.667 1699,695.667 L 1699,641 Q 1699,633 1707,633 L 1923,633" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>gRPC
 5. Requests a fraud score</title></path>
-<path id="edge-containers-r14" d="M 1687,723 L 1711,723 Q 1719,723 1719,731 L 1719,773 Q 1719,781 1727,781 L 3176,781 Q 3184,781 3184,773 L 3184,711.333 Q 3184,703.333 3192,703.333 L 3451,703.333" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>ISO 8583 over TLS
+<path id="edge-containers-r14" d="M 1687,723 L 1711,723 Q 1719,723 1719,731 L 1719,773 Q 1719,781 1727,781 L 3176,781 Q 3184,781 3184,773 L 3184,699.667 Q 3184,691.667 3192,691.667 L 3451,691.667" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>ISO 8583 over TLS
 6. Authorizes and captures</title></path>
 <path id="edge-containers-r16" d="M 1687,712.333 L 1923,712.333" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>events
 7. Publishes payment events</title></path>
 <path id="edge-containers-r20" d="M 2198,723 L 2419.5,723" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>events
 8. Delivers merchant events</title></path>
-<path id="edge-containers-r21" d="M 2652.5,723 L 3160,723 Q 3168,723 3168,715 L 3168,595 Q 3168,587 3176,587 L 3451,587" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>HTTPS
+<path id="edge-containers-r21" d="M 2652.5,723 L 3160,723 Q 3168,723 3168,715 L 3168,578 Q 3168,570 3176,570 L 3451,570" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>HTTPS
 9. Delivers signed webhooks</title></path>
 <rect x="358.5" y="859.3333333333333" width="141" height="26" fill="#ffffff" rx="3"/>
 <text x="429.0" y="877.01" font-size="13" fill="#0f172a" text-anchor="middle">1. Enters card details</text>
@@ -281,8 +284,8 @@ Calls the API</title></path>
 <text x="1816.0" y="850.68" font-size="13" fill="#52607a" text-anchor="middle">Reads the card number</text>
 <rect x="1729" y="636.0" width="174" height="26" fill="#f5f8ff" rx="3"/>
 <text x="1816.0" y="653.68" font-size="13" fill="#0f172a" text-anchor="middle">5. Requests a fraud score</text>
-<rect x="3214" y="706.3333333333333" width="181" height="26" fill="#ffffff" rx="3"/>
-<text x="3304.5" y="724.01" font-size="13" fill="#0f172a" text-anchor="middle">6. Authorizes and captures</text>
+<rect x="3214" y="694.6666666666665" width="181" height="26" fill="#ffffff" rx="3"/>
+<text x="3304.5" y="712.35" font-size="13" fill="#0f172a" text-anchor="middle">6. Authorizes and captures</text>
 <rect x="1743.5" y="715.3333333333333" width="145" height="44" fill="#f5f8ff" rx="3"/>
 <text x="1816.0" y="733.01" font-size="13" fill="#0f172a" text-anchor="middle">7. Publishes payment</text>
 <text x="1816.0" y="751.01" font-size="13" fill="#0f172a" text-anchor="middle">events</text>
@@ -294,9 +297,9 @@ Calls the API</title></path>
 <text x="2311.0" y="761.68" font-size="13" fill="#0f172a" text-anchor="middle">events</text>
 <rect x="2228" y="686.0" width="166" height="26" fill="#f5f8ff" rx="3"/>
 <text x="2311.0" y="703.68" font-size="13" fill="#52607a" text-anchor="middle">Delivers payment events</text>
-<rect x="3242" y="589.9999999999999" width="125" height="44" fill="#ffffff" rx="3"/>
-<text x="3304.5" y="607.68" font-size="13" fill="#0f172a" text-anchor="middle">9. Delivers signed</text>
-<text x="3304.5" y="625.68" font-size="13" fill="#0f172a" text-anchor="middle">webhooks</text>
+<rect x="3242" y="572.9999999999999" width="125" height="44" fill="#ffffff" rx="3"/>
+<text x="3304.5" y="590.68" font-size="13" fill="#0f172a" text-anchor="middle">9. Delivers signed</text>
+<text x="3304.5" y="608.68" font-size="13" fill="#0f172a" text-anchor="middle">webhooks</text>
 <rect x="2686" y="452.0" width="140" height="26" fill="#f5f8ff" rx="3"/>
 <text x="2756.0" y="469.68" font-size="13" fill="#52607a" text-anchor="middle">Posts journal entries</text>
 <rect x="2678" y="530.3333333333333" width="156" height="26" fill="#f5f8ff" rx="3"/>

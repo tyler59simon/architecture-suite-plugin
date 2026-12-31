@@ -8,6 +8,7 @@ import re
 import unicodedata
 from PIL import ImageFont
 from .lanes import flow_steps
+from .model import EXTERNAL_KINDS
 from .aws import ASSETS, LOGOS, catalog, icon_available, icon_provider, product_logo, service_label, short_label
 from .safety import safe_text
 
@@ -418,6 +419,16 @@ def _says(text: str, word: str) -> bool:
     return bool(re.search(rf"(?<!\w){re.escape(word)}(?!\w)", text, re.I))
 
 
+def kind_text(element: dict) -> str:
+    """Whose an external system is, or what kind of trigger starts a flow when its name and
+    technology do not say; empty for anything else."""
+    if element.get("external"):
+        return EXTERNAL_KINDS.get(element.get("kind"), "")
+    if element.get("type") != "trigger" or summary_parts(element)[0] or _says(element["name"], element["kind"]):
+        return ""
+    return element["kind"].capitalize()
+
+
 def summary_parts(element: dict, *, inherited: str = "") -> tuple[str, str]:
     """(technology, service) of a card's one line, each empty when it repeats the other,
     the name, or the technology of the scope around the card (`inherited`)."""
@@ -426,8 +437,6 @@ def summary_parts(element: dict, *, inherited: str = "") -> tuple[str, str]:
         technology = element.get("kind", "") if element.get("kind") != "class" else ""
     if technology and (technology == inherited or technology.casefold() == element["name"].casefold()):
         technology = ""
-    if element.get("type") == "trigger" and not technology and not _says(element["name"], element["kind"]):
-        technology = element["kind"].capitalize()
     if service and technology:
         if _says(technology, service.split()[-1]) or technology.casefold() in service.casefold():
             technology = ""
@@ -440,9 +449,10 @@ def element_label(element: dict, look: Look = STANDARD, *, inherited: str = "") 
     dark = role == "system"
     ink, muted = (ON_DARK, "#dbe6ff") if dark else (INK, MUTED)
     technology, service = summary_parts(element, inherited=inherited)
-    summary = " · ".join(x for x in (technology, service) if x)
+    kind = kind_text(element)  # no attribute of its own, so the template has the words
+    summary = " · ".join(x for x in (kind, technology, service) if x)
     template = " · ".join(
-        t for t, x in (("%c4Technology%", technology), ("%c4Service%", service)) if x
+        t for t, x in ((kind, kind), ("%c4Technology%", technology), ("%c4Service%", service)) if x
     )
     if element.get("type") == "code":
         template = summary  # the kind, which is no attribute of its own

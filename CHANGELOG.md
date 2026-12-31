@@ -44,6 +44,8 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **`triggers` section:** a schedule, event, webhook, manual start or device that starts a flow. It is drawn beside the people, outside the system.
 - **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).
 - **Callers in deployment views:** the people, triggers and external systems that call a placed element are drawn beside the cloud. A link can name them, and `plan-review` asks when a caller skips the entry point (`caller-ingress`).
+- **External calls in deployment views:** the card of a placed element names the external systems that it calls ("Calls Acquirer Processor, Bank Payout Rail"). These calls have no arrow, and nothing said so before. A link to the system, or a route through infrastructure, draws the call and removes the name.
+- **`kind` on external systems:** `vendor`, `partner` or `internal`, which the card shows as "Vendor", "Partner" or "Internal, other team". It is optional, and `plan-lint` reports an unknown value as `external-kind`.
 - **Model schema 3.1:** adds triggers and the `unstarted` mark. Schema 3.0 models still load.
 - **Product logos:** a container whose technology names Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails or Supabase shows that logo when it has no cloud icon. Only brands whose terms allow this use are bundled. The report lists their notices. `--product-logos off` draws the suite's own icons.
 - **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
@@ -51,6 +53,7 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 
 ### Fixed
 
+- **Draw.io shows what kind of trigger starts a flow:** the second line of a trigger's card was empty.
 - **Visio files follow Microsoft's schema:** each `.vsdx` had a font attribute that the schema does not allow, so Visio could call the file corrupt. Render older `.vsdx` files again.
 
 ## 2.1.0 - Azure

@@ -294,7 +294,9 @@ def main():
             "triggers": array(
                 obj({**base, "kind": {"enum": ["schedule", "event", "webhook", "manual", "device"]}}, ("name", "kind", "description"))
             ),
-            "external_systems": array(obj(base, ("name", "description"))),
+            "external_systems": array(
+                obj({**base, "kind": {"enum": ["vendor", "partner", "internal"]}}, ("name", "description"))
+            ),
             "containers": array(container),
             "flows": array(
                 obj(

@@ -4,7 +4,7 @@ title PayStream · Executive overview
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
 AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3", $legendText="main path, in order")
-System_Ext(n0, "Acquirer Processor", "Card authorization, capture and settlement")
+System_Ext(n0, "Acquirer Processor", "Vendor\nCard authorization, capture and settlement")
 System_Ext(n1, "Daily settlement run", "Schedule\nStarts after the card networks close the day")
 System_Ext(n2, "Merchant Webhook Endpoint", "Merchant back-end that calls the API and receives events\nShown twice")
 Person(n3, "Shopper", "Pays for orders at merchant checkouts")

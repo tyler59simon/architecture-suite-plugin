@@ -30,7 +30,7 @@ from .overview_layout import (
     panel_groups,
 )
 from .readability import layout_warnings, readability_findings, score_scene
-from .report import _table, markdown_diagram, markdown_text
+from .report import _table, markdown_diagram, markdown_text, type_text
 from .safety import SafetyError, contained_path, run_bounded, safe_text
 from .style import (
     FONT_FAMILY,
@@ -44,6 +44,7 @@ from .style import (
     claim_cue,
     element_visual,
     instances_text,
+    kind_text,
     service_name,
     summary_parts,
 )
@@ -430,7 +431,7 @@ def render_plantuml(model: dict, view: dict, *, scene=None) -> str:
             )
             tagged = _claimed(b)
             # The same parts as the card's one line, where neither repeats the other.
-            technology = ", ".join(x for x in summary_parts(element) if x)
+            technology = ", ".join(x for x in (kind_text(element), *summary_parts(element)) if x)
             if kind == "infrastructure_node":
                 # C4_Deployment's Node(alias, label, type, description): the role is the type.
                 macro = "Node"
@@ -519,7 +520,7 @@ def render_markdown(model: dict, view: dict, *, scene=None) -> str:
             key(box),
             (
                 e["name"],
-                ("external " if e.get("external") else "") + e["type"].replace("_", " "),
+                type_text(e),
                 name(box.parent_id),
                 e.get("technology"),
                 service_name(e),

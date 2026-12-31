@@ -19,7 +19,7 @@ Deployment_Node(n6, "Google Cloud", "cloud") {
     Deployment_Node(n13, "payments-vpc", "vpc") {
       Deployment_Node(n14, "app-subnet (europe-west1)", "subnet") {
         Deployment_Node(n15, "orchestrator-cluster", "cluster") {
-          Container(n16, "Payment Orchestrator", "Java, GKE", "")
+          Container(n16, "Payment Orchestrator", "Java, GKE", "Calls 3-D Secure Directory Server, Acquirer Processor")
         }
       }
       Deployment_Node(n17, "cde-subnet (europe-west1, cardholder data)", "subnet") {
@@ -29,7 +29,7 @@ Deployment_Node(n6, "Google Cloud", "cloud") {
       }
     }
     Deployment_Node(n20, "europe-west1", "region") {
-      Container(n21, "Settlement Worker", "Batch", "")
+      Container(n21, "Settlement Worker", "Batch", "Calls Acquirer Processor, Bank Payout Rail")
       Container(n22, "Ledger Service", "Kotlin, Cloud Run", "")
       ContainerDb(n23, "Ledger Store", "Distributed SQL, Cloud Spanner", "")
       ContainerDb(n24, "Reporting Warehouse", "Columnar warehouse, BigQuery", "")
@@ -39,7 +39,7 @@ Deployment_Node(n6, "Google Cloud", "cloud") {
       ContainerDb(n28, "Idempotency Cache", "Redis, Memorystore", "")
       Container(n29, "Fraud Scoring", "Python ML model, Vertex AI", "")
       ContainerQueue(n30, "Payment Event Stream", "Event bus, Pub/Sub", "")
-      Container(n31, "Webhook Dispatcher", "Node.js, Cloud Functions", "")
+      Container(n31, "Webhook Dispatcher", "Node.js, Cloud Functions", "Calls Merchant Webhook Endpoint")
       ContainerDb(n32, "Payments Database", "PostgreSQL, Cloud SQL", "")
     }
   }

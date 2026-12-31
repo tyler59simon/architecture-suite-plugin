@@ -20,15 +20,15 @@ Illustrative owned services running on Azure
 
 | Name | Type | Technology | Cloud service | Description | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3-D Secure Directory Server | external software system |  |  | Card network cardholder authentication |  | evidence-1 |
+| 3-D Secure Directory Server | external software system (vendor) |  |  | Card network cardholder authentication |  | evidence-1 |
 | 3DS Handler | component | Java |  | Runs 3-D Secure cardholder authentication |  | evidence-1 |
-| Acquirer Processor | external software system |  |  | Card authorization, capture and settlement |  | evidence-1 |
+| Acquirer Processor | external software system (vendor) |  |  | Card authorization, capture and settlement |  | evidence-1 |
 | Acquirer Router | component | Java |  | Chooses the acquiring connection by card and region |  | evidence-1 |
 | AcquirerRouter | code |  |  | Illustrative implementation |  | evidence-1 |
 | ApiKeyAuthenticator | code |  |  | Illustrative implementation |  | evidence-1 |
 | Balance Calculator | component | Kotlin |  | Computes available and pending merchant balances |  | evidence-1 |
 | BalanceCalculator | code |  |  | Illustrative implementation |  | evidence-1 |
-| Bank Payout Rail | external software system |  |  | Bank transfers for merchant payouts |  | evidence-1 |
+| Bank Payout Rail | external software system (partner) |  |  | Bank transfers for merchant payouts |  | evidence-1 |
 | Card Tokenizer | component | Rust |  | Swaps card numbers for single-purpose tokens |  | evidence-1 |
 | Card Vault | container | Rust | Kubernetes Services | Tokenizes card numbers inside the cardholder data environment |  | evidence-1 |
 | CardTokenizer | code |  |  | Illustrative implementation |  | evidence-1 |
@@ -220,9 +220,9 @@ Illustrative owned services running on Azure
       "bends": 14,
       "detour_excess_max": 507,
       "label_reach_max": 78,
-      "aspect_ratio": 1.474,
+      "aspect_ratio": 1.468,
       "name_px_on_screen": 16,
-      "score": 43.47386587771203,
+      "score": 43.468074656188605,
       "advisories": []
     },
     "03-components/component-payments-api": {
@@ -400,9 +400,9 @@ Illustrative owned services running on Azure
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.256,
+      "aspect_ratio": 1.267,
       "name_px_on_screen": 16,
-      "score": 1.255784061696658,
+      "score": 1.2673521850899743,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -425,7 +425,7 @@ Illustrative owned services running on Azure
         {
           "code": "readability-text-too-small",
           "elements": [],
-          "value": 9.4
+          "value": 9.2
         },
         {
           "code": "readability-title-crossed",
@@ -439,9 +439,9 @@ Illustrative owned services running on Azure
       "bends": 50,
       "detour_excess_max": 1394,
       "label_reach_max": 764,
-      "aspect_ratio": 1.254,
-      "name_px_on_screen": 9.4,
-      "score": 845.6143663280365,
+      "aspect_ratio": 1.279,
+      "name_px_on_screen": 9.2,
+      "score": 872.5553623244336,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

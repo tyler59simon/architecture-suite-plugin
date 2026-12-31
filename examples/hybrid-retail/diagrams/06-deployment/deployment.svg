@@ -80,7 +80,7 @@ Sales from every store</title>
 <text x="295.66666666666663" y="2432.68" font-size="13" fill="#52607a">PostgreSQL · Amazon Aurora</text>
 </g>
 <g><title>Fernway store</title>
-<rect id="box-fernway-store" x="72" y="443" width="448.16666666666663" height="942" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
+<rect id="box-fernway-store" x="72" y="443" width="437.66666666666663" height="942" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
 <image x="88.0" y="464.0" width="20" height="20" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMiAzOFYxM2gxNHYyNU0yNiAyMWgxMHYxN005IDM4aDMwTTE3IDE5aDRNMTcgMjZoNE0xNyAzM2g0Ii8+PC9nPjwvc3ZnPgo="/>
 </g>
 <g><title>Store router
@@ -91,21 +91,22 @@ IPsec router</title>
 <text x="372" y="1344.68" font-size="13" fill="#52607a">IPsec router</text>
 </g>
 <g><title>POS terminal</title>
-<rect id="box-pos-terminal" x="139.16666666666666" y="516" width="357" height="302" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
-<image x="155.16666666666663" y="537.0" width="20" height="20" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIyNCIgZmlsbD0iIzFlM2E4YSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcng9IjIiLz48cGF0aCBkPSJNMjAgMTRWOU0yOCAxNFY5TTIwIDM5di01TTI4IDM5di01TTE0IDIwSDlNMTQgMjhIOU0zOSAyMGgtNU0zOSAyOGgtNSIvPjwvZz48L3N2Zz4K"/>
+<rect id="box-pos-terminal" x="149.66666666666666" y="516" width="336" height="302" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
+<image x="165.66666666666663" y="537.0" width="20" height="20" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIyNCIgZmlsbD0iIzFlM2E4YSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgcng9IjIiLz48cGF0aCBkPSJNMjAgMTRWOU0yOCAxNFY5TTIwIDM5di01TTI4IDM5di01TTE0IDIwSDlNMTQgMjhIOU0zOSAyMGgtNU0zOSAyOGgtNSIvPjwvZz48L3N2Zz4K"/>
 </g>
 <g><title>POS runtime
 Android</title>
-<rect id="box-pos-runtime" x="173.16666666666666" y="589" width="289" height="200" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
-<image x="189.16666666666663" y="601.0" width="20" height="20" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yNCAxMCAzNiAxN3YxNGwtMTIgNy0xMi03VjE3ek0xMiAxN2wxMiA3IDEyLTdNMjQgMjR2MTQiLz48L2c+PC9zdmc+Cg=="/>
+<rect id="box-pos-runtime" x="173.66666666666666" y="589" width="288" height="200" rx="8" stroke="#cbd5e1" fill="#f8fafc" stroke-width="1.5"/>
+<image x="189.66666666666663" y="601.0" width="20" height="20" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yNCAxMCAzNiAxN3YxNGwtMTIgNy0xMi03VjE3ek0xMiAxN2wxMiA3IDEyLTdNMjQgMjR2MTQiLz48L2c+PC9zdmc+Cg=="/>
 </g>
 <g><title>POS App
 Kotlin on Android
 Till software: scans items, takes payment and prints receipts</title>
-<rect id="box-default-pos-app-1" x="228.16666666666666" y="639" width="179" height="64" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
-<image x="242.16666666666666" y="655.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjE1IiB5PSI5IiB3aWR0aD0iMTgiIGhlaWdodD0iMzAiIHJ4PSIzIi8+PHBhdGggZD0iTTIyIDM0aDQiLz48L2c+PC9zdmc+Cg=="/>
-<text x="284.16666666666663" y="667.76" font-size="16" fill="#0f172a" font-weight="600">POS App</text>
-<text x="284.16666666666663" y="686.68" font-size="13" fill="#52607a">Kotlin on Android</text>
+<rect id="box-default-pos-app-1" x="221.66666666666666" y="639" width="192" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<image x="235.66666666666666" y="657.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjE1IiB5PSI5IiB3aWR0aD0iMTgiIGhlaWdodD0iMzAiIHJ4PSIzIi8+PHBhdGggZD0iTTIyIDM0aDQiLz48L2c+PC9zdmc+Cg=="/>
+<text x="277.66666666666663" y="667.76" font-size="16" fill="#0f172a" font-weight="600">POS App</text>
+<text x="277.66666666666663" y="686.68" font-size="13" fill="#52607a">Kotlin on Android</text>
+<text x="277.66666666666663" y="704.68" font-size="13" fill="#52607a">Calls Card Acquirer</text>
 </g>
 <g><title>Store server
 Linux</title>
@@ -130,7 +131,7 @@ The store&#x27;s copy of prices and its unsent sales</title>
 </g>
 <path id="edge-default-d2" d="M 317.667,230 L 317.667,639" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>Touch screen
 Rings up purchases</title></path>
-<path id="edge-default-d4" d="M 317.667,703 L 317.667,962" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>HTTPS
+<path id="edge-default-d4" d="M 317.667,721 L 317.667,962" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>HTTPS
 Looks up prices and records sales</title></path>
 <path id="edge-default-d7" d="M 293,1026 L 293,1110" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#__suite_arrow__)"><title>SQL
 Reads prices and queues sales</title></path>
@@ -181,9 +182,9 @@ Updates prices and promotions</title></path>
 <text x="261.66666666666663" y="2352.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f5f8ff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">data-subnet</text>
 <text x="118.0" y="470.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Fernway store</text>
 <text x="118.0" y="488.68" font-size="13" fill="#52607a" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">1..400 instances</text>
-<text x="185.16666666666663" y="543.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POS terminal</text>
-<text x="185.16666666666663" y="561.68" font-size="13" fill="#52607a" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">4 instances</text>
-<text x="219.16666666666663" y="616.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POS runtime</text>
+<text x="195.66666666666663" y="543.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POS terminal</text>
+<text x="195.66666666666663" y="561.68" font-size="13" fill="#52607a" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">4 instances</text>
+<text x="219.66666666666663" y="616.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POS runtime</text>
 <text x="142.0" y="939.04" font-size="14" fill="#0f172a" font-weight="600" stroke="#f8fafc" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Store server</text>
 <image x="50.0" y="2810" width="20" height="20" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIyNCIgZmlsbD0iIzFlM2E4YSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIyNCIgY3k9IjE4IiByPSI3Ii8+PHBhdGggZD0iTTExIDM4YzEuNTAwLTggNi41MDAtMTEgMTMtMTFzMTEuNTAwIDMgMTMgMTEiLz48L2c+PC9zdmc+Cg=="/>
 <text x="80" y="2824.68" font-size="13" fill="#52607a">Person</text>

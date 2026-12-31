@@ -39,6 +39,7 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 **L1 System context**
 - Who uses the system? Include operators, administrators, support staff and partner staff, not only end users.
 - Which systems outside the boundary does it call, receive data from, or get called by (identity provider, payment, email, analytics, upstream or downstream systems)?
+- Whose is each of those systems: a vendor's, a partner's, or another team's in the same organization? Write it as `kind` (`vendor`, `partner`, `internal`), and leave it out when nobody knows.
 - For each interaction, what is exchanged and why (one verb phrase, e.g. "Submits orders")?
 
 **Starters (always)**

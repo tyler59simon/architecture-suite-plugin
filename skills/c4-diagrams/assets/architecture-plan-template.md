@@ -18,7 +18,7 @@ triggers:  # what starts a flow when no person or outside system does
     kind: schedule  # schedule | event | webhook | manual | device
     description: Replace with when it runs
     evidence: Replace with a brief or file reference
-external_systems: []
+external_systems: []  # name, description, evidence and an optional kind: vendor | partner | internal
 containers:
   - name: Example Application
     group: Example Capability  # one of the 3 to 7 things the system does

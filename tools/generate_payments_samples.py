@@ -496,9 +496,9 @@ def payments_plan(cloud):
              "description": "Starts after the card networks close the day", "evidence": BRIEF},
         ],
         "external_systems": [
-            {"name": "Acquirer Processor", "description": "Card authorization, capture and settlement", "evidence": BRIEF},
-            {"name": "3-D Secure Directory Server", "description": "Card network cardholder authentication", "evidence": BRIEF},
-            {"name": "Bank Payout Rail", "description": "Bank transfers for merchant payouts", "evidence": BRIEF},
+            {"name": "Acquirer Processor", "kind": "vendor", "description": "Card authorization, capture and settlement", "evidence": BRIEF},
+            {"name": "3-D Secure Directory Server", "kind": "vendor", "description": "Card network cardholder authentication", "evidence": BRIEF},
+            {"name": "Bank Payout Rail", "kind": "partner", "description": "Bank transfers for merchant payouts", "evidence": BRIEF},
             {"name": "Merchant Webhook Endpoint", "description": "Merchant back-end that calls the API and receives events", "evidence": BRIEF},
         ],
         "containers": containers,

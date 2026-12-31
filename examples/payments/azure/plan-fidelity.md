@@ -225,9 +225,9 @@
         "bends": 14,
         "detour_excess_max": 507,
         "label_reach_max": 78,
-        "aspect_ratio": 1.474,
+        "aspect_ratio": 1.468,
         "name_px_on_screen": 16,
-        "score": 43.47386587771203,
+        "score": 43.468074656188605,
         "advisories": []
       },
       "03-components/component-payments-api": {
@@ -405,9 +405,9 @@
         "bends": 0,
         "detour_excess_max": 0,
         "label_reach_max": 0,
-        "aspect_ratio": 1.256,
+        "aspect_ratio": 1.267,
         "name_px_on_screen": 16,
-        "score": 1.255784061696658,
+        "score": 1.2673521850899743,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]
@@ -430,7 +430,7 @@
           {
             "code": "readability-text-too-small",
             "elements": [],
-            "value": 9.4
+            "value": 9.2
           },
           {
             "code": "readability-title-crossed",
@@ -444,9 +444,9 @@
         "bends": 50,
         "detour_excess_max": 1394,
         "label_reach_max": 764,
-        "aspect_ratio": 1.254,
-        "name_px_on_screen": 9.4,
-        "score": 845.6143663280365,
+        "aspect_ratio": 1.279,
+        "name_px_on_screen": 9.2,
+        "score": 872.5553623244336,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

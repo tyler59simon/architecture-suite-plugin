@@ -3,9 +3,9 @@
 title PayStream · Hierarchy overview
 !include <C4/C4_Component>
 LAYOUT_LEFT_RIGHT()
-System_Ext(n0, "3-D Secure Directory Server", "")
-System_Ext(n1, "Acquirer Processor", "")
-System_Ext(n2, "Bank Payout Rail", "")
+System_Ext(n0, "3-D Secure Directory Server", "Vendor")
+System_Ext(n1, "Acquirer Processor", "Vendor")
+System_Ext(n2, "Bank Payout Rail", "Partner")
 System_Ext(n3, "Daily settlement run", "Schedule")
 Person(n4, "Finance Operations", "")
 Person(n5, "Merchant", "")

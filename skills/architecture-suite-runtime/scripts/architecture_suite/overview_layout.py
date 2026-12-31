@@ -24,7 +24,7 @@ from .scene import (
     place_frame_titles,
     place_legend,
 )
-from .style import FRAME, INK, STANDARD, SUBTITLE, WARN, Label, Look, TextLine, wrap_to_width
+from .style import FRAME, INK, STANDARD, SUBTITLE, WARN, Label, Look, TextLine, claim_cue, wrap_to_width
 
 # Below the 6000 px PNG cap, leaving room for the page margin.
 SMALL_MULTIPLES_MAX_WIDTH = 5600
@@ -346,6 +346,28 @@ def panel_groups(scene: Scene) -> list[tuple[Box, list[Box]]]:
     return list(groups.values())
 
 
+def _external_calls(model: dict, instance: dict) -> list[str]:
+    """The lines on an instance's card that name the external systems it calls, one line for
+    each claim. A system that the deployment's own links already lead to is left out. One
+    observed flow is enough to say that a system is called, so the strongest claim counts."""
+    deployment = model["deployment"]
+    placed = {i["id"]: i["element_id"] for i in deployment["instances"]}
+    drawn = {placed.get(i, i) for i in reached_through(deployment, [instance["id"]])}
+    external = {e["id"]: e["name"] for e in model["elements"] if e.get("external")}
+    # The containers view has the calls of a container, the context view those of the system.
+    shown = {i for v in model["views"] if v["type"] in {"context", "container"} for i in v["relationship_ids"]}
+    flows: dict[str, list[dict]] = {}
+    for r in model["relationships"]:
+        target = r["destination_id"]
+        if r["id"] in shown and r["source_id"] == instance["element_id"] and target in external and target not in drawn:
+            flows.setdefault(target, []).extend(r.get("flows") or [r])
+    names: dict[str, list[str]] = {}
+    for target, calls in flows.items():
+        strongest = max(calls, key=lambda f: CLAIM_STATUSES.index(f.get("status") or "observed"))
+        names.setdefault(claim_cue(strongest), []).append(external[target])
+    return [f"Calls {', '.join(names[cue])}" + (f" ({cue.lower()})" if cue else "") for cue in sorted(names)]
+
+
 def build_cloud_scene(
     model: dict,
     direction: str = "auto",
@@ -410,10 +432,13 @@ def build_cloud_scene(
             card["evidence_ids"] = instance["evidence_ids"]
         if instance["id"] in called:
             card.pop("unstarted", None)
+        if calls := _external_calls(model, instance):
+            card["notes"] = calls
         cards.append(card)
         parents[instance["id"]] = instance["node_id"]
     linked = {end for r in mine("relationships") for end in (r["source_id"], r["destination_id"])}
-    # People, triggers and external systems are on no node: they sit beside the cloud.
+    # People, triggers and external systems are on no node: they sit beside the cloud. One
+    # that is only called has no arrow here; its callers' cards name it.
     cards += [e for e in model["elements"] if e["id"] in linked and e["type"] in OUTSIDE_TYPES]
     # A link implied by a merged arrow keeps that arrow's flows, one label line for each.
     flows = {r["id"]: r.get("flows", []) for r in model["relationships"]}

@@ -6,10 +6,10 @@ flowchart LR
   subgraph panel_0["PayStream · System context"]
     n1(["Shopper#10;Pays for orders at merchant checkouts"])
     n2["PayStream#10;Online payments platform: checkout, card processing, ledger and payouts"]
-    n3["3-D Secure Directory Server#10;Card network cardholder authentication"]
-    n4["Acquirer Processor#10;Card authorization, capture and settlement"]
+    n3["3-D Secure Directory Server#10;Vendor#10;Card network cardholder authentication"]
+    n4["Acquirer Processor#10;Vendor#10;Card authorization, capture and settlement"]
     n5["Merchant Webhook Endpoint#10;Merchant back-end that calls the API and receives events"]
-    n6["Bank Payout Rail#10;Bank transfers for merchant payouts"]
+    n6["Bank Payout Rail#10;Partner#10;Bank transfers for merchant payouts"]
     n7(["Merchant#10;Accepts payments and receives payouts"])
     n8(["Risk Analyst#10;Reviews flagged payments and fraud rules"])
     n9(["Finance Operations#10;Reconciles settlements and payouts"])
@@ -17,14 +17,14 @@ flowchart LR
   end
   subgraph panel_1["PayStream · Containers"]
     n12(["Shopper"])
-    n13["Acquirer Processor"]
+    n13["Acquirer Processor#10;Vendor"]
     n14["Merchant Webhook Endpoint#10;Shown twice"]
-    n15["3-D Secure Directory Server"]
+    n15["3-D Secure Directory Server#10;Vendor"]
     n16(["Merchant"])
     n17(["Risk Analyst"])
     n18(["Finance Operations"])
     n19(["Daily settlement run#10;Schedule"])
-    n20["Bank Payout Rail"]
+    n20["Bank Payout Rail#10;Partner"]
     n21["Merchant Webhook Endpoint#10;Shown twice"]
     subgraph n22["PayStream"]
       n23["Checkout Web SDK#10;TypeScript in the shopper's browser"]
@@ -75,9 +75,9 @@ flowchart LR
   subgraph panel_5["Payment Orchestrator · Components"]
     n61["Payments API#10;Go#10;Container Apps Environments"]
     n62["Fraud Scoring#10;Python ML model#10;Azure Machine Learning"]
-    n63["3-D Secure Directory Server"]
+    n63["3-D Secure Directory Server#10;Vendor"]
     n64["Card Vault#10;Rust · Kubernetes Services"]
-    n65["Acquirer Processor"]
+    n65["Acquirer Processor#10;Vendor"]
     n66(["Payment Event Stream#10;Azure Service Bus"])
     subgraph n67["Payment Orchestrator"]
       n68["Payment State Machine"]

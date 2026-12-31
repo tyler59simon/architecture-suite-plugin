@@ -19,7 +19,7 @@ flowchart TB
       subgraph n13["payments-vpc"]
         subgraph n14["app-subnet (europe-west1)"]
           subgraph n15["orchestrator-cluster"]
-            n16["Payment Orchestrator#10;Java · GKE"]
+            n16["Payment Orchestrator#10;Java · GKE#10;Calls 3-D Secure Directory Server, Acquirer Processor"]
           end
         end
         subgraph n17["cde-subnet (europe-west1,<br/>cardholder data)"]
@@ -29,7 +29,7 @@ flowchart TB
         end
       end
       subgraph n20["europe-west1"]
-        n21["Settlement Worker#10;Batch"]
+        n21["Settlement Worker#10;Batch#10;Calls Acquirer Processor, Bank Payout Rail"]
         n22["Ledger Service#10;Kotlin · Cloud Run"]
         n23[("Ledger Store#10;Distributed SQL · Cloud Spanner")]
         n24[("Reporting Warehouse#10;Columnar warehouse · BigQuery")]
@@ -39,7 +39,7 @@ flowchart TB
         n28[("Idempotency Cache#10;Redis · Memorystore")]
         n29["Fraud Scoring#10;Python ML model · Vertex AI"]
         n30(["Payment Event Stream#10;Event bus · Pub/Sub"])
-        n31["Webhook Dispatcher#10;Node.js · Cloud Functions"]
+        n31["Webhook Dispatcher#10;Node.js · Cloud Functions#10;Calls Merchant Webhook Endpoint"]
         n32[("Payments Database#10;PostgreSQL · Cloud SQL")]
       end
     end

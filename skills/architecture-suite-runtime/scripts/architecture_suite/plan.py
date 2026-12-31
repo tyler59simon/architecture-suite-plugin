@@ -14,6 +14,7 @@ from .model import (
     FOREIGN_NODE_TYPES,
     ID_PATTERN,
     NO_CALLER_GAP,
+    EXTERNAL_KINDS,
     OUTSIDE_TYPES,
     SCHEMA_VERSION,
     TRIGGER_KINDS,
@@ -429,7 +430,8 @@ def _deployment(
     between instances that share a deployment group (Structurizr's replication rule).
     `outside` holds the ids of people, triggers and external systems. They sit on no node,
     so a link names them directly, and a flow from one becomes an implied link too. Calls to
-    an external system stay in the containers view: here they would hide the placement.
+    an external system get no arrow, which would hide the placement: the caller's card
+    names the system.
     An instance states its placement's claim; its element keeps its own.
     """
     result = {
@@ -786,7 +788,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         allowed |= {"components", *services} if typ == "container" else set()
         allowed |= {"code", *services} if typ == "component" else set()
         allowed |= {"kind", "members"} if typ == "code" else set()
-        allowed |= {"kind"} if typ == "trigger" else set()
+        allowed |= {"kind"} if typ in {"trigger", "software_system"} else set()
         if set(item) - allowed:
             add(
                 "unknown-field",
@@ -888,6 +890,8 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             starters.add(ident)
             if item.get("kind") not in TRIGGER_KINDS:
                 add("trigger-kind", "kind must be " + ", ".join(TRIGGER_KINDS), name)
+        if typ == "software_system" and "kind" in item and item["kind"] not in tuple(EXTERNAL_KINDS):
+            add("external-kind", "kind must be " + ", ".join(EXTERNAL_KINDS), name)
         if typ == "code":
             if item.get("kind", "class") not in (
                 "class",

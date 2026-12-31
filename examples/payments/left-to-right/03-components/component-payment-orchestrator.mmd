@@ -5,9 +5,9 @@ title: "Payment Orchestrator · Components"
 flowchart LR
   n0["Payments API#10;Go · Amazon ECS"]
   n1["Fraud Scoring#10;Python ML model#10;Amazon SageMaker"]
-  n2["3-D Secure Directory Server"]
+  n2["3-D Secure Directory Server#10;Vendor"]
   n3["Card Vault#10;Rust · Amazon ECS"]
-  n4["Acquirer Processor"]
+  n4["Acquirer Processor#10;Vendor"]
   n5(["Payment Event Stream#10;Event bus · Amazon EventBridge"])
   subgraph n6["Payment Orchestrator"]
     n7["Payment State Machine"]

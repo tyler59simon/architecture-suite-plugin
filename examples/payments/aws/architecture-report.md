@@ -20,15 +20,15 @@ Illustrative owned services running on AWS
 
 | Name | Type | Technology | Cloud service | Description | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3-D Secure Directory Server | external software system |  |  | Card network cardholder authentication |  | evidence-1 |
+| 3-D Secure Directory Server | external software system (vendor) |  |  | Card network cardholder authentication |  | evidence-1 |
 | 3DS Handler | component | Java |  | Runs 3-D Secure cardholder authentication |  | evidence-1 |
-| Acquirer Processor | external software system |  |  | Card authorization, capture and settlement |  | evidence-1 |
+| Acquirer Processor | external software system (vendor) |  |  | Card authorization, capture and settlement |  | evidence-1 |
 | Acquirer Router | component | Java |  | Chooses the acquiring connection by card and region |  | evidence-1 |
 | AcquirerRouter | code |  |  | Illustrative implementation |  | evidence-1 |
 | ApiKeyAuthenticator | code |  |  | Illustrative implementation |  | evidence-1 |
 | Balance Calculator | component | Kotlin |  | Computes available and pending merchant balances |  | evidence-1 |
 | BalanceCalculator | code |  |  | Illustrative implementation |  | evidence-1 |
-| Bank Payout Rail | external software system |  |  | Bank transfers for merchant payouts |  | evidence-1 |
+| Bank Payout Rail | external software system (partner) |  |  | Bank transfers for merchant payouts |  | evidence-1 |
 | Card Tokenizer | component | Rust |  | Swaps card numbers for single-purpose tokens |  | evidence-1 |
 | Card Vault | container | Rust | Amazon Elastic Container Service | Tokenizes card numbers inside the cardholder data environment |  | evidence-1 |
 | CardTokenizer | code |  |  | Illustrative implementation |  | evidence-1 |
@@ -223,9 +223,9 @@ Illustrative owned services running on AWS
       "bends": 14,
       "detour_excess_max": 507,
       "label_reach_max": 78,
-      "aspect_ratio": 1.467,
+      "aspect_ratio": 1.462,
       "name_px_on_screen": 16,
-      "score": 43.467369477911646,
+      "score": 43.4615,
       "advisories": []
     },
     "03-components/component-payments-api": {
@@ -403,9 +403,9 @@ Illustrative owned services running on AWS
       "bends": 0,
       "detour_excess_max": 0,
       "label_reach_max": 0,
-      "aspect_ratio": 1.226,
+      "aspect_ratio": 1.238,
       "name_px_on_screen": 16,
-      "score": 1.2264984227129339,
+      "score": 1.2378548895899053,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]
@@ -436,10 +436,10 @@ Illustrative owned services running on AWS
       "crossings": 8,
       "bends": 52,
       "detour_excess_max": 1815,
-      "label_reach_max": 791,
-      "aspect_ratio": 1.288,
-      "name_px_on_screen": 10.2,
-      "score": 957.288,
+      "label_reach_max": 755,
+      "aspect_ratio": 1.315,
+      "name_px_on_screen": 10.0,
+      "score": 957.3154285714286,
       "advisories": [
         "Dense view; split by scope or use small-multiples"
       ]

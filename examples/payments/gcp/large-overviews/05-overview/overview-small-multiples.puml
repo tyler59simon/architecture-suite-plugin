@@ -7,10 +7,10 @@ AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3"
 rectangle "PayStream · System context" as panel_0 {
   Person(n1, "Shopper", "Pays for orders at merchant checkouts")
   System(n2, "PayStream", "Online payments platform: checkout, card processing, ledger and payouts")
-  System_Ext(n3, "3-D Secure Directory Server", "Card network cardholder authentication")
-  System_Ext(n4, "Acquirer Processor", "Card authorization, capture and settlement")
+  System_Ext(n3, "3-D Secure Directory Server", "Vendor\nCard network cardholder authentication")
+  System_Ext(n4, "Acquirer Processor", "Vendor\nCard authorization, capture and settlement")
   System_Ext(n5, "Merchant Webhook Endpoint", "Merchant back-end that calls the API and receives events")
-  System_Ext(n6, "Bank Payout Rail", "Bank transfers for merchant payouts")
+  System_Ext(n6, "Bank Payout Rail", "Partner\nBank transfers for merchant payouts")
   Person(n7, "Merchant", "Accepts payments and receives payouts")
   Person(n8, "Risk Analyst", "Reviews flagged payments and fraud rules")
   Person(n9, "Finance Operations", "Reconciles settlements and payouts")
@@ -18,14 +18,14 @@ rectangle "PayStream · System context" as panel_0 {
 }
 rectangle "PayStream · Containers" as panel_1 {
   Person(n12, "Shopper", "")
-  System_Ext(n13, "Acquirer Processor", "")
+  System_Ext(n13, "Acquirer Processor", "Vendor")
   System_Ext(n14, "Merchant Webhook Endpoint", "Shown twice")
-  System_Ext(n15, "3-D Secure Directory Server", "")
+  System_Ext(n15, "3-D Secure Directory Server", "Vendor")
   Person(n16, "Merchant", "")
   Person(n17, "Risk Analyst", "")
   Person(n18, "Finance Operations", "")
   System_Ext(n19, "Daily settlement run", "Schedule")
-  System_Ext(n20, "Bank Payout Rail", "")
+  System_Ext(n20, "Bank Payout Rail", "Partner")
   System_Ext(n21, "Merchant Webhook Endpoint", "Shown twice")
   System_Boundary(n22, "PayStream") {
     Container(n23, "Checkout Web SDK", "TypeScript in the shopper's browser", "")
@@ -76,9 +76,9 @@ rectangle "Ledger Service · Components" as panel_4 {
 rectangle "Payment Orchestrator · Components" as panel_5 {
   Container(n61, "Payments API", "Go, Cloud Run", "")
   Container(n62, "Fraud Scoring", "Python ML model, Vertex AI", "")
-  System_Ext(n63, "3-D Secure Directory Server", "")
+  System_Ext(n63, "3-D Secure Directory Server", "Vendor")
   Container(n64, "Card Vault", "Rust, GKE", "")
-  System_Ext(n65, "Acquirer Processor", "")
+  System_Ext(n65, "Acquirer Processor", "Vendor")
   ContainerQueue(n66, "Payment Event Stream", "Event bus, Pub/Sub", "")
   Container_Boundary(n67, "Payment Orchestrator") {
     Component(n68, "Payment State Machine", "Java", "")

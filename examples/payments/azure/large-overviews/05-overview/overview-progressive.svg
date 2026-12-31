@@ -6,22 +6,25 @@
 <text x="48" y="88.40" font-size="15" fill="#52607a">Online payments platform: checkout, card processing, ledger and payouts</text>
 <g><title>3-D Secure Directory Server
 Card network cardholder authentication</title>
-<rect id="box-3-d-secure-directory-server" x="499" y="2371" width="232" height="68" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<rect id="box-3-d-secure-directory-server" x="499" y="2371" width="232" height="86" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
 <image x="513" y="2389.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
 <text x="555" y="2399.76" font-size="16" fill="#0f172a" font-weight="600">3-D Secure Directory</text>
 <text x="555" y="2421.76" font-size="16" fill="#0f172a" font-weight="600">Server</text>
+<text x="555" y="2440.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="1026" y="2371" width="219" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="1040" y="2383.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="1082" y="2404.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<rect id="box-acquirer-processor" x="1026" y="2371" width="219" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="1040" y="2387.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="1082" y="2399.76" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="1082" y="2418.68" font-size="13" fill="#52607a">Vendor</text>
 </g>
 <g><title>Bank Payout Rail
 Bank transfers for merchant payouts</title>
-<rect id="box-bank-payout-rail" x="2068.0666666666666" y="2371" width="199" height="56" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="2082.0666666666666" y="2383.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="2124.0666666666666" y="2404.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<rect id="box-bank-payout-rail" x="2068.0666666666666" y="2371" width="199" height="64" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="2082.0666666666666" y="2387.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="2124.0666666666666" y="2399.76" font-size="16" fill="#0f172a" font-weight="600">Bank Payout Rail</text>
+<text x="2124.0666666666666" y="2418.68" font-size="13" fill="#52607a">Partner</text>
 </g>
 <g><title>Daily settlement run
 Starts after the card networks close the day</title>

@@ -15,7 +15,7 @@ flowchart TB
           n9["Public ALB#10;Elastic Load Balancing"]
           n10["AWS VPN gateway#10;AWS Site to Site VPN"]
           subgraph n11["app-subnet"]
-            n12["Course API#10;Go · Amazon ECS"]
+            n12["Course API#10;Go · Amazon ECS#10;Calls Payment Provider"]
           end
           subgraph n13["data-subnet"]
             n14[("Course Database#10;PostgreSQL · Amazon Aurora")]

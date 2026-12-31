@@ -228,9 +228,9 @@
         "bends": 14,
         "detour_excess_max": 0,
         "label_reach_max": 144,
-        "aspect_ratio": 2.565,
+        "aspect_ratio": 2.483,
         "name_px_on_screen": 16,
-        "score": 44.56491712707182,
+        "score": 44.48262032085562,
         "advisories": []
       },
       "03-components/component-payments-api": {
@@ -421,7 +421,7 @@
             "elements": [
               "production-d17"
             ],
-            "value": 1511
+            "value": 1551
           },
           {
             "code": "readability-text-too-small",
@@ -430,12 +430,12 @@
           }
         ],
         "crossings": 7,
-        "bends": 64,
-        "detour_excess_max": 1511,
-        "label_reach_max": 496,
-        "aspect_ratio": 3.908,
+        "bends": 66,
+        "detour_excess_max": 1551,
+        "label_reach_max": 528,
+        "aspect_ratio": 3.873,
         "name_px_on_screen": 5.6,
-        "score": 1548.5381243245063,
+        "score": 1566.7880109220127,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

@@ -5,9 +5,9 @@ title: "Payment Orchestrator · Components"
 flowchart TB
   n0["Payments API#10;Go · Cloud Run"]
   n1["Fraud Scoring#10;Python ML model · Vertex AI"]
-  n2["3-D Secure Directory Server"]
+  n2["3-D Secure Directory Server#10;Vendor"]
   n3["Card Vault#10;Rust · GKE"]
-  n4["Acquirer Processor"]
+  n4["Acquirer Processor#10;Vendor"]
   n5(["Payment Event Stream#10;Event bus · Pub/Sub"])
   subgraph n6["Payment Orchestrator"]
     n7["Payment State Machine"]

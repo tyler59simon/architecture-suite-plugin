@@ -217,6 +217,13 @@
               "proposed",
               "unknown"
             ]
+          },
+          "kind": {
+            "enum": [
+              "vendor",
+              "partner",
+              "internal"
+            ]
           }
         },
         "required": [

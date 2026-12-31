@@ -17,7 +17,7 @@ Deployment_Node(n6, "Microsoft Azure", "cloud") {
       Container(n11, "Merchant Dashboard", "React single-page app, Static Apps", "")
       Node(n12, "Azure DNS", "dns", "DNS Zones")
       Deployment_Node(n13, "northeurope", "region") {
-        Container(n14, "Settlement Worker", "Python batch jobs, Batch Accounts", "")
+        Container(n14, "Settlement Worker", "Python batch jobs, Batch Accounts", "Calls Acquirer Processor, Bank Payout Rail")
         ContainerDb(n15, "Ledger Store", "Distributed SQL, SQL Database", "")
         ContainerDb(n16, "Reporting Warehouse", "Columnar warehouse, Azure Synapse Analytics", "")
         ContainerDb(n17, "Settlement Archive", "Object storage, Storage Accounts", "")
@@ -25,13 +25,13 @@ Deployment_Node(n6, "Microsoft Azure", "cloud") {
         ContainerDb(n19, "Idempotency Cache", "Azure Managed Redis", "")
         Container(n20, "Fraud Scoring", "Python ML model, Azure Machine Learning", "")
         ContainerQueue(n21, "Payment Event Stream", "Azure Service Bus", "")
-        Container(n22, "Webhook Dispatcher", "Node.js, Function Apps", "")
+        Container(n22, "Webhook Dispatcher", "Node.js, Function Apps", "Calls Merchant Webhook Endpoint")
         Deployment_Node(n23, "payments-vnet", "vnet") {
           Node(n24, "Application Gateway", "load-balancer", "Application Gateways")
           Deployment_Node(n25, "aks-subnet", "subnet") {
             Deployment_Node(n26, "zone 1, zone 2", "availability-zone") {
               Deployment_Node(n27, "orchestrator-cluster (zone 1 pool), orchestrator-cluster (zone 2 pool)", "cluster") {
-                Container(n28, "Payment Orchestrator", "Java, Kubernetes Services", "")
+                Container(n28, "Payment Orchestrator", "Java, Kubernetes Services", "Calls 3-D Secure Directory Server, Acquirer Processor")
               }
             }
           }

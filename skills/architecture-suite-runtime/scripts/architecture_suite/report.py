@@ -30,6 +30,14 @@ def markdown_diagram(title: str, mermaid: str, *text: str) -> list[str]:
     return [*lines, "```mermaid", mermaid.rstrip("\n"), "```"]
 
 
+def type_text(element: dict) -> str:
+    """An element's type in a table: "external software system (vendor)"."""
+    text = element["type"].replace("_", " ")
+    if not element.get("external"):
+        return text
+    return f"external {text}" + (f" ({element['kind']})" if element.get("kind") else "")
+
+
 def _facts(model: dict) -> list[str]:
     """Every element and flow in full. The diagrams show a name and one line."""
     by_id = {e["id"]: e for e in model["elements"]}
@@ -39,7 +47,7 @@ def _facts(model: dict) -> list[str]:
         [
             (
                 e["name"],
-                ("external " if e.get("external") else "") + e["type"].replace("_", " "),
+                type_text(e),
                 e.get("technology"),
                 service_name(e),
                 e.get("description"),

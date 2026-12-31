@@ -15,7 +15,7 @@ flowchart TB
       n9["Merchant Dashboard#10;React single-page app#10;Amazon CloudFront"]
       n10["Route 53"]
       subgraph n11["eu-west-1"]
-        n12["Settlement Worker#10;AWS Batch"]
+        n12["Settlement Worker#10;AWS Batch#10;Calls Acquirer Processor, Bank Payout Rail"]
         n13[("Ledger Store#10;Distributed SQL · Amazon Aurora")]
         n14[("Reporting Warehouse#10;Columnar warehouse#10;Amazon Redshift")]
         n15[("Settlement Archive#10;Object storage · Amazon S3")]
@@ -23,7 +23,7 @@ flowchart TB
         n17["Vault Key Store#10;AWS KMS"]
         n18["Fraud Scoring#10;Python ML model#10;Amazon SageMaker"]
         n19(["Payment Event Stream#10;Event bus · Amazon EventBridge"])
-        n20["Webhook Dispatcher#10;Node.js · AWS Lambda"]
+        n20["Webhook Dispatcher#10;Node.js · AWS Lambda#10;Calls Merchant Webhook Endpoint"]
         subgraph n21["payments-vpc"]
           n22["Public ALB#10;Elastic Load Balancing"]
           subgraph n23["eu-west-1a, eu-west-1b"]
@@ -31,7 +31,7 @@ flowchart TB
               n25["Ledger Service#10;Kotlin · Amazon ECS"]
               n26["Payments API#10;Go · Amazon ECS"]
               subgraph n27["orchestrator-cluster-a, orchestrator-<br/>cluster-b"]
-                n28["Payment Orchestrator#10;Java · Amazon EKS"]
+                n28["Payment Orchestrator#10;Java · Amazon EKS#10;Calls 3-D Secure Directory Server, Acquirer Processor"]
               end
             end
             subgraph n29["cde-subnet-a (cardholder data), cde-<br/>subnet-b (cardholder data)"]

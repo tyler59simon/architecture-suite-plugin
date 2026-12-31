@@ -236,11 +236,11 @@ Illustrative owned services running on Google Cloud
       "warnings": [],
       "crossings": 4,
       "bends": 40,
-      "detour_excess_max": 395,
-      "label_reach_max": 329,
-      "aspect_ratio": 2.275,
+      "detour_excess_max": 413,
+      "label_reach_max": 340,
+      "aspect_ratio": 2.222,
       "name_px_on_screen": 10.6,
-      "score": 522.2748666457484,
+      "score": 522.221541290026,
       "advisories": []
     }
   }

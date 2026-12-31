@@ -5,9 +5,9 @@ title Payment Orchestrator · Components
 LAYOUT_TOP_DOWN()
 Container(n0, "Payments API", "Go, Cloud Run", "")
 Container(n1, "Fraud Scoring", "Python ML model, Vertex AI", "")
-System_Ext(n2, "3-D Secure Directory Server", "")
+System_Ext(n2, "3-D Secure Directory Server", "Vendor")
 Container(n3, "Card Vault", "Rust, GKE", "")
-System_Ext(n4, "Acquirer Processor", "")
+System_Ext(n4, "Acquirer Processor", "Vendor")
 ContainerQueue(n5, "Payment Event Stream", "Event bus, Pub/Sub", "")
 Container_Boundary(n6, "Payment Orchestrator") {
   Component(n7, "Payment State Machine", "Java", "")

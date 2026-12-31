@@ -4,9 +4,9 @@ title PayStream · Progressive overview
 !include <C4/C4_Component>
 LAYOUT_TOP_DOWN()
 AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3", $legendText="main path, in order")
-System_Ext(n0, "3-D Secure Directory Server", "")
-System_Ext(n1, "Acquirer Processor", "")
-System_Ext(n2, "Bank Payout Rail", "")
+System_Ext(n0, "3-D Secure Directory Server", "Vendor")
+System_Ext(n1, "Acquirer Processor", "Vendor")
+System_Ext(n2, "Bank Payout Rail", "Partner")
 System_Ext(n3, "Daily settlement run", "Schedule")
 Person(n4, "Finance Operations", "")
 Person(n5, "Merchant", "")

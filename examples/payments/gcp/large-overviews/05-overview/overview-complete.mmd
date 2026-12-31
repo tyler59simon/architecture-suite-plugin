@@ -5,13 +5,13 @@ title: "PayStream · Complete overview"
 flowchart TB
   n0(["Shopper"])
   n1(["Daily settlement run#10;Schedule"])
-  n2["Acquirer Processor"]
-  n3["Bank Payout Rail"]
+  n2["Acquirer Processor#10;Vendor"]
+  n3["Bank Payout Rail#10;Partner"]
   n4(["Finance Operations"])
   n5(["Merchant"])
   n6["Merchant Webhook Endpoint#10;Shown twice"]
   n7(["Risk Analyst"])
-  n8["3-D Secure Directory Server"]
+  n8["3-D Secure Directory Server#10;Vendor"]
   n9["Merchant Webhook Endpoint#10;Shown twice"]
   subgraph n10["PayStream"]
     n11["Checkout Web SDK#10;TypeScript in the shopper's browser"]

@@ -173,6 +173,9 @@ def test_an_arrow_that_becomes_a_note_keeps_its_claim():
     copies = [{**flow("api-1", "api-2", "Replicates"), "status": "proposed"}]
     merged = merge_zones(frames, {"api-1": "a", "api-2": "b"}, cards, copies)
     assert merged[2][0]["notes"] == ["Replicates (planned)"]
+    cards[0]["notes"] = ["Calls Bank"]
+    merged = merge_zones(frames, {"api-1": "a", "api-2": "b"}, cards, copies)
+    assert merged[2][0]["notes"] == ["Calls Bank", "Replicates (planned)"]
 
 
 def test_arrows_with_different_claims_say_which():

@@ -182,9 +182,9 @@
         "bends": 96,
         "detour_excess_max": 507,
         "label_reach_max": 437,
-        "aspect_ratio": 1.125,
+        "aspect_ratio": 1.124,
         "name_px_on_screen": 7.1,
-        "score": 918.5344651504699,
+        "score": 918.5332902384916,
         "advisories": [
           "Dense view; split by scope or use small-multiples"
         ]

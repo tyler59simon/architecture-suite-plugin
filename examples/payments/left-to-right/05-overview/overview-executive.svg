@@ -6,9 +6,10 @@
 <text x="48" y="88.40" font-size="15" fill="#52607a">Online payments platform: checkout, card processing, ledger and payouts</text>
 <g><title>Acquirer Processor
 Card authorization, capture and settlement</title>
-<rect id="box-acquirer-processor" x="2633" y="381.8333333333333" width="267" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="2647" y="399.8333333333333" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="2689" y="410.59" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<rect id="box-acquirer-processor" x="2633" y="363.8333333333333" width="267" height="100" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="2647" y="381.8333333333333" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="2689" y="392.59" font-size="16" fill="#0f172a" font-weight="600">Acquirer Processor</text>
+<text x="2689" y="411.51" font-size="13" fill="#52607a">Vendor</text>
 <text x="2689" y="429.51" font-size="13" fill="#52607a">Card authorization, capture and</text>
 <text x="2689" y="447.51" font-size="13" fill="#52607a">settlement</text>
 </g>
@@ -49,11 +50,11 @@ Finance Operations, Merchant, Risk Analyst</title>
 </g>
 <g><title>2 other systems
 3-D Secure Directory Server, Bank Payout Rail</title>
-<rect id="box-software-system--more" x="2633" y="263.8333333333333" width="251" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
-<image x="2647" y="281.8333333333333" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
-<text x="2689" y="292.59" font-size="16" fill="#0f172a" font-weight="600">2 other systems</text>
-<text x="2689" y="311.51" font-size="13" fill="#52607a">3-D Secure Directory Server,</text>
-<text x="2689" y="329.51" font-size="13" fill="#52607a">Bank Payout Rail</text>
+<rect id="box-software-system--more" x="2633" y="245.83333333333331" width="251" height="82" rx="8" stroke="#94a3b8" fill="#f1f5f9" stroke-width="1.5"/>
+<image x="2647" y="263.8333333333333" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjNDc1NTY5Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMmgtOGEzIDMgMCAwIDAtMyAzdjE5YTMgMyAwIDAgMCAzIDNoMTlhMyAzIDAgMCAwIDMtM3YtOE0yOCAxMWg5djlNMzcgMTEgMjIgMjYiLz48L2c+PC9zdmc+Cg=="/>
+<text x="2689" y="274.59" font-size="16" fill="#0f172a" font-weight="600">2 other systems</text>
+<text x="2689" y="293.51" font-size="13" fill="#52607a">3-D Secure Directory Server,</text>
+<text x="2689" y="311.51" font-size="13" fill="#52607a">Bank Payout Rail</text>
 </g>
 <g><title>Merchant Webhook Endpoint
 Merchant back-end that calls the API and receives events</title>
@@ -120,7 +121,7 @@ Settlement Archive, Settlement Worker</title>
 </g>
 <path id="edge-overview--r2" d="M 347,679 L 352,679 Q 357,679 357,674 L 357,643 Q 357,635 365,635 L 561,635 Q 569,635 569,627 L 569,621 Q 569,613 577,613 L 1104,613 Q 1112,613 1112,605 L 1112,599.467 Q 1112,594.467 1117,594.467 L 1122,594.467" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>HTTPS
 Tunes the fraud rules</title></path>
-<path id="edge-overview--r3" d="M 1380,502.067 L 1385,502.067 Q 1390,502.067 1390,497.067 L 1390,410.667 Q 1390,402.667 1398,402.667 L 2358,402.667 Q 2366,402.667 2366,394.667 L 2366,326.5 Q 2366,318.5 2374,318.5 L 2633,318.5" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>EMV 3DS over HTTPS
+<path id="edge-overview--r3" d="M 1380,502.067 L 1385,502.067 Q 1390,502.067 1390,497.067 L 1390,410.667 Q 1390,402.667 1398,402.667 L 2358,402.667 Q 2366,402.667 2366,394.667 L 2366,308.5 Q 2366,300.5 2374,300.5 L 2633,300.5" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>EMV 3DS over HTTPS
 Authenticates the cardholder</title></path>
 <path id="edge-overview--r4" d="M 1122,532.867 L 1116.27,532.867 Q 1112,532.867 1112,528.6 L 1112,528.6 Q 1112,524.333 1107.73,524.333 L 915,524.333" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>mTLS
 Reads the card number</title></path>
@@ -128,11 +129,11 @@ Reads the card number</title></path>
 Delivers payment events</title></path>
 <path id="edge-overview--r9" d="M 347,209 L 577,209 Q 585,209 585,217 L 585,446.667 Q 585,454.667 593,454.667 L 1575,454.667" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>schedule
 Starts settlement</title></path>
-<path id="edge-overview--r10" d="M 1837,454.667 L 2342,454.667 Q 2350,454.667 2350,446.667 L 2350,427.5 Q 2350,419.5 2358,419.5 L 2581.83,419.5 Q 2587,419.5 2587,414.333 L 2587,414.333 Q 2587,409.167 2592.17,409.167 L 2633,409.167" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>SFTP
+<path id="edge-overview--r10" d="M 1837,454.667 L 2342,454.667 Q 2350,454.667 2350,446.667 L 2350,421.5 Q 2350,413.5 2358,413.5 L 2579,413.5 Q 2587,413.5 2587,405.5 L 2587,405.167 Q 2587,397.167 2595,397.167 L 2633,397.167" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>SFTP
 Downloads settlement files</title></path>
 <path id="edge-overview--r11" d="M 1837,475.167 L 1849,475.167 Q 1857,475.167 1857,483.167 L 1857,564.833 Q 1857,572.833 1865,572.833 L 2035,572.833 Q 2043,572.833 2043,580.833 L 2043,587.333 Q 2043,592.333 2048,592.333 L 2053,592.333" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>gRPC
 Reconciles balances</title></path>
-<path id="edge-overview--r12" d="M 1837,434.167 L 1842,434.167 Q 1847,434.167 1847,429.167 L 1847,399.667 Q 1847,391.667 1855,391.667 L 2342,391.667 Q 2350,391.667 2350,383.667 L 2350,309.5 Q 2350,301.5 2358,301.5 L 2581.83,301.5 Q 2587,301.5 2587,296.333 L 2587,296.333 Q 2587,291.167 2592.17,291.167 L 2633,291.167" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>ISO 20022
+<path id="edge-overview--r12" d="M 1837,434.167 L 1842,434.167 Q 1847,434.167 1847,429.167 L 1847,399.667 Q 1847,391.667 1855,391.667 L 2342,391.667 Q 2350,391.667 2350,383.667 L 2350,291.5 Q 2350,283.5 2358,283.5 L 2581.83,283.5 Q 2587,283.5 2587,278.333 L 2587,278.333 Q 2587,273.167 2592.17,273.167 L 2633,273.167" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>ISO 20022
 Starts payouts</title></path>
 <path id="edge-overview--r13" d="M 347,745 L 577,745 Q 585,745 585,737 L 585,671.467 Q 585,663.467 593,663.467 L 2035,663.467 Q 2043,663.467 2043,655.467 L 2043,638.333 Q 2043,633.333 2048,633.333 L 2053,633.333" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>SQL
 Runs payout reports</title></path>
@@ -144,7 +145,7 @@ Lists and refunds payments</title></path>
 Calls the API</title></path>
 <path id="edge-overview--r1" d="M 347,544 L 644,544" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>HTTPS
 1. Enters card details</title></path>
-<path id="edge-overview--r5" d="M 1380,532.867 L 1392,532.867 Q 1400,532.867 1400,524.867 L 1400,513.667 Q 1400,505.667 1408,505.667 L 2358,505.667 Q 2366,505.667 2366,497.667 L 2366,444.5 Q 2366,436.5 2374,436.5 L 2633,436.5" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>ISO 8583 over TLS
+<path id="edge-overview--r5" d="M 1380,532.867 L 1392,532.867 Q 1400,532.867 1400,524.867 L 1400,513.667 Q 1400,505.667 1408,505.667 L 2358,505.667 Q 2366,505.667 2366,497.667 L 2366,438.5 Q 2366,430.5 2374,430.5 L 2633,430.5" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>ISO 8583 over TLS
 6. Authorizes and captures</title></path>
 <path id="edge-overview--r6" d="M 1380,563.667 L 1575,563.667" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>events
 7. Publishes payment events</title></path>
@@ -156,13 +157,13 @@ Calls the API</title></path>
 <text x="481.0" y="564.68" font-size="13" fill="#0f172a" text-anchor="middle">1. Enters card details</text>
 <rect x="407" y="638" width="148" height="26" fill="#ffffff" rx="3"/>
 <text x="481.0" y="655.68" font-size="13" fill="#52607a" text-anchor="middle">Tunes the fraud rules</text>
-<rect x="2425.5" y="321.50000000000006" width="122" height="44" fill="#ffffff" rx="3"/>
-<text x="2486.5" y="339.18" font-size="13" fill="#52607a" text-anchor="middle">Authenticates the</text>
-<text x="2486.5" y="357.18" font-size="13" fill="#52607a" text-anchor="middle">cardholder</text>
+<rect x="2425.5" y="303.50000000000006" width="122" height="44" fill="#ffffff" rx="3"/>
+<text x="2486.5" y="321.18" font-size="13" fill="#52607a" text-anchor="middle">Authenticates the</text>
+<text x="2486.5" y="339.18" font-size="13" fill="#52607a" text-anchor="middle">cardholder</text>
 <rect x="939.5" y="495.3333333333333" width="158" height="26" fill="#f5f8ff" rx="3"/>
 <text x="1018.5" y="513.01" font-size="13" fill="#52607a" text-anchor="middle">Reads the card number</text>
-<rect x="2396" y="439.50000000000006" width="181" height="26" fill="#ffffff" rx="3"/>
-<text x="2486.5" y="457.18" font-size="13" fill="#0f172a" text-anchor="middle">6. Authorizes and captures</text>
+<rect x="2396" y="433.50000000000006" width="181" height="26" fill="#ffffff" rx="3"/>
+<text x="2486.5" y="451.18" font-size="13" fill="#0f172a" text-anchor="middle">6. Authorizes and captures</text>
 <rect x="1410" y="516.6666666666666" width="145" height="44" fill="#f5f8ff" rx="3"/>
 <text x="1482.5" y="534.35" font-size="13" fill="#0f172a" text-anchor="middle">7. Publishes payment</text>
 <text x="1482.5" y="552.35" font-size="13" fill="#0f172a" text-anchor="middle">events</text>
@@ -173,12 +174,12 @@ Calls the API</title></path>
 <text x="2486.5" y="599.51" font-size="13" fill="#0f172a" text-anchor="middle">webhooks</text>
 <rect x="422.5" y="212" width="117" height="26" fill="#ffffff" rx="3"/>
 <text x="481.0" y="229.68" font-size="13" fill="#52607a" text-anchor="middle">Starts settlement</text>
-<rect x="2396" y="390.50000000000006" width="181" height="26" fill="#ffffff" rx="3"/>
-<text x="2486.5" y="408.18" font-size="13" fill="#52607a" text-anchor="middle">Downloads settlement files</text>
+<rect x="2396" y="384.50000000000006" width="181" height="26" fill="#ffffff" rx="3"/>
+<text x="2486.5" y="402.18" font-size="13" fill="#52607a" text-anchor="middle">Downloads settlement files</text>
 <rect x="1880.5" y="575.8333333333333" width="139" height="26" fill="#f5f8ff" rx="3"/>
 <text x="1950.0" y="593.51" font-size="13" fill="#52607a" text-anchor="middle">Reconciles balances</text>
-<rect x="2436" y="272.50000000000006" width="101" height="26" fill="#ffffff" rx="3"/>
-<text x="2486.5" y="290.18" font-size="13" fill="#52607a" text-anchor="middle">Starts payouts</text>
+<rect x="2436" y="254.50000000000006" width="101" height="26" fill="#ffffff" rx="3"/>
+<text x="2486.5" y="272.18" font-size="13" fill="#52607a" text-anchor="middle">Starts payouts</text>
 <rect x="411.5" y="748" width="139" height="26" fill="#ffffff" rx="3"/>
 <text x="481.0" y="765.68" font-size="13" fill="#52607a" text-anchor="middle">Runs payout reports</text>
 <rect x="935" y="566.6666666666666" width="167" height="26" fill="#f5f8ff" rx="3"/>

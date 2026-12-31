@@ -45,6 +45,8 @@ VIEW_BOUNDARY_TYPES = {
 }
 # What starts a flow without a person or a system: not a C4 element, drawn beside them.
 TRIGGER_KINDS = ("schedule", "event", "webhook", "manual", "device")
+# Whose an external system is. Optional: the plan states it, nothing guesses it.
+EXTERNAL_KINDS = {"vendor": "Vendor", "partner": "Partner", "internal": "Internal, other team"}
 OUTSIDE_TYPES = {"person", "trigger", "software_system"}  # an external system, when software
 NO_CALLER_GAP = "Caller not confirmed: "
 ID_PATTERN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -634,6 +636,8 @@ def validate_model(model: dict, profile: str = "full") -> list[dict[str, str]]:
             add("element-hierarchy", "Context elements cannot have a parent", ident)
         if typ == "trigger" and e.get("kind") not in TRIGGER_KINDS:
             add("trigger-kind", "Trigger kind must be " + ", ".join(TRIGGER_KINDS), ident)
+        if e.get("external") and "kind" in e and e["kind"] not in tuple(EXTERNAL_KINDS):
+            add("external-kind", "External system kind must be " + ", ".join(EXTERNAL_KINDS), ident)
         if typ == "code" and (
             not isinstance(e.get("members"), list)
             or not e["members"]

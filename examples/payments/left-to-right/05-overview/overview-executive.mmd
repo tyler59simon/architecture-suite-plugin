@@ -3,7 +3,7 @@ title: "PayStream · Executive overview"
 ---
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart LR
-  n0["Acquirer Processor#10;Card authorization, capture and settlement"]
+  n0["Acquirer Processor#10;Vendor#10;Card authorization, capture and settlement"]
   n1(["Daily settlement run#10;Schedule#10;Starts after the card networks close the day"])
   n2["Merchant Webhook Endpoint#10;Merchant back-end that calls the API and receives events#10;Shown twice"]
   n3(["Shopper#10;Pays for orders at merchant checkouts"])

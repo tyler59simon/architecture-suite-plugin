@@ -29,12 +29,15 @@ triggers:
   evidence: fictional brief
 external_systems:
 - name: Acquirer Processor
+  kind: vendor
   description: Card authorization, capture and settlement
   evidence: fictional brief
 - name: 3-D Secure Directory Server
+  kind: vendor
   description: Card network cardholder authentication
   evidence: fictional brief
 - name: Bank Payout Rail
+  kind: partner
   description: Bank transfers for merchant payouts
   evidence: fictional brief
 - name: Merchant Webhook Endpoint

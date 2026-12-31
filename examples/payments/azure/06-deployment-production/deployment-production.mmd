@@ -17,7 +17,7 @@ flowchart TB
         n11["Merchant Dashboard#10;React single-page app#10;Static Apps"]
         n12["Azure DNS#10;DNS Zones"]
         subgraph n13["northeurope"]
-          n14["Settlement Worker#10;Python batch jobs#10;Batch Accounts"]
+          n14["Settlement Worker#10;Python batch jobs#10;Batch Accounts#10;Calls Acquirer Processor, Bank Payout Rail"]
           n15[("Ledger Store#10;Distributed SQL · SQL Database")]
           n16[("Reporting Warehouse#10;Columnar warehouse#10;Azure Synapse Analytics")]
           n17[("Settlement Archive#10;Object storage#10;Storage Accounts")]
@@ -25,13 +25,13 @@ flowchart TB
           n19[("Idempotency Cache#10;Azure Managed Redis")]
           n20["Fraud Scoring#10;Python ML model#10;Azure Machine Learning"]
           n21(["Payment Event Stream#10;Azure Service Bus"])
-          n22["Webhook Dispatcher#10;Node.js · Function Apps"]
+          n22["Webhook Dispatcher#10;Node.js · Function Apps#10;Calls Merchant Webhook Endpoint"]
           subgraph n23["payments-vnet"]
             n24["Application Gateway#10;Application Gateways"]
             subgraph n25["aks-subnet"]
               subgraph n26["zone 1, zone 2"]
                 subgraph n27["orchestrator-cluster (zone 1 pool),<br/>orchestrator-cluster (zone 2 pool)"]
-                  n28["Payment Orchestrator#10;Java · Kubernetes Services"]
+                  n28["Payment Orchestrator#10;Java · Kubernetes Services#10;Calls 3-D Secure Directory Server, Acquirer Processor"]
                 end
               end
             end

@@ -4,14 +4,14 @@ title: "PayStream · Containers"
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
   n0(["Shopper"])
-  n1["Acquirer Processor"]
+  n1["Acquirer Processor#10;Vendor"]
   n2["Merchant Webhook Endpoint#10;Shown twice"]
-  n3["3-D Secure Directory Server"]
+  n3["3-D Secure Directory Server#10;Vendor"]
   n4(["Merchant"])
   n5(["Risk Analyst"])
   n6(["Finance Operations"])
   n7(["Daily settlement run#10;Schedule"])
-  n8["Bank Payout Rail"]
+  n8["Bank Payout Rail#10;Partner"]
   n9["Merchant Webhook Endpoint#10;Shown twice"]
   subgraph n10["PayStream"]
     n11["Checkout Web SDK#10;TypeScript in the shopper's browser"]

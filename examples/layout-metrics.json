@@ -293,7 +293,7 @@
       "crossings": 8,
       "detour_excess_max": 1815,
       "findings": 0,
-      "label_reach_max": 791,
+      "label_reach_max": 755,
       "warnings": 1
     }
   },
@@ -493,11 +493,11 @@
       "warnings": 0
     },
     "06-deployment-production/deployment-production": {
-      "bends": 64,
+      "bends": 66,
       "crossings": 7,
-      "detour_excess_max": 1511,
+      "detour_excess_max": 1551,
       "findings": 0,
-      "label_reach_max": 496,
+      "label_reach_max": 528,
       "warnings": 2
     }
   },
@@ -893,9 +893,9 @@
     "06-deployment-production/deployment-production": {
       "bends": 52,
       "crossings": 4,
-      "detour_excess_max": 2126,
+      "detour_excess_max": 2196,
       "findings": 0,
-      "label_reach_max": 522,
+      "label_reach_max": 529,
       "warnings": 1
     }
   },
@@ -1017,9 +1017,9 @@
     "06-deployment/deployment": {
       "bends": 40,
       "crossings": 4,
-      "detour_excess_max": 395,
+      "detour_excess_max": 413,
       "findings": 0,
-      "label_reach_max": 329,
+      "label_reach_max": 340,
       "warnings": 0
     }
   },
@@ -1191,9 +1191,9 @@
     "06-deployment/deployment": {
       "bends": 40,
       "crossings": 4,
-      "detour_excess_max": 395,
+      "detour_excess_max": 413,
       "findings": 0,
-      "label_reach_max": 329,
+      "label_reach_max": 340,
       "warnings": 0
     }
   },
@@ -1273,9 +1273,9 @@
     "06-deployment/deployment": {
       "bends": 40,
       "crossings": 4,
-      "detour_excess_max": 395,
+      "detour_excess_max": 413,
       "findings": 0,
-      "label_reach_max": 329,
+      "label_reach_max": 340,
       "warnings": 0
     }
   },

@@ -537,3 +537,52 @@ def test_malformed_values_give_findings_not_crashes(plan):
 def test_top_level_evidence_is_linted(plan, evidence):
     plan["evidence"] = evidence
     assert "evidence" in {f.where for f in lint_plan(plan) if f.blocking}
+
+
+def external_plan(plan, **fields):
+    plan = deepcopy(plan)
+    plan["external_systems"][0].update(fields)
+    return plan
+
+
+@pytest.mark.parametrize("kind, said", [
+    ("vendor", "Vendor"), ("partner", "Partner"), ("internal", "Internal, other team"),
+])
+def test_an_external_system_says_whose_it_is(plan, kind, said):
+    from architecture_suite.emit import render_scene_drawio
+    from architecture_suite.renderers import _scene, render_markdown, render_mermaid, render_plantuml
+    from architecture_suite.report import render_architecture_report
+    from drawio_cells import drawio_cells, label_text
+
+    changed = external_plan(plan, kind=kind, technology="REST API")
+    assert not errors(lint_plan(changed))
+    model, _ = compile_plan(changed)
+    assert not models.validate_model(model)
+    view = next(v for v in model["views"] if v["type"] == "container")
+    scene = _scene(model, view)
+    box = next(b for b in scene.boxes if b.element and b.element.get("external"))
+    line = f"{said} · REST API"
+    assert line in box.label.unwrapped()
+    assert line in label_text(drawio_cells(render_scene_drawio(scene))[box.id][0])
+    assert line in render_mermaid(model, view)
+    assert f"{said}, REST API" in render_plantuml(model, view)
+    assert f"external software system ({kind})" in render_architecture_report(model)
+    assert f"external software system ({kind})" in render_markdown(model, view)
+
+
+@pytest.mark.parametrize("kind", ["customer", ["vendor"], None])
+def test_an_unknown_external_kind_is_an_error(plan, kind):
+    changed = external_plan(plan, kind=kind)
+    assert "external-kind" in {f.code for f in errors(lint_plan(changed))}
+    model, _ = compile_plan(plan)
+    next(e for e in model["elements"] if e.get("external"))["kind"] = kind
+    assert "external-kind" in {f["code"] for f in models.validate_model(model)}
+
+
+def test_an_external_system_without_a_kind_shows_only_its_name(plan):
+    from architecture_suite.renderers import _scene
+
+    model, _ = compile_plan(plan)
+    scene = _scene(model, next(v for v in model["views"] if v["type"] == "container"))
+    box = next(b for b in scene.boxes if b.element and b.element.get("external"))
+    assert box.label.unwrapped() == box.element["name"]

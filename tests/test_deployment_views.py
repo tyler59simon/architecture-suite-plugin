@@ -414,3 +414,86 @@ def test_the_report_does_not_deny_a_cloud_that_is_not_stated():
         placement["node"] = "Main"
     text = render_architecture_report(model_of(plan))
     assert "(cloud not stated)" in text and "no cloud" not in text
+
+
+def with_vendors(links=(), **flow):
+    """Orders calls two outside systems; the second call takes the fields of `flow`."""
+    from test_plan_deployment import two_services
+
+    plan = two_services(links, evidence="main.tf")
+    plan["external_systems"] = [
+        {"name": n, "description": "Outside", "evidence": "brief"} for n in ("Card Network", "Mail Service")
+    ]
+    call = {"from": "Orders", "description": "Uses", "evidence": "brief"}
+    plan["flows"] += [{**call, "to": "Card Network"}, {**call, "to": "Mail Service", **flow}]
+    return model_of(plan)
+
+
+def calls_on_cards(model) -> dict:
+    boxes = build_cloud_scene(model).boxes
+    return {b.id: b.element["notes"] for b in boxes if b.role == "card" and b.element.get("notes")}
+
+
+def test_a_card_names_the_external_systems_that_its_part_calls():
+    model = with_vendors()
+    assert calls_on_cards(model) == {"default-orders-1": ["Calls Card Network, Mail Service"]}
+    scene = build_cloud_scene(model)
+    assert not any(b.element and b.element.get("external") for b in scene.boxes)  # no card, no arrow
+    view = next(iter(deployment_specs(model).values()))
+    said = "Calls Card Network, Mail Service"
+    data, _ = drawio_cells(render_scene_drawio(scene))["default-orders-1"]
+    assert said in label_text(data)
+    assert said in render_mermaid(model, view) and said in render_plantuml(model, view)
+
+
+def test_the_calls_line_says_which_calls_are_not_observed():
+    assert calls_on_cards(with_vendors(status="proposed")) == {
+        "default-orders-1": ["Calls Card Network", "Calls Mail Service (planned)"]
+    }
+
+
+@pytest.mark.parametrize("links", [
+    [{"from": "Orders", "to": "Card Network"}],
+    [{"from": "Orders", "to": "Internal ALB"}, {"from": "Internal ALB", "to": "Card Network"}],
+])
+def test_a_call_that_the_links_draw_is_not_also_on_the_card(links):
+    model = with_vendors(links)
+    assert calls_on_cards(model) == {"default-orders-1": ["Calls Mail Service"]}
+    assert "Card Network" in {b.element["name"] for b in build_cloud_scene(model).boxes if b.element}
+
+
+def test_an_external_system_that_is_placed_is_drawn_and_not_named_on_the_card():
+    from test_plan_deployment import two_services
+
+    plan = two_services(evidence="main.tf")
+    plan["external_systems"] = [{"name": "Mail Service", "description": "Outside", "evidence": "brief"}]
+    plan["flows"].append({"from": "Orders", "to": "Mail Service", "description": "Uses", "evidence": "brief"})
+    placements = plan["deployment"]["placements"]
+    placements.append({"element": "Mail Service", "node": "eu-west-1", "groups": ["near"]})
+    placements[0]["groups"] = ["near"]
+    placements.append({"element": "Orders", "node": "Account", "groups": ["far"]})
+    model = model_of(plan)
+    ends = {(e.source_id, e.destination_id) for e in build_cloud_scene(model).edges}
+    assert ("default-orders-1", "default-mail-service-1") in ends
+    # The copy in the other deployment group has no arrow, so its card says it.
+    assert calls_on_cards(model) == {"default-orders-2": ["Calls Mail Service"]}
+
+
+def test_a_system_with_an_observed_and_a_planned_call_is_named_once_as_called():
+    model = with_vendors()
+    link = next(r for r in model["relationships"] if r["destination_id"] == "card-network" and r["source_id"] == "orders")
+    link |= {"status": "proposed", "flows": [
+        {"id": "f1", "description": "Charges", "status": "observed"},
+        {"id": "f2", "description": "Refunds", "status": "proposed"},
+    ]}
+    assert calls_on_cards(model) == {"default-orders-1": ["Calls Card Network, Mail Service"]}
+
+
+def test_a_placed_system_names_the_external_systems_that_it_calls():
+    from test_plan_deployment import two_services
+
+    plan = two_services(evidence="main.tf", placements=[{"element": "Shop", "node": "eu-west-1"}])
+    plan["external_systems"] = [{"name": "Mail Service", "description": "Outside", "evidence": "brief"}]
+    plan |= {"containers": [], "flows": [
+        {"from": "Shop", "to": "Mail Service", "description": "Sends mail", "evidence": "brief"}]}
+    assert calls_on_cards(model_of(plan)) == {"default-shop-1": ["Calls Mail Service"]}
