@@ -1,6 +1,6 @@
 {
   "codex.zip": {
-    "files": 2841,
+    "files": 2880,
     "skills": [
       "architecture-plan",
       "c4-aws",
@@ -16,10 +16,10 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "e4d80b9c2ffb05e9722c162ef6cd7b4046dee372aa61b342d83b8edea8456994"
+    "sha256": "428fe16e33ed5319f9a27591b181dbea886c7a04c4deaef1a27a544b9fea3291"
   },
   "claude.zip": {
-    "files": 2844,
+    "files": 2883,
     "skills": [
       "architecture-plan",
       "c4-aws",
@@ -35,10 +35,10 @@
     ],
     "plugin_manifest": ".claude-plugin/plugin.json",
     "status": "package-validated; agent behaviour evaluated with claude plugin eval (evals/)",
-    "sha256": "8b546b9b63726eb97bbb14160cee90447d4257b54de939c396d1e5b139b67568"
+    "sha256": "d461b3770d6ae11c1367e83fa1e10851d74bf56ec0f4c045ed47815dd0d7c2dc"
   },
   "copilot.zip": {
-    "files": 2841,
+    "files": 2880,
     "skills": [
       "architecture-plan",
       "c4-aws",
@@ -54,10 +54,10 @@
     ],
     "plugin_manifest": null,
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "98d317cdf738911bfc0dace38f96a6b0c53c174d60486d14691e66d1e3919cd5"
+    "sha256": "87fda478d225835c687aff18a45b654212ca2da0d0ca5f0f93b9f31024f89136"
   },
   "factory.zip": {
-    "files": 2844,
+    "files": 2883,
     "skills": [
       "architecture-plan",
       "c4-aws",
@@ -73,6 +73,6 @@
     ],
     "plugin_manifest": ".factory-plugin/plugin.json",
     "status": "package-validated; agent behaviour not separately evaluated",
-    "sha256": "9cdf9dfa5880bd25d21239fab893f5be51ac1d55ec364675538553d4d95c867c"
+    "sha256": "3526768c15033c46b9e4822ca92284f416a63d66e757c032e1cf1d95a3c331b2"
   }
 }

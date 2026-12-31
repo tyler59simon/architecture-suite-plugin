@@ -3,7 +3,7 @@
   "failures": 0,
   "errors": 0,
   "skipped": 2,
-  "seconds": 420.372,
+  "seconds": 316.31,
   "line_coverage_percent": 97.64,
   "branch_coverage_percent": 95.34,
   "covered_lines": 7535,

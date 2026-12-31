@@ -1,6 +1,6 @@
 {
-  "timestamp_utc": "2026-12-11T20:33:12.916229+00:00",
-  "version": "2.1.0",
+  "timestamp_utc": "2026-12-31T18:21:58.331373+00:00",
+  "version": "3.0.0",
   "method": "tools/record_packages.py: install into temporary directories; no live agent session",
   "installs": {
     "codex/project": {

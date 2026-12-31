@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 - Clearer diagrams
 
-Every diagram changes on its next render. Plans and models from 2.1.0 still work.
+One image now shows who starts a system, its numbered main path and what is not confirmed. Cards carry less text and more icons, and a deployment placement cites a source or says "Not confirmed". The new look is the default, so every diagram changes on its next render. Plans and models from 2.1.0 still work, and new models use schema 3.1.
 
 ### Changed
 
@@ -55,7 +55,7 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 ### Fixed
 
 - **Draw.io shows what kind of trigger starts a flow:** the second line of a trigger's card was empty.
-- **Visio files follow Microsoft's schema:** each `.vsdx` had a font attribute that the schema does not allow, so Visio could call the file corrupt. Render older `.vsdx` files again.
+- **Visio files follow Microsoft's schema:** each `.vsdx` had a font attribute that the schema does not allow, so Visio could call the file corrupt. Render older `.vsdx` files again. A test checks the files against the schema, but nobody has confirmed yet that they open in the Visio application.
 
 ## 2.1.0 - Azure
 
