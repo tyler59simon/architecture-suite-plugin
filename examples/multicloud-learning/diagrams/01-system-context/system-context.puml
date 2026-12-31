@@ -3,13 +3,12 @@
 title Quillmoor Learning · System context
 !include <C4/C4_Container>
 LAYOUT_TOP_DOWN()
-AddRelTag("path", $lineColor="#1e3a8a", $textColor="#0f172a", $lineThickness="3", $legendText="main path, in order")
 Person(n0, "Learner", "Takes courses and watches lessons")
 System(n1, "Quillmoor Learning", "Online courses with personalised recommendations and learning analytics")
 System_Ext(n2, "Payment Provider", "Charges learner subscriptions")
 Person(n3, "Instructor", "Writes and publishes courses")
 Person(n4, "Data Analyst", "Studies engagement and course completion")
-Rel(n0, n1, "1. Takes courses and watches lessons", $tags="path")
+Rel(n0, n1, "Takes courses and watches lessons")
 Rel(n1, n2, "Charges subscriptions")
 Rel(n3, n1, "Publishes courses and lessons")
 Rel(n4, n1, "Runs engagement reports")

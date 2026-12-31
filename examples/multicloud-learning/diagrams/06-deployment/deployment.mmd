@@ -12,57 +12,59 @@ flowchart TB
       subgraph n6["eu-west-2"]
         n7[("Video Library#10;Object storage · Amazon S3")]
         subgraph n8["courses-vpc"]
-          n9["AWS VPN gateway#10;AWS Site to Site VPN"]
-          subgraph n10["app-subnet"]
-            n11["Course API#10;Go · Amazon ECS"]
+          n9["Public ALB#10;Elastic Load Balancing"]
+          n10["AWS VPN gateway#10;AWS Site to Site VPN"]
+          subgraph n11["app-subnet"]
+            n12["Course API#10;Go · Amazon ECS"]
           end
-          subgraph n12["data-subnet"]
-            n13[("Course Database#10;PostgreSQL · Amazon Aurora")]
+          subgraph n13["data-subnet"]
+            n14[("Course Database#10;PostgreSQL · Amazon Aurora")]
           end
         end
       end
     end
   end
-  subgraph n14["Google Cloud"]
-    subgraph n15["quillmoor-insights"]
-      n16(["Activity Events#10;Event bus · Pub/Sub"])
-      subgraph n17["europe-west2"]
-        n18[("Learning Analytics#10;Columnar warehouse · BigQuery")]
-        n19["Recommendation Service#10;Python · Cloud Run"]
-        n20["Recommendation Model#10;Python ML model · Vertex AI"]
+  subgraph n15["Google Cloud"]
+    subgraph n16["quillmoor-insights"]
+      n17(["Activity Events#10;Event bus · Pub/Sub"])
+      subgraph n18["europe-west2"]
+        n19[("Learning Analytics#10;Columnar warehouse · BigQuery")]
+        n20["Recommendation Service#10;Python · Cloud Run"]
+        n21["Recommendation Model#10;Python ML model · Vertex AI"]
       end
-      subgraph n21["insights-vpc"]
-        n22["Cloud VPN gateway"]
-        n23["Internal Application Load Balancer#10;Serverless NEG, HTTP/2#10;Cloud Load Balancing"]
+      subgraph n22["insights-vpc"]
+        n23["Cloud VPN gateway"]
+        n24["Internal Application Load Balancer#10;Serverless NEG, HTTP/2#10;Cloud Load Balancing"]
       end
     end
   end
-  n0 -->|"Runs engagement reports"| n18
+  n0 -->|"Runs engagement reports"| n19
   n1 -->|"Publishes courses and lessons"| n5
+  n5 -->|"Loads courses and recommendations"| n9
   n5 -->|"Streams lesson videos"| n7
-  n5 -->|"Loads courses and recommendations"| n11
-  n11 -->|"Signs lesson video URLs"| n7
-  n11 -->|"Sends requests and activity events"| n9
-  n11 -->|"Stores courses and progress"| n13
-  n9 -->|"Site-to-site tunnels"| n22
-  n22 -->|"Forwards activity events"| n16
-  n22 -->|"Forwards recommendation requests"| n23
-  n16 -->|"Writes activity to tables"| n18
-  n23 -->|"Forwards recommendation requests"| n19
-  n19 -->|"Reads learner features"| n18
-  n19 -->|"Gets course rankings"| n20
+  n9 -->|"Forwards API requests"| n12
+  n12 -->|"Sends requests and activity events"| n10
+  n12 -->|"Stores courses and progress"| n14
+  n12 -->|"Signs lesson video URLs"| n7
+  n10 -->|"Site-to-site tunnels"| n23
+  n23 -->|"Forwards activity events"| n17
+  n23 -->|"Forwards recommendation requests"| n24
+  n17 -->|"Writes activity to tables"| n19
+  n24 -->|"Forwards recommendation requests"| n20
+  n20 -->|"Reads learner features"| n19
+  n20 -->|"Gets course rankings"| n21
   n2 -->|"Takes courses and watches lessons"| n5
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
   class n0,n1,n2 person
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
-  class n5,n11,n19 service
+  class n5,n12,n20 service
   classDef storage fill:#f1fafa,stroke:#3f948d,color:#0f172a
   class n7 storage
   classDef network fill:#ffffff,stroke:#94a3b8,color:#0f172a
-  class n9,n22,n23 network
+  class n9,n10,n23,n24 network
   classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
-  class n13,n18 database
+  class n14,n19 database
   classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n16 messaging
+  class n17 messaging
   classDef ml fill:#fbf7ff,stroke:#ab7bdc,color:#0f172a
-  class n20 ml
+  class n21 ml

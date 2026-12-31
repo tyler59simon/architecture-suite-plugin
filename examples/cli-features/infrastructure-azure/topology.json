@@ -11,7 +11,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_resource_group.main"
       },
       "parent_id": null
     },
@@ -29,7 +30,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_virtual_network.main"
       },
       "parent_id": null
     },
@@ -46,7 +48,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_subnet.gateway"
       },
       "parent_id": "input-0-azurerm-virtual-network-main"
     },
@@ -63,7 +66,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_subnet.app"
       },
       "parent_id": "input-0-azurerm-virtual-network-main"
     },
@@ -80,7 +84,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_subnet.aks"
       },
       "parent_id": "input-0-azurerm-virtual-network-main"
     },
@@ -96,7 +101,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_public_ip.gateway"
       },
       "parent_id": null
     },
@@ -111,7 +117,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_web_application_firewall_policy.main"
       },
       "parent_id": null
     },
@@ -131,7 +138,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_application_gateway.main"
       },
       "parent_id": null
     },
@@ -153,7 +161,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_linux_virtual_machine_scale_set.api"
       },
       "parent_id": null
     },
@@ -168,7 +177,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_network_interface.worker"
       },
       "parent_id": null
     },
@@ -184,7 +194,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_linux_virtual_machine.worker"
       },
       "parent_id": null
     },
@@ -200,7 +211,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_kubernetes_cluster.main"
       },
       "parent_id": null
     },
@@ -217,7 +229,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_service_plan.portal"
       },
       "parent_id": null
     },
@@ -232,7 +245,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_linux_web_app.portal"
       },
       "parent_id": null
     },
@@ -247,7 +261,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cdn_frontdoor_profile.main"
       },
       "parent_id": null
     },
@@ -260,7 +275,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cdn_frontdoor_endpoint.main"
       },
       "parent_id": null
     },
@@ -273,7 +289,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cdn_frontdoor_origin_group.portal"
       },
       "parent_id": null
     },
@@ -286,7 +303,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cdn_frontdoor_origin.portal"
       },
       "parent_id": null
     },
@@ -299,7 +317,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cdn_frontdoor_route.portal"
       },
       "parent_id": null
     },
@@ -315,7 +334,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_cosmosdb_account.ledger"
       },
       "parent_id": null
     },
@@ -331,7 +351,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/azure-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "azurerm_key_vault.main"
       },
       "parent_id": null
     }

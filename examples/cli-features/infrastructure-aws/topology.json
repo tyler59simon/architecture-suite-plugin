@@ -13,7 +13,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_vpc.main"
       },
       "parent_id": null
     },
@@ -27,7 +28,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_subnet.app_a"
       },
       "parent_id": "input-0-aws-vpc-main"
     },
@@ -41,7 +43,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_subnet.app_b"
       },
       "parent_id": "input-0-aws-vpc-main"
     },
@@ -55,7 +58,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_lb.web"
       },
       "parent_id": null
     },
@@ -69,7 +73,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_lb_target_group.web"
       },
       "parent_id": null
     },
@@ -83,7 +88,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_lb_listener.https"
       },
       "parent_id": null
     },
@@ -96,7 +102,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_launch_template.web"
       },
       "parent_id": null
     },
@@ -111,7 +118,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_autoscaling_group.web"
       },
       "parent_id": null
     },
@@ -125,7 +133,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_ecs_service.worker"
       },
       "parent_id": null
     },
@@ -138,7 +147,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_db_subnet_group.orders"
       },
       "parent_id": null
     },
@@ -152,7 +162,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/infrastructure-inputs/aws-terraform-plan.json",
-        "document": 1
+        "document": 1,
+        "resource": "aws_db_instance.orders"
       },
       "parent_id": null
     }

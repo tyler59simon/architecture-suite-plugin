@@ -41,7 +41,7 @@ Online courses with personalised recommendations and learning analytics</title>
 </g>
 <g><title>Course delivery
 Course API, Course Database, Course Web App, Video Library</title>
-<rect id="box-course-delivery--group" x="296.5" y="477" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-course-delivery--group2" x="296.5" y="477" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="310.5" y="495.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="352.5" y="505.76" font-size="16" fill="#0f172a" font-weight="600">Course delivery</text>
 <text x="352.5" y="524.68" font-size="13" fill="#52607a">Course API, Course Database,</text>
@@ -51,7 +51,7 @@ Course API, Course Database, Course Web App, Video Library</title>
 </g>
 <g><title>Recommendations
 Recommendation Model, Recommendation Service</title>
-<rect id="box-recommendations--group" x="317" y="679" width="228" height="100" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-recommendations--group3" x="317" y="679" width="228" height="100" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="331" y="697.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="373" y="707.76" font-size="16" fill="#0f172a" font-weight="600">Recommendations</text>
 <text x="373" y="726.68" font-size="13" fill="#52607a">Recommendation Model,</text>
@@ -60,7 +60,7 @@ Recommendation Model, Recommendation Service</title>
 </g>
 <g><title>Learning insights
 Activity Events, Learning Analytics</title>
-<rect id="box-learning-insights--group" x="373.5" y="855" width="230" height="100" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-learning-insights--group1" x="373.5" y="855" width="230" height="100" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="387.5" y="873.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="429.5" y="883.76" font-size="16" fill="#0f172a" font-weight="600">Learning insights</text>
 <text x="429.5" y="902.68" font-size="13" fill="#52607a">Activity Events, Learning</text>

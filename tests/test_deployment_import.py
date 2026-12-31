@@ -1,5 +1,6 @@
 """import-infra drafts a deployment section from Terraform, CloudFormation and Kubernetes."""
 
+import re
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -403,7 +404,10 @@ def test_drafted_items_cite_the_input_and_placeholders_do_not():
     guessed = [i for i in items if "evidence" not in i]
     assert [(i["name"], i["status"]) for i in guessed] == [("AWS account", "unknown")]
     assert {i["status"] for i in items if "evidence" in i} == {"inferred"}
-    assert all("aws-terraform-plan.json" in i["evidence"] for i in items if "evidence" in i)
+    cited = [i["evidence"] for i in items if "evidence" in i]
+    assert all(re.search(r"aws-terraform-plan\.json \(.*\baws_\w+\.\w+.*\)$", c) for c in cited)
+    network = next(i for i in items if i.get("type") == "vpc")
+    assert "(aws_vpc." in network["evidence"]
 
 
 def test_two_resources_bound_to_one_placement_keep_both_sources():

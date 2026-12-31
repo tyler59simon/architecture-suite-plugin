@@ -20,8 +20,8 @@ flowchart TB
   end
   subgraph panel_2["API · Components"]
     n13(["Customer"])
-    n14(["Order Queue#10;Amazon SQS"])
-    n15["Payment Provider"]
+    n14["Payment Provider"]
+    n15(["Order Queue#10;Amazon SQS"])
     subgraph n16["API"]
       n17["Request Controller"]
       n18["Payment Adapter"]
@@ -57,17 +57,17 @@ flowchart TB
       n40["FulfillmentJob#10;+run(order): Result"]
     end
   end
-  n1 -->|"1. Submits request"| n2
-  n2 -->|"2. Authorizes payment"| n3
+  n1 -->|"Submits request"| n2
+  n2 -->|"Authorizes payment"| n3
   n5 -->|"1. Submits request"| n8
   n8 -->|"2. Authorizes payment"| n6
   n8 -->|"3. Queues accepted work"| n9
   n9 -->|"4. Delivers work"| n10
   n10 -->|"5. Stores result"| n11
-  n13 -->|"1. Submits request"| n17
-  n17 -->|"3. Queues accepted work"| n14
+  n13 -->|"Submits request"| n17
   n17 -->|"Requests authorization"| n18
-  n18 -->|"2. Authorizes payment"| n15
+  n17 -->|"Queues accepted work"| n15
+  n18 -->|"Authorizes payment"| n14
   n20 -->|"Delivers work"| n23
   n23 -->|"Stores result"| n21
   n25 -->|"Submits request"| n29
@@ -83,15 +83,15 @@ flowchart TB
   classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
   class n2 system
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n3,n6,n15,n33 external
+  class n3,n6,n14,n33 external
   classDef service fill:#ffffff,stroke:#7ba4f4,color:#0f172a
   class n8,n10 service
   classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n9,n14,n20,n27,n37 messaging
+  class n9,n15,n20,n27,n37 messaging
   classDef database fill:#f3fbf6,stroke:#4d9c69,color:#0f172a
   class n11,n21,n38 database
   classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
   class n17,n18,n23,n26,n32 component
   classDef code fill:#ffffff,stroke:#cbd5e1,color:#0f172a
   class n29,n30,n35,n40 code
-  linkStyle 0,1,2,3,4,5,6,7,8,10 stroke:#1e3a8a,stroke-width:2.75px
+  linkStyle 2,3,4,5,6 stroke:#1e3a8a,stroke-width:2.75px

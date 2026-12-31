@@ -376,3 +376,41 @@ def test_the_report_lists_where_each_part_runs_with_its_source():
 
     report = render_architecture_report(production())
     assert "| DR | Payments API | AWS Cloud > PayStream DR account > eu-central-1 > dr-vpc > dr-app-subnet |  | main.tf |" in report
+
+
+def test_an_unconfirmed_part_in_a_confirmed_place_is_not_a_placement_draft():
+    from test_plan_deployment import two_services
+
+    plan = two_services(evidence="main.tf", nodes=[{"name": "AWS Cloud", "type": "cloud", "provider": "aws"}])
+    for container, placement in zip(plan["containers"], plan["deployment"]["placements"]):
+        container["status"], placement["node"] = "unknown", "AWS Cloud"
+    scene = build_cloud_scene(model_of(plan))
+    assert scene.banner == ""
+    assert {b.element.get("status") for b in scene.boxes if b.element and "element_id" in b.element} == {"unknown"}
+
+
+def test_a_part_that_a_deployment_link_reaches_has_a_caller():
+    from test_plan_deployment import two_services
+
+    def waiting(links):
+        plan = two_services(links)
+        plan["people"] = [{"name": "Buyer", "description": "Buys things", "evidence": "brief"}]
+        scene = build_cloud_scene(model_of(plan))
+        return {b.element["name"] for b in scene.boxes if b.element and b.element.get("unstarted")}
+
+    assert waiting([]) == {"Orders"}
+    assert waiting([{"from": "Internal ALB", "to": "Orders"}]) == {"Orders"}  # nobody calls the ALB
+    assert waiting([{"from": "Buyer", "to": "Internal ALB"}, {"from": "Internal ALB", "to": "Orders"}]) == set()
+
+
+def test_the_report_does_not_deny_a_cloud_that_is_not_stated():
+    from architecture_suite.report import render_architecture_report
+
+    from test_plan_deployment import two_services
+
+    plan = two_services(nodes=[{"name": "Main", "type": "vpc"}])
+    del plan["deployment"]["provider"]
+    for placement in plan["deployment"]["placements"]:
+        placement["node"] = "Main"
+    text = render_architecture_report(model_of(plan))
+    assert "(cloud not stated)" in text and "no cloud" not in text

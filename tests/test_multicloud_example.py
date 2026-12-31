@@ -58,9 +58,8 @@ def test_the_clouds_meet_only_through_the_vpn():
     assert all(cloud[r["source_id"]] == cloud[r["destination_id"]] for r in implied)
     assert sorted((name(r["source_id"]), name(r["destination_id"])) for r in implied) == [
         ("Activity Events", "Learning Analytics"), ("Course API", "Course Database"),
-        ("Course API", "Video Library"), ("Course Web App", "Course API"),
-        ("Course Web App", "Video Library"), ("Recommendation Service", "Learning Analytics"),
-        ("Recommendation Service", "Recommendation Model"),
+        ("Course API", "Video Library"), ("Course Web App", "Video Library"),
+        ("Recommendation Service", "Learning Analytics"), ("Recommendation Service", "Recommendation Model"),
     ]
     declared = sorted((name(r["source_id"]), name(r["destination_id"]), r.get("technology"))
                       for r in deployment["relationships"] if not r.get("linked_relationship_id"))
@@ -69,5 +68,7 @@ def test_the_clouds_meet_only_through_the_vpn():
         ("Cloud VPN gateway", "Activity Events", "Pub/Sub API"),
         ("Cloud VPN gateway", "Internal Application Load Balancer", "gRPC"),
         ("Course API", "AWS VPN gateway", "HTTPS"),
+        ("Course Web App", "Public ALB", "HTTPS"),
         ("Internal Application Load Balancer", "Recommendation Service", "gRPC"),
+        ("Public ALB", "Course API", "HTTPS"),
     ]

@@ -6,7 +6,15 @@ Imported declarations; ownership requires review
 
 ## Evidence
 
-- evidence-1: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+- evidence-1: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_autoscaling_group.web)
+- evidence-2: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_ecs_service.worker)
+- evidence-3: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_db_subnet_group.orders)
+- evidence-4: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_db_instance.orders)
+- evidence-5: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json
+- evidence-6: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_subnet.app_b)
+- evidence-7: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_vpc.main)
+- evidence-8: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_lb.web)
+- evidence-9: examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_subnet.app_a)
 
 ## Assumptions
 
@@ -24,15 +32,15 @@ Imported declarations; ownership requires review
 | --- | --- | --- | --- | --- | --- | --- |
 | Imported Infrastructure | software system |  |  | Reviewable infrastructure candidates |  |  |
 | web (Amazon EC2 Auto Scaling) | container |  | Amazon EC2 Auto Scaling | aws_autoscaling_group | inferred | evidence-1 |
-| orders (Amazon RDS) | container |  | Amazon RDS | aws_db_instance | inferred | evidence-1 |
-| orders (db subnet group) | container | aws_db_subnet_group |  | aws_db_subnet_group | inferred | evidence-1 |
-| worker | container |  | Amazon Elastic Container Service | aws_ecs_service | inferred | evidence-1 |
+| orders (Amazon RDS) | container |  | Amazon RDS | aws_db_instance | inferred | evidence-4 |
+| orders (db subnet group) | container | aws_db_subnet_group |  | aws_db_subnet_group | inferred | evidence-3 |
+| worker | container |  | Amazon Elastic Container Service | aws_ecs_service | inferred | evidence-2 |
 
 ## Flows
 
 | From | To | Description | Technology | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| orders (Amazon RDS) | orders (db subnet group) | Refers to |  | inferred | evidence-1 |
+| orders (Amazon RDS) | orders (db subnet group) | Refers to |  | inferred | evidence-5 |
 
 ## Claim status
 
@@ -47,10 +55,10 @@ Imported declarations; ownership requires review
 
 | Environment | Part | Runs in | Status | Source |
 | --- | --- | --- | --- | --- |
-| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
-| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1b > app_b > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
-| Default | worker | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > worker tasks | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
-| Default | web (load balancer) | AWS Cloud > AWS account > eu-west-1 > main (vpc) | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json |
+| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_autoscaling_group.web) |
+| Default | web (Amazon EC2 Auto Scaling) | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1b > app_b > web (Amazon EC2 Auto Scaling) instances | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_autoscaling_group.web) |
+| Default | worker | AWS Cloud > AWS account > eu-west-1 > main (vpc) > eu-west-1a > app_a > worker tasks | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_ecs_service.worker) |
+| Default | web (load balancer) | AWS Cloud > AWS account > eu-west-1 > main (vpc) | inferred | examples/cli-features/infrastructure-inputs/aws-terraform-plan.json (aws_lb.web) |
 
 ## Layout verification
 

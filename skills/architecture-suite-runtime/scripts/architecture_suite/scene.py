@@ -24,7 +24,7 @@ from .style import (
     text_width,
     wrap_to_width,
 )
-from .lanes import flow_steps, lanes, path_direction, reading_order, split_callers, whole_path
+from .lanes import flow_steps, lanes, path_direction, plan_steps, reading_order, split_callers, whole_path
 from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
@@ -150,23 +150,30 @@ def draft(elements, relationships, frames) -> tuple[list, list, dict, str]:
     # A deployment link that is only a plan's `links` entry makes no claim of its own.
     claims = [r for r in relationships if r.get("status") or r.get("evidence_ids") or r.get("linked_relationship_id")]
     cues = {claim_cue(i) for i in (*owned, *scopes, *claims)}
+    if len({claim_cue(r) for r in claims} - {""}) > 1:  # one dotted line cannot say which
+        relationships = [{**r, "say_claim": True} for r in relationships]
+    deployment = any("environment" in f for f in frames.values())
+    placed = [e for e in owned if e["type"] not in OUTSIDE_TYPES or "element_id" in e] if deployment else []
+
+    def placement(card):
+        return claim_cue({"status": card["placement_status"]} if "placement_status" in card else card)
+
+    where = {placement(e) for e in placed} | {claim_cue(n) for n in nodes}
+    cues |= where
     cue = next(iter(cues)) if len(cues) == 1 and len(owned) + len(scopes) > 1 else ""
 
     def quiet(item):
         return {**item, "in_draft": True}
 
-    if not cue and any("environment" in f for f in frames.values()):
-        placed = [e for e in owned if e["type"] not in OUTSIDE_TYPES or "element_id" in e]
-        cues = {claim_cue(i) for i in (*nodes, *placed)}
-        where = next(iter(cues)) if len(cues) == 1 else ""
-        if where:
-            ids = {e["id"] for e in placed}
-            return (
-                [quiet(e) if e["id"] in ids else e for e in elements],
-                relationships,
-                {k: quiet(v) for k, v in frames.items()},
-                PLACEMENT_BANNERS[where],
-            )
+    if not cue and len(where) == 1 and "" not in where:
+        # A card keeps its mark when the part itself, and not only its place, is unconfirmed.
+        ids = {e["id"] for e in placed if not claim_cue({"status": e.get("element_status")})}
+        return (
+            [quiet(e) if e["id"] in ids else e for e in elements],
+            relationships,
+            {k: quiet(v) for k, v in frames.items()},
+            PLACEMENT_BANNERS[next(iter(where))],
+        )
     if not cue:
         return elements, relationships, frames, ""
 
@@ -751,6 +758,7 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
             for e in elements
             if e["id"] in mine | near
         ]
+    relationships = whole_path(relationships, every=plan_steps(model))
     parents, frames = {}, {}
     if boundary:
         frames[boundary] = by_id[boundary]
@@ -760,7 +768,7 @@ def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
     groups = {}
     # A numbered path leads the reader; frames around its stages would bend it. The groups
     # are then in the executive overview. Neighbours of the subject get no frames either.
-    numbered = any(flow_steps(r) for r in whole_path(relationships))
+    numbered = any(flow_steps(r) for r in relationships)
     for e in elements:
         if e.get("group") and not numbered and e.get("parent_id") == boundary:
             groups.setdefault((parents.get(e["id"]), e["group"]), []).append(e["id"])

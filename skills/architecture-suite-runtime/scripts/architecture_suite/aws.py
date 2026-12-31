@@ -332,6 +332,8 @@ def validate_svg(svg: bytes) -> None:
         raise SafetyError("Expected SVG asset")
 
 
+# These serve a web app's files; the app itself runs in a browser.
+BROWSER_APP_HOSTS = frozenset({"Amazon-CloudFront", "AWS-Amplify"})
 # Managed services that run in a region or worldwide, never inside a customer's network. At
 # most a private endpoint sits there. Services that can attach to a network (Lambda, Cloud
 # Run, App Service) are not listed.

@@ -6,12 +6,11 @@ flowchart TB
   n0(["Customer#10;Submits requests"])
   n1["Order Platform#10;Takes customer orders, charges for them and fulfils them"]
   n2["Payment Provider#10;Authorizes payments"]
-  n0 -->|"1. Submits request"| n1
-  n1 -->|"2. Authorizes payment"| n2
+  n0 -->|"Submits request"| n1
+  n1 -->|"Authorizes payment"| n2
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
   class n0 person
   classDef system fill:#1e3a8a,stroke:#1e3a8a,color:#ffffff
   class n1 system
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
   class n2 external
-  linkStyle 0,1 stroke:#1e3a8a,stroke-width:2.75px

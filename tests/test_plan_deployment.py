@@ -578,3 +578,84 @@ def test_deployment_evidence_must_be_references(evidence):
     plan = two_services()
     plan["deployment"]["placements"][0]["evidence"] = evidence
     assert "evidence-type" in {f.code for f in errors(lint_plan(plan))}
+
+
+def links_of(plan):
+    return {(r["source_id"], r["destination_id"]): r for r in compiled(plan)["relationships"]}
+
+
+def test_a_route_through_a_person_does_not_replace_a_call():
+    plan = two_services([{"from": "Orders", "to": "Internal ALB"}, {"from": "Internal ALB", "to": "Buyer"},
+                         {"from": "Buyer", "to": "Edge"}, {"from": "Edge", "to": "Stock"}])
+    plan["people"] = [{"name": "Buyer", "description": "Buys things", "evidence": "brief"}]
+    region = plan["deployment"]["nodes"][0]["children"][0]
+    region["infrastructure"].append({"name": "Edge", "role": "api-gateway"})
+    assert ("default-orders-1", "default-stock-1") in links_of(plan)
+
+
+@pytest.mark.parametrize("claim, status", [({}, "unknown"), ({"evidence": "main.tf"}, None),
+                                           ({"status": "proposed"}, "proposed")])
+def test_a_link_that_repeats_a_flow_keeps_the_flow_and_its_claim(claim, status):
+    plan = two_services([{"from": "Buyer", "to": "Orders", "technology": "gRPC", **claim}], evidence="main.tf")
+    plan["people"] = [{"name": "Buyer", "description": "Buys things", "evidence": "brief"}]
+    plan["flows"].append({"from": "Buyer", "to": "Orders", "description": "Buys"})
+    link = links_of(plan)["buyer", "default-orders-1"]
+    assert link["linked_relationship_id"] and link["description"] == "Buys"
+    assert (link["technology"], link.get("status")) == ("gRPC", status)
+
+
+def test_a_link_takes_the_evidence_of_its_environment():
+    links = links_of(two_services(THROUGH_ALB, evidence="main.tf"))
+    assert all(link["evidence_ids"] for link in links.values())
+
+
+def test_a_placement_does_not_cite_the_evidence_of_its_element():
+    from architecture_suite.emit import render_scene_drawio
+    from architecture_suite.overview_layout import build_cloud_scene
+
+    plan = two_services()
+    for item in plan["containers"]:
+        item["evidence"] = "API-spec.pdf"
+    model = compile_plan(plan)[0]
+    assert [i["evidence_ids"] for i in model["deployment"]["instances"]] == [[], []]
+    references = {e["id"]: e["reference"] for e in model["evidence"]}
+    assert "API-spec.pdf" not in render_scene_drawio(build_cloud_scene(model), references)
+
+
+def test_blank_evidence_is_an_error_and_an_unfilled_template_is_not():
+    plan = two_services(evidence="   ")
+    plan["containers"][0]["evidence"] = plan["flows"][0]["evidence"] = " "
+    assert [f.code for f in errors(lint_plan(plan))].count("evidence-type") == 3
+    plan = two_services(evidence="")
+    plan["containers"][0]["evidence"] = plan["flows"][0]["evidence"] = ""
+    assert not errors(lint_plan(plan))
+
+
+def test_observed_placements_need_evidence():
+    def codes(**claim):
+        return {f.code for f in lint_plan(two_services(status="observed", **claim))}
+
+    assert "unevidenced-observation" in codes()
+    assert "unevidenced-observation" not in codes(evidence="main.tf")
+
+
+def test_lint_messages_never_repeat_a_credential():
+    secret = "password=Example" + "123456"
+    plan = two_services()
+    plan["deployment"]["nodes"][0]["name"] = secret
+    findings = lint_plan(plan)
+    assert {"credential", "unevidenced-placement"} <= {f.code for f in findings}
+    assert not any(secret in f.message + f.where for f in findings)
+
+
+def test_no_link_leads_to_a_trigger():
+    plan = two_services([{"from": "Orders", "to": "Clock"}])
+    plan["triggers"] = [{"name": "Clock", "description": "Every night", "kind": "schedule", "evidence": "b"}]
+    assert "deployment-relationship" in lint_codes(plan)
+
+
+def test_the_system_keeps_a_status_that_the_plan_states():
+    plan = two_services()
+    assert "status" not in compile_plan(plan)[0]["elements"][0]
+    plan["system"]["status"] = "proposed"
+    assert compile_plan(plan)[0]["elements"][0]["status"] == "proposed"

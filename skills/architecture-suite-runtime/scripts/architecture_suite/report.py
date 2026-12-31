@@ -67,7 +67,6 @@ def _placements(model: dict, environments: set[str]) -> list[str]:
     """Each placement with its own source, so a reader can see which are only assumed."""
     deployment = model["deployment"]
     names = {e["id"]: e["name"] for e in model["elements"]}
-    claims = {e["id"]: e.get("status", "") for e in model["elements"]}
     envs = {e["id"]: e["name"] for e in deployment["environments"]}
     nodes = {n["id"]: n for n in deployment["nodes"]}
     sources = {e["id"]: e.get("reference", "") for e in model["evidence"]}
@@ -86,7 +85,7 @@ def _placements(model: dict, environments: set[str]) -> list[str]:
                 envs[i["environment"]],
                 names[i["element_id"]] if "element_id" in i else i["name"],
                 path(i.get("node_id", i.get("parent_id"))),
-                i.get("status") or claims.get(i.get("element_id"), ""),
+                i.get("status") or ("" if i.get("evidence_ids") else "not stated"),
                 "; ".join(sources.get(e, e) for e in i.get("evidence_ids", [])),
             )
             for i in (*deployment["instances"], *deployment["infrastructure_nodes"])
@@ -146,7 +145,10 @@ def render_architecture_report(
     if views:
         lines.extend(["", "## Deployment views", ""])
         for view, env in views:
-            clouds = ", ".join(deployment_providers(model, env["id"])) or "no cloud"
+            cloud = any(n["type"] == "cloud" and n["environment"] == env["id"] for n in deployment["nodes"])
+            clouds = ", ".join(deployment_providers(model, env["id"])) or (
+                "cloud not stated" if cloud else "no cloud"
+            )
             lines.append(f"- `06-{view}/`: {safe_text(env['name'])} ({clouds})")
         lines += ["", "## Where each part runs", ""] + _placements(model, {env["id"] for _, env in views})
     if verification is not None:

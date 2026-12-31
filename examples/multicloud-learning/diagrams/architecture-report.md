@@ -71,6 +71,7 @@ Illustrative course delivery on AWS and insights on Google Cloud
 | Default | AWS VPN gateway | AWS Cloud > Quillmoor AWS account > eu-west-2 > courses-vpc |  | fictional infrastructure listing |
 | Default | Cloud VPN gateway | Google Cloud > quillmoor-insights > insights-vpc |  | fictional infrastructure listing |
 | Default | Internal Application Load Balancer | Google Cloud > quillmoor-insights > insights-vpc |  | fictional infrastructure listing |
+| Default | Public ALB | AWS Cloud > Quillmoor AWS account > eu-west-2 > courses-vpc |  | fictional infrastructure listing |
 
 ## Layout verification
 
@@ -85,9 +86,9 @@ Illustrative course delivery on AWS and insights on Google Cloud
       "bends": 4,
       "detour_excess_max": 0,
       "label_reach_max": 78,
-      "aspect_ratio": 1.089,
+      "aspect_ratio": 1.074,
       "name_px_on_screen": 16,
-      "score": 13.089328537170264,
+      "score": 13.073741007194245,
       "advisories": []
     },
     "02-containers/containers": {
@@ -118,12 +119,12 @@ Illustrative course delivery on AWS and insights on Google Cloud
       "findings": [],
       "warnings": [],
       "crossings": 0,
-      "bends": 20,
+      "bends": 24,
       "detour_excess_max": 198,
-      "label_reach_max": 632,
-      "aspect_ratio": 2.204,
-      "name_px_on_screen": 12.3,
-      "score": 62.204049640757674,
+      "label_reach_max": 697,
+      "aspect_ratio": 2.383,
+      "name_px_on_screen": 11.7,
+      "score": 74.38282937365011,
       "advisories": []
     }
   }

@@ -4,22 +4,21 @@ title: "API · Components"
 %% Architecture Suite schema 3.1; portable layout is independent of ELK
 flowchart TB
   n0(["Customer"])
-  n1(["Order Queue#10;Amazon SQS"])
-  n2["Payment Provider"]
+  n1["Payment Provider"]
+  n2(["Order Queue#10;Amazon SQS"])
   subgraph n3["API"]
     n4["Request Controller"]
     n5["Payment Adapter"]
   end
-  n0 -->|"1. Submits request"| n4
-  n4 -->|"3. Queues accepted work"| n1
+  n0 -->|"Submits request"| n4
   n4 -->|"Requests authorization"| n5
-  n5 -->|"2. Authorizes payment"| n2
+  n4 -->|"Queues accepted work"| n2
+  n5 -->|"Authorizes payment"| n1
   classDef person fill:#ffffff,stroke:#1e3a8a,color:#0f172a
   class n0 person
-  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
-  class n1 messaging
   classDef external fill:#f1f5f9,stroke:#94a3b8,color:#0f172a
-  class n2 external
+  class n1 external
+  classDef messaging fill:#fff8f3,stroke:#dd8452,color:#0f172a
+  class n2 messaging
   classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
   class n4,n5 component
-  linkStyle 0,1,3 stroke:#1e3a8a,stroke-width:2.75px

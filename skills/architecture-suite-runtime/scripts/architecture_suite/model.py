@@ -177,6 +177,36 @@ def deployment_view_id(environment_id: str) -> str:
     return "deployment" + ("" if environment_id == "default" else "-" + environment_id)
 
 
+def weaker(first: str | None, second: str | None) -> str | None:
+    """The weaker of two claims. None is a claim with evidence, as strong as `observed`."""
+    order = CLAIM_STATUSES.index
+    return min(first or "observed", second or "observed", key=order) if (
+        {first, second} - {None, "observed"}
+    ) else second
+
+
+def reached_through(deployment: dict, starts, links=None) -> set[str]:
+    """The ids that calls from `starts` reach directly or through infrastructure only. A link
+    to a node reaches what runs on it; another workload or a person passes no call on."""
+    onward: dict[str, set[str]] = {}
+    for link in deployment["relationships"] if links is None else links:
+        onward.setdefault(link["source_id"], set()).add(link["destination_id"])
+    nodes = {n["id"] for n in deployment["nodes"]}
+    for item in [*deployment["nodes"], *deployment["infrastructure_nodes"], *deployment["instances"]]:
+        holder = item.get("node_id", item.get("parent_id"))
+        if holder and item.get("role") is None:
+            onward.setdefault(holder, set()).add(item["id"])
+    passes = nodes | {i["id"] for i in deployment["infrastructure_nodes"]}
+    found, stack = set(), list(starts)
+    while stack:
+        for ident in onward.get(stack.pop(), ()):
+            if ident not in found:
+                found.add(ident)
+                if ident in passes:
+                    stack.append(ident)
+    return found
+
+
 PROVIDER_NAMES = {"aws": "AWS", "gcp": "Google Cloud", "azure": "Azure"}
 
 
@@ -926,6 +956,8 @@ def _deployment_findings(deployment, elements, relationships, evidence, add) -> 
                 ident,
             )
             continue
+        if elements.get(ends[1], {}).get("type") == "trigger":
+            add("deployment-relationship", "A trigger starts flows, so no link leads to it", ident)
         linked = rel.get("linked_relationship_id")
         pair = tuple(kind_of[end] for end in ends)
         if pair not in DEPLOYMENT_LINKS and not (

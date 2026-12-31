@@ -14,13 +14,13 @@ containers:
   name: api
   description: compose/service
   technology: compose/service
-  evidence: examples/cli-features/compose.json
+  evidence: examples/cli-features/compose.json (api)
   status: inferred
 - id: input-0-database
   name: database
   description: compose/service
   technology: compose/service
-  evidence: examples/cli-features/compose.json
+  evidence: examples/cli-features/compose.json (database)
   status: inferred
 flows:
 - from: input-0-api

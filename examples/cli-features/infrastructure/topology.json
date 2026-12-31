@@ -12,7 +12,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/compose.json",
-        "document": 1
+        "document": 1,
+        "resource": "api"
       },
       "parent_id": "compose"
     },
@@ -25,7 +26,8 @@
       },
       "evidence": {
         "reference": "examples/cli-features/compose.json",
-        "document": 1
+        "document": 1,
+        "resource": "database"
       },
       "parent_id": "compose"
     }

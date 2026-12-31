@@ -72,7 +72,7 @@ Online payments platform: checkout, card processing, ledger and payouts</title>
 </g>
 <g><title>Checkout
 Card Vault, Checkout Web SDK, Vault Key Store</title>
-<rect id="box-checkout--group" x="1042.3333333333335" y="523" width="271" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-checkout--group1" x="1042.3333333333335" y="523" width="271" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="1056.3333333333335" y="541.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="1098.3333333333335" y="551.76" font-size="16" fill="#0f172a" font-weight="600">Checkout</text>
 <text x="1098.3333333333335" y="570.68" font-size="13" fill="#52607a">Card Vault, Checkout Web SDK,</text>
@@ -82,7 +82,7 @@ Card Vault, Checkout Web SDK, Vault Key Store</title>
 </g>
 <g><title>Payment processing
 Fraud Scoring, Idempotency Cache, Payment Orchestrator, Payments API, Payments Database</title>
-<rect id="box-payment-processing--group" x="1075.6000000000001" y="717" width="258" height="154" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-payment-processing--group2" x="1075.6000000000001" y="717" width="258" height="154" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="1089.6000000000001" y="735.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="1131.6000000000001" y="745.76" font-size="16" fill="#0f172a" font-weight="600">Payment processing</text>
 <text x="1131.6000000000001" y="764.68" font-size="13" fill="#52607a">Fraud Scoring, Idempotency</text>
@@ -94,7 +94,7 @@ Fraud Scoring, Idempotency Cache, Payment Orchestrator, Payments API, Payments D
 </g>
 <g><title>Merchant tools
 Merchant Dashboard, Payment Event Stream, Webhook Dispatcher</title>
-<rect id="box-merchant-tools--group" x="1155.0" y="965" width="262" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-merchant-tools--group4" x="1155.0" y="965" width="262" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="1169.0" y="983.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="1211.0" y="993.76" font-size="16" fill="#0f172a" font-weight="600">Merchant tools</text>
 <text x="1211.0" y="1012.68" font-size="13" fill="#52607a">Merchant Dashboard, Payment</text>
@@ -104,7 +104,7 @@ Merchant Dashboard, Payment Event Stream, Webhook Dispatcher</title>
 </g>
 <g><title>Ledger and reports
 Ledger Service, Ledger Store, Reporting Warehouse</title>
-<rect id="box-ledger-and-reports--group" x="1200.6666666666667" y="1159" width="258" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-ledger-and-reports--group3" x="1200.6666666666667" y="1159" width="258" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="1214.6666666666667" y="1177.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="1256.6666666666667" y="1187.76" font-size="16" fill="#0f172a" font-weight="600">Ledger and reports</text>
 <text x="1256.6666666666667" y="1206.68" font-size="13" fill="#52607a">Ledger Service, Ledger Store,</text>
@@ -112,7 +112,7 @@ Ledger Service, Ledger Store, Reporting Warehouse</title>
 </g>
 <g><title>Payouts
 Settlement Archive, Settlement Worker</title>
-<rect id="box-payouts--group" x="715.6666666666667" y="992" width="262" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-payouts--group5" x="715.6666666666667" y="992" width="262" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="729.6666666666667" y="1010.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="771.6666666666667" y="1020.76" font-size="16" fill="#0f172a" font-weight="600">Payouts</text>
 <text x="771.6666666666667" y="1039.68" font-size="13" fill="#52607a">Settlement Archive, Settlement</text>

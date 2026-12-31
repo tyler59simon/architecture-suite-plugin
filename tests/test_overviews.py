@@ -125,3 +125,24 @@ def test_review_asks_for_the_path_and_for_shorter_words():
     assert "Enters all of" in found["long-arrow-labels"]
     gap = shop(GROUPED, [f for f in PATH if f.get("order") != 2])
     assert "main-path-gap" in {f["code"] for f in review_plan(gap)["findings"]}
+
+
+def test_capabilities_with_similar_names_keep_their_own_cards():
+    from architecture_suite.overview_layout import executive_data
+
+    plan = shop([named("Cart", group="Pre pay"), named("Price", group="Pre pay"),
+                 named("Card", group="Pre-pay"), named("Risk", group="Pre-pay")],
+                [flow("Shopper", "Cart"), flow("Price", "Card")])
+    cards, arrows, *_ = executive_data(compile_plan(plan)[0])
+    ids = {c["name"]: c["id"] for c in cards}
+    assert ids["Pre pay"] != ids["Pre-pay"]
+    assert (ids["Pre pay"], ids["Pre-pay"]) in {(r["source_id"], r["destination_id"]) for r in arrows}
+
+
+def test_a_capability_is_no_stronger_than_the_steps_on_its_card():
+    from architecture_suite.overview_layout import executive_data
+
+    steps = [flow("Shopper", "Cart", "Orders", 1), {**flow("Cart", "Price", "Asks", 2), "status": "proposed"}]
+    plan = shop([named("Cart", group="Sales"), named("Price", group="Sales")], steps)
+    card = next(c for c in executive_data(compile_plan(plan)[0])[0] if c["name"] == "Sales")
+    assert (card["notes"], card["status"]) == (["2. Asks"], "proposed")

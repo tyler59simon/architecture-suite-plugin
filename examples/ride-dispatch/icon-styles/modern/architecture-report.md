@@ -141,7 +141,7 @@ Illustrative owned services running on Google Cloud
       "crossings": 0,
       "bends": 6,
       "detour_excess_max": 0,
-      "label_reach_max": 70,
+      "label_reach_max": 69,
       "aspect_ratio": 1.14,
       "name_px_on_screen": 16,
       "score": 19.14039408866995,

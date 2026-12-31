@@ -12,8 +12,8 @@ flowchart TB
     n6["Trip Controller"]
     n7["Auth Middleware"]
   end
-  n0 -->|"1. Requests a trip"| n6
-  n6 -->|"2. Publishes trip requests"| n1
+  n0 -->|"Requests a trip"| n6
+  n6 -->|"Publishes trip requests"| n1
   n6 -->|"Charges completed trips"| n2
   n3 -->|"Accepts trip offers"| n6
   n7 -->|"Verifies rider accounts"| n4
@@ -27,4 +27,3 @@ flowchart TB
   class n4 database
   classDef component fill:#ffffff,stroke:#a9c3f7,color:#0f172a
   class n6,n7 component
-  linkStyle 0,1 stroke:#1e3a8a,stroke-width:2.75px

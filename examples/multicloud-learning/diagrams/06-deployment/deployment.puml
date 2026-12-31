@@ -12,45 +12,47 @@ Deployment_Node(n3, "AWS Cloud", "cloud") {
     Deployment_Node(n6, "eu-west-2", "region") {
       ContainerDb(n7, "Video Library", "Object storage, Amazon S3", "")
       Deployment_Node(n8, "courses-vpc", "vpc") {
-        Node(n9, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
-        Deployment_Node(n10, "app-subnet", "subnet") {
-          Container(n11, "Course API", "Go, Amazon ECS", "")
+        Node(n9, "Public ALB", "load-balancer", "Elastic Load Balancing")
+        Node(n10, "AWS VPN gateway", "vpn-gateway", "AWS Site to Site VPN")
+        Deployment_Node(n11, "app-subnet", "subnet") {
+          Container(n12, "Course API", "Go, Amazon ECS", "")
         }
-        Deployment_Node(n12, "data-subnet", "subnet") {
-          ContainerDb(n13, "Course Database", "PostgreSQL, Amazon Aurora", "")
+        Deployment_Node(n13, "data-subnet", "subnet") {
+          ContainerDb(n14, "Course Database", "PostgreSQL, Amazon Aurora", "")
         }
       }
     }
   }
 }
-Deployment_Node(n14, "Google Cloud", "cloud") {
-  Deployment_Node(n15, "quillmoor-insights", "project") {
-    ContainerQueue(n16, "Activity Events", "Event bus, Pub/Sub", "")
-    Deployment_Node(n17, "europe-west2", "region") {
-      ContainerDb(n18, "Learning Analytics", "Columnar warehouse, BigQuery", "")
-      Container(n19, "Recommendation Service", "Python, Cloud Run", "")
-      Container(n20, "Recommendation Model", "Python ML model, Vertex AI", "")
+Deployment_Node(n15, "Google Cloud", "cloud") {
+  Deployment_Node(n16, "quillmoor-insights", "project") {
+    ContainerQueue(n17, "Activity Events", "Event bus, Pub/Sub", "")
+    Deployment_Node(n18, "europe-west2", "region") {
+      ContainerDb(n19, "Learning Analytics", "Columnar warehouse, BigQuery", "")
+      Container(n20, "Recommendation Service", "Python, Cloud Run", "")
+      Container(n21, "Recommendation Model", "Python ML model, Vertex AI", "")
     }
-    Deployment_Node(n21, "insights-vpc", "vpc") {
-      Node(n22, "Cloud VPN gateway", "vpn-gateway", "")
-      Node(n23, "Internal Application Load Balancer", "load-balancer", "Serverless NEG, HTTP/2, Cloud Load Balancing")
+    Deployment_Node(n22, "insights-vpc", "vpc") {
+      Node(n23, "Cloud VPN gateway", "vpn-gateway", "")
+      Node(n24, "Internal Application Load Balancer", "load-balancer", "Serverless NEG, HTTP/2, Cloud Load Balancing")
     }
   }
 }
-Rel(n0, n18, "Runs engagement reports")
+Rel(n0, n19, "Runs engagement reports")
 Rel(n1, n5, "Publishes courses and lessons")
+Rel(n5, n9, "Loads courses and recommendations")
 Rel(n5, n7, "Streams lesson videos")
-Rel(n5, n11, "Loads courses and recommendations")
-Rel(n11, n7, "Signs lesson video URLs")
-Rel(n11, n9, "Sends requests and activity events")
-Rel(n11, n13, "Stores courses and progress")
-Rel(n9, n22, "Site-to-site tunnels")
-Rel(n22, n16, "Forwards activity events")
-Rel(n22, n23, "Forwards recommendation requests")
-Rel(n16, n18, "Writes activity to tables")
-Rel(n23, n19, "Forwards recommendation requests")
-Rel(n19, n18, "Reads learner features")
-Rel(n19, n20, "Gets course rankings")
+Rel(n9, n12, "Forwards API requests")
+Rel(n12, n10, "Sends requests and activity events")
+Rel(n12, n14, "Stores courses and progress")
+Rel(n12, n7, "Signs lesson video URLs")
+Rel(n10, n23, "Site-to-site tunnels")
+Rel(n23, n17, "Forwards activity events")
+Rel(n23, n24, "Forwards recommendation requests")
+Rel(n17, n19, "Writes activity to tables")
+Rel(n24, n20, "Forwards recommendation requests")
+Rel(n20, n19, "Reads learner features")
+Rel(n20, n21, "Gets course rankings")
 Rel(n2, n5, "Takes courses and watches lessons")
 SHOW_LEGEND()
 @enduml

@@ -88,7 +88,9 @@ def deployment():
         "name": "Quillmoor AWS account", "type": "account", "provider": "aws", "children": [{
             "name": "eu-west-2", "type": "region", "children": [{
                 "name": "courses-vpc", "type": "vpc",
-                "infrastructure": [{"name": "AWS VPN gateway", "role": "vpn-gateway",
+                "infrastructure": [{"name": "Public ALB", "role": "load-balancer",
+                                    "aws_service": "Elastic Load Balancing"},
+                                   {"name": "AWS VPN gateway", "role": "vpn-gateway",
                                     "aws_service": "AWS Site-to-Site VPN"}],
                 "children": [{"name": "app-subnet", "type": "subnet"},
                              {"name": "data-subnet", "type": "subnet"}],
@@ -108,6 +110,10 @@ def deployment():
     placements = [{"element": e, "node": n, "groups": ["aws"]} for e, n in AWS.items()]
     placements += [{"element": e, "node": n, "groups": ["gcp"]} for e, n in GCP.items()]
     links = [
+        {"from": "Course Web App", "to": "Public ALB",
+         "description": "Loads courses and recommendations", "technology": "HTTPS"},
+        {"from": "Public ALB", "to": "Course API", "description": "Forwards API requests",
+         "technology": "HTTPS"},
         {"from": "Course API", "to": "AWS VPN gateway",
          "description": "Sends requests and activity events", "technology": "HTTPS"},
         {"from": "AWS VPN gateway", "to": "Cloud VPN gateway", "description": "Site-to-site tunnels",

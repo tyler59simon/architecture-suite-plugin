@@ -424,3 +424,40 @@ def test_services_outside_networks_are_in_the_catalogues():
     from architecture_suite.aws import OUTSIDE_NETWORKS, catalog, icon_provider
 
     assert not [s for s in OUTSIDE_NETWORKS if s not in catalog(icon_provider(s))]
+
+
+def test_a_dns_record_is_no_entry_point():
+    plan = guessed_topology()
+    account = plan["deployment"]["nodes"][0]
+    account["infrastructure"] = [{"name": "Route 53", "role": "dns"}]
+    plan["deployment"]["links"] = [{"from": "Route 53", "to": "Orders API"}]
+    review = review_plan(plan)
+    assert find(review, "no-entry-point") and not find(review, "caller-ingress")
+
+
+def test_an_app_in_a_browser_on_a_device_needs_an_entry_point():
+    plan = guessed_topology()
+    plan["containers"].append({"name": "Web App", "description": "Order pages", "technology": "React",
+                               "evidence": "orders-api.yaml"})
+    plan["flows"][0]["to"] = "Web App"
+    plan["flows"].append({"from": "Web App", "to": "Orders API", "description": "Sends orders",
+                          "evidence": "orders-api.yaml"})
+    plan["deployment"]["nodes"].append({"name": "Laptop", "type": "device", "children": [
+        {"name": "Browser", "type": "execution-environment"}]})
+    plan["deployment"]["placements"].append({"element": "Web App", "node": "Browser"})
+    assert [f["where"] for f in find(review_plan(plan), "no-entry-point")] == ["Web App"]
+
+
+def test_a_browser_app_needs_an_entry_point_too():
+    plan = guessed_topology()
+    plan["containers"].append({"name": "Web App", "description": "Order pages", "technology": "React",
+                               "aws_service": "Amazon CloudFront", "evidence": "orders-api.yaml"})
+    plan["flows"][0]["to"] = "Web App"
+    plan["flows"].append({"from": "Web App", "to": "Orders API", "description": "Sends orders",
+                          "evidence": "orders-api.yaml"})
+    plan["deployment"]["placements"].append({"element": "Web App", "node": "Production"})
+    assert [f["where"] for f in find(review_plan(plan), "no-entry-point")] == ["Web App"]
+    account = plan["deployment"]["nodes"][0]
+    account["infrastructure"] = [{"name": "ALB", "role": "load-balancer"}]
+    plan["deployment"]["links"] = [{"from": "Web App", "to": "ALB"}, {"from": "ALB", "to": "Orders API"}]
+    assert not find(review_plan(plan), "no-entry-point")

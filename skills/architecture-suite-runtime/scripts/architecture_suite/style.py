@@ -518,11 +518,13 @@ def edge_label(relationship: dict, look: Look = STANDARD) -> Label | None:
     rows = [("%c4Description%", TextLine("\n".join(parts), BODY, False, color))] if parts else []
     if look.full and relationship.get("technology"):
         rows.append(("[%c4Technology%]", TextLine(f"[{relationship['technology']}]", BODY, False, color)))
+    if relationship.get("say_claim") and claim_cue(relationship):
+        rows.append(("", TextLine(claim_cue(relationship), BODY, False, WARN)))
     if not rows:
         return None
     return Label(
         [
-            TextLine(line, BODY, False, color)
+            TextLine(line, BODY, False, row.color)
             for _, row in rows
             for line in wrap_to_width(row.text, EDGE_TEXT, BODY)
         ],

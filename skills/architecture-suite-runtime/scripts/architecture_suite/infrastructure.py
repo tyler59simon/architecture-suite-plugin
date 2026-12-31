@@ -10,7 +10,7 @@ from .safety import canonical_existing_file, redact, safe_text
 from . import arm, bicep
 from .aws import resolve_service, short_label
 from .cloud_signals import declared_service
-from .deployment_import import INFRASTRUCTURE, azure_type, draft_deployment
+from .deployment_import import INFRASTRUCTURE, azure_type, citation, draft_deployment
 from .model import slugify
 
 
@@ -500,7 +500,7 @@ def import_infrastructure(paths, bindings=None):
     kubernetes = {}  # resource id -> (metadata name, metadata labels)
     known_ids = set()
 
-    def add(ident, kind, properties, source, parent, name):
+    def add(ident, kind, properties, source, parent, name, address):
         if ident in known_ids:
             raise ValueError("Duplicate infrastructure resource: " + ident)
         known_ids.add(ident)
@@ -510,7 +510,7 @@ def import_infrastructure(paths, bindings=None):
                 "name": name,
                 "type": kind,
                 "properties": properties,
-                "evidence": source,
+                "evidence": {**source, "resource": address},
                 "parent_id": parent,
             }
         )
@@ -739,7 +739,7 @@ def import_infrastructure(paths, bindings=None):
                     instances.setdefault((module, _config_address(local)), []).append(other)
             for name, kind, props, parent in entries:
                 ident = names[name]
-                add(ident, kind, props, source, parent, _own_name(name, kind))
+                add(ident, kind, props, source, parent, _own_name(name, kind), safe_text(name))
                 if name in metadata:
                     kubernetes[ident] = metadata[name]
                 serialized = json.dumps(props)
@@ -1038,7 +1038,7 @@ def topology_plan(topology):
                     if (service := declared_service(r["type"]))
                     else {"technology": r["type"]}
                 ),
-                "evidence": r["evidence"]["reference"],
+                "evidence": citation(r),
                 "status": "inferred",
             }
             for r in topology["resources"]

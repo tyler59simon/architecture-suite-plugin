@@ -10,7 +10,7 @@ from architecture_suite.overview_layout import build_cloud_scene, build_overview
 from architecture_suite.plan import compile_plan
 from architecture_suite.renderers import render_mermaid, render_plantuml
 from architecture_suite.report import render_architecture_report
-from architecture_suite.scene import build_scene, scene_collisions
+from architecture_suite.scene import build_scene, build_view_scene_elk, scene_collisions
 from architecture_suite.style import PATH, Look
 from test_deployment_views import production
 
@@ -108,6 +108,8 @@ def test_the_report_lists_in_full_what_the_diagrams_leave_out(model):
 
 
 def test_step_numbers_sit_on_their_arrows_in_every_panel(plan):
+    for f in plan["flows"]:
+        f.pop("order", None)
     plan["flows"][0]["order"] = 1  # the customer's call, which several views show
     scene = build_overview_scene(compile_plan(plan)[0], "small-multiples")
     numbered = [e for e in scene.edges if e.step_at]
@@ -133,3 +135,53 @@ def test_only_the_first_visit_of_a_step_points_forward():
     ])
     assert found.keys() == {"r1", "r2", "r4"}  # r3 returns to an earlier card; r5 has no step
     assert found["r1"] > found["r2"] + found["r4"]
+
+
+def test_a_view_numbers_its_steps_only_when_it_shows_the_whole_path(plan):
+    def numbers(view_type):
+        model = compile_plan(plan)[0]
+        view = next(v for v in model["views"] if v["type"] == view_type)
+        return [e.steps for e in build_view_scene_elk(model, view).edges if e.steps]
+
+    assert len({n for steps in numbers("container") for n in steps}) > 1
+    assert numbers("context") == []  # it hides the later steps, so "1." alone would mislead
+
+
+def test_zones_with_different_arrows_stay_apart():
+    frames = {z: element(z, "availability-zone") for z in ("a", "b")}
+    cards = [element("api-1", element_id="api"), element("api-2", element_id="api"),
+             element("stock", element_id="stock")]
+    parents = {"api-1": "a", "api-2": "b"}
+    one, both = [flow("api-1", "stock")], [flow("api-1", "stock"), flow("api-2", "stock")]
+    assert list(merge_zones(frames, parents, cards, one)[0]) == ["a", "b"]
+    assert list(merge_zones(frames, parents, cards, both)[0]) == ["a"]
+
+
+def test_an_idle_standby_store_shares_the_frame_of_the_copy_in_use():
+    frames = {z: element(z, "availability-zone") for z in ("a", "b")}
+    cards = [element("db-1", element_id="db"), element("db-2", element_id="db"), element("api")]
+    parents = {"db-1": "a", "db-2": "b"}
+    called, copied = flow("api", "db-1"), flow("db-1", "db-2", "Replicates")
+    assert list(merge_zones(frames, parents, cards, [called])[0]) == ["a", "b"]  # nothing says why
+    assert list(merge_zones(frames, parents, cards, [called, copied])[0]) == ["a"]
+    assert list(merge_zones(frames, parents, cards, [flow("db-1", "api"), copied])[0]) == ["a", "b"]
+
+
+def test_an_arrow_that_becomes_a_note_keeps_its_claim():
+    frames = {z: element(z, "availability-zone") for z in ("a", "b")}
+    cards = [element("api-1", element_id="api"), element("api-2", element_id="api")]
+    copies = [{**flow("api-1", "api-2", "Replicates"), "status": "proposed"}]
+    merged = merge_zones(frames, {"api-1": "a", "api-2": "b"}, cards, copies)
+    assert merged[2][0]["notes"] == ["Replicates (planned)"]
+
+
+def test_arrows_with_different_claims_say_which():
+    planned = {**flow("web", "orders"), "status": "proposed"}
+    unknown = {**flow("shopper", "web"), "status": "unknown"}
+    svg = render_scene_svg(shop(planned, unknown, flow("orders", "bank")))
+    drawing = svg.split('id="legend"')[0]
+    assert "Planned" in drawing and "Not confirmed" in drawing
+    model, view = {"elements": [], "relationships": [], "views": []}, {"type": "container"}
+    mermaid = render_mermaid(model, view, scene=shop(planned, unknown))
+    assert re.search(r"-->\|.*Planned", mermaid) and re.search(r"-->\|.*Not confirmed", mermaid)
+    assert "Planned" not in render_mermaid(model, view, scene=shop(planned, flow("shopper", "web")))

@@ -9,13 +9,13 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Cards say less:** a card shows an icon, a bold name and one line with its technology and cloud service. Descriptions appear only on the system context and executive views. Type names such as `«container»` are gone. `--detail full` brings back every description and protocol, and `architecture-report.md` now has a table of all elements and flows.
 - **New look:** Inter replaces Roboto, in two weights. People are figures, the described system is a dark box, and outside systems are grey. Each view states what its subject does under the title. The legend shows real swatches, and only for shapes that the view uses.
 - **Flows read from caller to result:** callers come first, the system is in the middle, and the systems it calls come last. A system that calls and is called gets a card on each side, marked `Shown twice`.
-- **Numbered main path:** flows with an `order` are drawn as a thick, numbered line, and the other arrows fade. A view that hides a step shows no numbers.
-- **Equal availability zones share one frame** in deployment views. `--expand-zones` draws each zone.
+- **Numbered main path:** flows with an `order` are drawn as a thick, numbered line, and the other arrows fade. A view that does not show every step shows no numbers.
+- **Equal availability zones share one frame** in deployment views, when they hold the same parts with the same arrows. A standby store that nothing calls may differ when a link shows the replication. `--expand-zones` draws each zone.
 - **An icon on every card:** elements without a cloud icon get one of 25 glyphs that the suite draws itself. Class cards stay without an icon.
 - **Icons on boundaries:** clouds, accounts, regions, networks and subnets show their official icon in the frame title, or a glyph where the cloud has none.
 - **Imported resources name their service:** `import-infra` gives an ECS service `aws_service: Amazon Elastic Container Service`, and so its icon. The declared type stays in the description and leaves `technology`.
 - **The service decides a card's shape, not its name:** an AWS KMS key store is no longer drawn as a database.
-- **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed.
+- **Claims read as words:** `Not confirmed` replaces `«inferred»` and `«unknown»`, and `Planned` replaces `«proposed»`. The outline stays dashed. Arrows say the words too when a diagram has both kinds.
 - **View titles** read `PayStream · Containers` (was `PayStream — Container`).
 - **Visio text uses Arial**, because a Visio file cannot carry a font.
 - **No assumed cloud:** a deployment that names no provider is drawn in "Cloud (provider not stated)", not in AWS, unless its boundaries belong to one cloud (an `account`, a `project`). `plan-review` asks which cloud it is.
@@ -31,13 +31,13 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Unconfirmed placements are marked:** a deployment node, infrastructure entry or placement with neither evidence nor a status says "Not confirmed". When no placement is confirmed, one line under the title says so. Deployments in older plans show these marks until they cite a source.
 - **Internal routes replace the direct arrow:** when the links lead a call from one part to another through a load balancer or gateway, the false direct arrow is gone.
 - **Cloud skills ask what is deployed:** `c4-aws`, `c4-gcp` and `c4-azure` ask for infrastructure files first, do not read an API or design document as proof of a placement, and have the user confirm a table of placements before the render.
-- **Samples have an entry point:** callers in the starter systems, RidePulse, PayStream DR and the sample plan enter through a load balancer, not straight into a private subnet.
+- **Samples have an entry point:** callers in the starter systems, RidePulse, Quillmoor Learning, PayStream DR and the sample plan enter through a load balancer, not straight into a private subnet.
 - **Cycles start at the first step:** when the main path returns to an earlier card, only the return arrow points back.
 
 ### Added
 
 - **`evidence` and `status` in the deployment section:** on nodes, infrastructure, placements and links, or once on an environment or the whole deployment. `import-infra` writes the file and resource of each drafted node and placement.
-- **Deployment questions in `plan-review`:** `unevidenced-placement`, `placement-scope` (a queue or object store drawn inside a subnet) and `no-entry-point` (an outside caller with no way into the network). The coverage counts placements with evidence, and the report lists where each part runs with its source.
+- **Deployment questions in `plan-review`:** `unevidenced-placement`, `unevidenced-observation` (marked observed, without a source), `placement-scope` (a queue or object store drawn inside a subnet) and `no-entry-point` (an outside caller, or an app in a browser, with no way into the network). The coverage counts placements with evidence, and the report lists where each part runs with its source.
 - **Group pages:** a containers view with more than 20 containers also gets one page for each `group`, with its neighbours in grey.
 - **`readability-text-too-small`:** a layout warning when names fall below 10 px when the page is fitted to a 1920 px wide screen and two screen heights.
 - **More questions in `plan-review`:** `no-main-path`, `main-path-gap`, `no-capabilities`, `long-arrow-labels` and `long-names`.

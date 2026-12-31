@@ -34,7 +34,7 @@ Store tills, store servers and head-office sales for a grocery chain</title>
 </g>
 <g><title>Store checkout
 POS App, Store Database, Store Hub</title>
-<rect id="box-store-checkout--group" x="200.66666666666666" y="477" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-store-checkout--group2" x="200.66666666666666" y="477" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="214.66666666666666" y="495.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="256.66666666666663" y="505.76" font-size="16" fill="#0f172a" font-weight="600">Store checkout</text>
 <text x="256.66666666666663" y="524.68" font-size="13" fill="#52607a">POS App, Store Database, Store</text>
@@ -44,7 +44,7 @@ POS App, Store Database, Store Hub</title>
 </g>
 <g><title>Sales
 Sales API, Sales Database</title>
-<rect id="box-sales--group" x="265.0" y="679" width="230" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-sales--group3" x="265.0" y="679" width="230" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="279.0" y="697.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="321.0" y="707.76" font-size="16" fill="#0f172a" font-weight="600">Sales</text>
 <text x="321.0" y="726.68" font-size="13" fill="#52607a">Sales API, Sales Database</text>
@@ -52,7 +52,7 @@ Sales API, Sales Database</title>
 </g>
 <g><title>Pricing
 Back Office Web, Catalog Service</title>
-<rect id="box-pricing--group" x="351.0" y="827" width="231" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-pricing--group1" x="351.0" y="827" width="231" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="365.0" y="845.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="407.0" y="855.76" font-size="16" fill="#0f172a" font-weight="600">Pricing</text>
 <text x="407.0" y="874.68" font-size="13" fill="#52607a">Back Office Web, Catalog</text>

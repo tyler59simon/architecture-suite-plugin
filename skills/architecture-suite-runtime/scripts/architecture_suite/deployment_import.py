@@ -322,6 +322,12 @@ def _kind(resource: dict) -> str:
     return "element"
 
 
+def citation(resource: dict) -> str:
+    """The file that declares a resource and the resource's address in it."""
+    source = resource["evidence"]
+    return source["reference"] + (f" ({source['resource']})" if source.get("resource") else "")
+
+
 def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
     """(deployment section or None, ids of resources it consumed, gaps).
 
@@ -346,7 +352,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         """What the input shows is a candidate with its source; a placeholder has none."""
         if resource is None:
             return {"status": "unknown"}
-        return {"evidence": resource["evidence"]["reference"], "status": "inferred"}
+        return {"evidence": citation(resource), "status": "inferred"}
 
     def node(ident, name, kind, under=None, source=None, **extra):
         if ident not in nodes:

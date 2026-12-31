@@ -159,6 +159,9 @@ deployment:
       - name: courses-vpc
         type: vpc
         infrastructure:
+        - name: Public ALB
+          role: load-balancer
+          aws_service: Elastic Load Balancing
         - name: AWS VPN gateway
           role: vpn-gateway
           aws_service: AWS Site-to-Site VPN
@@ -217,6 +220,14 @@ deployment:
     groups:
     - gcp
   links:
+  - from: Course Web App
+    to: Public ALB
+    description: Loads courses and recommendations
+    technology: HTTPS
+  - from: Public ALB
+    to: Course API
+    description: Forwards API requests
+    technology: HTTPS
   - from: Course API
     to: AWS VPN gateway
     description: Sends requests and activity events

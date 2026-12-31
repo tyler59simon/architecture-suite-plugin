@@ -16,11 +16,17 @@ def flow_steps(relationship: dict) -> list[int]:
     return sorted({int(m[1]) for m in found if m})
 
 
-def whole_path(relationships: list[dict], inner=frozenset()) -> list[dict]:
+def plan_steps(model: dict) -> set[int]:
+    """Every step number of the plan, whichever view shows it."""
+    return {n for r in model["relationships"] for n in flow_steps(r)}
+
+
+def whole_path(relationships: list[dict], inner=frozenset(), every=None) -> list[dict]:
     """The arrows as given when their steps, with the `inner` ones that cards list, run
-    1, 2, 3 without a gap; else without their numbers. A view that hides some steps would show a path with holes."""
+    1, 2, 3 without a gap and are `every` step of the plan; else without their numbers. A view
+    that hides some steps would show a path with holes, or one that ends too early."""
     steps = {n for r in relationships for n in flow_steps(r)} | set(inner)
-    if steps == set(range(1, len(steps) + 1)):
+    if steps == set(range(1, len(steps) + 1)) and (every is None or steps == every):
         return relationships
 
     def plain(item):
@@ -118,22 +124,51 @@ def lanes(elements, relationships, parents, frames) -> dict[str, str]:
 
 
 def merge_zones(frames, parents, cards, relationships):
-    """Draw sibling deployment nodes that hold the same things as one frame named after all
-    of them. Arrows of the copies fold into one, and an arrow between two copies
-    becomes a line of text in the frame. Returns the four arguments, reduced."""
+    """Draw sibling deployment nodes that hold the same things, with the same arrows, as one
+    frame named after all of them. Arrows of the copies fold into one, and an arrow between two
+    copies becomes a line of text in the frame. Returns the four arguments, reduced."""
+    from .style import claim_cue  # style imports this module
+
     children: dict[str | None, list[str]] = {}
     for ident in [*frames, *(c["id"] for c in cards)]:
         children.setdefault(parents.get(ident), []).append(ident)
     card = {c["id"]: c for c in cards}
 
+    def what(ident):
+        """What a card or frame is, the same for each copy of it."""
+        c = card.get(ident)
+        if c is None:
+            return frames[ident]["type"] if ident in frames else ident
+        return str(c.get("element_id") or (c["name"], c.get("kind")))
+
+    def cards_in(ident):
+        return [ident] if ident in card else [c for i in children.get(ident, []) for c in cards_in(i)]
+
+    ends: dict[str, set] = {}
+    copies = []
+    for r in relationships:
+        a, b, text = r["source_id"], r["destination_id"], (r["description"], str(r.get("status")))
+        if what(a) == what(b):  # an arrow between two copies becomes a note
+            copies.append((a, b))
+            continue
+        ends.setdefault(a, set()).add(("to", what(b), *text))
+        ends.setdefault(b, set()).add(("from", what(a), *text))
+    # A standby that nothing calls, with a replication link from the copy in use, is the same
+    # store: the note says so. A copy that makes other calls is not.
+    for a, b in copies:
+        for used in cards_in(a):
+            for idle in cards_in(b):
+                calls = ends.get(used, set())
+                if what(used) == what(idle) and idle not in ends and all(c[0] == "from" for c in calls):
+                    ends[idle] = calls
+
     def shape(ident):
+        arrows = tuple(sorted(ends.get(ident, ())))
         if ident in card:
-            c = card[ident]
-            what = c.get("element_id") or (c["name"], c.get("kind"))
-            return ("card", str(what), str(c.get("status")))
+            return ("card", what(ident), str(card[ident].get("status")), arrows)
         node = frames[ident]
-        inner = sorted(shape(i) for i in children.get(ident, []))
-        return ("node", node["type"], str(node.get("status")), str(node.get("instances")), *inner)
+        inner = sorted((shape(i) for i in children.get(ident, [])), key=str)
+        return ("node", node["type"], str(node.get("status")), str(node.get("instances")), arrows, *inner)
 
     same: dict[str, str] = {}  # every merged copy to the one that is drawn
 
@@ -166,7 +201,8 @@ def merge_zones(frames, parents, cards, relationships):
         a, b = same.get(r["source_id"], r["source_id"]), same.get(r["destination_id"], r["destination_id"])
         if a == b:
             if r["source_id"] != r["destination_id"] and r["description"]:
-                notes.setdefault(a, {})[r["description"]] = None
+                cue = claim_cue(r)
+                notes.setdefault(a, {})[r["description"] + (f" ({cue.lower()})" if cue else "")] = None
             continue
         arrows.setdefault((a, b, r["description"], r.get("status")), {**r, "source_id": a, "destination_id": b})
     merged = {}

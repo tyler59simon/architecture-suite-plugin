@@ -478,6 +478,10 @@ Fetches road routes</title></path>
 Publishes driver assignments</title></path>
 <path id="edge-panel-2-component-dispatch-service-r5" d="M 471.8,2154.33 L 471.8,2255.33 Q 471.8,2263.33 479.8,2263.33 L 1022,2263.33 Q 1030,2263.33 1030,2271.33 L 1030,2421.33" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>Spanner API
 Records the assignment</title></path>
+<path id="edge-panel-3-component-rider-gateway-r1" d="M 1618,1919.33 L 1618,2112.33" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>HTTPS
+Requests a trip</title></path>
+<path id="edge-panel-3-component-rider-gateway-r4" d="M 1618,2168.33 L 1618,2272.08 Q 1618,2277.33 1623.25,2277.33 L 1623.25,2277.33 Q 1628.5,2277.33 1628.5,2282.58 L 1628.5,2405.33" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>Pub/Sub
+Publishes trip requests</title></path>
 <path id="edge-panel-3-component-rider-gateway-r5" d="M 1679,2168.33 L 1679,2269.33 Q 1679,2277.33 1687,2277.33 L 1835.5,2277.33 Q 1843.5,2277.33 1843.5,2285.33 L 1843.5,2405.33" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>HTTPS
 Charges completed trips</title></path>
 <path id="edge-panel-3-component-rider-gateway-r2" d="M 1774,1919.33 L 1774,2003.33 Q 1774,2011.33 1766,2011.33 L 1687,2011.33 Q 1679,2011.33 1679,2019.33 L 1679,2112.33" fill="none" stroke="#8593a8" stroke-width="1.25" marker-end="url(#__suite_side__)"><title>gRPC
@@ -516,10 +520,6 @@ Charges completed trips</title></path>
 5. Records the assignment</title></path>
 <path id="edge-panel-1-containers-r18" d="M 1634,1293 L 2380,1293" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>HTTPS
 8. Alerts rider and driver</title></path>
-<path id="edge-panel-3-component-rider-gateway-r1" d="M 1618,1919.33 L 1618,2112.33" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>HTTPS
-1. Requests a trip</title></path>
-<path id="edge-panel-3-component-rider-gateway-r4" d="M 1618,2168.33 L 1618,2272.08 Q 1618,2277.33 1623.25,2277.33 L 1623.25,2277.33 Q 1628.5,2277.33 1628.5,2282.58 L 1628.5,2405.33" fill="none" stroke="#1e3a8a" stroke-width="2.75" marker-end="url(#__suite_path__)"><title>Pub/Sub
-2. Publishes trip requests</title></path>
 <rect x="72" y="441" width="106" height="26" fill="#ffffff" rx="3"/>
 <text x="125.0" y="458.68" font-size="13" fill="#52607a" text-anchor="middle">Requests a trip</text>
 <rect x="145.5" y="670" width="166" height="26" fill="#ffffff" rx="3"/>
@@ -590,10 +590,10 @@ Charges completed trips</title></path>
 <text x="778.0" y="2357.01" font-size="13" fill="#52607a" text-anchor="middle">assignments</text>
 <rect x="865" y="2330.333333333333" width="163" height="26" fill="#ffffff" rx="3"/>
 <text x="946.5" y="2348.01" font-size="13" fill="#52607a" text-anchor="middle">Records the assignment</text>
-<rect x="1497" y="1975.3333333333333" width="119" height="26" fill="#ffffff" rx="3"/>
-<text x="1556.5" y="1993.01" font-size="13" fill="#0f172a" text-anchor="middle">1. Requests a trip</text>
-<rect x="1454.5" y="2323.333333333333" width="172" height="26" fill="#ffffff" rx="3"/>
-<text x="1540.5" y="2341.01" font-size="13" fill="#0f172a" text-anchor="middle">2. Publishes trip requests</text>
+<rect x="1510" y="1975.3333333333333" width="106" height="26" fill="#ffffff" rx="3"/>
+<text x="1563.0" y="1993.01" font-size="13" fill="#52607a" text-anchor="middle">Requests a trip</text>
+<rect x="1470.5" y="2323.333333333333" width="156" height="26" fill="#ffffff" rx="3"/>
+<text x="1548.5" y="2341.01" font-size="13" fill="#52607a" text-anchor="middle">Publishes trip requests</text>
 <rect x="1675.5" y="2323.333333333333" width="166" height="26" fill="#ffffff" rx="3"/>
 <text x="1758.5" y="2341.01" font-size="13" fill="#52607a" text-anchor="middle">Charges completed trips</text>
 <rect x="1777" y="1975.3333333333333" width="129" height="26" fill="#ffffff" rx="3"/>
@@ -631,8 +631,6 @@ Charges completed trips</title></path>
 <rect x="1628" y="1398.87" width="22" height="22" rx="11" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/><text x="1639.0" y="1414.55" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">4</text>
 <rect x="1633" y="1344.47" width="22" height="22" rx="11" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/><text x="1644.0" y="1360.15" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">5</text>
 <rect x="1639" y="1282" width="22" height="22" rx="11" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/><text x="1650.0" y="1297.68" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">8</text>
-<rect x="1607" y="1924.33" width="22" height="22" rx="11" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/><text x="1618.0" y="1940.01" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">1</text>
-<rect x="1607" y="2173.33" width="22" height="22" rx="11" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/><text x="1618.0" y="2189.01" font-size="13" fill="#ffffff" font-weight="600" text-anchor="middle">2</text>
 <path d="M 48,3533.333333333333 h 24" stroke="#1e3a8a" stroke-width="2.75"/>
 <text x="80" y="3538.01" font-size="13" fill="#52607a">Main path, in order</text>
 <image x="225.0" y="3523.333333333333" width="20" height="20" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIyNCIgZmlsbD0iIzFlM2E4YSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIyNCIgY3k9IjE4IiByPSI3Ii8+PHBhdGggZD0iTTExIDM4YzEuNTAwLTggNi41MDAtMTEgMTMtMTFzMTEuNTAwIDMgMTMgMTEiLz48L2c+PC9zdmc+Cg=="/>

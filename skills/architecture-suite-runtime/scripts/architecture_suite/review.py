@@ -5,8 +5,8 @@ or completes a plan; each finding carries a question for the person who knows th
 """
 
 from __future__ import annotations
-from .aws import OUTSIDE_NETWORKS
-from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, slugify, validate_model
+from .aws import BROWSER_APP_HOSTS, OUTSIDE_NETWORKS
+from .model import CLAIM_STATUSES, OUTSIDE_TYPES, project_model, reached_through, slugify, validate_model
 from .overview_layout import MOST_CAPABILITIES
 from .plan import ADVISORY, _entries, claim_status, compile_plan, errors, lint_plan
 
@@ -42,6 +42,7 @@ def empty_environments(deployment: dict) -> list[dict]:
 NETWORK_TYPES = {"vpc", "vnet", "subnet", "availability-zone", "zone"}
 # Infrastructure that takes requests for a workload; a WAF, NAT or DNS zone does not.
 ENTRY_ROLES = {"load-balancer", "api-gateway", "ingress", "cdn"}
+NOT_ON_THE_PATH = {"dns", "nat"}  # a name and the way out: no request arrives through them
 
 
 def _network_of(deployment: dict, ident: str | None) -> str | None:
@@ -70,19 +71,27 @@ def _misplaced(model: dict) -> list[tuple[str, str]]:
 
 
 def _no_entry(model: dict) -> list[tuple[str, str, str]]:
-    """(caller, element, network) names where a person or an outside system calls a workload
-    inside a network and the deployment names nothing that lets the call in."""
+    """(caller, element, network) names where a person, an outside system or an app in a
+    browser calls a workload inside a network and the deployment names nothing that lets the
+    call in."""
     deployment, elements = model["deployment"], {e["id"]: e for e in model["elements"]}
     runs = {i["id"]: i for i in deployment["instances"]}
     links = deployment["relationships"]
-    infra = {i["id"] for i in deployment["infrastructure_nodes"]}
+    infra = {i["id"] for i in deployment["infrastructure_nodes"] if i["role"] not in NOT_ON_THE_PATH}
     behind = {r["destination_id"] for r in links if r["source_id"] in infra}  # caller-ingress asks
+    devices = {n["id"] for n in deployment["nodes"] if n["type"] == "device"}
+    on_devices = reached_through(deployment, devices, links=())  # a browser on a laptop
+    callers = {i: e["name"] for i, e in elements.items() if e["type"] in {"person", "software_system"}}
+    for ident, run in runs.items():
+        element = elements[run["element_id"]]
+        if (element.get("cloud") or {}).get("service") in BROWSER_APP_HOSTS or ident in on_devices:
+            callers[ident] = element["name"]
     return list(
         dict.fromkeys(
-            (elements[r["source_id"]]["name"], elements[runs[r["destination_id"]]["element_id"]]["name"], network)
+            (callers[r["source_id"]], elements[runs[r["destination_id"]]["element_id"]]["name"], network)
             for r in links
             if r["destination_id"] in runs and r["destination_id"] not in behind
-            if elements.get(r["source_id"], {}).get("type") in {"person", "software_system"}
+            if r["source_id"] in callers
             if (network := _network_of(deployment, runs[r["destination_id"]]["node_id"]))
         )
     )
@@ -95,16 +104,15 @@ def _direct_callers(model: dict) -> list[tuple[str, str, str]]:
     deployment = model.get("deployment") or {}
     names = {e["id"]: e["name"] for e in model["elements"]}
     outside = {e["id"] for e in model["elements"] if e["type"] in OUTSIDE_TYPES}
-    entries = {i["id"]: i["name"] for i in deployment.get("infrastructure_nodes", [])}
+    entries = {
+        i["id"]: i["name"]
+        for i in deployment.get("infrastructure_nodes", [])
+        if i["role"] not in NOT_ON_THE_PATH
+    }
     doors = {i["id"] for i in deployment.get("infrastructure_nodes", []) if i["role"] in ENTRY_ROLES}
     runs = {i["id"]: i["element_id"] for i in deployment.get("instances", [])}
     links = deployment.get("relationships", [])
-    public, stack = set(), list(outside)
-    while stack:  # infrastructure that calls from outside pass through
-        ident = stack.pop()
-        found = {r["destination_id"] for r in links if r["source_id"] == ident} & set(entries)
-        stack += found - public
-        public |= found
+    public = reached_through(deployment, outside) if deployment else set()
     behind, inner = {}, {}
     for link in links:
         if link["source_id"] in entries and link["destination_id"] in runs:
@@ -150,6 +158,8 @@ def _lint_question(code: str, where: str, flows: list, message: str = "") -> str
             "console or CLI listing, a runbook, or the person who runs it? API and design "
             "documents do not."
         )
+    if code == "unevidenced-observation":
+        return f"Where can this be seen in {where}, or should it be inferred or proposed?"
     if code == "unevidenced-flow" and where.isdigit() and int(where) < len(flows):
         flow = flows[int(where)]
         if isinstance(flow, dict):
@@ -230,7 +240,7 @@ def review_plan(
             reasons.append("the container level must be ready first")
             blocked = True
         if not problem:
-            reasons += [f.message for f in lint if f.code == "unevidenced-placement"]
+            reasons += [f.message for f in lint if f.code in {"unevidenced-placement", "unevidenced-observation"}]
         review["levels"]["deployment"] = {
             "status": "blocked" if blocked else "ready",
             "reasons": reasons,

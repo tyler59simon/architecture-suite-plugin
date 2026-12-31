@@ -4,14 +4,16 @@ from copy import deepcopy
 from dataclasses import replace
 import math
 import re
-from .lanes import STEP, flow_steps, merge_zones
+from .lanes import STEP, flow_steps, merge_zones, plan_steps, whole_path
 from .model import (
     CLAIM_STATUSES,
     ELEMENT_TYPE_DEPTH,
     OUTSIDE_TYPES,
     deployment_title,
     merge_flows,
+    reached_through,
     slugify,
+    weaker,
 )
 from .scene import (
     Box,
@@ -80,8 +82,9 @@ def executive_data(model: dict):
         return shown, [r for r in model["relationships"] if r["id"] in context["relationship_ids"]], {}, {}
     boundary = next(e for e in model["elements"] if e["id"] == view["boundary_id"])
     cards, home = [], {}  # `--` never occurs in a model id
-    for name, members in found.items():
-        ident = members[0]["id"] if len(members) == 1 else slugify(name) + "--group"
+    for number, (name, members) in enumerate(found.items(), 1):
+        # The number keeps `Pre pay` and `Pre-pay` apart.
+        ident = members[0]["id"] if len(members) == 1 else f"{slugify(name)}--group{number}"
         home.update({m["id"]: ident for m in members})
         cards.append(
             members[0]
@@ -136,17 +139,21 @@ def executive_data(model: dict):
     numbers = {n for r in relationships for n in flow_steps(r)} | {
         int(STEP.match(f["description"])[1]) for fs in inside.values() for f in fs
     }
-    if numbers == set(range(1, len(numbers) + 1)):
+    if numbers == plan_steps(model) == set(range(1, len(numbers) + 1)):
         def step(f):
             return int(STEP.match(f["description"])[1])
 
         cards = [
-            {**c, "notes": [f["description"] for f in sorted(inside[c["id"]], key=step)],
+            # A card is no stronger than the steps it lists.
+            {**c, **_weakest([c, *inside[c["id"]]]),
+             "notes": [f["description"] for f in sorted(inside[c["id"]], key=step)],
              "inner_steps": [step(f) for f in inside[c["id"]]]}
             if c["id"] in inside
             else c
             for c in cards
         ]
+    else:
+        relationships = whole_path(relationships, every=plan_steps(model))
     return outside + cards, relationships, {c["id"]: boundary["id"] for c in cards}, {boundary["id"]: boundary}
 
 
@@ -190,6 +197,7 @@ def overview_data(model: dict, style: str):
         if mine and len(mine) < len(r["flow_ids"]) and all(f in details for f in mine):
             r = merge_flows(r["id"], r["source_id"], r["destination_id"], [details[f] for f in mine])
         relationships.append(r)
+    relationships = whole_path(relationships, every=plan_steps(model))
     if style == "hierarchy":
         relationships = []
     return (
@@ -384,13 +392,23 @@ def build_cloud_scene(
             }
         )
         parents[infra["id"]] = infra["parent_id"]
+    # A part that a caller or another part reaches, also through a load balancer, has a caller.
+    called = reached_through(
+        deployment, {e["id"] for e in model["elements"] if e["type"] in OUTSIDE_TYPES}
+        | {i["id"] for i in mine("instances")}
+    )
     for instance in mine("instances"):
         # The card's id is the instance's; `element_id` names the element it runs.
-        card = {**by_id[instance["element_id"]], "id": instance["id"], "element_id": instance["element_id"]}
-        # The placement's own claim and evidence, when it states them, replace the element's.
-        for key in ("status", "evidence_ids"):
-            if key in instance:
-                card[key] = instance[key]
+        element = by_id[instance["element_id"]]
+        card = {**element, "id": instance["id"], "element_id": instance["element_id"]}
+        # The card shows the weaker of the two claims, and cites what shows the placement.
+        card |= {"element_status": element.get("status"), "placement_status": instance.get("status")}
+        if status := weaker(instance.get("status"), element.get("status")):
+            card["status"] = status
+        if "evidence_ids" in instance:
+            card["evidence_ids"] = instance["evidence_ids"]
+        if instance["id"] in called:
+            card.pop("unstarted", None)
         cards.append(card)
         parents[instance["id"]] = instance["node_id"]
     linked = {end for r in mine("relationships") for end in (r["source_id"], r["destination_id"])}
@@ -406,6 +424,7 @@ def build_cloud_scene(
         }
         for r in mine("relationships")
     ]
+    relationships = whole_path(relationships, every=plan_steps(model))
     if not look.expand_zones:
         frames, parents, cards, relationships = merge_zones(frames, parents, cards, relationships)
     title = deployment_title(model, env["id"])

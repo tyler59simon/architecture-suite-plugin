@@ -54,14 +54,14 @@ Real-time ride dispatch and fleet telemetry platform</title>
 </g>
 <g><title>Trips
 Rider Gateway, Trip Store</title>
-<rect id="box-trips--group" x="688.5" y="459" width="230" height="64" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-trips--group5" x="688.5" y="459" width="230" height="64" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="702.5" y="475.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="744.5" y="487.76" font-size="16" fill="#0f172a" font-weight="600">Trips</text>
 <text x="744.5" y="506.68" font-size="13" fill="#52607a">Rider Gateway, Trip Store</text>
 </g>
 <g><title>Driver matching
 Dispatch Service, ETA Model, Event Bus</title>
-<rect id="box-driver-matching--group" x="681.6666666666667" y="589" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-driver-matching--group1" x="681.6666666666667" y="589" width="269" height="118" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="695.6666666666667" y="607.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="737.6666666666667" y="617.76" font-size="16" fill="#0f172a" font-weight="600">Driver matching</text>
 <text x="737.6666666666667" y="636.68" font-size="13" fill="#52607a">Dispatch Service, ETA Model,</text>
@@ -71,14 +71,14 @@ Dispatch Service, ETA Model, Event Bus</title>
 </g>
 <g><title>Live locations
 Location Cache, Location Ingest</title>
-<rect id="box-live-locations--group" x="793.75" y="815.5" width="269" height="64" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-live-locations--group3" x="793.75" y="815.5" width="269" height="64" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="807.75" y="831.5" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="849.75" y="844.26" font-size="16" fill="#0f172a" font-weight="600">Live locations</text>
 <text x="849.75" y="863.18" font-size="13" fill="#52607a">Location Cache, Location Ingest</text>
 </g>
 <g><title>Fleet analytics
 Fleet Time Series, Location Archive, Telemetry Lake</title>
-<rect id="box-fleet-analytics--group" x="808.75" y="977" width="239" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
+<rect id="box-fleet-analytics--group2" x="808.75" y="977" width="239" height="82" rx="8" stroke="#7ba4f4" fill="#ffffff" stroke-width="1.5"/>
 <image x="822.75" y="995.0" width="32" height="32" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNTAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEwIiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIxMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjEwIiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjxyZWN0IHg9IjI2IiB5PSIyNiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIvPjwvZz48L3N2Zz4K"/>
 <text x="864.75" y="1005.76" font-size="16" fill="#0f172a" font-weight="600">Fleet analytics</text>
 <text x="864.75" y="1024.68" font-size="13" fill="#52607a">Fleet Time Series, Location</text>
