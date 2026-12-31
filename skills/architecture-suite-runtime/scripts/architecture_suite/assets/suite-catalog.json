@@ -1,0 +1,102 @@
+{
+  "Suite-person": {
+    "file": "person.svg",
+    "label": "Person"
+  },
+  "Suite-system": {
+    "file": "system.svg",
+    "label": "System"
+  },
+  "Suite-external": {
+    "file": "external.svg",
+    "label": "External system"
+  },
+  "Suite-service": {
+    "file": "service.svg",
+    "label": "Service"
+  },
+  "Suite-worker": {
+    "file": "worker.svg",
+    "label": "Worker"
+  },
+  "Suite-function": {
+    "file": "function.svg",
+    "label": "Function"
+  },
+  "Suite-browser": {
+    "file": "browser.svg",
+    "label": "Web app"
+  },
+  "Suite-mobile": {
+    "file": "mobile.svg",
+    "label": "Mobile app"
+  },
+  "Suite-component": {
+    "file": "component.svg",
+    "label": "Component"
+  },
+  "Suite-code": {
+    "file": "code.svg",
+    "label": "Code"
+  },
+  "Suite-database": {
+    "file": "database.svg",
+    "label": "Database"
+  },
+  "Suite-cache": {
+    "file": "cache.svg",
+    "label": "Cache"
+  },
+  "Suite-storage": {
+    "file": "storage.svg",
+    "label": "Object storage"
+  },
+  "Suite-messaging": {
+    "file": "messaging.svg",
+    "label": "Queue or event stream"
+  },
+  "Suite-ml": {
+    "file": "ml.svg",
+    "label": "Machine learning"
+  },
+  "Suite-security": {
+    "file": "security.svg",
+    "label": "Security"
+  },
+  "Suite-schedule": {
+    "file": "schedule.svg",
+    "label": "Schedule"
+  },
+  "Suite-event": {
+    "file": "event.svg",
+    "label": "Event"
+  },
+  "Suite-webhook": {
+    "file": "webhook.svg",
+    "label": "Webhook"
+  },
+  "Suite-manual": {
+    "file": "manual.svg",
+    "label": "Manual start"
+  },
+  "Suite-device": {
+    "file": "device.svg",
+    "label": "Device"
+  },
+  "Suite-network": {
+    "file": "network.svg",
+    "label": "Network service"
+  },
+  "Suite-cloud": {
+    "file": "cloud.svg",
+    "label": "Cloud"
+  },
+  "Suite-boundary": {
+    "file": "boundary.svg",
+    "label": "Boundary"
+  },
+  "Suite-site": {
+    "file": "site.svg",
+    "label": "On-premises site"
+  }
+}

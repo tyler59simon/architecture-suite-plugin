@@ -8,16 +8,23 @@ import json
 import re
 from typing import Any
 import yaml
-from .aws import CATALOG_PROVIDERS, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
+from .aws import CATALOG_PROVIDERS, GLYPH_NAMES, PROVIDERS, normalize_gcp_icon_style, provider_label, resolve_service
 from .model import (
     CLAIM_STATUSES,
+    FOREIGN_NODE_TYPES,
     ID_PATTERN,
+    NO_CALLER_GAP,
+    EXTERNAL_KINDS,
+    OUTSIDE_TYPES,
     SCHEMA_VERSION,
+    TRIGGER_KINDS,
+    unstarted,
     derive_views,
+    reached_through,
     slugify,
     validate_model,
 )
-from .safety import contains_secret, safe_text
+from .safety import contains_secret, redact, safe_text
 
 # Values left over from assets/architecture-plan-template.md or common stand-ins.
 PLACEHOLDER = re.compile(r"(replace with\b|unspecified$|tbd$|todo$|\?+$)", re.IGNORECASE)
@@ -26,6 +33,7 @@ PLAN_SCHEMA_VERSION = "architecture-plan/v1"
 SECTION_KEYS = (
     "system",
     "people",
+    "triggers",
     "external_systems",
     "containers",
     "flows",
@@ -41,12 +49,13 @@ CLOUD_ROOTS = {
     "aws": ("aws-cloud", "AWS Cloud"),
     "gcp": ("gcp-cloud", "Google Cloud"),
     "azure": ("azure-cloud", "Microsoft Azure"),
+    None: ("unstated-cloud", "Cloud (provider not stated)"),
 }
 OFF_CLOUD_TYPES = {"device", "off-cloud"}
 # Keys each part of a plan's deployment section may hold; any other key is a lint error.
 DEPLOYMENT_KEYS = {
-    "deployment": {"provider", "nodes", "placements", "links", "environments"},
-    "environment": {"id", "name", "provider", "nodes", "placements", "links"},
+    "deployment": {"provider", "nodes", "placements", "links", "environments", "evidence", "status"},
+    "environment": {"id", "name", "provider", "nodes", "placements", "links", "evidence", "status"},
     "node": {
         "id",
         "name",
@@ -57,10 +66,18 @@ DEPLOYMENT_KEYS = {
         "infrastructure",
         "children",
         "nodes",
+        "evidence",
+        "status",
     },
-    "infrastructure": {"id", "name", "role", "technology", "aws_service", "gcp_service", "azure_service", "status"},
-    "placement": {"element", "element_id", "container", "node", "node_id", "groups", "deployment_groups"},
-    "link": {"from", "to", "description", "technology", "status"},
+    "infrastructure": {
+        "id", "name", "role", "technology", "aws_service", "gcp_service", "azure_service",
+        "evidence", "status",
+    },
+    "placement": {
+        "element", "element_id", "container", "node", "node_id", "groups", "deployment_groups",
+        "evidence", "status",
+    },
+    "link": {"from", "to", "description", "technology", "evidence", "status"},
 }
 
 
@@ -226,6 +243,27 @@ def fence_advisories(source: str) -> list[Finding]:
     return findings
 
 
+def _references(value) -> bool:
+    """Whether a value is a reference or a list of them. An empty string cites nothing, as an
+    unfilled template does; blank text would look like a source."""
+    if isinstance(value, str):
+        return not value or bool(value.strip())
+    return isinstance(value, list) and all(isinstance(ref, str) and ref.strip() for ref in value)
+
+
+def claim_status(item: dict) -> str | None:
+    """The stated status of an element or flow. One with neither a status nor evidence is
+    `unknown`: the diagram must not show it as a fact."""
+    return item.get("status") or (None if item.get("evidence") else "unknown")
+
+
+def stated_claim(item: dict, *defaults: dict) -> dict:
+    """The first of a deployment item and its defaults (the environment, then the whole
+    deployment) that states evidence or a status. A parent node is no default: a documented
+    region does not show that a network inside it exists."""
+    return next((i for i in (item, *defaults) if i.get("evidence") or i.get("status")), {})
+
+
 def element_id(item: dict) -> str:
     """An element's id: its explicit `id`, or the slug of its name."""
     ident = item.get("id")
@@ -249,6 +287,7 @@ def _entries(plan):
 
     for section, typ in (
         ("people", "person"),
+        ("triggers", "trigger"),
         ("external_systems", "software_system"),
         ("containers", "container"),
     ):
@@ -261,8 +300,9 @@ def _entries(plan):
         )
 
 
-def plan_provider(plan: dict) -> str:
-    """Explicit deployment.provider wins; otherwise infer from *_service fields."""
+def plan_provider(plan: dict) -> str | None:
+    """Explicit deployment.provider wins; otherwise infer from *_service fields. None when
+    they name no cloud or several: the plan then has to say which one."""
     deployment = plan.get("deployment")
     explicit = deployment.get("provider") if isinstance(deployment, dict) else None
     if explicit in PROVIDERS:
@@ -270,7 +310,21 @@ def plan_provider(plan: dict) -> str:
     entries = [item for item, _, _ in _entries(plan) if isinstance(item, dict)]
     entries += _infrastructure_entries(deployment)
     used = [p for p in CATALOG_PROVIDERS if any(item.get(f"{p}_service") for item in entries)]
-    return used[0] if len(used) == 1 else "aws"
+    return used[0] if len(used) == 1 else None
+
+
+def _typed_provider(node: dict) -> str | None:
+    """The one cloud whose boundaries a node and its children name: only Google Cloud has
+    projects, only AWS has accounts. None when the types fit several clouds."""
+    kinds, stack = set(), [node]
+    while stack:
+        item = stack.pop()
+        kinds.add(item.get("type"))
+        stack += item.get("children", item.get("nodes", []))
+    kinds &= set().union(*FOREIGN_NODE_TYPES.values())
+    fits = [p for p in PROVIDERS if kinds and not kinds & FOREIGN_NODE_TYPES[p]]
+    return fits[0] if len(fits) == 1 else None
+
 
 def _infrastructure_entries(deployment) -> list[dict]:
     """The infrastructure mappings whose provider the plan-wide guess decides: those under no
@@ -324,17 +378,61 @@ def _infrastructure(entry: dict, ident: str, env: str, parent: str, style: str =
     return item
 
 
+def _implied(rel: dict, source: dict, destination: dict) -> dict:
+    """The deployment link that a containers view relationship implies between two ends."""
+    return {
+        "source_id": source["id"],
+        "destination_id": destination["id"],
+        **{k: rel[k] for k in ("description", "technology", "status") if rel.get(k)},
+        "linked_relationship_id": rel["id"],
+    }
+
+
+def _merged_links(links: list[dict], deployment: dict, outside) -> list[dict]:
+    """The links without an implied arrow that the plan's own links already draw. A link
+    between the same two ends adds its words, and its claim when it has one, to the implied
+    arrow. A route through infrastructure replaces it: shopper -> CDN -> API replaces
+    shopper -> API, and orders -> internal load balancer -> stock replaces orders -> stock."""
+    own = [link for link in links if "linked_relationship_id" not in link]
+    said = {(link["source_id"], link["destination_id"]): link for link in own}
+    ends = outside | {i["id"] for i in deployment["instances"]}
+    merged, repeated = [], set()
+    for link in links:
+        if "linked_relationship_id" not in link:
+            continue
+        pair = (link["source_id"], link["destination_id"])
+        if pair in said:
+            repeated.add(pair)
+            words = {k: v for k, v in said[pair].items() if k in ("description", "technology")}
+            if said[pair]["own_claim"]:
+                link = {k: v for k, v in link.items() if k != "status"}
+                words = said[pair]
+            merged.append({**link, **words})
+        elif pair[0] not in ends or pair[1] not in reached_through(deployment, [pair[0]], own):
+            merged.append(link)
+    kept = [link for link in own if (link["source_id"], link["destination_id"]) not in repeated]
+    return [{k: v for k, v in link.items() if k != "own_claim"} for link in kept + merged]
+
+
 def _deployment(
     deployment: dict,
     names: dict,
-    default_provider: str = "aws",
+    default_provider: str | None = None,
     relationships=(),
     style: str = "auto",
-) -> tuple[dict, list[tuple[str, str, str]]]:
-    """The schema 3.0 deployment, and link problems for plan-lint.
+    outside=frozenset(),
+    evidence_ids=lambda value: [],
+) -> tuple[dict, list[tuple]]:
+    """The schema 3.x deployment, and problems for plan-lint: links that name nothing, and
+    the items of each environment that no source confirms.
 
     `relationships` are the containers view relationships; each becomes an implied link
     between instances that share a deployment group (Structurizr's replication rule).
+    `outside` holds the ids of people, triggers and external systems. They sit on no node,
+    so a link names them directly, and a flow from one becomes an implied link too. Calls to
+    an external system get no arrow, which would hide the placement: the caller's card
+    names the system.
+    An instance states its placement's claim; its element keeps its own.
     """
     result = {
         key: []
@@ -343,12 +441,23 @@ def _deployment(
     problems = []
     for env, env_name, section in _environments(deployment):
         fallback = section.get("provider") or deployment.get("provider") or default_provider
-        node_ids, infra_ids, roots = {}, {}, {}
+        node_ids, infra_ids, roots, unsourced, unseen = {}, {}, {}, [], []
+
+        def claim(item, name="", section=section, unsourced=unsourced, unseen=unseen):
+            """The status and evidence of a node, an infrastructure node or a placement."""
+            stated = stated_claim(item, section, deployment)
+            if not stated:
+                unsourced.append(safe_text(name))
+            elif stated.get("status") == "observed" and not stated.get("evidence"):
+                unseen.append(safe_text(name))
+            ids = evidence_ids(stated.get("evidence"))
+            status = claim_status(stated)
+            return {**({"status": status} if status else {}), **({"evidence_ids": ids} if ids else {})}
 
         def scoped(name, ident=None, env=env):
             return ident or (slugify(name) if env == "default" else f"{env}-{slugify(name)}")
 
-        def walk(item, parent, env=env, node_ids=node_ids, infra_ids=infra_ids, fallback=fallback):
+        def walk(item, parent, env=env, node_ids=node_ids, infra_ids=infra_ids, fallback=fallback, claim=claim):
             ident = scoped(item["name"], item.get("id"))
             node_ids[item["name"]] = node_ids[ident] = ident
             node = {"id": ident, "environment": env, "name": safe_text(item["name"])}
@@ -361,13 +470,18 @@ def _deployment(
             if parent:
                 node["parent_id"] = parent
             if item.get("type") == "cloud":
-                node["provider"] = item.get("provider") or fallback
+                provider = item.get("provider") or fallback or _typed_provider(item)
+                if provider:
+                    node["provider"] = provider
+            # The cloud itself is no claim about where something runs.
+            if item.get("type") != "cloud" or stated_claim(item):
+                node |= claim(item, item["name"])
             result["nodes"].append(node)
             for entry in item.get("infrastructure", []):
                 infra_id = scoped(entry["name"], entry.get("id"))
                 infra_ids[entry["name"]] = infra_ids[infra_id] = infra_id
                 result["infrastructure_nodes"].append(
-                    _infrastructure(entry, infra_id, env, ident, style)
+                    _infrastructure(entry, infra_id, env, ident, style) | claim(entry, entry["name"])
                 )
             for child in item.get("children", item.get("nodes", [])):
                 walk(child, ident)
@@ -378,7 +492,7 @@ def _deployment(
             if item.get("type") in OFF_CLOUD_TYPES | {"cloud"}:
                 walk(item, None)
                 continue
-            provider = item.get("provider") or fallback
+            provider = item.get("provider") or fallback or _typed_provider(item)
             if provider not in roots:
                 # A root only when something goes in it: on-premises-only gets no cloud.
                 ident, name = CLOUD_ROOTS[provider]
@@ -390,7 +504,7 @@ def _deployment(
                         "environment": env,
                         "type": "cloud",
                         "name": name,
-                        "provider": provider,
+                        **({"provider": provider} if provider else {}),
                     }
                 )
             walk(item, roots[provider])
@@ -412,24 +526,25 @@ def _deployment(
             if placed_groups:
                 instance["deployment_groups"] = placed_groups
             groups += [g for g in placed_groups if g not in groups]
+            # An empty list says that no source shows it: the element's evidence does not.
+            instance |= {"evidence_ids": [], **claim(p, f"{element} on {node}")}
             by_element.setdefault(element_id, []).append(instance)
             result["instances"].append(instance)
 
         links = []
+
         for rel in relationships:
-            for a in by_element.get(rel["source_id"], []):
+            caller = rel["source_id"]
+            unplaced = [{"id": caller}] if caller in outside else []
+            for a in by_element.get(caller, unplaced):
                 for b in by_element.get(rel["destination_id"], []):
+                    if a in unplaced:
+                        links.append(_implied(rel, a, b))
+                        continue
                     ga, gb = set(a.get("deployment_groups", [])), set(b.get("deployment_groups", []))
                     # Ungrouped instances share the implicit default group.
                     if ga & gb or not (ga or gb):
-                        links.append(
-                            {
-                                "source_id": a["id"],
-                                "destination_id": b["id"],
-                                **{k: rel[k] for k in ("description", "technology", "status") if rel.get(k)},
-                                "linked_relationship_id": rel["id"],
-                            }
-                        )
+                        links.append(_implied(rel, a, b))
         element_names = {name: ident for name, ident in names.items() if ident in by_element}
         for i, link in enumerate(section.get("links", [])):
             ends = []
@@ -441,6 +556,8 @@ def _deployment(
                     ends.append([infra_ids[name]])
                 elif name in element_names:
                     ends.append([x["id"] for x in by_element[element_names[name]]])
+                elif names.get(name) in outside:
+                    ends.append([names[name]])
                 else:
                     known = list(node_ids) + list(infra_ids) + list(element_names)
                     close = difflib.get_close_matches(str(name), known, n=1)
@@ -460,14 +577,26 @@ def _deployment(
                     )
             if len(ends) < 2:
                 continue
-            extra = {
-                k: safe_text(link[k]) if k != "status" else link[k]
-                for k in ("description", "technology", "status")
-                if k in link
-            }
+            extra = {k: safe_text(link[k]) for k in ("description", "technology") if k in link}
+            # A link without a claim makes none: its two ends carry theirs.
+            if stated_claim(link, section, deployment):
+                extra |= claim(link, f"{link['from']} -> {link['to']}")
+            extra["own_claim"] = bool(stated_claim(link))
             links += [
                 {"source_id": s, "destination_id": d, **extra} for s in ends[0] for d in ends[1]
             ]
+        for code, text, items in (
+            ("unevidenced-placement",
+             "No source shows {} deployment item(s), so the diagram marks them 'Not confirmed': ", unsourced),
+            ("unevidenced-observation",
+             "{} deployment item(s) are marked observed but cite no evidence: ", unseen),
+        ):
+            if items := list(dict.fromkeys(items)):
+                more = f"; and {len(items) - 6} more" if len(items) > 6 else ""
+                problems.append(
+                    (code, text.format(len(items)) + "; ".join(items[:6]) + more, env_name, ADVISORY)
+                )
+        links = _merged_links(links, result, outside)
         links.sort(key=lambda r: (r["source_id"], r["destination_id"]))
         result["relationships"] += [
             {"id": f"{env}-d{n}", "environment": env, **rel} for n, rel in enumerate(links, 1)
@@ -501,6 +630,8 @@ def _deployment_shape(deployment) -> list[tuple[str, str, str]]:
             )
         if "status" in item and item["status"] not in CLAIM_STATUSES:
             found.append(("claim-status", "status must be " + ", ".join(CLAIM_STATUSES), where))
+        if "evidence" in item and not _references(item["evidence"]):
+            found.append(("evidence-type", "Evidence must be a reference or a list of them", where))
         return True
 
     def mappings(items, kind, where):
@@ -597,7 +728,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     findings = []
 
     def add(code, message, where="", severity=ERROR):
-        findings.append(Finding(code, message, where, severity))
+        findings.append(Finding(code, redact(message), redact(where), severity))
 
     if not isinstance(plan, dict):
         return [Finding("plan-object", "Plan must be a mapping")]
@@ -644,18 +775,20 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         if section not in plan:
             add("section-required", f"{section} is required", section)
     names, ids, groups, decomposed = {}, set(), {}, set()
+    starters = set()
     firsts, slugs, owners = {}, set(), {}
     entries = list(_entries(plan))
     for item, typ, parent in entries:
         if not isinstance(item, dict):
             add("element-object", "Element must be a mapping", typ)
             continue
-        allowed = {"id", "name", "description", "technology", "group", "evidence", "tags", "status"}
+        allowed = {"id", "name", "description", "technology", "group", "icon", "evidence", "tags", "status"}
         allowed |= {"classification", "scope"} if typ == "system" else set()
         services = {f"{provider}_service" for provider in CATALOG_PROVIDERS}
         allowed |= {"components", *services} if typ == "container" else set()
         allowed |= {"code", *services} if typ == "component" else set()
         allowed |= {"kind", "members"} if typ == "code" else set()
+        allowed |= {"kind"} if typ in {"trigger", "software_system"} else set()
         if set(item) - allowed:
             add(
                 "unknown-field",
@@ -713,13 +846,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             )
         if "evidence" in item and not isinstance(item["evidence"], (str, list)):
             add("evidence-type", "Evidence must be a reference or list", name)
-        if isinstance(item.get("evidence"), list) and not all(
-            isinstance(ref, str) and ref.strip() for ref in item["evidence"]
-        ):
+        elif "evidence" in item and not _references(item["evidence"]):
             add("evidence-type", "Evidence references must be non-empty strings", name)
         for text_key in ("technology", "group"):
             if text_key in item and not isinstance(item[text_key], str):
                 add("element-field", f"{text_key} must be a string", name)
+        if "icon" in item and item["icon"] not in GLYPH_NAMES:
+            add("unknown-icon", "icon must be one of " + ", ".join(GLYPH_NAMES), name)
         if "tags" in item and not (
             isinstance(item["tags"], list)
             and all(isinstance(tag, str) and tag.strip() for tag in item["tags"])
@@ -753,6 +886,12 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
         for nested in ("components", "code"):
             if nested in item and not isinstance(item[nested], list):
                 add("nested-list", f"{nested} must be a list", name)
+        if typ == "trigger":
+            starters.add(ident)
+            if item.get("kind") not in TRIGGER_KINDS:
+                add("trigger-kind", "kind must be " + ", ".join(TRIGGER_KINDS), name)
+        if typ == "software_system" and "kind" in item and item["kind"] not in tuple(EXTERNAL_KINDS):
+            add("external-kind", "kind must be " + ", ".join(EXTERNAL_KINDS), name)
         if typ == "code":
             if item.get("kind", "class") not in (
                 "class",
@@ -823,6 +962,13 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                 for key in ("from", "to")]
         if flow.get("from") == flow.get("to") or ends[0] and ends[0] == ends[1]:
             add("self-flow", "Flow endpoints must differ", str(i))
+        if ends[1] in starters:
+            add(
+                "trigger-flow",
+                f"{flow['to']!r} is a trigger, which only starts flows; if something calls it, "
+                "make it a container or an external system",
+                str(i),
+            )
         for key in ("from", "to"):
             # The scope's own view shows its parts, not the scope, so the arrow is dropped there.
             if isinstance(flow.get(key), str) and refs.get(flow[key]) in decomposed:
@@ -846,11 +992,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
             add("unevidenced-flow", "Flow has no evidence", str(i), ADVISORY)
         if "technology" in flow and not isinstance(flow["technology"], str):
             add("flow-technology", "Technology must be a string", str(i))
-        if "evidence" in flow and not (
-            isinstance(flow["evidence"], str)
-            or isinstance(flow["evidence"], list)
-            and all(isinstance(ref, str) and ref.strip() for ref in flow["evidence"])
-        ):
+        if "evidence" in flow and not _references(flow["evidence"]):
             add("evidence-type", "Flow evidence must contain string references", str(i))
     for section in ("assumptions", "gaps"):
         if isinstance(plan.get(section), list) and not all(
@@ -900,7 +1042,9 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
     if "deployment" in plan and not shape:
         try:
             deployment, problems = _deployment(
-                plan["deployment"], refs, plan_provider(plan), style=style
+                plan["deployment"], refs, plan_provider(plan), style=style,
+                outside={names[e["name"]] for e, t, _ in entries
+                         if t in OUTSIDE_TYPES and isinstance(e, dict) and e.get("name") in names},
             )
             dummy = {
                 "schema_version": SCHEMA_VERSION,
@@ -911,6 +1055,7 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                         "type": "software_system" if t == "system" else t,
                         "name": e["name"],
                         "description": "lint",
+                        **({"external": True} if t == "software_system" else {}),
                     }
                     for e, t, _ in entries
                     if isinstance(e, dict) and e.get("name") in names
@@ -926,8 +1071,17 @@ def lint_plan(plan: dict, gcp_icon_style: str | None = None) -> list[Finding]:
                     finding["code"] == "model-schema" and finding["path"].startswith("deployment")
                 ):
                     add(finding["code"], finding["message"], finding["path"])
-            for code, message, where in problems:
-                add(code, message, where)
+            for problem in problems:
+                add(*problem)
+            for node in deployment["nodes"]:
+                if node["type"] == "cloud" and not node.get("provider"):
+                    add(
+                        "provider-not-stated",
+                        "The plan does not say which cloud this is; set provider to "
+                        + ", ".join(PROVIDERS[:-1]) + " or " + PROVIDERS[-1],
+                        node["name"],
+                        ADVISORY,
+                    )
             for infra in deployment["infrastructure_nodes"]:
                 if infra.get("cloud", {}).get("icon") is False:
                     add(
@@ -1133,7 +1287,7 @@ def compile_plan(
     for item, typ, parent in _entries(plan):
         element = {
             k: safe_text(item[k])
-            for k in ("name", "description", "technology", "group", "kind")
+            for k in ("name", "description", "technology", "group", "kind", "icon")
             if k in item
         }
         element.update(id=ids[item["name"]], type="software_system" if typ == "system" else typ)
@@ -1143,13 +1297,16 @@ def compile_plan(
             element["parent_id"] = ids[parent]
         if typ == "software_system":
             element["external"] = True
+        if typ == "trigger":
+            element["kind"] = item["kind"]
         if typ == "code":
             element["kind"] = item.get("kind", "class")
             element["members"] = [safe_text(m) for m in item["members"]]
         if item.get("tags"):
             element["tags"] = [safe_text(tag) for tag in item["tags"]]
-        if "status" in item:
-            element["status"] = item["status"]
+        # Nobody cites evidence for the system itself, so only a stated status counts.
+        if status := item.get("status") if typ == "system" else claim_status(item):
+            element["status"] = status
         if item.get("aws_service"):
             element["cloud"] = {
                 "provider": "aws",
@@ -1185,7 +1342,7 @@ def compile_plan(
                 ),
                 "technology": safe_text(flow.get("technology", "")),
                 "evidence_ids": evidence_ids(flow.get("evidence")),
-                **({"status": flow["status"]} if "status" in flow else {}),
+                **({"status": claim_status(flow)} if claim_status(flow) else {}),
             }
         )
     for reference in plan.get("evidence", []) or []:
@@ -1195,6 +1352,10 @@ def compile_plan(
             else reference
         )
     views, relationships, merges = derive_views(elements, flows, plan.get("layout"))
+    waiting = set(unstarted(elements, views, relationships))
+    for element in elements:
+        if element["id"] in waiting:
+            element["unstarted"] = True
     model = {
         "schema_version": SCHEMA_VERSION,
         "system": {
@@ -1206,7 +1367,8 @@ def compile_plan(
         "views": views,
         "evidence": evidence,
         "assumptions": list(plan.get("assumptions", [])),
-        "gaps": list(plan.get("gaps", [])),
+        "gaps": list(plan.get("gaps", []))
+        + [NO_CALLER_GAP + e["name"] for e in elements if e["id"] in waiting and e["type"] == "container"],
     }
     if plan.get("deployment"):
         # Implied instance links follow the containers view's relationships.
@@ -1217,6 +1379,8 @@ def compile_plan(
             plan_provider(plan),
             [r for r in relationships if r["id"] in shown],
             style,
+            {e["id"] for e in elements if e["type"] in OUTSIDE_TYPES and e["id"] != elements[0]["id"]},
+            evidence_ids,
         )
     return model, measure(model, flows, merges)
 

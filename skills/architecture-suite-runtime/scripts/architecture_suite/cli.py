@@ -17,7 +17,7 @@ from .examples import SCENARIOS, example_model, example_plan
 from .layout_host import layout_graph
 from .model import (
     DIRECTIONS,
-    SCHEMA_VERSION,
+    READABLE_VERSIONS,
     VIEW_TYPE_DEPTH,
     deployment_view_id,
     format_findings,
@@ -59,6 +59,7 @@ from .review import (
     review_plan,
 )
 from .runtime_env import check_stamp
+from .style import DETAILS, Look
 from .safety import (
     OUTPUT_MANIFEST,
     SafetyError,
@@ -71,10 +72,10 @@ from .safety import (
     scan_repository,
 )
 
-# Draw.io, SVG, Visio and PlantUML are opt-in; `--format all` writes every format.
+# Draw.io, SVG, Visio, PlantUML and Markdown are opt-in; `--format all` writes every format.
 DEFAULT_FORMATS = {"mermaid", "png"}
-ALL_FORMATS = {"mermaid", "drawio", "png", "svg", "visio", "plantuml"}
-FORMAT_HELP = "all or a comma-separated list of mermaid,drawio,png,svg,visio,plantuml"
+ALL_FORMATS = {"mermaid", "drawio", "png", "svg", "visio", "plantuml", "markdown"}
+FORMAT_HELP = "all or a comma-separated list of mermaid,drawio,png,svg,visio,plantuml,markdown"
 
 
 def _json_print(value):
@@ -112,6 +113,12 @@ def _deepest_profile(model):
     return next((t for t in ("code", "component") if t in _view_types(model)), "container")
 
 
+def _look(args) -> Look:
+    return Look(
+        detail=args.detail, expand_zones=args.expand_zones, logos=args.product_logos == "on"
+    )
+
+
 def _apply_direction(model, direction):
     """--direction overrides every view's direction, so the written model records it."""
     views = model.get("views") if isinstance(model, dict) else None
@@ -124,7 +131,7 @@ def _apply_direction(model, direction):
 
 def _selected_model(model, level, styles):
     # A 1.x model has no deployment the projection below can find; say why first.
-    if not isinstance(model, dict) or model.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(model, dict) or model.get("schema_version") not in READABLE_VERSIONS:
         findings = validate_model(model, "context")
         raise SafetyError("Invalid architecture model:\n" + format_findings(findings))
     if level == "all":
@@ -382,7 +389,7 @@ def cmd_verify(args) -> int:
         args.level,
         styles,
     )
-    result = layout_report(model, styles, args.level, args.direction)
+    result = layout_report(model, styles, args.level, args.direction, _look(args))
     result.update(
         operation="verify",
         status="clean" if result["ok"] else "findings",
@@ -499,9 +506,12 @@ def cmd_publish(args) -> int:
             args.level,
             allow_layout_findings=getattr(args, "allow_layout_findings", False),
             direction=args.direction,
+            look=_look(args),
         )
         (stage / "architecture-report.md").write_text(
-            render_architecture_report(model, verification=verification),
+            render_architecture_report(
+                model, verification=verification, logos=args.product_logos == "on"
+            ),
             encoding="utf-8", newline="\n",
         )
         if "architecture-model.json" in paths:
@@ -574,7 +584,7 @@ def cmd_examples(args) -> int:
             folder.mkdir(exist_ok=True)
             model = _apply_direction(example_model(index), args.direction)
             write_rendered_artifacts(
-                model, folder, args.format, styles, direction=args.direction
+                model, folder, args.format, styles, direction=args.direction, look=_look(args)
             )
             (folder / "architecture-model.json").write_text(
                 json.dumps(model, indent=2), encoding="utf-8", newline="\n"
@@ -765,6 +775,25 @@ def build_parser() -> argparse.ArgumentParser:
                 help="reading direction of every diagram: right (left to right), "
                 "down (top to bottom) or auto (whichever lays out better); overrides "
                 "the plan's layout section and the model's view directions",
+            )
+            p.add_argument(
+                "--detail",
+                choices=DETAILS,
+                default="standard",
+                help="text on the diagrams: standard (a name and one line on each card) or "
+                "full (every description and protocol too)",
+            )
+            p.add_argument(
+                "--expand-zones",
+                action="store_true",
+                help="draw every availability zone, also when several hold the same things",
+            )
+            p.add_argument(
+                "--product-logos",
+                choices=("on", "off"),
+                default="on",
+                help="logos of products such as Python or Django on containers without a cloud "
+                "icon; off draws the suite's own icons",
             )
             if name != "examples":
                 p.add_argument(

@@ -5,8 +5,9 @@
     "license": "EPL-2.0"
   },
   "font": {
-    "source": "https://raw.githubusercontent.com/googlefonts/roboto-2/v2.138/src/hinted/Roboto-Regular.ttf",
-    "license": "Apache-2.0"
+    "source": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+    "license": "OFL-1.1",
+    "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e"
   },
   "aws": {
     "source": "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip",
@@ -30,5 +31,42 @@
     "archive_sha256": "f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339",
     "services": 645,
     "icons": 634
+  },
+  "logos": {
+    "retrieved": "2026-12-30",
+    "files": {
+      "angular": {
+        "source": "https://drive.google.com/uc?export=download&id=1NoCZIMFMP2xPTbjQ_WA8ZpH6mKUIuNcT",
+        "sha256": "5f40a9d270fd5e8d2bb41102df7a4b88448aa81103ae0cc8b96faf0da7658993"
+      },
+      "django": {
+        "source": "https://www.djangoproject.com/m/img/logos/django-logo-positive.svg",
+        "sha256": "58f48afff7856ee6c25c38160ebd14552de71da2dfbf8eb668a3472e2bddbc4c"
+      },
+      "dotnet": {
+        "source": "https://raw.githubusercontent.com/dotnet/brand/main/logo/dotnet-logo.svg",
+        "sha256": "f222062c4f59b7864163bd54d24fafc40f1e2f2513672e50bc08e5025d73e4e5"
+      },
+      "opensearch": {
+        "source": "https://opensearch.org/wp-content/uploads/2025/01/opensearch_mark_default.svg",
+        "sha256": "d89d0555a75fa2c745bfdd782589cc17ce596d3fd41e5008bef8ff3fec695bc8"
+      },
+      "php": {
+        "source": "https://www.php.net/images/logos/new-php-logo.svg",
+        "sha256": "2132ce6951ad588f001d6e17d7b8d6389de2f64d659c5eeb2615551ade79a9aa"
+      },
+      "python": {
+        "source": "https://s3.dualstack.us-east-2.amazonaws.com/pythondotorg-assets/media/files/python-logo-only.svg",
+        "sha256": "baec8662a1461c2cacc326b54d2727cb2f1ce07ba02d00f5b826d035104f649f"
+      },
+      "rails": {
+        "source": "https://raw.githubusercontent.com/rails/website/main/assets/images/logo.svg",
+        "sha256": "c128e3f8cff46b4cf3a34dbc8c98959ec2342120e9a7f588058ce426cb97374b"
+      },
+      "supabase": {
+        "source": "https://supabase.com/brand-assets/supabase-icon-green-transparent.svg",
+        "sha256": "eb9ffcd100ad26228a578100ba7cbfc5b383e4995338d122abdc6a3b4d210ed3"
+      }
+    }
   }
 }

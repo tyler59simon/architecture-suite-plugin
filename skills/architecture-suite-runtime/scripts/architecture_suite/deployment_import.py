@@ -322,6 +322,12 @@ def _kind(resource: dict) -> str:
     return "element"
 
 
+def citation(resource: dict) -> str:
+    """The file that declares a resource and the resource's address in it."""
+    source = resource["evidence"]
+    return source["reference"] + (f" ({source['resource']})" if source.get("resource") else "")
+
+
 def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
     """(deployment section or None, ids of resources it consumed, gaps).
 
@@ -342,9 +348,15 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
     parent: dict[str, str | None] = {}
     providers = set()
 
-    def node(ident, name, kind, under=None, **extra):
+    def sourced(resource):
+        """What the input shows is a candidate with its source; a placeholder has none."""
+        if resource is None:
+            return {"status": "unknown"}
+        return {"evidence": citation(resource), "status": "inferred"}
+
+    def node(ident, name, kind, under=None, source=None, **extra):
         if ident not in nodes:
-            nodes[ident] = {"id": ident, "name": name, "type": kind, **extra}
+            nodes[ident] = {"id": ident, "name": name, "type": kind, **sourced(source), **extra}
             parent[ident] = under
         return ident
 
@@ -358,9 +370,9 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             providers.add("aws")
         return node("aws-account", "AWS account", "account")
 
-    def aws_region(region):
+    def aws_region(region, source=None):
         if region:
-            return node("aws-region-" + slugify(region), region, "region", aws_account())
+            return node("aws-region-" + slugify(region), region, "region", aws_account(), source)
         if "aws-region-not-stated" not in nodes:
             gaps.append("AWS region: no subnet states an availability zone; name the region")
         return node("aws-region-not-stated", "AWS region", "region", aws_account())
@@ -376,7 +388,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         name = _prop(resource, "project") or (next(iter(projects)) if len(projects) == 1 else None)
         providers.add("gcp")
         if name:
-            return node("gcp-project-" + slugify(str(name)), str(name), "project")
+            return node("gcp-project-" + slugify(str(name)), str(name), "project", None, resource)
         gap = f"{resource['id']}: its project is not stated; it sits in `Google Cloud project`"
         if gap not in gaps:
             gaps.append(gap)
@@ -384,7 +396,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
 
     def gcp_region(region, resource):
         project = gcp_project(resource)
-        return node(f"{project}-{slugify(region)}", region, "region", project)
+        return node(f"{project}-{slugify(region)}", region, "region", project, resource)
 
     # Azure: subscription > resource group > region (user decision 2026-12-10). A group
     # whose resources sit in two regions holds two region frames.
@@ -401,7 +413,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         props = resource["properties"] if isinstance(resource["properties"], dict) else {}
         name = props.get("resource_group_name")
         if isinstance(name, str) and name.strip() and not name.startswith("["):
-            return node("azure-rg-" + slugify(name), name, "resource-group", azure_subscription())
+            return node("azure-rg-" + slugify(name), name, "resource-group", azure_subscription(), resource)
         gap = (
             "Resource group: an ARM or Bicep template deploys into a group it does not "
             "name; rename the `Resource group` node"
@@ -424,7 +436,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         within = group.removeprefix("azure-")
         region = azure_location(resource)
         if region:
-            return node(f"azure-region-{slugify(region)}-{within}", region, "region", group)
+            return node(f"azure-region-{slugify(region)}-{within}", region, "region", group, resource)
         gap = (
             "Azure region: the template takes its locations from the deployment "
             "(`resourceGroup().location` or a parameter without a default); name the region"
@@ -454,20 +466,20 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         r = resources[ident]
         if NETWORKS[r["type"]] == "aws":
             regions = {
-                subnet_zone[s][:-1]
+                subnet_zone[s][:-1]: resources[s]
                 for s, n in subnet_network.items()
                 if n == ident and s in subnet_zone
             }
-            under = aws_region(next(iter(regions)) if len(regions) == 1 else None)
+            under = aws_region(*next(iter(regions.items()))) if len(regions) == 1 else aws_region(None)
         elif NETWORKS[r["type"]] == "azure":
             if ident not in nodes and _has_items(r, "subnet"):
                 gaps.append(
                     f"{ident}: its inline subnets are not drawn; declare them as azurerm_subnet"
                 )
-            return node(ident, ident, "vnet", azure_region(r))
+            return node(ident, ident, "vnet", azure_region(r), r)
         else:
             under = gcp_project(r)
-        return node(ident, ident, "vpc", under)
+        return node(ident, ident, "vpc", under, r)
 
     def subnet_node(ident):
         if ident in nodes:
@@ -480,9 +492,9 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         under = network_node(network)
         if SUBNETS[r["type"]] == "aws" and ident in subnet_zone:
             zone = subnet_zone[ident]
-            under = node(f"zone-{network}-{slugify(zone)}", zone, "availability-zone", under)
+            under = node(f"zone-{network}-{slugify(zone)}", zone, "availability-zone", under, r)
         technology = _prop(r, "region") if SUBNETS[r["type"]] == "gcp" else None
-        return node(ident, ident, "subnet", under, **({"technology": technology} if technology else {}))
+        return node(ident, ident, "subnet", under, r, **({"technology": technology} if technology else {}))
 
     for ident in resources:
         if kinds[ident] == "network":
@@ -509,7 +521,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         else:
             gaps.append(f"{ident}: its subnets are not in the input; it sits in the region")
             under = aws_region(None)
-        return node(ident, ident, "cluster", under)
+        return node(ident, ident, "cluster", under, r)
 
     clusters = [cluster_node(i) for i in resources if kinds[i] == "cluster"]
 
@@ -545,7 +557,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         else:
             gaps.append(f"{ident}: {_clusters(clusters)}; place it by hand")
             continue
-        entry = {"id": ident, "name": ident, "role": role, "status": "inferred"}
+        entry = {"id": ident, "name": ident, "role": role, **sourced(r)}
         if service:
             entry[f"{provider}_service"] = service
         nodes[host].setdefault("infrastructure", []).append(entry)
@@ -593,7 +605,7 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
         zoned = _zones(r) if provider == "azure" else []
         if zoned:
             hosts = [
-                node(f"zone-{h}-{slugify(z)}", f"Zone {z}", "availability-zone", h)
+                node(f"zone-{h}-{slugify(z)}", f"Zone {z}", "availability-zone", h, r)
                 for h in hosts
                 for z in dict.fromkeys(zoned)
             ]
@@ -624,11 +636,11 @@ def draft_deployment(topology: dict) -> tuple[dict | None, set[str], list[str]]:
             if replicas and nodes[host]["type"] in {"subnet", "cluster", "availability-zone"}:
                 extra = {"instances": count} if count is not None and len(hosts) == 1 else {}
                 target = node(
-                    f"ee-{host}-{ident}", f"{ident} {replicas}", "execution-environment", host, **extra
+                    f"ee-{host}-{ident}", f"{ident} {replicas}", "execution-environment", host, r, **extra
                 )
             elif replicas and count is not None:
                 gaps.append(f"{ident}: {count} {replicas} in {nodes[host]['name']}; no subnet to draw them in")
-            placement = {"element": ident, "node": target}
+            placement = {"element": ident, "node": target, **sourced(r)}
             zone = subnet_zone.get(host) or zone_group.get(host)
             if zone:
                 placement["groups"] = [zone]
@@ -740,17 +752,27 @@ def bound_deployment(
     bound to (`--bindings`), ready to paste into the main plan. Placements and links of
     an unbound workload are left out, with a gap for each; the draft's own gaps carry
     over."""
-    gaps, kept = list(draft_gaps), []
+    gaps, kept = list(draft_gaps), {}
     for placement in deployment["placements"]:
         element = placement["element"]
         if element in bindings:
             bound = {**placement, "element": bindings[element]}
-            if bound not in kept:  # two resources bound to one container on one node
-                kept.append(bound)
+            key = (bound["element"], bound["node"], tuple(bound.get("groups", [])))
+            if key in kept:  # two resources bound to one container on one node
+                cited = [
+                    ref
+                    for value in (kept[key].get("evidence", []), bound.get("evidence", []))
+                    for ref in ([value] if isinstance(value, str) else value)
+                ]
+                if cited:
+                    kept[key]["evidence"] = list(dict.fromkeys(cited))
+            else:
+                kept[key] = bound
         else:
             gap = f"{element}: not bound to a container; its placements are left out"
             if gap not in gaps:
                 gaps.append(gap)
+    kept = list(kept.values())
     drafted = {p["element"] for p in deployment["placements"]}
     gaps += [
         f"{source}: bound to {target}, but the draft did not place it"

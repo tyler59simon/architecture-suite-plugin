@@ -5,58 +5,172 @@ import base64
 import html
 import io
 import math
+from types import SimpleNamespace
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
-from .aws import ASSETS, icon_bytes
+from .aws import ASSETS, icon_bytes, icon_link
 from .safety import safe_text
-from .scene import Scene, text_top
+from .scene import (
+    BADGE,
+    PAGE_MARGIN,
+    SUBTITLE_LINE,
+    SWATCH,
+    TITLE_LINE,
+    Scene,
+    icon_place,
+    step_fraction,
+    text_place,
+)
 from .style import (
+    BODY,
     CYLINDER_CAP,
+    FONT_FAMILY,
     INK,
+    LINE,
+    MUTED,
+    ON_DARK,
+    PATH,
+    SEMIBOLD,
+    SIDE,
+    SUBTITLE,
+    TITLE,
+    WARN,
     TextLine,
     box_style,
     claim_cue,
-    instances_text,
     service_caption,
     service_name,
 )
 
-KEY = (
-    "Notation key",
-    "Service under its icon · name · «type» · technology · responsibility",
-    "Enclosing frame = named scope or deployment boundary",
-    "Arrow = directed dependency; label states its purpose",
-)
-SEQUENCE_ARROW = "Arrow = message, in time order from top to bottom"
-CLAIM_KEY = "Dotted outline or arrow, «inferred»/«proposed»/«unknown» = claim not observed"
+CARD_RADIUS, PILL_RADIUS, BEND_RADIUS = 8, 22, 8
 
 
 def _claimed(item) -> bool:
     """A box or edge whose stated status is inferred, proposed or unknown."""
     element = getattr(item, "element", None)
-    status = element.get("status") if isinstance(element, dict) else getattr(item, "status", None)
-    return bool(claim_cue(status))
+    if not isinstance(element, dict):
+        element = {"status": getattr(item, "status", None)}
+    return bool(claim_cue(element))
 
 
-def _key(scene) -> tuple:
-    claims = any(_claimed(b) for b in scene.boxes) or any(_claimed(e) for e in scene.edges)
-    key = KEY[:3] + (SEQUENCE_ARROW,) if scene.sequence else KEY
-    return key + ((CLAIM_KEY,) if claims else ())
-
-
-_text_top = text_top  # shared with the title placement in scene.py
+def _baseline(line: TextLine) -> float:
+    """From a line's top to its baseline: Inter's capitals are 0.72 of the font size high."""
+    return (line.height + 0.72 * line.font) / 2
 
 
 def _placements(box):
-    y = box.y + _text_top(box)
+    """(x, baseline, line) for each text line of a box."""
+    x, y = text_place(box)
     for line in box.label.lines:
+        yield x, y + _baseline(line), line
         y += line.height
-        yield box.x + box.width / 2 + box.title_dx, y - 4, line
+
+
+def _svg_text(x, y, line: TextLine, anchor: str = "start", extra: str = "") -> str:
+    weight = f' font-weight="{SEMIBOLD}"' if line.bold else ""
+    align = "" if anchor == "start" else f' text-anchor="{anchor}"'
+    return (
+        f'<text x="{x}" y="{y:.2f}" font-size="{line.font}" fill="{line.color}"{weight}{align}{extra}>'
+        f"{html.escape(line.text)}</text>"
+    )
+
+
+def _header_lines(scene):
+    """(baseline, line) for the title and subtitle."""
+    y = PAGE_MARGIN - 8
+    titles = scene.title_lines or [scene.title]
+    for text in titles:
+        line = TextLine(text, TITLE, True, INK)
+        yield y + (TITLE_LINE + 0.72 * TITLE) / 2, line
+        y += TITLE_LINE
+    for text in scene.subtitle_lines:
+        yield y + (SUBTITLE_LINE + 0.72 * SUBTITLE) / 2, TextLine(text, SUBTITLE, False, MUTED)
+        y += SUBTITLE_LINE
+    if scene.banner:
+        yield y + (SUBTITLE_LINE + 0.72 * SUBTITLE) / 2, TextLine(scene.banner, SUBTITLE, True, WARN)
+
+
+def _backdrop(scene, box) -> str:
+    """The fill behind an arrow label: the innermost frame around its centre, else white."""
+    x, y, fill = box.x + box.width / 2, box.y + box.height / 2, "#ffffff"
+    for frame in scene.boxes:  # preorder: an inner frame follows its parent
+        if frame.role == "frame" and (
+            frame.x <= x <= frame.x + frame.width and frame.y <= y <= frame.y + frame.height
+        ):
+            fill = box_style(frame)[2]
+    return fill
+
+
+def _route(points) -> str:
+    """An SVG path along the points, with rounded bends."""
+    out = [f"M {points[0][0]:g},{points[0][1]:g}"]
+    for (ax, ay), (bx, by), (cx, cy) in zip(points, points[1:], points[2:]):
+        before, after = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+        radius = min(BEND_RADIUS, before / 2, after / 2)
+        if not radius:
+            continue
+        start = (bx - (bx - ax) / before * radius, by - (by - ay) / before * radius)
+        end = (bx + (cx - bx) / after * radius, by + (cy - by) / after * radius)
+        out.append(f"L {start[0]:g},{start[1]:g} Q {bx:g},{by:g} {end[0]:g},{end[1]:g}")
+    out.append(f"L {points[-1][0]:g},{points[-1][1]:g}")
+    return " ".join(out)
+
+
+def _swatch(item) -> tuple[str, str, str]:
+    """(shape, stroke, fill) of a legend swatch; an outline style has no visual."""
+    look = item.visual
+    return (look.shape, look.stroke, look.fill) if look else ("rect", LINE, "#ffffff")
+
+
+def edge_look(scene, edge) -> tuple[str, float]:
+    """(colour, width) of an arrow. A numbered path stands out and the rest step back;
+    without numbers all arrows look the same."""
+    if edge.steps:
+        return PATH, 2.75
+    return (SIDE, 1.25) if any(e.steps for e in scene.edges) else (LINE, 1.5)
+
+
+def _marker(ident, color, size) -> str:
+    return (
+        f'<marker id="{ident}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="{size}" '
+        f'markerHeight="{size}" orient="auto-start-reverse"><path d="M 0 0.500 L 10 5 L 0 9.500 z" '
+        f'fill="{color}"/></marker>'
+    )
+
+
+ARROWS = {LINE: ("__suite_arrow__", 6.5), PATH: ("__suite_path__", 4.5), SIDE: ("__suite_side__", 7)}
+
+
+def _badge_text(steps) -> tuple[str, float]:
+    """(text, half width) of a step number; an arrow can carry several steps."""
+    text = ", ".join(map(str, steps))
+    return text, max(BADGE, 4 + 4.5 * len(text))
+
+
+def _badge(x, y, steps) -> str:
+    text, half = _badge_text(steps)
+    return (
+        f'<rect x="{x - half:g}" y="{y - BADGE:g}" width="{2 * half:g}" height="{2 * BADGE}" rx="{BADGE}" '
+        f'fill="{PATH}" stroke="#ffffff" stroke-width="2"/>'
+        + _svg_text(x, y + 0.36 * BODY, TextLine(text, BODY, True, ON_DARK), "middle")
+    )
+
+
+def _icon_uri(name: str) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode(icon_bytes(name)).decode()
+
+
+def _tooltip(item) -> str:
+    """What a standard view leaves out, as an SVG tooltip."""
+    element = item.element or {}
+    said = (element.get("name"), element.get("technology"), element.get("description"))
+    text = "\n".join(x for x in said if x)
+    return f"<title>{html.escape(safe_text(text))}</title>" if text else ""
 
 
 def _cylinder(box, stroke, fill, dash="") -> str:
-    x, y, w, h, ry = box.x, box.y, box.width, box.height, CYLINDER_CAP
+    x, y, w, h, ry = box.x, box.y, box.width, box.height, min(CYLINDER_CAP, box.height / 4)
     rx = w / 2
     body = (
         f"M {x},{y + ry} L {x},{y + h - ry} A {rx},{ry} 0 0 0 {x + w},{y + h - ry} "
@@ -68,101 +182,128 @@ def _cylinder(box, stroke, fill, dash="") -> str:
     )
 
 
+def _shape(ident, item, visual, dash, corner=CARD_RADIUS) -> str:
+    """The outline of a card, frame or legend swatch (x, y, width, height on `item`)."""
+    shape, stroke, fill = visual
+    mark = f' id="box-{ident}"' if ident else ""
+    rect = f'x="{item.x}" y="{item.y}" width="{item.width}" height="{item.height}"'
+    if shape in {"cylinder", "figure"}:
+        # An invisible rectangle keeps a stable id and the exact geometry.
+        hook = f'<rect{mark} {rect} fill="none" stroke="none"/>' if ident else ""
+        return hook + (_cylinder(item, stroke, fill, dash) if shape == "cylinder" else "")
+    radius = min(PILL_RADIUS if shape == "pill" else corner, item.height / 2)
+    return f'<rect{mark} {rect} rx="{radius}" stroke="{stroke}" fill="{fill}" stroke-width="1.5"{dash}/>'
+
+
 def render_scene_svg(scene: Scene) -> str:
-    font = base64.b64encode((ASSETS / "font-embed.woff").read_bytes()).decode()
+    faces = "".join(
+        f"@font-face{{font-family:Suite;font-weight:{weight};src:url(data:font/woff;base64,"
+        f"{base64.b64encode((ASSETS / name).read_bytes()).decode()})}}"
+        for name, weight in (("font-embed.woff", 400), ("font-semibold-embed.woff", SEMIBOLD))
+    )
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{scene.width}" height="{scene.height}" viewBox="0 0 {scene.width} {scene.height}" role="img">',
         f"<title>{html.escape(scene.title)}</title>",
-        f'<defs><style>@font-face{{font-family:Suite;src:url(data:font/woff;base64,{font})}}text{{font-family:Suite,Arial,sans-serif;fill:#172b4d}}</style><marker id="__suite_arrow__" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526580"/></marker></defs>',
+        f"<defs><style>{faces}text{{font-family:Suite,Arial,sans-serif}}</style>"
+        + "".join(
+            _marker(ident, color, size)
+            for color, (ident, size) in ARROWS.items()
+            if color in {edge_look(scene, e)[0] for e in scene.edges}
+        )
+        + "</defs>",
         f'<rect width="{scene.width}" height="{scene.height}" fill="white"/>',
     ]
-    for i, line in enumerate(scene.title_lines):
-        parts.append(
-            f'<text x="48" y="{65 + i * 33}" font-size="22">{html.escape(line)}</text>'
-        )
+    parts += [_svg_text(PAGE_MARGIN, y, line) for y, line in _header_lines(scene)]
     titles = []
     # Parent frames precede children in the scene's preorder.
     for box in scene.boxes:
-        shape, stroke, fill = box_style(box)
+        parts.append(f"<g>{_tooltip(box)}")
         if box.role != "panel-title":
-            dash = (
-                ' stroke-dasharray="6 4"'
-                if box.role == "frame"
-                else ' stroke-dasharray="2 3"'
-                if _claimed(box)
-                else ""
-            )
-            if shape == "cylinder":
-                # Invisible bounding rect keeps a stable id and exact geometry hook.
-                parts.append(
-                    f'<rect id="box-{box.id}" x="{box.x}" y="{box.y}" width="{box.width}" height="{box.height}" fill="none" stroke="none"/>'
-                )
-                parts.append(_cylinder(box, stroke, fill, dash))
-            else:
-                radius = 28 if shape == "pill" else 6
-                parts.append(
-                    f'<rect id="box-{box.id}" x="{box.x}" y="{box.y}" width="{box.width}" height="{box.height}" rx="{radius}" stroke="{stroke}" fill="{fill}" stroke-width="1.5"{dash}/>'
-                )
+            dash = ' stroke-dasharray="4 4"' if _claimed(box) else ""
+            parts.append(_shape(box.id, box, box_style(box), dash))
         if box.label.icon:
-            uri = base64.b64encode(icon_bytes(box.label.icon)).decode()
-            parts.append(
-                f'<image x="{box.x + (box.width - box.label.icon_size) / 2}" y="{box.y + 14 + box.label.top_pad}" width="{box.label.icon_size}" height="{box.label.icon_size}" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,{uri}"/>'
-            )
+            x, y = icon_place(box)
+            size = box.label.icon_size
+            image = f'<image x="{x}" y="{y}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet" href="{_icon_uri(box.label.icon)}"/>'
+            link = icon_link(box.label.icon)
+            parts.append(f'<a href="{link}" target="_blank" rel="noopener">{image}</a>' if link else image)
+        anchor = "start" if box.label.align == "left" else "middle"
         for x, y, line in _placements(box):
-            text = f'<text x="{x}" y="{y}" text-anchor="middle" font-size="{line.font}">{html.escape(line.text)}</text>'
             if box.role == "frame":
                 # Edges enter frames across their titles: draw titles last, with a halo.
-                titles.append(
-                    text.replace(
-                        "<text ",
-                        '<text stroke="white" stroke-width="4" stroke-linejoin="round" '
-                        'paint-order="stroke" ',
-                        1,
-                    )
+                halo = (
+                    f' stroke="{box_style(box)[2]}" stroke-width="4" stroke-linejoin="round" '
+                    'paint-order="stroke"'
                 )
+                titles.append(_svg_text(x, y, line, anchor, halo))
             else:
-                parts.append(text)
-    for edge in scene.edges:
-        points = " ".join(f"{x},{y}" for x, y in edge.points)
-        marker = (
-            ' marker-end="url(#__suite_arrow__)"' if edge.kind != "lifeline" else ""
-        )
+                parts.append(_svg_text(x, y, line, anchor))
+        parts.append("</g>")
+    for edge in sorted(scene.edges, key=lambda e: bool(e.steps)):  # the main path on top
+        color, width = edge_look(scene, edge)
+        marker = f' marker-end="url(#{ARROWS[color][0]})"' if edge.kind != "lifeline" else ""
         dashed = (
             ' stroke-dasharray="5 4"'
             if edge.kind in {"lifeline", "response"}
-            else ' stroke-dasharray="2 3"'
+            else ' stroke-dasharray="4 4"'
             if _claimed(edge)
             else ""
         )
-        parts.append(
-            f'<polyline id="edge-{edge.id}" points="{points}" fill="none" stroke="#526580" stroke-width="1.5"{marker}{dashed}/>'
-        )
+        if edge.points:
+            parts.append(
+                f'<path id="edge-{edge.id}" d="{_route(edge.points)}" fill="none" stroke="{color}" stroke-width="{width}"{marker}{dashed}>{_tooltip(edge)}</path>'
+            )
+    # Labels after every line, so no arrow is drawn across a label.
+    for edge in scene.edges:
         if edge.label:
             b = edge.label
             parts.append(
-                f'<rect x="{b.x}" y="{b.y}" width="{b.width}" height="{b.height}" fill="white" rx="3"/>'
+                f'<rect x="{b.x}" y="{b.y}" width="{b.width}" height="{b.height}" fill="{_backdrop(scene, b)}" rx="3"/>'
             )
-            # Edge labels use the same top inset as the dimensions ELK reserved.
-            y = b.y + 5
+            y = b.y + (b.height - b.label.height) / 2
             for line in b.label.lines:
+                parts.append(_svg_text(b.x + b.width / 2, y + _baseline(line), line, "middle"))
                 y += line.height
-                parts.append(
-                    f'<text x="{b.x + b.width / 2}" y="{y - 4}" font-size="{line.font}" text-anchor="middle">{html.escape(line.text)}</text>'
-                )
     parts.extend(titles)
-    for i, line in enumerate(_key(scene)):
-        parts.append(
-            f'<text x="48" y="{scene.key_y + i * 22}" font-size="12">{html.escape(line)}</text>'
-        )
+    parts += [_badge(*e.step_at, e.steps) for e in scene.edges if e.step_at]
+    for item in scene.legend:
+        w, h = SWATCH
+        if item.path:
+            parts.append(
+                f'<path d="M {item.x},{item.y + h / 2} h {w}" stroke="{PATH}" stroke-width="2.75"/>'
+            )
+        elif item.icon:
+            parts.append(
+                f'<image x="{item.x + (w - 20) / 2}" y="{item.y - 2}" width="20" height="20" href="{_icon_uri(item.icon)}"/>'
+            )
+        else:
+            swatch = SimpleNamespace(x=item.x, y=item.y, width=w, height=h)
+            parts.append(_shape("", swatch, _swatch(item), ' stroke-dasharray="4 4"' if item.dashed else "", 4))
+        line = TextLine(item.text, BODY, False, MUTED)
+        parts.append(_svg_text(item.x + w + 8, item.y + h / 2 + 0.36 * BODY, line))
     parts.append("</svg>")
     return "\n".join(parts)
 
 
+def _html_line(content: str, line: TextLine) -> str:
+    # The fonts after Inter are for a computer without it. Layout splits a word too long
+    # for the line; overflow-wrap does the same in draw.io.
+    return (
+        f'<div style="font-family:{FONT_FAMILY},Arial,sans-serif;font-size:{line.font}px;'
+        f"line-height:{line.height}px;min-height:{line.height}px;color:{line.color};"
+        f'font-weight:{SEMIBOLD if line.bold else 400};overflow-wrap:anywhere">{content}</div>'
+    )
+
+
 def _html_lines(lines) -> str:
-    """Pre-wrapped label lines as one draw.io HTML label, each at its own size."""
+    """Pre-wrapped label lines as one draw.io HTML label, each in its own style."""
+    return "".join(_html_line(html.escape(ln.text), ln) for ln in lines)
+
+
+def _html_rows(label) -> str:
+    """The label template of a model element: one line for each row, before wrapping."""
     return "".join(
-        f'<div style="font-size:{ln.font}px;line-height:{ln.height}px;min-height:{ln.height}px">{html.escape(ln.text)}</div>'
-        for ln in lines
+        _html_line(template or html.escape(line.text), line) for template, line in label.rows
     )
 
 
@@ -182,6 +323,7 @@ def _midpoint(points) -> tuple[float, float]:
 # draw.io's C4 vocabulary (Sidebar-C4.js), plus the kinds that library has no shape for.
 C4_TYPES = {
     "person": "Person",
+    "trigger": "Trigger",
     "software_system": "Software System",
     "container": "Container",
     "component": "Component",
@@ -216,15 +358,6 @@ def _data(text) -> str:
     return html.escape(safe_text(text), quote=False).replace("\n", "<br>")
 
 
-def _div(content: str, font: int) -> str:
-    height = TextLine("", font).height
-    # Layout splits a word too long for the line; overflow-wrap does the same in draw.io.
-    return (
-        f'<div style="font-size:{font}px;line-height:{height}px;overflow-wrap:anywhere">'
-        f"{content}</div>"
-    )
-
-
 def _box_object(box, evidence) -> tuple[dict, str]:
     """(attributes, label template) for a box that shows a model element or node."""
     element = box.element
@@ -236,33 +369,33 @@ def _box_object(box, evidence) -> tuple[dict, str]:
         "c4Technology": _data(element.get("technology", "")),
         "c4Description": _data(element.get("description", "")),
     }
-    # The product stays in c4Service even when the name or technology already says it,
-    # so the visible line is the only thing the repetition rule removes.
+    # The card shows the short product name; without one, the attribute has the full name.
     service = service_name(element) if box.role != "frame" else ""
-    caption = service_caption(element) if service else ""
     if service:
-        attributes["c4Service"] = _data(service)
+        attributes["c4Service"] = _data(service_caption(element) or service)
     if ident and element.get("type") != "group":
         attributes["c4Id"] = ident
     attributes |= _claim_attributes(element, evidence)
     if element.get("type") == "infrastructure_node":
         attributes["tags"] = " ".join(filter(None, (attributes.get("tags"), "infrastructure")))
-    cue = claim_cue(element.get("status"))
-    if box.role == "frame":
-        extra = [instances_text(element), cue]
-        template = _div("%c4Name%", 15) + "".join(_div(html.escape(t), 12) for t in extra if t)
-    else:
-        stereotype = f"«{element.get('kind', element['type'])}»" + (" " + cue if cue else "")
-        members = element.get("members", [])
-        template = (
-            (_div("%c4Service%", 12) if caption else "")
-            + _div("%c4Name%", 15)
-            + _div(html.escape(stereotype), 12)
-            + _div("%c4Technology%", 12)
-            + _div("%c4Description%", 13)
-            + "".join(_div(html.escape(m), 12) for m in members)
-        )
-    return attributes, template
+    return attributes, _html_rows(box.label)
+
+
+def _drawio_shape(size, shape, stroke, fill, dashed) -> str:
+    """The style of a card, frame or legend swatch."""
+    outline = f"fillColor={fill};strokeColor={stroke};strokeWidth=1.5;"
+    outline += "dashed=1;dashPattern=4 4;" if dashed else "dashed=0;"
+    if shape in {"figure", "none"}:
+        return "fillColor=none;strokeColor=none;"
+    if shape == "cylinder":
+        return f"shape=cylinder3;backgroundOutline=1;size={min(CYLINDER_CAP, size.height / 4)};" + outline
+    radius = min(PILL_RADIUS if shape == "pill" else CARD_RADIUS, size.height / 2)
+    return f"rounded=1;absoluteArcSize=1;arcSize={2 * radius};" + outline
+
+
+def _drawio_image(icon: str) -> str:
+    uri = "data:image/svg+xml," + quote(icon_bytes(icon).decode(), safe="")
+    return f"shape=image;imageAspect=1;image={uri};"
 
 
 def _claim_attributes(item: dict, evidence) -> dict:
@@ -328,28 +461,31 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
             attrib={"as": "geometry"},
         )
 
-    title_lines = scene.title_lines or [scene.title]
+    header = [line for _, line in _header_lines(scene)]
     vertex(
         TITLE_CELL,
-        "<br>".join(html.escape(line) for line in title_lines),
-        48,
-        35,
-        scene.width - 96,
-        max(55, 33 * len(title_lines) + 10),
-        "text;html=1;fontSize=22;align=left;verticalAlign=top;fontFamily=Roboto;",
+        _html_lines(header),
+        PAGE_MARGIN,
+        PAGE_MARGIN - 8,
+        scene.width - 2 * PAGE_MARGIN,
+        sum(line.height for line in header) + 4,
+        f"text;html=1;align=left;verticalAlign=top;spacing=0;fontFamily={FONT_FAMILY};",
     )
     for box in scene.boxes:
         parent = by_id.get(box.parent_id)
         x, y = box.x - (parent.x if parent else 0), box.y - (parent.y if parent else 0)
         shape, stroke, fill = box_style(box)
-        geometry_style = {
-            "cylinder": f"shape=cylinder3;backgroundOutline=1;size={CYLINDER_CAP};",
-            "pill": "rounded=1;arcSize=25;",
-        }.get(shape, "rounded=1;")
-        frame = box.role == "frame"
         attributes, value = (
             _box_object(box, evidence) if box.element else (None, _html_lines(box.label.lines))
         )
+        # The text starts where the SVG puts it and wraps at the measured width, with a
+        # little slack for font differences. Text without attributes is wrapped already.
+        text_x, top = text_place(box)
+        if box.label.align == "left":
+            left = text_x - box.x
+            right = max(0, box.width - left - box.label.text_width - 8)
+        else:
+            left = right = max(0, (box.width - box.label.text_width - 8) / 2)
         vertex(
             cell_ids[box.id],
             value,
@@ -357,45 +493,28 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
             y,
             box.width,
             box.height,
-            f"{geometry_style}fillColor={fill};strokeColor={stroke};"
-            + (
-                "dashed=1;dashPattern=2 3;"
-                if not frame and _claimed(box)
-                else f"dashed={int(frame)};"
-            )
+            _drawio_shape(box, "none" if box.role == "panel-title" else shape, stroke, fill, _claimed(box))
             # A frame holds its title and its contents, so they move with it.
-            + ("container=1;collapsible=0;" if frame else "")
-            # The text starts at the same top inset as in the SVG. Element text wraps in
-            # the box, which is at least as wide as the widest measured line; draw.io
-            # must not wrap pre-wrapped text again.
-            + "html=1;align=center;verticalAlign=top;spacing=0;"
-            + f"spacingTop={_text_top(box)};fontFamily=Roboto;"
-            + ("whiteSpace=wrap;" if attributes else "")
-            # Text moved off the centre line (scene.place_frame_titles): spacing on
-            # one side shifts the centred text by half of it.
-            + (
-                f"spacingLeft={2 * box.title_dx};"
-                if box.title_dx > 0
-                else f"spacingRight={-2 * box.title_dx};"
-                if box.title_dx < 0
-                else ""
-            ),
+            + ("container=1;collapsible=0;" if box.role == "frame" else "")
+            + f"html=1;align={'left' if box.label.align == 'left' else 'center'};verticalAlign=top;"
+            + f"spacing=0;spacingTop={top - box.y};spacingLeft={left};spacingRight={right};"
+            + f"fontFamily={FONT_FAMILY};"
+            + ("whiteSpace=wrap;" if attributes else ""),
             cell_ids.get(box.parent_id, LAYER_CELL),
             attributes,
         )
         if box.label.icon:
-            uri = "data:image/svg+xml," + quote(
-                icon_bytes(box.label.icon).decode(), safe=""
-            )
+            icon_x, icon_y = icon_place(box)
             vertex(
                 unique(cell_ids[box.id] + "_icon"),
                 "",
-                (box.width - box.label.icon_size) / 2,
-                14 + box.label.top_pad,
+                icon_x - box.x,
+                icon_y - box.y,
                 box.label.icon_size,
                 box.label.icon_size,
-                f"shape=image;imageAspect=1;image={uri};",
+                _drawio_image(box.label.icon),
                 cell_ids[box.id],
+                {"link": icon_link(box.label.icon)} if icon_link(box.label.icon) else None,
             )
     for edge in scene.edges:
         source = by_id.get(edge.source_id)
@@ -416,35 +535,35 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
                 "c4Type": "Relationship",
                 # The cell id may carry a panel prefix or a suffix; this is the model's.
                 "c4Id": relationship["id"],
-                "c4Description": _data(relationship.get("description", "")),
+                # One line for each merged flow, as the picture shows them.
+                "c4Description": _data(
+                    label.label.rows[0][1].text
+                    if label and relationship.get("description")
+                    else relationship.get("description", "")
+                ),
                 "c4Technology": _data(relationship.get("technology", "")),
             } | _claim_attributes(relationship, evidence)
             if label:
-                cue = claim_cue(relationship.get("status"))
-                text = (
-                    "%c4Description%"
-                    + (" [%c4Technology%]" if relationship.get("technology") else "")
-                    + (" " + html.escape(cue) if cue else "")
-                )
                 # An edge label has no box to wrap in; this div is as wide as the
                 # measured label, plus slack for font differences.
-                font = label.label.lines[0].font
                 value = (
-                    f'<div style="width:{label.label.width + 8}px;white-space:normal;overflow-wrap:anywhere;'
-                    f'font-size:{font}px;line-height:{TextLine("", font).height}px">{text}</div>'
+                    f'<div style="width:{label.label.text_width + 8}px;white-space:normal">'
+                    f"{_html_rows(label.label)}</div>"
                 )
+        color, weight = edge_look(scene, edge)
+        edge_id = unique(edge.id)
         edge_cell = cell(
-            unique(edge.id),
+            edge_id,
             value,
             f"endArrow={'none' if edge.kind == 'lifeline' else 'block'};"
             + (
-                "dashed=1;dashPattern=2 3;"
+                "dashed=1;dashPattern=4 4;"
                 if _claimed(edge) and edge.kind not in {"lifeline", "response"}
                 else f"dashed={int(edge.kind in {'lifeline', 'response'})};"
             )
-            + "rounded=0;strokeColor=#526580;"
+            + f"rounded=1;arcSize={2 * BEND_RADIUS};strokeColor={color};strokeWidth={weight};endSize=5;"
             + (
-                "html=1;labelBackgroundColor=#ffffff;fontFamily=Roboto;spacing=0;"
+                f"html=1;labelBackgroundColor={_backdrop(scene, label)};fontFamily={FONT_FAMILY};spacing=0;"
                 if label
                 else ""
             )
@@ -480,15 +599,53 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
             array = ET.SubElement(geometry, "Array", attrib={"as": "points"})
             for x, y in edge.points[1:-1]:
                 ET.SubElement(array, "mxPoint", x=str(x), y=str(y))
-    vertex(
-        KEY_CELL,
-        "<br>".join(html.escape(ln) for ln in _key(scene)),
-        48,
-        scene.key_y - 15,
-        560,
-        100,
-        "text;html=1;align=left;fontSize=12;fontFamily=Roboto;",
-    )
+        if edge.step_at:
+            # A child of the arrow, placed along its length, so it follows the arrow.
+            text, half = _badge_text(edge.steps)
+            badge = ET.SubElement(
+                cell(
+                    unique(edge_id + "_step"),
+                    _html_line(text, TextLine(text, BODY, True, ON_DARK)),
+                    f"rounded=1;arcSize=50;html=1;fillColor={PATH};strokeColor=#ffffff;strokeWidth=2;"
+                    f"align=center;verticalAlign=middle;spacing=0;fontFamily={FONT_FAMILY};",
+                    edge_id,
+                    vertex="1",
+                    connectable="0",
+                ),
+                "mxGeometry",
+                x=str(2 * step_fraction(edge) - 1),
+                width=str(2 * half),
+                height=str(2 * BADGE),
+                relative="1",
+                attrib={"as": "geometry"},
+            )
+            ET.SubElement(badge, "mxPoint", x=str(-half), y=str(-BADGE), attrib={"as": "offset"})
+    if scene.legend:
+        width = scene.width - 2 * PAGE_MARGIN
+        top = scene.key_y
+        vertex(KEY_CELL, "", PAGE_MARGIN, top, width, scene.height - top, "group;connectable=0;")
+        for index, item in enumerate(scene.legend):
+            w, h = SWATCH
+            x, y = item.x - PAGE_MARGIN, item.y - top
+            if item.path:
+                place, style = (x, y + h / 2 - 1, w, 2), f"line;strokeColor={PATH};strokeWidth=2.75;"
+            elif item.icon:
+                place, style = (x + (w - 20) / 2, y - 2, 20, 20), _drawio_image(item.icon)
+            else:
+                place = (x, y, w, h)
+                style = _drawio_shape(SimpleNamespace(height=h), *_swatch(item), item.dashed)
+            vertex(unique(f"{KEY_CELL}_swatch_{index}"), "", *place, style, KEY_CELL)
+            line = TextLine(item.text, BODY, False, MUTED)
+            vertex(
+                unique(f"{KEY_CELL}_text_{index}"),
+                _html_lines([line]),
+                x + w + 8,
+                y + (h - line.height) / 2,
+                line.width + 8,
+                line.height,
+                f"text;html=1;align=left;verticalAlign=top;spacing=0;fontFamily={FONT_FAMILY};",
+                KEY_CELL,
+            )
     return ET.tostring(mxfile, encoding="unicode")
 
 
@@ -497,9 +654,10 @@ VISIO_NS = "http://schemas.microsoft.com/office/visio/2012/main"
 OFFICE_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 VISIO_REL = "http://schemas.microsoft.com/visio/2010/relationships"
 PACKAGE_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
-EDGE_COLOR = "#526580"
-VISIO_FONT = "Roboto"
-LINE = 1.5 / 96
+# Visio cannot embed a font. Arial is on every Windows computer and is narrower than Inter,
+# so text measured in Inter fits.
+VISIO_FONT = "Arial"
+LINE_WEIGHT = 1.5 / 96
 SOLID, DASHED, DOTTED, NO_LINE = 1, 2, 3, 0
 FILLED_ARROW = 13
 
@@ -553,24 +711,25 @@ def _text(
     height: float,
     *,
     top: float,
-    align: int = 1,
+    left: float | None = None,
     pin: tuple[float, float] | None = None,
     angle: float = 0,
     angle_formula: str | None = None,
 ) -> None:
-    """One editable text block; each pre-wrapped (text, font, height) line is a paragraph.
+    """One editable text block; each pre-wrapped TextLine is a paragraph.
 
-    The block is centred in the shape unless `pin` gives its centre in the shape's local
+    `left` starts left-aligned text that many pixels from the shape's left edge.
+    Otherwise the block is centred in the shape unless `pin` gives its centre in the shape's local
     inches, and `angle` turns it against the shape's own rotation; `angle_formula` lets
     Visio recompute that angle when the shape is edited.
     """
     if not lines:
         return
     # Lines are already wrapped to the scene's font metrics. A wider text block keeps a
-    # substituted font (Roboto not installed) from wrapping them again.
+    # substituted font (Arial not installed) from wrapping them again.
     w, h = width / 96, height / 96
     block = w * 1.25 + 0.5
-    px, py = pin or (w / 2, h / 2)
+    px, py = pin or (w / 2 if left is None else left / 96, h / 2)
     _cells(
         shape,
         (
@@ -578,7 +737,7 @@ def _text(
             ("TxtPinY", py),
             ("TxtWidth", block),
             ("TxtHeight", h),
-            ("TxtLocPinX", w / 2 if align == 0 else block / 2),
+            ("TxtLocPinX", block / 2 if left is None else 0),
             ("TxtLocPinY", h / 2),
         ),
     )
@@ -596,17 +755,17 @@ def _text(
     # One character and one paragraph row per line, in text order, as Visio writes them.
     character = ET.SubElement(shape, "Section", N="Character")
     paragraph = ET.SubElement(shape, "Section", N="Paragraph")
-    for index, (_, font, height) in enumerate(lines):
+    for index, line in enumerate(lines):
         row = ET.SubElement(character, "Row", IX=str(index))
-        _cells(row, (("Font", VISIO_FONT), ("Color", INK)))
-        _cell(row, "Size", font / 96, "PT")
+        _cells(row, (("Font", VISIO_FONT), ("Color", line.color), ("Style", int(line.bold))))
+        _cell(row, "Size", line.font / 96, "PT")
         row = ET.SubElement(paragraph, "Row", IX=str(index))
-        _cells(row, (("HorzAlign", align), ("SpBefore", 0), ("SpAfter", 0)))
-        _cell(row, "SpLine", height / 96, "PT")
+        _cells(row, (("HorzAlign", 1 if left is None else 0), ("SpBefore", 0), ("SpAfter", 0)))
+        _cell(row, "SpLine", line.height / 96, "PT")
     text = ET.SubElement(shape, "Text")
-    for index, (value, _, _) in enumerate(lines):
+    for index, line in enumerate(lines):
         ET.SubElement(text, "cp", IX=str(index))
-        ET.SubElement(text, "pp", IX=str(index)).tail = value + (
+        ET.SubElement(text, "pp", IX=str(index)).tail = line.text + (
             "\n" if index < len(lines) - 1 else ""
         )
 
@@ -614,7 +773,7 @@ def _text(
 def _vsdx_document() -> ET.Element:
     document = ET.Element("VisioDocument", {"xmlns": VISIO_NS, "xmlns:r": OFFICE_REL})
     faces = ET.SubElement(document, "FaceNames")
-    ET.SubElement(faces, "FaceName", NameU=VISIO_FONT, Name=VISIO_FONT)
+    ET.SubElement(faces, "FaceName", NameU=VISIO_FONT)
     sheets = ET.SubElement(document, "StyleSheets")
     style = ET.SubElement(sheets, "StyleSheet", ID="0", NameU="No Style", Name="No Style")
     _cells(
@@ -624,7 +783,7 @@ def _vsdx_document() -> ET.Element:
             ("EnableFillProps", 1),
             ("EnableTextProps", 1),
             ("HideForApply", 0),
-            ("LineWeight", LINE),
+            ("LineWeight", LINE_WEIGHT),
             ("LineColor", INK),
             ("LinePattern", SOLID),
             ("Rounding", 0),
@@ -766,7 +925,7 @@ SHAPE_PART_ORDER = {"Cell": 0, "Trigger": 1, "Section": 2, "Text": 3, "ForeignDa
 def _layers(role: str, item: dict | None) -> str:
     item = item or {}
     status = item.get("status")
-    layers = [0] if status == "observed" else [1] if claim_cue(status) else []
+    layers = [0] if status == "observed" else [1] if claim_cue({"status": status}) else []
     if item.get("type") == "infrastructure_node":
         layers.append(2)
     if role == "frame":
@@ -806,11 +965,12 @@ def render_scene_vsdx(
     page_xml = ET.Element("PageContents", {"xmlns": VISIO_NS, "xmlns:r": OFFICE_REL})
     shapes = ET.SubElement(page_xml, "Shapes")
     connects = []
-    used = sorted({b.label.icon for b in scene.boxes if b.label.icon in icons})
+    drawn = {b.label.icon for b in scene.boxes} | {item.icon for item in scene.legend}
+    used = sorted(name for name in drawn if name in icons)
     media = {name: f"rId{i + 1}" for i, name in enumerate(used)}
     ids = iter(range(1, 10**9))
     # Visio looks shape names up without regard to case, so `title` would meet `Title`.
-    names = {"title", "notation key"}
+    names = {"title", "subtitle"}
 
     def unique(name: str) -> str:
         candidate, n = name, 2
@@ -848,8 +1008,8 @@ def render_scene_vsdx(
         )
         return ident, shape
 
-    def stroke(shape, color, pattern, fill=None):
-        _cell(shape, "LineWeight", LINE, "PT")
+    def stroke(shape, color, pattern, fill=None, weight=1.5):
+        _cell(shape, "LineWeight", weight / 96, "PT")
         _cells(
             shape,
             (
@@ -863,11 +1023,53 @@ def render_scene_vsdx(
     def text_only(shape):
         _cells(shape, (("LinePattern", NO_LINE), ("FillPattern", 0)))
 
-    title_lines = scene.title_lines or [scene.title]
-    title_size = (scene.width - 96, 33 * len(title_lines))
-    _, title = shape2d(48, 39, *title_size, name="Title")
-    text_only(title)
-    _text(title, [(ln, 22, 33) for ln in title_lines], *title_size, top=0, align=0)
+    def outline(shape, size, kind) -> None:
+        """The geometry of a card, frame, legend swatch or step number."""
+        geometry = ET.SubElement(shape, "Section", N="Geometry", IX="0")
+        _cells(geometry, (("NoFill", 0), ("NoLine", 0)))
+        if kind == "cylinder":
+            w, h, cap = size.width / 96, size.height / 96, min(CYLINDER_CAP, size.height / 4) / 96
+            _row(geometry, "MoveTo", 1, X=0, Y=h - cap)
+            _row(geometry, "LineTo", 2, X=0, Y=cap)
+            _row(geometry, "EllipticalArcTo", 3, X=w, Y=cap, A=w / 2, B=0, C=0, D=w / 2 / cap)
+            _row(geometry, "LineTo", 4, X=w, Y=h - cap)
+            _row(geometry, "LineTo", 5, X=0, Y=h - cap)
+            rim = ET.SubElement(shape, "Section", N="Geometry", IX="1")
+            _cells(rim, (("NoFill", 0), ("NoLine", 0)))
+            _row(rim, "Ellipse", 1, X=w / 2, Y=h - cap, A=w, B=h - cap, C=w / 2, D=h)
+        else:
+            radius = min(PILL_RADIUS if kind == "pill" else CARD_RADIUS, size.height / 2)
+            _cell(shape, "Rounding", radius / 96)
+            _rectangle(geometry)
+
+    def picture(name, x, y, size, layers=""):
+        _, image = shape2d(x, y, size, size, kind="Foreign")
+        membership(image, layers)  # an icon hides and locks with its box
+        _cells(
+            image,
+            (
+                ("ImgOffsetX", 0),
+                ("ImgOffsetY", 0),
+                ("ImgWidth", size / 96),
+                ("ImgHeight", size / 96),
+            ),
+        )
+        text_only(image)
+        if icon_link(name):
+            links = ET.SubElement(image, "Section", N="Hyperlink")
+            _cell(ET.SubElement(links, "Row", N="Row_1"), "Address", icon_link(name))
+        foreign = ET.SubElement(image, "ForeignData", ForeignType="Bitmap", CompressionType="PNG")
+        ET.SubElement(foreign, "Rel", {"r:id": media[name]})
+
+    y = PAGE_MARGIN - 8
+    for name, font in (("Title", TITLE), ("Subtitle", SUBTITLE)):
+        lines = [line for _, line in _header_lines(scene) if line.font == font]
+        if lines:
+            size = (scene.width - 2 * PAGE_MARGIN, sum(line.height for line in lines))
+            _, header = shape2d(PAGE_MARGIN, y, *size, name=name)
+            text_only(header)
+            _text(header, lines, *size, top=0, left=0)
+            y += size[1]
 
     box_ids = {}
     # Scene preorder puts frames before their children, so they stay underneath.
@@ -891,56 +1093,25 @@ def render_scene_vsdx(
             )
         layers = _layers(box.role, box.element)
         membership(shape, layers)
-        if box.role == "panel-title":
+        if box.role == "panel-title" or shape_kind == "figure":
             text_only(shape)
         else:
-            pattern = DASHED if box.role == "frame" else DOTTED if _claimed(box) else SOLID
-            stroke(shape, line_color, pattern, fill)
+            stroke(shape, line_color, DOTTED if _claimed(box) else SOLID, fill)
+        if box.role != "panel-title":
             _cell(shape, "ObjType", 1)
-            geometry = ET.SubElement(shape, "Section", N="Geometry", IX="0")
-            _cells(geometry, (("NoFill", 0), ("NoLine", 0)))
-            if shape_kind == "cylinder":
-                w, h, cap = box.width / 96, box.height / 96, CYLINDER_CAP / 96
-                _row(geometry, "MoveTo", 1, X=0, Y=h - cap)
-                _row(geometry, "LineTo", 2, X=0, Y=cap)
-                _row(geometry, "EllipticalArcTo", 3, X=w, Y=cap, A=w / 2, B=0, C=0, D=w / 2 / cap)
-                _row(geometry, "LineTo", 4, X=w, Y=h - cap)
-                _row(geometry, "LineTo", 5, X=0, Y=h - cap)
-                rim = ET.SubElement(shape, "Section", N="Geometry", IX="1")
-                _cells(rim, (("NoFill", 0), ("NoLine", 0)))
-                _row(rim, "Ellipse", 1, X=w / 2, Y=h - cap, A=w, B=h - cap, C=w / 2, D=h)
-            else:
-                _cell(shape, "Rounding", (28 if shape_kind == "pill" else 6) / 96)
-                _rectangle(geometry)
-        # Same top inset as _placements(), so text lands where the SVG puts it.
+            outline(shape, box, shape_kind)
+        # The same place as in _placements(), so text lands where the SVG puts it.
+        text_x, text_y = text_place(box)
         _text(
             shape,
-            [(ln.text, ln.font, ln.height) for ln in box.label.lines],
+            box.label.lines,
             box.width,
             box.height,
-            top=_text_top(box),
-            # A frame title moved off its centre line (scene.place_frame_titles).
-            pin=((box.width / 2 + box.title_dx) / 96, box.height / 2 / 96),
+            top=text_y - box.y,
+            left=text_x - box.x if box.label.align == "left" else None,
         )
         if box.label.icon in media:
-            size = box.label.icon_size
-            x = box.x + (box.width - size) / 2
-            _, image = shape2d(x, box.y + 14 + box.label.top_pad, size, size, kind="Foreign")
-            membership(image, layers)  # an icon hides and locks with its box
-            _cells(
-                image,
-                (
-                    ("ImgOffsetX", 0),
-                    ("ImgOffsetY", 0),
-                    ("ImgWidth", size / 96),
-                    ("ImgHeight", size / 96),
-                ),
-            )
-            text_only(image)
-            foreign = ET.SubElement(
-                image, "ForeignData", ForeignType="Bitmap", CompressionType="PNG"
-            )
-            ET.SubElement(foreign, "Rel", {"r:id": media[box.label.icon]})
+            picture(box.label.icon, *icon_place(box), box.label.icon_size, layers)
 
     for edge in scene.edges:
         if not edge.points:
@@ -981,7 +1152,9 @@ def render_scene_vsdx(
             ),
         )
         dashed = edge.kind in {"lifeline", "response"}
-        stroke(shape, EDGE_COLOR, DASHED if dashed else DOTTED if _claimed(edge) else SOLID)
+        color, weight = edge_look(scene, edge)
+        pattern = DASHED if dashed else DOTTED if _claimed(edge) else SOLID
+        stroke(shape, color, pattern, weight=weight)
         _cells(
             shape,
             (
@@ -1015,27 +1188,55 @@ def render_scene_vsdx(
             b = edge.label
             # The label is the connector's own text, pinned at the label centre in the
             # connector's local frame and turned back to horizontal, so it moves with
-            # the connector. A white text background covers the line underneath.
+            # the connector. A background in the colour behind it covers the line underneath.
             cx, cy = (b.x + b.width / 2) / 96, (page_height - b.y - b.height / 2) / 96
             dx, dy = cx - bx, cy - by
-            _cells(shape, (("TextBkgnd", "#ffffff"), ("TextBkgndTrans", 0)))
-            # Edge labels use the same top inset as the SVG exporter.
+            _cells(shape, (("TextBkgnd", _backdrop(scene, b)), ("TextBkgndTrans", 0)))
             _text(
                 shape,
-                [(ln.text, ln.font, ln.height) for ln in b.label.lines],
+                b.label.lines,
                 b.width,
                 b.height,
-                top=5,
+                top=(b.height - b.label.height) / 2,
                 pin=(dx * cos + dy * sin, dy * cos - dx * sin),
                 angle=-angle,
                 # Keeps the text horizontal when a moved end turns the connector.
                 angle_formula="-Angle",
             )
 
-    key_lines = _key(scene)
-    _, key = shape2d(48, scene.key_y - 16, 560, 22 * len(key_lines) + 8, name="Notation key")
-    text_only(key)
-    _text(key, [(ln, 12, 22) for ln in key_lines], 560, 22 * len(key_lines) + 8, top=0, align=0)
+        if edge.step_at:
+            step_text, half = _badge_text(edge.steps)
+            x, y = edge.step_at
+            _, badge = shape2d(x - half, y - BADGE, 2 * half, 2 * BADGE, name=unique(edge.id + "-step"))
+            for cell_name, offset in (("X", x / 96 - bx), ("Y", (page_height - y) / 96 - by)):
+                # Follows the start of the connector when that moves.
+                pin = badge.find(f"Cell[@N='Pin{cell_name}']")
+                pin.set("F", f"Sheet.{ident}!Begin{cell_name}{offset:+.6f}")
+            stroke(badge, "#ffffff", SOLID, PATH, 2)
+            outline(badge, SimpleNamespace(width=2 * half, height=2 * BADGE), "pill")
+            line = TextLine(step_text, BODY, True, ON_DARK)
+            _text(badge, [line], 2 * half, 2 * BADGE, top=(2 * BADGE - line.height) / 2)
+
+    for item in scene.legend:
+        w, h = SWATCH
+        name = "Legend: " + item.text
+        if item.path:
+            _, swatch = shape2d(item.x, item.y + h / 2 - 1.4, w, 2.8, name=unique(name))
+            stroke(swatch, PATH, NO_LINE, PATH)
+            outline(swatch, SimpleNamespace(width=w, height=2.8), "rect")
+        elif item.icon:
+            if item.icon in media:
+                picture(item.icon, item.x + (w - 20) / 2, item.y - 2, 20)
+        else:
+            kind, line_color, fill = _swatch(item)
+            _, swatch = shape2d(item.x, item.y, w, h, name=unique(name))
+            stroke(swatch, line_color, DOTTED if item.dashed else SOLID, fill)
+            outline(swatch, SimpleNamespace(width=w, height=h), kind)
+        line = TextLine(item.text, BODY, False, MUTED)
+        size = (line.width + 8, line.height)
+        _, text = shape2d(item.x + w + 8, item.y + (h - line.height) / 2, *size, name=unique(name + " text"))
+        text_only(text)
+        _text(text, [line], *size, top=0, left=0)
     if connects:
         section = ET.SubElement(page_xml, "Connects")
         for attrs in connects:

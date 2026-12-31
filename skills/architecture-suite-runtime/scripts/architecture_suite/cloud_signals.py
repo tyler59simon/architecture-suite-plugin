@@ -64,6 +64,22 @@ AWS_PATTERNS = {
 }
 
 
+def declared_name(text: str, start: int) -> str:
+    """What a file calls the resource declared at `start`: a Terraform or Bicep name, a
+    template's logical id, or the service of a `gcloud run deploy`. Empty when unclear."""
+    after = text[start : start + 400]
+    found = (
+        re.match(r'resource\s+"[^"]+"\s+"([\w-]+)"', after)
+        or re.match(r"[ \t]*resource\s+(\w+)\s+'", after)
+        or re.match(r'"[a-z]+_\w+"\s*:\s*\{\s*"([\w-]+)"\s*:', after)
+        or re.match(r'"type"\s*:\s*"[^"]+"[^{}]{0,200}?"name"\s*:\s*"([\w-]+)"', after)
+        or re.match(r"gcloud run deploy\s+([\w-]+)", after)
+        # YAML or JSON: `Name:` or `"Name": {` directly before the type.
+        or re.search(r'"?(\w+)"?[ \t]*:[ \t]*\{?\s*"?$', text[max(0, start - 200) : start])
+    )
+    return found[1] if found and found[1] not in {"Resources", "resources"} else ""
+
+
 SIGNAL_KINDS = ("infrastructure", "sdk", "endpoint")
 
 
@@ -91,6 +107,7 @@ def signals_in(files: dict[str, str], patterns: dict, provider: str = "aws") -> 
                         "line": line,
                         "excerpt": text.splitlines()[line - 1][:240],
                         "kind": kind,
+                        "name": declared_name(text, start) if kind == "infrastructure" else "",
                         "confidence": 0.85,
                     }
                 )
@@ -265,3 +282,63 @@ AZURE_PATTERNS = {
 
 def detect_azure(files: dict[str, str]) -> list[dict]:
     return signals_in(files, AZURE_PATTERNS, "azure")
+
+
+# Declared types that repository scans do not look for, but that infrastructure imports meet.
+_MORE_TYPES = {
+    "aws": {
+        "EC2 Auto Scaling": ["aws_autoscaling_group", "AutoScaling::AutoScalingGroup"],
+        "Amazon Simple Notification Service": ["aws_sns_topic", "SNS::Topic"],
+        "Amazon ElastiCache": [
+            "aws_elasticache_cluster", "aws_elasticache_replication_group",
+            "ElastiCache::CacheCluster", "ElastiCache::ReplicationGroup",
+        ],
+        "Amazon EventBridge": ["aws_cloudwatch_event_bus", "aws_cloudwatch_event_rule", "Events::EventBus", "Events::Rule"],
+        "Amazon Managed Streaming for Apache Kafka": ["aws_msk_cluster", "MSK::Cluster"],
+        "AWS Secrets Manager": ["aws_secretsmanager_secret", "SecretsManager::Secret"],
+        "AWS Key Management Service": ["aws_kms_key", "KMS::Key"],
+        "Amazon Elastic Container Registry": ["aws_ecr_repository", "ECR::Repository"],
+        "Amazon EFS": ["aws_efs_file_system", "EFS::FileSystem"],
+        "AWS Step Functions": ["aws_sfn_state_machine", "StepFunctions::StateMachine"],
+        "Amazon Cognito": ["aws_cognito_user_pool", "Cognito::UserPool"],
+    },
+    "gcp": {
+        "Compute Engine": [
+            "google_compute_instance_group_manager", "google_compute_region_instance_group_manager",
+        ],
+        "Secret Manager": ["google_secret_manager_secret"],
+        "Cloud Tasks": ["google_cloud_tasks_queue"],
+        "Cloud Scheduler": ["google_cloud_scheduler_job"],
+    },
+    "azure": {
+        "VM Scale Sets": [
+            "azurerm_linux_virtual_machine_scale_set", "azurerm_windows_virtual_machine_scale_set",
+            "azurerm_orchestrated_virtual_machine_scale_set", "Microsoft.Compute/virtualMachineScaleSets",
+        ],
+    },
+}
+
+
+def _declared_types() -> dict[str, tuple[str, str]]:
+    found = {}
+    for service, (terraform, stacks, _) in AWS_SERVICES.items():
+        found |= {t: ("aws", service) for t in (*terraform, *("AWS::" + s for s in stacks))}
+    for service, (terraform, _) in GCP_SERVICES.items():
+        found |= {t: ("gcp", service) for t in terraform}
+    for service, (terraform, types, _, _) in AZURE_SERVICES.items():
+        found |= {t.lower(): ("azure", service) for t in (*terraform, *types)}
+    for provider, services in _MORE_TYPES.items():
+        for service, types in services.items():
+            for t in types:
+                key = "AWS::" + t if provider == "aws" and "::" in t else t
+                found[key.lower() if provider == "azure" else key] = (provider, service)
+    return found
+
+
+DECLARED_TYPES = _declared_types()
+
+
+def declared_service(resource_type: str) -> tuple[str, str] | None:
+    """(provider, service name) of a declared resource type; None when it is no known service.
+    ARM types are case-insensitive."""
+    return DECLARED_TYPES.get(resource_type) or DECLARED_TYPES.get(resource_type.lower())

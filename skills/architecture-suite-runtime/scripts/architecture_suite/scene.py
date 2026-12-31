@@ -1,16 +1,41 @@
 """Shared absolute geometry for SVG, PNG, Draw.io, and verification."""
 
 from __future__ import annotations
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 import math
-from .style import Label, TextLine, claim_cue, element_label, instances_text, wrap_to_width
+from .model import OUTSIDE_TYPES
+from .style import (
+    BODY,
+    CLAIM_CUES,
+    DRAFT_BANNERS,
+    PLACEMENT_BANNERS,
+    STANDARD,
+    SUBTITLE,
+    TITLE,
+    Label,
+    Look,
+    Visual,
+    claim_cue,
+    edge_label,
+    element_label,
+    element_role,
+    element_visual,
+    frame_label,
+    text_width,
+    wrap_to_width,
+)
+from .lanes import flow_steps, lanes, path_direction, plan_steps, reading_order, split_callers, whole_path
 from .layout_host import layout_graph
 
 PAGE_MARGIN = 48
-FRAME_TITLE_TOP = 8
-FRAME_TEXT_TOP = 10  # a frame's top edge to its title text
-FRAME_TITLE_INSET = 16  # side gap of a title moved to a frame's left or right
-LABEL_MAX_WIDTH = 300
+CARD_PAD = 14  # a card's side gap to its icon or text
+CARD_PAD_Y = 12
+FRAME_TEXT_TOP = 12  # a frame's top edge to its title text
+FRAME_TITLE_INSET = 16  # side gap of a title at a frame's left or right
+TITLE_LINE, SUBTITLE_LINE = 32, 22  # header line heights
+LEGEND_ROW, SWATCH = 26, (24, 16)
+BADGE = 11  # radius of a step number
+PRIORITIES = ("straightness", "shortness")  # what the main path gets first
 
 
 @dataclass
@@ -37,6 +62,21 @@ class Edge:
     kind: str = "dependency"
     status: str | None = None
     element: dict | None = None  # the relationship it draws, when it draws one
+    steps: list[int] = field(default_factory=list)  # its numbers on the main path
+    step_at: tuple[float, float] | None = None  # centre of its number badge
+
+
+@dataclass
+class LegendItem:
+    """One swatch of the legend, placed on the page: a role's shape, or an outline style."""
+
+    text: str
+    x: float
+    y: float
+    visual: Visual | None = None
+    icon: str | None = None
+    dashed: bool = False
+    path: bool = False
 
 
 @dataclass
@@ -47,6 +87,10 @@ class Scene:
     boxes: list[Box] = field(default_factory=list)
     edges: list[Edge] = field(default_factory=list)
     title_lines: list[str] = field(default_factory=list)
+    subtitle: str = ""  # what the subject does
+    subtitle_lines: list[str] = field(default_factory=list)  # the same, wrapped for the page
+    legend: list[LegendItem] = field(default_factory=list)
+    banner: str = ""  # one claim that holds for the whole diagram
     content_top: float = 100
     key_y: float = 0
     sequence: bool = False  # a scenario: arrows are messages in time order
@@ -66,8 +110,21 @@ def build_scene(
     direction: str = "auto",
     feedback: bool = False,
     label_ends: dict[str, str] | None = None,
+    subtitle: str = "",
+    look: Look = STANDARD,
+    ordered: bool = True,
 ) -> Scene:
-    args = (title, elements, relationships, parents or {}, frames or {}, (direction, feedback))
+    """`ordered` follows the flows from each caller; without it, elements keep plan order."""
+    parents, frames = parents or {}, frames or {}
+    relationships = whole_path(relationships, {n for e in elements for n in e.get("inner_steps", [])})
+    elements, relationships, frames, banner = draft(elements, relationships, frames)
+    elements, relationships = split_callers(elements, relationships, parents, frames)
+    if ordered:
+        elements, relationships = reading_order(elements, relationships, parents)
+    args = (
+        (title, subtitle, banner), elements, relationships, parents, frames,
+        (direction, feedback, look),
+    )
     scene = _laid_out(*args, {}, label_ends)
     # ELK ignores minimum sizes of nested frames, so a narrow frame can be narrower than
     # its title, or leave the title no place beside an entering edge. Widen those frames'
@@ -84,45 +141,142 @@ def build_scene(
     return _laid_out(*args, widen, label_ends) if widen else scene
 
 
-def _laid_out(
-    title, elements, relationships, parents, frames, layout, widen, label_ends=None
-) -> Scene:
-    direction, feedback = layout
-    elements_by_id = {e["id"]: e for e in elements}
-    labels = {e["id"]: element_label(e) for e in elements}
-    labels.update(
-        {
-            ident: Label(
-                [TextLine(t, 15) for t in wrap_to_width(value["name"], 260, 15)]
-                + [
-                    TextLine(c, 12)
-                    for c in (instances_text(value), claim_cue(value.get("status")))
-                    if c
-                ]
-            )
-            for ident, value in frames.items()
-        }
+def draft(elements, relationships, frames) -> tuple[list, list, dict, str]:
+    """The arguments and a banner. When every card and arrow carries the same claim, such as
+    a scan of source code, one line under the title says it once and the cues go. In a
+    deployment, every node and placement with the same claim is enough: the arrows keep theirs."""
+    owned = [e for e in elements if element_visual(e) and element_role(e) != "system"]
+    nodes = [f for f in frames.values() if "environment" in f and f.get("type") != "cloud"]
+    scopes = nodes + [f for f in frames.values() if f.get("type") in {"container", "component"}]
+    # A deployment link that is only a plan's `links` entry makes no claim of its own.
+    claims = [r for r in relationships if r.get("status") or r.get("evidence_ids") or r.get("linked_relationship_id")]
+    cues = {claim_cue(i) for i in (*owned, *scopes, *claims)}
+    if len({claim_cue(r) for r in claims} - {""}) > 1:  # one dotted line cannot say which
+        relationships = [{**r, "say_claim": True} for r in relationships]
+    deployment = any("environment" in f for f in frames.values())
+    placed = [e for e in owned if e["type"] not in OUTSIDE_TYPES or "element_id" in e] if deployment else []
+
+    def placement(card):
+        return claim_cue({"status": card["placement_status"]} if "placement_status" in card else card)
+
+    where = {placement(e) for e in placed} | {claim_cue(n) for n in nodes}
+    cues |= where
+    cue = next(iter(cues)) if len(cues) == 1 and len(owned) + len(scopes) > 1 else ""
+
+    def quiet(item):
+        return {**item, "in_draft": True}
+
+    if not cue and len(where) == 1 and "" not in where:
+        # A card keeps its mark when the part itself, and not only its place, is unconfirmed.
+        ids = {e["id"] for e in placed if not claim_cue({"status": e.get("element_status")})}
+        return (
+            [quiet(e) if e["id"] in ids else e for e in elements],
+            relationships,
+            {k: quiet(v) for k, v in frames.items()},
+            PLACEMENT_BANNERS[next(iter(where))],
+        )
+    if not cue:
+        return elements, relationships, frames, ""
+
+    return (
+        [quiet(e) for e in elements],
+        [quiet(r) for r in relationships],
+        {k: quiet(v) for k, v in frames.items()},
+        DRAFT_BANNERS[cue],
     )
+
+
+PACK_GAP = 28
+PACK_ORDER = {"person": 0, "trigger": 0, "": 1, "system": 1, "external": 9}  # "" is a frame
+
+
+def pack(node, roles, widen, top=0) -> dict:
+    """A place for everything in a diagram without arrows: rows inside each frame, frames
+    first and then cards of one role together; people above the system, others below it.
+    Returns the node with the x, y, width and height that ELK would give it."""
+    children = sorted(node.get("children", []), key=lambda c: (PACK_ORDER.get(roles[c["id"]], 5), roles[c["id"]]))
+    for child in children:
+        if child.get("children"):
+            pack(child, roles, widen, child["height"] - 80 + 30)
+    area = sum((c["width"] + PACK_GAP) * (c["height"] + PACK_GAP) for c in children)
+    target = max([math.sqrt(area * 1.6), *(c["width"] for c in children)])
+    side = 24 + widen.get(node["id"], 0)
+    x, y, row, right, kind = side, max(top, 24), 0, 0, None
+    for child in children:
+        rank = PACK_ORDER.get(roles[child["id"]], 5) if not top else None
+        if x > side and (x + child["width"] - side > target or rank != kind):
+            x, y, row = side, y + row + PACK_GAP, 0
+        child["x"], child["y"], kind = x, y, rank
+        x += child["width"] + PACK_GAP
+        right, row = max(right, x - PACK_GAP), max(row, child["height"])
+    node["width"] = max(node.get("width", 0), right + side)
+    node["height"] = max(node.get("height", 0) if not children else 0, y + row + 24)
+    return node
+
+
+GRID_FROM = 4  # this many unconnected siblings make a grid
+
+
+def grid_links(nodes, parents, relationships, direction) -> list[dict]:
+    """Links that ELK sees and nobody else: they put siblings without any arrow in rows and
+    columns, cards of one role together. Without them ELK makes one long column."""
+    busy = {end for r in relationships for end in (r["source_id"], r["destination_id"])}
+    for ident in list(busy):
+        while ident in parents:
+            ident = parents[ident]
+            busy.add(ident)
+    siblings: dict[str | None, list] = {}
+    for ident in nodes:
+        if ident not in busy:
+            siblings.setdefault(parents.get(ident), []).append(ident)
+    links = []
+    for group in siblings.values():
+        if len(group) < GRID_FROM:
+            continue
+        group.sort(key=lambda i: nodes[i])
+        columns = math.ceil(math.sqrt(len(group) * 0.7))  # a card is wider than high
+        # ELK's layers are columns when it lays out to the right, and rows when down.
+        step = columns if direction == "down" else math.ceil(len(group) / columns)
+        links += [
+            {"id": f"__grid_{a}", "sources": [a], "targets": [b]}
+            for a, b in zip(group, group[step:])
+        ]
+    return links
+
+
+def _laid_out(
+    titles, elements, relationships, parents, frames, layout, widen, label_ends=None
+) -> Scene:
+    title, subtitle, banner = titles
+    direction, feedback, look = layout
+    elements_by_id = {e["id"]: e for e in elements}
+    labels = {
+        e["id"]: element_label(
+            e, look, inherited=frames.get(parents.get(e["id"]), {}).get("technology", "")
+        )
+        for e in elements
+    }
+    labels.update({ident: frame_label(value) for ident, value in frames.items()})
     nodes = {}
     for ident, label in labels.items():
         if ident in frames:
             nodes[ident] = {
                 "id": ident,
-                "width": max(320, label.width + 56),
+                "width": max(200, label.width + 48),
                 "height": label.height + 80,
                 "children": [],
                 "layoutOptions": {
                     "elk.nodeSize.constraints": "MINIMUM_SIZE",
-                    "elk.nodeSize.minimum": f"({max(320, label.width + 56)},{label.height + 80})",
-                    "elk.padding": f"[top={label.height + 30},left={28 + widen.get(ident, 0)},"
-                    f"bottom=28,right={28 + widen.get(ident, 0)}]",
+                    "elk.nodeSize.minimum": f"({max(200, label.width + 48)},{label.height + 80})",
+                    "elk.padding": f"[top={label.height + 30},left={24 + widen.get(ident, 0)},"
+                    f"bottom=24,right={24 + widen.get(ident, 0)}]",
                 },
             }
         else:
             nodes[ident] = {
                 "id": ident,
-                "width": max(160, label.width + 32),
-                "height": label.height + 32,
+                "width": max(120, label.width + 2 * CARD_PAD),
+                "height": label.height + 2 * CARD_PAD_Y,
             }
     root = {
         "id": "__architecture_suite_root__",
@@ -133,11 +287,11 @@ def _laid_out(
             "elk.direction": "DOWN" if direction == "down" else "RIGHT",
             "elk.hierarchyHandling": "INCLUDE_CHILDREN",
             "elk.edgeRouting": "ORTHOGONAL",
-            "elk.spacing.nodeNode": "60",
-            "elk.layered.spacing.nodeNodeBetweenLayers": "100",
-            "elk.spacing.edgeNode": "25",
-            "elk.spacing.edgeEdge": "20",
-            "elk.layered.spacing.edgeEdgeBetweenLayers": "25",
+            "elk.spacing.nodeNode": "36",
+            "elk.layered.spacing.nodeNodeBetweenLayers": "56",
+            "elk.spacing.edgeNode": "18",
+            "elk.spacing.edgeEdge": "16",
+            "elk.layered.spacing.edgeEdgeBetweenLayers": "16",
             "elk.layered.considerModelOrder.strategy": "NODES_AND_EDGES",
             "elk.randomSeed": "1",
             "elk.padding": "[top=24,left=24,bottom=24,right=24]",
@@ -145,35 +299,29 @@ def _laid_out(
             **({"elk.layered.feedbackEdges": "true"} if feedback else {}),
         },
     }
+    partitions = lanes(elements, relationships, parents, frames)
+    if partitions:
+        root["layoutOptions"]["elk.partitioning.activate"] = "true"
+    for ident, lane in partitions.items():
+        nodes[ident].setdefault("layoutOptions", {})["elk.partitioning.partition"] = lane
     for ident, node in nodes.items():
         parent = parents.get(ident)
         (nodes[parent] if parent in frames else root)["children"].append(node)
+    forward = path_direction(relationships)
     edge_labels = {}
     by_relationship = {r["id"]: r for r in relationships}
     for r in relationships:
         if r["source_id"] not in nodes or r["destination_id"] not in nodes:
             continue
-        # A deployment link may have no description; with nothing to say it has no label.
-        text = " ".join(
-            part
-            for part in (
-                r["description"],
-                f"[{r['technology']}]" if r.get("technology") else "",
-                claim_cue(r.get("status")),
-            )
-            if part
-        )
+        label = edge_label(r, look)
         elk_labels = []
-        if text:
-            label = Label(
-                [TextLine(t, 11) for t in wrap_to_width(text, LABEL_MAX_WIDTH, 11)]
-            )
+        if label:
             edge_labels[r["id"]] = label
             elk_labels.append(
                 {
-                    "text": text,
-                    "width": label.width + 16,
-                    "height": label.height + 10,
+                    "text": label.plain(),
+                    "width": label.width + 12,
+                    "height": label.height + 8,
                     "layoutOptions": {
                         "elk.edgeLabels.placement": (label_ends or {}).get(r["id"], "CENTER")
                     },
@@ -185,18 +333,37 @@ def _laid_out(
                 "sources": [r["source_id"]],
                 "targets": [r["destination_id"]],
                 "labels": elk_labels,
+                **(
+                    {
+                        "layoutOptions": {
+                            **{f"elk.layered.priority.{k}": "10" for k in PRIORITIES},
+                            "elk.layered.priority.direction": str(forward.get(r["id"], 0)),
+                        }
+                    }
+                    if flow_steps(r)
+                    else {}
+                ),
             }
         )
-    graph = layout_graph(root)
-    title_lines = wrap_to_width(title, max(400, graph["width"]), 22)
-    top = PAGE_MARGIN + len(title_lines) * 33 + 25
+    roles = {
+        i: "" if i in frames else element_role(elements_by_id[i]) for i in labels
+    }
+    if root["edges"]:
+        root["edges"] += grid_links(roles, parents, relationships, direction)
+        graph = layout_graph(root)
+    else:
+        graph = pack(root, roles, widen)
+    title_lines, subtitle_lines, top = header(title, subtitle, max(560, graph["width"]), banner)
     scene = Scene(
         title,
         max(660, graph["width"] + 2 * PAGE_MARGIN),
-        graph["height"] + top + 170,
+        0,
         title_lines=title_lines,
+        subtitle=subtitle,
+        subtitle_lines=subtitle_lines,
+        banner=banner,
         content_top=top,
-        key_y=graph["height"] + top + 40,
+        key_y=graph["height"] + top + 16,
         direction="down" if direction == "down" else "right",
     )
 
@@ -219,6 +386,8 @@ def _laid_out(
             )
             visit(node, x, y)
         for edge in parent.get("edges", []):
+            if edge["id"] not in by_relationship:
+                continue  # a grid link
             container = next(
                 (b for b in scene.boxes if b.id == edge.get("container")), None
             )
@@ -254,18 +423,147 @@ def _laid_out(
                     label_box,
                     status=by_relationship[edge["id"]].get("status"),
                     element=by_relationship[edge["id"]],
+                    steps=flow_steps(by_relationship[edge["id"]]),
                 )
             )
 
     visit(graph, PAGE_MARGIN, top)
+    place_steps(scene)
     place_frame_titles(scene)
+    place_legend(scene)
     return scene
 
 
-def text_top(box: Box) -> int:
-    """Distance from a box's top edge to its first text line, as every emitter draws it."""
-    top = (FRAME_TEXT_TOP if box.role == "frame" else 16) + box.label.top_pad
-    return top + (box.label.icon_size + 8 if box.label.icon else 0)
+def place_steps(scene: Scene) -> None:
+    """Put each step number on its arrow, close to the start: on the first stretch long
+    enough to hold it, clear of the cards, the arrow labels and the other numbers."""
+    taken = [b for b in scene.boxes if b.role == "card"] + [e.label for e in scene.edges if e.label]
+    for edge in scene.edges:
+        if not edge.steps or len(edge.points) < 2:
+            continue
+        places = []
+        for a, b in zip(edge.points, edge.points[1:]):
+            length = math.dist(a, b)
+            for gap in range(BADGE + 5, int(length) - BADGE, 8):
+                t = gap / length
+                places.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        around = [Box("", "", x - BADGE, y - BADGE, 2 * BADGE, 2 * BADGE, Label()) for x, y in places]
+        clear = [b for b in around if not any(_overlap(b, other, 0) for other in taken)]
+        chosen = (clear or around or [None])[0]
+        if chosen:
+            edge.step_at = (chosen.x + BADGE, chosen.y + BADGE)
+            taken.append(chosen)
+
+
+def step_fraction(edge: Edge) -> float:
+    """How far along its arrow a step number sits, from 0 (start) to 1 (end)."""
+    before = 0.0
+    total = math.fsum(math.dist(a, b) for a, b in zip(edge.points, edge.points[1:]))
+    for a, b in zip(edge.points, edge.points[1:]):
+        length = math.dist(a, b)
+        if length and math.isclose(math.dist(a, edge.step_at) + math.dist(edge.step_at, b), length, abs_tol=0.01):
+            return (before + math.dist(a, edge.step_at)) / total
+        before += length
+    return 0.0
+
+
+def header(title: str, subtitle: str, width: float, banner: str = "") -> tuple[list[str], list[str], float]:
+    """(title lines, subtitle lines, top of the content below them)."""
+    titles = wrap_to_width(title, width, TITLE, bold=True)
+    subtitles = wrap_to_width(subtitle, min(width, 900), SUBTITLE) if subtitle else []
+    top = PAGE_MARGIN + len(titles) * TITLE_LINE + (len(subtitles) + bool(banner)) * SUBTITLE_LINE + 8
+    return titles, subtitles, top
+
+
+LEGEND_TEXT = {
+    "person": "Person",
+    "trigger": "Schedule or event that starts a flow",
+    "system": "This system",
+    "external": "External system",
+    "service": "Application or service",
+    "component": "Component",
+    "code": "Class or function",
+    "network": "Network service",
+    "database": "Database or cache",
+    "storage": "Object storage",
+    "messaging": "Queue or event stream",
+    "ml": "Machine learning",
+    "security": "Security service",
+}
+
+
+def place_legend(scene: Scene) -> None:
+    """A row of swatches for the looks this scene uses, and the page height below it.
+    A scene with one kind of box and no special outline needs no legend."""
+    used = {}
+    for box in scene.boxes:
+        visual = element_visual(box.element) if box.role == "card" else None
+        if visual:
+            used.setdefault(visual.kind, visual)
+    items = [
+        (text, used[kind], f"Suite-{'event' if kind == 'trigger' else kind}"
+         if used[kind].shape == "figure" else None, False)
+        for kind, text in LEGEND_TEXT.items()
+        if kind in used
+    ]
+    if len(items) < 2:
+        items = []
+    cues = {claim_cue(i.element) for i in (*scene.boxes, *scene.edges) if i.element}
+    items += [
+        (cue, None, None, True)
+        for cue in dict.fromkeys(CLAIM_CUES.values())
+        if cue in cues
+    ]
+    if any(e.steps for e in scene.edges):
+        items.insert(0, ("Main path, in order", None, None, False))
+    scene.legend, x, y = [], PAGE_MARGIN, scene.key_y + 16
+    for text, visual, icon, dashed in items:
+        width = SWATCH[0] + 8 + text_width(text, BODY)
+        if x > PAGE_MARGIN and x + width > scene.width - PAGE_MARGIN:
+            x, y = PAGE_MARGIN, y + LEGEND_ROW
+        scene.legend.append(LegendItem(text, x, y, visual, icon, dashed, not (visual or icon or dashed)))
+        x += width + 24
+    scene.height = (y + LEGEND_ROW if items else scene.key_y) + 28
+
+
+def _titled(box: Box) -> bool:
+    return box.role in {"frame", "panel-title"}
+
+
+def label_origin(box: Box) -> tuple[float, float]:
+    """Top left of a box's icon and text, as every emitter draws them."""
+    label = box.label
+    x = box.x + (box.width - label.width) / 2 + box.title_dx
+    if _titled(box):
+        return x, box.y + FRAME_TEXT_TOP
+    if label.align == "left":
+        x = box.x + CARD_PAD
+    return x, box.y + label.top_pad + (box.height - label.height) / 2
+
+
+def icon_place(box: Box) -> tuple[float, float]:
+    """Top left of a box's icon."""
+    x, y = label_origin(box)
+    label = box.label
+    if label.beside:
+        return x, y + max(0, min(label.text_height, 44) - label.icon_size) / 2
+    return box.x + (box.width - label.icon_size) / 2, y
+
+
+def text_place(box: Box) -> tuple[float, float]:
+    """(x, top) of a box's text: the left edge of left-aligned text, else its centre."""
+    x, y = label_origin(box)
+    label = box.label
+    if label.beside:
+        return x + label.icon_size + label.ICON_GAP, y + max(0, label.icon_size - label.text_height) / 2
+    if label.align == "left":
+        return x, y
+    return box.x + box.width / 2 + box.title_dx, y + (label.icon_size + 6 if label.icon else 0)
+
+
+def text_top(box: Box) -> float:
+    """Distance from a box's top edge to its first text line."""
+    return text_place(box)[1] - box.y
 
 
 def _title_band(box: Box, x: float, width: float) -> Box:
@@ -319,8 +617,8 @@ def _title_shortfall(scene: Scene, box: Box) -> float:
 
 
 def place_frame_titles(scene: Scene, roles=("frame",)) -> None:
-    """Keep each frame title centred unless an edge crosses it; then move it to the
-    frame's left, then its right, taking the first clear place (fewest crossings if none).
+    """Put each frame title at the frame's left unless an edge crosses it; then try its
+    right and its centre, taking the first clear place (fewest crossings if none).
     `roles` names the boxes whose text is placed this way."""
     for box in scene.boxes:
         if box.role not in roles:
@@ -328,7 +626,7 @@ def place_frame_titles(scene: Scene, roles=("frame",)) -> None:
         free = (box.width - box.label.width) / 2 - FRAME_TITLE_INSET
         if free <= 0:
             continue
-        places = (0, -free, free)
+        places = (-free, free, 0)
         box.title_dx = min(
             places,
             key=lambda dx: (len(frame_title_crossings(scene, box, dx)), places.index(dx)),
@@ -366,7 +664,7 @@ def scene_collisions(scene: Scene) -> list[dict]:
         ):
             add("page-bounds", [box.id])
         if box.role != "frame" and (
-            box.label.width + 20 > box.width or box.label.height + 20 > box.height
+            box.label.width + 16 > box.width or box.label.height + 16 > box.height
         ):
             add("label-bounds", [box.id])
         if box.parent_id in by_id:
@@ -445,13 +743,24 @@ def scene_collisions(scene: Scene) -> list[dict]:
     return findings
 
 
-def build_view_scene_elk(model: dict, view: dict):
+def build_view_scene_elk(model: dict, view: dict, look: Look = STANDARD):
     by_id = {e["id"]: e for e in model["elements"]}
     boundary = view.get("boundary_id")
     elements = [by_id[i] for i in view["element_ids"] if i != boundary]
     relationships = [
         r for r in model["relationships"] if r["id"] in view["relationship_ids"]
     ]
+    if view.get("group"):
+        # One group's page: its members, and what they touch as grey neighbours.
+        mine = {e["id"] for e in elements if e.get("group") == view["group"] and e.get("parent_id") == boundary}
+        relationships = [r for r in relationships if {r["source_id"], r["destination_id"]} & mine]
+        near = {end for r in relationships for end in (r["source_id"], r["destination_id"])}
+        elements = [
+            e if e["id"] in mine or e["type"] != "container" else {**e, "neighbour": True}
+            for e in elements
+            if e["id"] in mine | near
+        ]
+    relationships = whole_path(relationships, every=plan_steps(model))
     parents, frames = {}, {}
     if boundary:
         frames[boundary] = by_id[boundary]
@@ -459,8 +768,11 @@ def build_view_scene_elk(model: dict, view: dict):
             {e["id"]: boundary for e in elements if e.get("parent_id") == boundary}
         )
     groups = {}
+    # A numbered path leads the reader; frames around its stages would bend it. The groups
+    # are then in the executive overview. Neighbours of the subject get no frames either.
+    numbered = any(flow_steps(r) for r in relationships)
     for e in elements:
-        if e.get("group"):
+        if e.get("group") and not numbered and e.get("parent_id") == boundary:
             groups.setdefault((parents.get(e["id"]), e["group"]), []).append(e["id"])
     # Synthetic group IDs never reuse an element ID (an element may be called `group-1`).
     taken = set(by_id)
@@ -482,20 +794,30 @@ def build_view_scene_elk(model: dict, view: dict):
         parents,
         frames,
         view.get("direction", "auto"),
+        subtitle=by_id[boundary]["description"] if boundary in by_id else model["system"]["description"],
+        look=replace(look, describe=True) if view["type"] == "context" else look,
     )
 
 
 def layout_counts(scene: Scene) -> dict:
     """What choose_scene compares: blocking collisions and findings, non-blocking
     warnings, crossings, and the overall score."""
-    from .readability import layout_warnings, readability_findings, score_scene  # readability imports this module
+    from .readability import (  # readability imports this module
+        READABLE_PX,
+        TOO_SMALL,
+        layout_warnings,
+        readability_findings,
+        score_scene,
+    )
 
     score = score_scene(scene)
     return {
         "collisions": len(scene_collisions(scene)),
         "findings": len(readability_findings(scene)),
-        "warnings": len(layout_warnings(scene)),
+        # Counted as too_small: it rules out a trial, but starts none.
+        "warnings": sum(w["code"] != TOO_SMALL for w in layout_warnings(scene)),
         "crossings": score["crossings"],
+        "too_small": max(0, READABLE_PX - round(score["name_px_on_screen"])),
         "score": score["score"],
     }
 
@@ -505,27 +827,34 @@ COMPARED = ("collisions", "findings", "warnings", "crossings")
 
 def preferred_scene(baseline, trials, measure=layout_counts):
     """The baseline, or the trial that improves on it without being worse anywhere: no
-    more collisions, findings, warnings or crossings, and fewer of at least one. Among
-    such trials, fewer warnings win, then fewer crossings, the score, and the earlier
+    more collisions, findings, warnings or crossings, and fewer of at least one, with names
+    no further below the readable size. Among such trials, fewer warnings win, then fewer crossings, the score, and the earlier
     trial."""
     base = measure(baseline)
     eligible = []
     for order, trial in enumerate(trials):
         found = measure(trial)
-        if all(found[k] <= base[k] for k in COMPARED) and any(found[k] < base[k] for k in COMPARED):
+        if (
+            all(found[k] <= base[k] for k in (*COMPARED, "too_small"))
+            and any(found[k] < base[k] for k in COMPARED)
+        ):
             key = (found["collisions"] + found["findings"], found["warnings"], found["crossings"],
                    found["score"], order)
             eligible.append((key, trial))
     return min(eligible, key=lambda e: e[0])[1] if eligible else baseline
 
 
-def choose_scene(title, elements, relationships, parents, frames, direction="auto"):
+def choose_scene(
+    title, elements, relationships, parents, frames, direction="auto", *,
+    subtitle="", look=STANDARD,
+):
     from .readability import LABEL_REACH_PX, _label_reach  # readability imports this module
 
-    def built(d, feedback=False, label_ends=None):
+    def built(d, feedback=False, label_ends=None, ordered=True):
         return build_scene(
             title, elements, relationships, parents=parents, frames=frames,
-            direction=d, feedback=feedback, label_ends=label_ends,
+            direction=d, feedback=feedback, label_ends=label_ends, subtitle=subtitle, look=look,
+            ordered=ordered,
         )
 
     directions = ("right", "down") if direction == "auto" else (direction,)
@@ -540,11 +869,12 @@ def choose_scene(title, elements, relationships, parents, frames, direction="aut
     baseline = plain[key]
     if all(counts[key][k] == 0 for k in COMPARED):
         return baseline
-    # Trials: the other direction, cycle-closing edges routed around the boxes, and
-    # labels far from both of their boxes moved to the source or the target end.
+    # Trials: the other direction, cycle-closing edges routed around the boxes, elements in
+    # plan order, and labels far from both of their boxes moved to the source or target end.
     candidates = dict(plain)
     candidates.update({(d, True): built(d, True) for d in directions})
     trials = [s for k, s in candidates.items() if k != key]
+    trials += [built(d, ordered=False) for d in directions]
     for (d, feedback), scene in candidates.items():
         boxes = {b.id: b for b in scene.boxes}
         far = [e.id for e in scene.edges if _label_reach(e, boxes) > LABEL_REACH_PX]
