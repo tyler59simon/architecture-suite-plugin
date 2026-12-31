@@ -2,7 +2,9 @@
 
 import io
 import json
+from pathlib import Path
 import re
+import tomllib
 import zipfile
 
 import pytest
@@ -111,3 +113,11 @@ def test_the_report_credits_the_logos_it_draws():
     assert "PHP logo by Colin Viebrock, CC BY-SA 4.0" in text and "Django" not in text
     assert "## Product logos" not in render_architecture_report(model, logos=False)
     assert "## Product logos" not in render_architecture_report(logo_model("Go"))
+
+
+def test_the_python_package_ships_every_asset_folder():
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
+    globs = project["tool"]["setuptools"]["package-data"]["architecture_suite"]
+    package = aws.ASSETS.parent
+    shipped = {f for g in globs for f in package.glob(g) if f.is_file()}
+    assert {f for f in aws.ASSETS.rglob("*") if f.is_file()} <= shipped
