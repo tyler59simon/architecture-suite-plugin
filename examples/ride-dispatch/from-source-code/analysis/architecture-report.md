@@ -72,6 +72,10 @@ Repository boundary; runtime ownership unconfirmed
 | --- | --- | --- | --- | --- | --- |
 | matching.py | pricing.py | Imports source module | static dependency | inferred | evidence-21 |
 
+## Product logos
+
+- "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation.
+
 ## Claim status
 
 - observed: 3 elements, 0 relationships (counted per view; a flow can appear at several levels)

@@ -150,4 +150,4 @@ Analysis never executes repository code, never calls cloud APIs and never downlo
 
 ## License
 
-Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Inter, AWS, Google Cloud and Azure icons) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/LICENSE). Bundled third-party assets (ELK, Inter, AWS, Google Cloud and Azure icons, product logos) keep their own terms; see [NOTICE](https://github.com/tyler59simon/architecture-suite-plugin/blob/main/NOTICE).

@@ -35,7 +35,7 @@ In a development checkout, `pip install -e .` provides the `architecture-suite` 
 
 When a browser is needed (one of the three browser choices, or ELK layout without Node.js), `auto` and `resvg` take the first that works: `playwright` if its Chromium is installed, else `chrome`, else `chrome-cli` when Playwright is missing or cannot launch the installed browser. An explicit browser choice never falls back; it fails with a message naming the fix. All inputs are inline, so in testing the three browser choices produced identical PNGs and icons.
 
-Only setup accesses the network. AWS, Google Cloud and Azure icon sets are bundled. Provenance, licenses and SHA-256 values are in `scripts/architecture_suite/assets/{provenance.json,manifest.json,licenses/}`. Generation never downloads dependencies, contacts AWS, Google Cloud or Azure, or executes repository code.
+Only setup accesses the network. AWS, Google Cloud and Azure icon sets are bundled, and so are eight product logos (Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails, Supabase). A container without a cloud icon shows the logo of the product its technology names; `--product-logos off` draws the suite's own icon instead. Provenance, licenses and SHA-256 values are in `scripts/architecture_suite/assets/{provenance.json,manifest.json,licenses/}`. Generation never downloads dependencies, contacts AWS, Google Cloud or Azure, or executes repository code.
 
 ## Commands
 

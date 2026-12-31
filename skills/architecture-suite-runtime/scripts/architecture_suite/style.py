@@ -8,7 +8,7 @@ import re
 import unicodedata
 from PIL import ImageFont
 from .lanes import flow_steps
-from .aws import ASSETS, icon_available, icon_provider, service_label, short_label
+from .aws import ASSETS, LOGOS, catalog, icon_available, icon_provider, product_logo, service_label, short_label
 from .safety import safe_text
 
 INK, MUTED, WARN, ON_DARK, LINE = "#0f172a", "#52607a", "#b45309", "#ffffff", "#64748b"
@@ -25,11 +25,13 @@ DETAILS = ("standard", "full")
 class Look:
     """How much a view says. `detail` standard shows a name and one line; full adds every
     description and protocol. `describe` adds descriptions to a standard view.
-    `expand_zones` draws every availability zone, also when several hold the same things."""
+    `expand_zones` draws every availability zone, also when several hold the same things.
+    `logos` draws product logos (Python, Django) on containers without a cloud icon."""
 
     detail: str = "standard"
     describe: bool = False
     expand_zones: bool = False
+    logos: bool = True
 
     @property
     def full(self) -> bool:
@@ -139,9 +141,20 @@ def element_visual(element: dict | None) -> Visual | None:
     return look
 
 
-def element_icon(element: dict) -> str | None:
-    """The icon a card draws: the one its plan names, else the official service icon, else the
-    suite's glyph for its role."""
+def element_logo(element: dict) -> str | None:
+    """The product logo of a container that has no icon of its own and no cloud icon. Other
+    elements get none: a component repeats its container's technology."""
+    cloud = element.get("cloud") or {}
+    if element.get("type") != "container" or element.get("icon") or element.get("neighbour"):
+        return None
+    if cloud.get("icon", True) and icon_available(cloud.get("service")):
+        return None
+    return product_logo(str(element.get("technology", "")))
+
+
+def element_icon(element: dict, logos: bool = False) -> str | None:
+    """The icon a card draws: the one its plan names, else the official service icon, else
+    (with `logos`) its product's logo, else the suite's glyph for its role."""
     if element.get("icon"):
         return f"Suite-{element['icon']}"
     cloud = element.get("cloud") or {}
@@ -149,6 +162,8 @@ def element_icon(element: dict) -> str | None:
         return cloud["service"]
     if element.get("type") == "code":
         return None  # a class card is its member list
+    if logos and element_logo(element):
+        return element_logo(element)
     role = element_role(element)
     glyph = {"trigger": element.get("kind", "event")}.get(role, role)
     if role == "service":
@@ -200,7 +215,9 @@ def box_style(box) -> tuple[str, str, str]:
         return "rect", *FRAME_STYLES.get(element.get("type"), ("#cbd5e1", "#f8fafc"))
     visual = element_visual(element)
     if visual:
-        return visual.shape, visual.stroke, visual.fill
+        # Logo terms (OpenSearch) ask for a white background.
+        logo = (box.label.icon or "").startswith("Logo-")
+        return visual.shape, visual.stroke, _CARD if logo else visual.fill
     return "rect", "#cbd5e1", "#ffffff"
 
 
@@ -451,10 +468,14 @@ def element_label(element: dict, look: Look = STANDARD, *, inherited: str = "") 
         )
     ]
     shape = ROLES[role].shape
+    icon = element_icon(element, look.logos)
+    size = 44 if shape == "figure" else 32
+    if icon and icon.startswith("Logo-"):
+        size = catalog(LOGOS)[icon].get("size", size)
     return Label(
         lines,
-        icon=element_icon(element),
-        icon_size=44 if shape == "figure" else 32,
+        icon=icon,
+        icon_size=size,
         top_pad=CAP_PAD if shape == "cylinder" else 0,
         align="center" if shape == "figure" else "left",
         rows=rows,

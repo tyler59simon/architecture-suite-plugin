@@ -725,6 +725,7 @@ class Resvg:
         return self._NESTED.sub(swap, svg)
 
     def png(self, svg: str, width: int, height: int, *, transparent=False) -> bytes:
+        svg = re.sub(r"</?a\b[^>]*>", "", svg)  # a link means nothing in a picture
         if self._EXTERNAL.search(svg):
             raise SafetyError("SVG refers to an external resource; refusing to rasterize")
         svg = self._raster_icons(svg, width)

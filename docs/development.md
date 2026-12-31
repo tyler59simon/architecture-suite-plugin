@@ -60,6 +60,7 @@ npm audit --audit-level=moderate
 | `tools/setup_assets.py` | Downloads and vendors ELK, Mermaid and other bundled assets (network), then builds `assets/font-embed.woff` and `assets/font-semibold-embed.woff`, the unhinted subsets embedded in SVG. `--font-only` rebuilds only the subsets from the bundled fonts (needs `fonttools`, offline). |
 | `tools/setup_gcp_assets.py` | Vendors the Google Cloud icon sets from user-supplied downloads. |
 | `tools/setup_azure_assets.py` | Downloads and vendors the Azure architecture icons (network), or reads a downloaded copy with `--zip`. |
+| `tools/setup_product_logos.py` | Downloads and vendors the product logos (network), or reads downloaded files with `--from`. |
 | `tools/generate_samples.py` | Regenerates `examples/starter-systems`. |
 | `tools/generate_payments_samples.py` | Regenerates `examples/payments`. |
 | `tools/generate_gcp_samples.py` | Regenerates `examples/ride-dispatch`. |
@@ -126,6 +127,10 @@ python tools/setup_azure_assets.py [--zip <Azure_Public_Service_Icons_V25.zip>]
 ```
 
 It writes `assets/azure/` (SVG only, unmodified, named like the other icons), `azure-catalog.json` (one key per icon name, `Azure-<name>`; a name drawn twice gets a `-<8 hex>` suffix on its second key), the `azure` entry of `provenance.json`, and `manifest.json`. Common names and abbreviations that differ from the icon names are in `AZURE_ALIASES` in `aws.py`. Re-read Microsoft's terms and update `assets/licenses/AZURE-USAGE.md` when changing the release.
+
+## Product logos
+
+`tools/setup_product_logos.py` downloads each logo from its owner, checks its SHA-256, and writes `assets/logos/`, `logos-catalog.json`, the `logos` entry of `provenance.json` and `manifest.json`. Before you add a brand, read its terms: they must let a tool ship the logo and draw it beside other logos. Record the terms and conditions in `assets/licenses/PRODUCT-LOGOS.md`. Do not add a brand that asks for written permission.
 
 ## Documentation site
 

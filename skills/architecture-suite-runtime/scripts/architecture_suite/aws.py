@@ -44,6 +44,8 @@ PROVIDERS = ("aws", "gcp", "azure")
 CATALOG_PROVIDERS = ("aws", "gcp", "azure")
 # The suite's own icons (tools/build_glyphs.py); keys are `Suite-<role>`, not a provider.
 GLYPHS = "suite"
+# Product logos whose owners allow this use (tools/setup_product_logos.py); keys are `Logo-<name>`.
+LOGOS = "logos"
 # Providers with repository signals, so `--cloud-profile` can name them.
 PROFILE_PROVIDERS = ("aws", "gcp", "azure")
 GCP_ICON_STYLES = ("auto", "modern", "legacy")
@@ -149,7 +151,7 @@ def azure_key(value: str) -> str:
 
 
 def catalog(provider: str = "aws") -> dict:
-    if provider not in (*CATALOG_PROVIDERS, GLYPHS):
+    if provider not in (*CATALOG_PROVIDERS, GLYPHS, LOGOS):
         raise ValueError(f"provider must be {', '.join(CATALOG_PROVIDERS)}")
     return _read_json(ASSETS / f"{provider}-catalog.json")
 
@@ -176,6 +178,8 @@ def icon_provider(service: str) -> str:
         return "gcp"
     if service.startswith("Suite-"):
         return GLYPHS
+    if service.startswith("Logo-"):
+        return LOGOS
     return "azure" if service.startswith("Azure-") else "aws"
 
 
@@ -326,6 +330,26 @@ def validate_svg(svg: bytes) -> None:
         raise SafetyError("Unsafe SVG asset")
     if ET.fromstring(svg).tag.split("}")[-1] != "svg":
         raise SafetyError("Expected SVG asset")
+
+
+def product_logo(technology: str) -> str | None:
+    """The logo of the product a technology names: "Python 3.13", "TypeScript, Angular".
+    A product that is not the main technology ("Go, OpenSearch client") gives no logo,
+    except a framework, which says more than its language."""
+    parts = [
+        re.sub(r"\s+v?\d[\w.]*$", "", part.strip()).casefold()
+        for part in re.split(r"[,;/+&|()]| with | and | on (?!rails)", technology, flags=re.I)
+    ]
+    for key, logo in catalog(LOGOS).items():
+        names = {name.casefold() for name in logo["names"]}
+        if names & set(parts if logo.get("framework") else parts[:1]):
+            return key
+    return None
+
+
+def icon_link(icon: str) -> str | None:
+    """The page an icon must link to: Django's terms ask for one."""
+    return catalog(LOGOS)[icon].get("link") if icon.startswith("Logo-") else None
 
 
 def icon_bytes(service: str, provider: str | None = None) -> bytes:

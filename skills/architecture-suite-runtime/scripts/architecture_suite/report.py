@@ -3,7 +3,8 @@
 import json
 from .model import ELEMENT_TYPE_DEPTH, deployment_providers, deployment_view_id
 from .safety import safe_text
-from .style import service_name
+from .aws import LOGOS, catalog
+from .style import element_logo, service_name
 
 
 def _table(headings: tuple[str, ...], rows: list[tuple]) -> list[str]:
@@ -62,7 +63,9 @@ def _facts(model: dict) -> list[str]:
     return lines
 
 
-def render_architecture_report(model: dict, *, verification: dict | None = None) -> str:
+def render_architecture_report(
+    model: dict, *, verification: dict | None = None, logos: bool = True
+) -> str:
     lines = [
         "# " + safe_text(model["system"]["name"]),
         "",
@@ -81,6 +84,10 @@ def render_architecture_report(model: dict, *, verification: dict | None = None)
         lines.extend(["", "## " + heading, ""])
         lines.extend("- " + safe_text(v) for v in model.get(key, []))
     lines += _facts(model)
+    drawn_logos = {element_logo(e) for e in model["elements"]} - {None} if logos else ()
+    if drawn_logos:  # CC BY asks for these credits; the other owners ask for a notice
+        lines += ["", "## Product logos", ""]
+        lines += ["- " + catalog(LOGOS)[key]["notice"] for key in sorted(drawn_logos)]
     elements, relationships = model["elements"], model.get("relationships", [])
     if any("status" in item for item in elements + relationships):
         lines.extend(["", "## Claim status", ""])

@@ -39,6 +39,7 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **"Caller not confirmed":** a container that no person, trigger or outside system leads to says so on its card, and the report lists it as a gap. `plan-review` asks who or what starts it (`no-starter`).
 - **Callers in deployment views:** the people, triggers and external systems that call a placed element are drawn beside the cloud. A link can name them, and `plan-review` asks when a caller skips the entry point (`caller-ingress`).
 - **Model schema 3.1:** adds triggers and the `unstarted` mark. Schema 3.0 models still load.
+- **Product logos:** a container whose technology names Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails or Supabase shows that logo when it has no cloud icon. Only brands whose terms allow this use are bundled. The report lists their notices. `--product-logos off` draws the suite's own icons.
 - **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
 
 ## 2.1.0 - Azure

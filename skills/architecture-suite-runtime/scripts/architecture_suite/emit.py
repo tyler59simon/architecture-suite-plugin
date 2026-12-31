@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 import zipfile
-from .aws import ASSETS, icon_bytes
+from .aws import ASSETS, icon_bytes, icon_link
 from .safety import safe_text
 from .scene import (
     BADGE,
@@ -224,9 +224,9 @@ def render_scene_svg(scene: Scene) -> str:
         if box.label.icon:
             x, y = icon_place(box)
             size = box.label.icon_size
-            parts.append(
-                f'<image x="{x}" y="{y}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet" href="{_icon_uri(box.label.icon)}"/>'
-            )
+            image = f'<image x="{x}" y="{y}" width="{size}" height="{size}" preserveAspectRatio="xMidYMid meet" href="{_icon_uri(box.label.icon)}"/>'
+            link = icon_link(box.label.icon)
+            parts.append(f'<a href="{link}" target="_blank" rel="noopener">{image}</a>' if link else image)
         anchor = "start" if box.label.align == "left" else "middle"
         for x, y, line in _placements(box):
             if box.role == "frame":
@@ -514,6 +514,7 @@ def render_scene_drawio(scene: Scene, evidence: dict[str, str] | None = None) ->
                 box.label.icon_size,
                 _drawio_image(box.label.icon),
                 cell_ids[box.id],
+                {"link": icon_link(box.label.icon)} if icon_link(box.label.icon) else None,
             )
     for edge in scene.edges:
         source = by_id.get(edge.source_id)
@@ -1054,6 +1055,9 @@ def render_scene_vsdx(
             ),
         )
         text_only(image)
+        if icon_link(name):
+            links = ET.SubElement(image, "Section", N="Hyperlink")
+            _cell(ET.SubElement(links, "Row", N="Row_1"), "Address", icon_link(name))
         foreign = ET.SubElement(image, "ForeignData", ForeignType="Bitmap", CompressionType="PNG")
         ET.SubElement(foreign, "Rel", {"r:id": media[name]})
 

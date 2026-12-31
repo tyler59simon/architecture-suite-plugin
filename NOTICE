@@ -35,3 +35,9 @@ and manifest.json.
   unmodified for creating architecture diagrams, which Microsoft's terms permit.
   Microsoft, Azure and the Azure product names and icons are trademarks of the
   Microsoft group of companies. See assets/licenses/AZURE-USAGE.md.
+
+- Product logos of Angular (CC BY 4.0), Django, .NET, OpenSearch, PHP
+  (by Colin Viebrock, CC BY-SA 4.0), Python, Ruby on Rails and Supabase,
+  retrieved 2026-12-30 (assets/logos/, logos-catalog.json). Each logo is a
+  trademark of its owner, and its use implies no endorsement. Terms, credits
+  and notices are in assets/licenses/PRODUCT-LOGOS.md.

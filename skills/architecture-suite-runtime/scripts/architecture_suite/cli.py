@@ -114,7 +114,9 @@ def _deepest_profile(model):
 
 
 def _look(args) -> Look:
-    return Look(detail=args.detail, expand_zones=args.expand_zones)
+    return Look(
+        detail=args.detail, expand_zones=args.expand_zones, logos=args.product_logos == "on"
+    )
 
 
 def _apply_direction(model, direction):
@@ -507,7 +509,9 @@ def cmd_publish(args) -> int:
             look=_look(args),
         )
         (stage / "architecture-report.md").write_text(
-            render_architecture_report(model, verification=verification),
+            render_architecture_report(
+                model, verification=verification, logos=args.product_logos == "on"
+            ),
             encoding="utf-8", newline="\n",
         )
         if "architecture-model.json" in paths:
@@ -783,6 +787,13 @@ def build_parser() -> argparse.ArgumentParser:
                 "--expand-zones",
                 action="store_true",
                 help="draw every availability zone, also when several hold the same things",
+            )
+            p.add_argument(
+                "--product-logos",
+                choices=("on", "off"),
+                default="on",
+                help="logos of products such as Python or Django on containers without a cloud "
+                "icon; off draws the suite's own icons",
             )
             if name != "examples":
                 p.add_argument(
