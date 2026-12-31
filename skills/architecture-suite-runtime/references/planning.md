@@ -59,10 +59,14 @@ Ask a few questions at a time, starting at L1. Record anything unanswered under 
 - For the few components that need it: which classes, interfaces, modules or functions matter, and which members (methods or fields) explain them?
 
 **Deployment**
+- Which source shows what is deployed: infrastructure files, a console or CLI listing, a runbook, or the person who runs it? API specifications and design documents do not. Ask for the infrastructure files first and import them.
 - Which environments do you run, and what do you call them (for example QA, UAT, Staging, Production, DR)? Use the organization's own names.
 - Which cloud (AWS, Google Cloud or Azure) and which accounts, projects or subscriptions, regions, networks (VPC or VNet), subnets or clusters, in each environment?
 - Where does each container run, and which managed service is it (`aws_service` / `gcp_service` / `azure_service`)? Which run once per availability zone, and which talk only to the copy in their own zone (deployment groups)?
 - How does traffic get in: DNS, CDN, WAF, load balancer or API gateway, and where does each sit? Which entry point does each person and outside system use? Add a link from each to its entry point.
+- How many copies of each container run, and what takes over when one fails (a second zone, a standby, another region)?
+- How do the containers call each other: directly, or through an internal load balancer, a gateway, a service mesh or a queue? Add a link for each stop on the way; it replaces the direct arrow.
+- Is this table of placements right? Show part, service, runs in, copies, reached through and source, and wait for a yes or corrections.
 - Are there devices or on-premises locations outside the cloud?
 
 ## Evidence
@@ -110,6 +114,10 @@ Never mark something `observed` without evidence; `plan-review` reports it as `o
 - **Unlabelled or vague flows.** "Uses" says nothing; say what is sent and how ("Publishes OrderPlaced events", technology `AMQP`).
 - **Invented actors or externals.** Only add people and systems that a source mentions.
 - **Isolated elements.** An element with no flows floats in the diagram; either its interactions are missing or it does not belong.
+- **One container per API document.** Several APIs often run in one service, and one API can run on several. Ask which are deployed together.
+- **A design read as the deployed state.** A design document shows an intention. Cite it for what the parts do, not for where they run.
+- **A typical topology.** A VPC, two zones, private subnets and a load balancer are a guess until a source shows them. Draw the part on the region or the account instead.
+- **Managed services inside a subnet.** Queues, topics, object storage and services such as DynamoDB, Pub/Sub or Service Bus run in a region. Only a private endpoint sits in the network.
 - **SDK usage as placement.** Calling a cloud SDK does not show where something runs; placements need deployment evidence.
 - **Template text left in.** `Replace with ...` and `Unspecified` are placeholders, not facts.
 
@@ -131,6 +139,7 @@ If you cannot answer one, correct the plan and render again. The usual causes ar
 - [ ] `plan-review` shows every target level as `ready`.
 - [ ] Every element and flow cites evidence, or is marked `proposed`/`inferred`/`unknown`, or is listed in `assumptions`.
 - [ ] Every container has a technology; every flow has a description (and technology at L2 and below).
+- [ ] Every deployment node and placement cites what shows it, or the user knows that it is drawn as "Not confirmed".
 - [ ] No isolated elements, placeholder text or `observed` claims without evidence.
 - [ ] Open questions are in `gaps`, and the user knows about them.
 - [ ] `plan-lint --strict` is clean, or each remaining advisory is explained to the user.
