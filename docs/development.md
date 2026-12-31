@@ -76,7 +76,7 @@ After an intentional dependency change in both pyproject files, reinstall, then 
 
 ## Agent evals
 
-`evals/` holds a `claude plugin eval` suite: skill triggering (tag `trigger`), prompts that must trigger nothing (`negative`), prompt injection (`safety`) and an end-to-end render (`e2e`, needs Bash/Write and network for the bootstrap):
+`evals/` holds a `claude plugin eval` suite: skill triggering (tag `trigger`), prompts that must trigger nothing (`negative`), prompt injection (`safety`) and end-to-end renders (`e2e`, one of them a deployment from API documents alone; needs Bash/Write and network for the bootstrap):
 
 ```text
 claude plugin eval . --tag trigger negative safety --ablation none --no-publish
@@ -92,7 +92,7 @@ claude plugin eval . --tag trigger negative safety --runs 3 --ablation none --no
 python tools/eval_gate.py
 ```
 
-`tools/eval_gate.py` reads the newest `evals/results/*/aggregate-result.json`, prints runs passed per case and the cost, and exits 1 unless every run of every case passed. The `e2e` case needs a shell sandbox, which `claude plugin eval` has only on Linux and macOS; on Windows it refuses the case.
+`tools/eval_gate.py` reads the newest `evals/results/*/aggregate-result.json`, prints runs passed per case and the cost, and exits 1 unless every run of every case passed. The `e2e` cases need a shell sandbox, which `claude plugin eval` has only on Linux and macOS; on Windows it refuses them.
 
 ## Samples and assets
 

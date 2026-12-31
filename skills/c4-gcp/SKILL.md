@@ -13,9 +13,9 @@ An API specification or a design document shows what the parts do. It does not s
 
 1. Ask for the infrastructure files (Terraform, CloudFormation, ARM, Bicep, Kubernetes, Helm or Compose) and import them with `import-infra` (below). A console or CLI listing, a runbook or the person who runs the system is a source too.
 2. If there is no such source, ask for each container: which service runs it, in which account and region, in which network if any, how many copies, how calls reach it, how it calls the others (directly, or through a load balancer, gateway or queue), and what takes over when it fails. Ask which APIs are deployed together: one API document is not one container.
-3. Show the user a table of the placements (part, service, runs in, copies, reached through, source) and get a yes or corrections before you render.
+3. Show the user a table of the placements (part, service, runs in, copies, reached through, source) and get a yes or corrections before you render. If nobody can answer now, continue with a draft: put each part on the smallest boundary that a source names, or on the cloud itself, mark it `status: inferred`, record the open questions under `gaps`, and tell the user which parts are not confirmed.
 4. Draw only the boundaries that somebody confirmed. A part can sit directly on the region, the account or the cloud. Never add a VPC, zones, subnets or a load balancer because a typical system has them.
-5. Cite the source with `evidence` on each node, infrastructure entry, placement and link, or once on the environment when one source shows all of it. Leave a guess without evidence, or mark it `status: inferred`: the diagram then says "Not confirmed". A cited node does not vouch for the nodes inside it.
+5. Cite the source with `evidence` on each node, infrastructure entry, placement and link, or once on the environment when one source shows all of it. Mark every guess `status: inferred`: the diagram then says "Not confirmed". A guess without a status takes the evidence of its environment, and the diagram shows it as a fact. A cited node does not vouch for the nodes inside it.
 
 ## Workflow
 
@@ -49,6 +49,6 @@ Start with `architecture-suite doctor`; if the runtime is missing or doctor says
 - Lint, then `--dry-run`, then `--confirm-write`. Tell the user about `would_remove`, `conflicts` and `overwrites_edited` from the dry run before writing.
 - Never use `--allow-layout-findings` as an automatic retry.
 - Before you write or finish a plan, get four answers from the sources, or ask the user: what the system does in one sentence, who or what starts each main flow, the 3 to 9 main steps in order, and which cloud it runs on, if any. Never guess one: an answer nobody has is a gap.
-- Before you deliver, open each PNG and answer from the image alone: what does the system do, who starts it, what are the main steps, what is not confirmed? If the image does not say, correct the plan and render again.
+- Before you deliver, open each PNG and read it as a stranger. The context, container and executive views must say what the system does, who starts it and what the main steps are; every view must say what is not confirmed. If a view does not, and a source has the answer, correct the plan and render again. If no source has it, record a gap and tell the user. Never invent an answer to complete a picture.
 
 Citations, output formats and deliverables: `../architecture-suite-runtime/references/skill-rules.md`.
