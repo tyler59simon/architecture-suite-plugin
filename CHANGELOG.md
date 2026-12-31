@@ -48,6 +48,10 @@ Every diagram changes on its next render. Plans and models from 2.1.0 still work
 - **Product logos:** a container whose technology names Angular, Django, .NET, OpenSearch, PHP, Python, Ruby on Rails or Supabase shows that logo when it has no cloud icon. Only brands whose terms allow this use are bundled. The report lists their notices. `--product-logos off` draws the suite's own icons.
 - **`icon` field:** a system, person, container, component or code element can name one of the suite's glyphs, for example `icon: mobile`. `plan-lint` reports an unknown name as `unknown-icon`.
 
+### Fixed
+
+- **Visio files follow Microsoft's schema:** each `.vsdx` had a font attribute that the schema does not allow, so Visio could call the file corrupt. Render older `.vsdx` files again.
+
 ## 2.1.0 - Azure
 
 Azure joins AWS and Google Cloud: deployments under tenant, management group, subscription, resource group, region, VNet, zone and subnet boundaries, the official Azure icons, repository signals, and `import-infra` drafts from Terraform `azurerm` plans, ARM templates and Bicep files. A new `c4-azure` skill covers the workflow, PayStream has an Azure edition, and provider icons now carry their service name. Azure secrets are redacted before any Azure file is read. Model schema 3.0 is unchanged.

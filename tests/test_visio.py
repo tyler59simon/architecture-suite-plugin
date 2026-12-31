@@ -362,3 +362,49 @@ def test_vsdx_icons_share_their_box_layers():
         assert _layer_member(icon) == _layer_member(shapes[index])
         members.append(_layer_member(icon))
     assert "2" in members  # infrastructure icons
+
+
+# The attributes that Microsoft's schema declares for each element the export writes
+# (complex types under https://learn.microsoft.com/en-us/openspecs/sharepoint_protocols/ms-vsdx/fa5ffa69-44f1-425a-8cb0-79dcc5d0343b).
+# The types allow no other attribute, and Visio calls a file with one corrupt. LibreOffice does not check.
+STYLES = {"LineStyle", "FillStyle", "TextStyle"}
+SCHEMA_ATTRIBUTES = {
+    "VisioDocument": set(),
+    "FaceNames": set(),
+    "FaceName": {"NameU", "UnicodeRanges", "CharSets", "Panos", "Panose", "Flags"},
+    "StyleSheets": set(),
+    "StyleSheet": {"ID", "Name", "NameU", "IsCustomName", "IsCustomNameU"} | STYLES,
+    "Pages": set(),
+    "Page": {"ID", "Name", "NameU", "IsCustomName", "IsCustomNameU", "Background", "BackPage",
+             "ViewScale", "ViewCenterX", "ViewCenterY", "ReviewerID", "AssociatedPage"},
+    "PageSheet": {"UniqueID"} | STYLES,
+    "PageContents": set(),
+    "Shapes": set(),
+    "Shape": {"ID", "Type", "Name", "NameU", "IsCustomName", "IsCustomNameU", "Master",
+              "MasterShape", "UniqueID", "OriginalID", "Del"} | STYLES,
+    "Section": {"N", "IX", "Del"},
+    "Row": {"N", "LocalName", "IX", "T", "Del"},
+    "Cell": {"N", "V", "U", "E", "F"},
+    "Text": set(),
+    "cp": {"IX"},
+    "pp": {"IX"},
+    "ForeignData": {"ForeignType", "ObjectType", "ShowAsIcon", "ObjectWidth", "ObjectHeight",
+                    "MappingMode", "ExtentX", "ExtentY", "CompressionType", "CompressionLevel"},
+    "Rel": {"{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"},
+    "Connects": set(),
+    "Connect": {"FromSheet", "FromCell", "FromPart", "ToSheet", "ToCell", "ToPart"},
+}
+
+
+def test_vsdx_writes_only_attributes_the_schema_declares(model):
+    scene = _container_scene(model)
+    icons = {box.label.icon: b"png" for box in scene.boxes if box.label.icon}
+    seen = set()
+    for name, data in _package(render_scene_vsdx(scene, icons)).items():
+        if not name.startswith("visio/") or not name.endswith(".xml"):
+            continue
+        for part in ET.fromstring(data).iter():
+            tag = part.tag.removeprefix(f"{{{NS['v']}}}")
+            assert set(part.attrib) <= SCHEMA_ATTRIBUTES[tag], (name, tag)
+            seen.add(tag)
+    assert seen == set(SCHEMA_ATTRIBUTES)  # the drawing exercises every element

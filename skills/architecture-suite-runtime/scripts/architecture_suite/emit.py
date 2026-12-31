@@ -773,7 +773,7 @@ def _text(
 def _vsdx_document() -> ET.Element:
     document = ET.Element("VisioDocument", {"xmlns": VISIO_NS, "xmlns:r": OFFICE_REL})
     faces = ET.SubElement(document, "FaceNames")
-    ET.SubElement(faces, "FaceName", NameU=VISIO_FONT, Name=VISIO_FONT)
+    ET.SubElement(faces, "FaceName", NameU=VISIO_FONT)
     sheets = ET.SubElement(document, "StyleSheets")
     style = ET.SubElement(sheets, "StyleSheet", ID="0", NameU="No Style", Name="No Style")
     _cells(
